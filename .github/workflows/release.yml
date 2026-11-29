@@ -436,7 +436,7 @@ jobs:
           ( cd /tmp && "$OLDPWD/$appimage" --appimage-extract >/dev/null )
           python3 tools/validate-payload.py /tmp/squashfs-root --label "AppImage"
           # Read from uruntime's ELF section without running the image.
-          readelf -p .upd_info "$appimage" | grep -q 'gh-releases-zsync|CatPieLeaf|Stud|latest|' ||
+          readelf -p .upd_info "$appimage" | grep -q 'gh-releases-zsync|Studstrap|Stud|latest|' ||
             { echo "::error::the AppImage has no update information"; exit 1; }
           [ -s "$appimage.zsync" ] || { echo "::error::no .zsync next to the AppImage"; exit 1; }
 
@@ -562,7 +562,7 @@ jobs:
           p = "packaging/flatpak/io.github.catpieleaf.Stud.yml"
           s = open(p).read()
           s, n = re.subn(r"      - type: archive\n"
-                         r"        url: https://github\.com/CatPieLeaf/Stud/archive/[^\n]*\n"
+                         r"        url: https://github\.com/Studstrap/Stud/archive/[^\n]*\n"
                          r"        sha256: \S+\n",
                          "      - type: dir\n"
                          "        path: ../..\n"

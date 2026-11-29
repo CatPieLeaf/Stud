@@ -1,4 +1,4 @@
-# Maintainer: CatPieLeaf <catpieleaf@proton.me>
+# Maintainer: Stud Contributors <studstrap@proton.me>
 #
 # Builds Stud from source, for local `makepkg -si`. Not the AUR package
 # (PKGBUILD.stud-bin is): Rosemary's cargo build downloads dependencies, which a
@@ -9,7 +9,7 @@ pkgver=2.0.8
 pkgrel=1
 pkgdesc="Play and create games on Roblox"
 arch=('x86_64')
-url="https://github.com/CatPieLeaf/Stud"
+url="https://github.com/Studstrap/Stud"
 license=('AGPL-3.0-or-later')
 # SDL3 3.4+ is opened by name, not linked, so it's listed explicitly.
 depends=(

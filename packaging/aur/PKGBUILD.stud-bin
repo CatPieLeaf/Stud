@@ -1,4 +1,4 @@
-# Maintainer: CatPieLeaf <catpieleaf@proton.me>
+# Maintainer: Stud Contributors <studstrap@proton.me>
 #
 # The package published to the AUR. Installs the release archive and rebuilds only
 # the launcher against Arch's Qt: Arch builds Qt with indirect external access, so a
@@ -11,7 +11,7 @@ pkgver=2.0.8
 pkgrel=1
 pkgdesc="Play and create games on Roblox"
 arch=('x86_64')
-url="https://github.com/CatPieLeaf/Stud"
+url="https://github.com/Studstrap/Stud"
 license=('AGPL-3.0-or-later')
 provides=("$_pkgname=$pkgver")
 conflicts=("$_pkgname")

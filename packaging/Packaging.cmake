@@ -13,10 +13,10 @@ set(CPACK_PACKAGE_DESCRIPTION
     "Stud runs the real Roblox macOS client on a Linux desktop, on \
 Rosemary. It downloads the client from Roblox's own servers and runs it \
 unmodified. Roblox is not included in this package.")
-set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/CatPieLeaf/Stud")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/Studstrap/Stud")
 # "Name <email>", as lintian and rpm expect.
-set(CPACK_PACKAGE_CONTACT "CatPieLeaf <catpieleaf@proton.me>")
-set(CPACK_PACKAGE_VENDOR "CatPieLeaf")
+set(CPACK_PACKAGE_CONTACT "Stud Contributors <studstrap@proton.me>")
+set(CPACK_PACKAGE_VENDOR "Stud Contributors")
 set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE")
 set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
 set(CPACK_STRIP_FILES FALSE)

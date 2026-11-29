@@ -1,7 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Stud
-Upstream-Contact: CatPieLeaf <catpieleaf@proton.me>
-Source: https://github.com/CatPieLeaf/Stud
+Upstream-Contact: Stud Contributors <studstrap@proton.me>
+Source: https://github.com/Studstrap/Stud
 Comment:
  Stud contains no Roblox code and distributes none. It downloads Roblox's
  macOS client from Roblox's own servers onto the machine it runs on, and
@@ -13,7 +13,7 @@ Comment:
  rather than repeating it.
 
 Files: *
-Copyright: 2026 CatPieLeaf <catpieleaf@proton.me>
+Copyright: 2026 Stud Contributors <studstrap@proton.me>
 License: AGPL-3.0-or-later with Roblox-Engine exception
 
 Files: (fetched at build time, not in this source tree)

@@ -26,7 +26,7 @@
           version = "2.0.8";
 
           src = pkgs.fetchurl {
-            url = "https://github.com/CatPieLeaf/Stud/archive/refs/tags/2.0.8.tar.gz";
+            url = "https://github.com/Studstrap/Stud/archive/refs/tags/2.0.8.tar.gz";
             sha256 = "27d6d02baf74627d443a536eafe6e32f2f6d7e504604ca0cad050eefced4bc73";
           };
 
@@ -90,7 +90,7 @@
 
           meta = {
             description = "Play and create games on Roblox";
-            homepage = "https://github.com/CatPieLeaf/Stud";
+            homepage = "https://github.com/Studstrap/Stud";
             license = lib.licenses.agpl3Plus;
             sourceProvenance = [ lib.sourceTypes.fromSource ];
             platforms = [ "x86_64-linux" ];

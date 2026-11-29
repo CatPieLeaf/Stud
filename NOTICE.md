@@ -114,8 +114,8 @@ response to your use of it.
 
 If Roblox Corporation, Apple, or any other rights holder sends a
 verifiable, direct communication asking this project to stop or to change
-something, it will be honoured. Write to catpieleaf@proton.me, or open an
-issue at https://github.com/CatPieLeaf/Stud/issues.
+something, it will be honoured. Write to studstrap@proton.me, or open an
+issue at https://github.com/Studstrap/Stud/issues.
 
 ## 9. Third-party software
 

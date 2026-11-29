@@ -20,7 +20,7 @@ podman push ghcr.io/catpieleaf/stud:2.0.8
 ## Where the manifest lives
 
 `cpak.json` is at the **root of the repository**, not in this directory,
-and it has to be: `cpak install github.com/catpieleaf/stud` fetches that
+and it has to be: `cpak install github.com/studstrap/stud` fetches that
 one path and nothing else. With it in here the install fails with
 
     Error: failed to get manifest file: failed to get file content: 404 Not Found
@@ -42,7 +42,7 @@ cpak test cpak.json                    # installs temporarily and runs it
 ```
 
 The locked `cpak.json` goes at the root of the repository cpak installs
-from (`cpak install github.com/CatPieLeaf/Stud`).
+from (`cpak install github.com/Studstrap/Stud`).
 
 ## Why each permission is in the manifest
 

@@ -27,8 +27,8 @@ namespace stud::ui {
 namespace {
 
 // Both skip pre-releases: GitHub's latest release, and jsDelivr's newest version tag.
-constexpr const char* kLatestApi = "https://api.github.com/repos/CatPieLeaf/Stud/releases/latest";
-constexpr const char* kLatestJsdelivr = "https://data.jsdelivr.com/v1/packages/gh/CatPieLeaf/Stud/resolved?specifier=latest";
+constexpr const char* kLatestApi = "https://api.github.com/repos/Studstrap/Stud/releases/latest";
+constexpr const char* kLatestJsdelivr = "https://data.jsdelivr.com/v1/packages/gh/Studstrap/Stud/resolved?specifier=latest";
 
 bool g_started = false;
 bool g_update_available = false;
@@ -52,7 +52,7 @@ bool is_newer(const QString& candidate, const QString& current) {
 
 // The .zsync header records the whole file's SHA-1.
 constexpr const char* kAppImage =
-    "https://github.com/CatPieLeaf/Stud/releases/latest/download/Stud-x86_64.AppImage";
+    "https://github.com/Studstrap/Stud/releases/latest/download/Stud-x86_64.AppImage";
 bool g_updating = false;
 
 QNetworkRequest release_request(const QString& url) {
@@ -166,7 +166,7 @@ UpdateCheck* UpdateCheck::instance() {
 }
 
 QString UpdateCheck::releasesUrl() {
-    return QStringLiteral("https://github.com/CatPieLeaf/Stud/releases/latest");
+    return QStringLiteral("https://github.com/Studstrap/Stud/releases/latest");
 }
 
 bool UpdateCheck::updateAvailable() { return g_update_available; }
