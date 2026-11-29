@@ -25,7 +25,7 @@ the source and is missing from this file, so this list cannot quietly go stale.
 
 These are Rosemary's own variables, set from Settings when Roblox starts. The
 `ROSEMARY_WINDOW_*`, `ROSEMARY_STATUS_ITEMS`, `ROSEMARY_BACKGROUND_FPS`, `ROSEMARY_NOTIFICATIONS` and `ROSEMARY_REFUSED_PROGRAMS`
-switches come from Stud's fork of Rosemary, [rosemary-stud](https://github.com/CatPieLeaf/rosemary-stud). The
+switches come from Stud's fork of Rosemary, [rosemary-stud](https://github.com/Studstrap/rosemary-stud). The
 ones below are Settings' to decide, `ROSEMARY_SCREEN_REFRESH_RATE` and
 `ROSEMARY_BACKGROUND_FPS` aside: set in Stud's own environment, the others are
 not passed on. Rosemary's other variables are, so `ROSEMARY_METAL_STATS=1`

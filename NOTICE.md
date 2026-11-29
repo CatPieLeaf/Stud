@@ -122,7 +122,7 @@ issue at https://github.com/Studstrap/Stud/issues.
 Stud runs the client on Rosemary (https://github.com/microlift/rosemary,
 GPL-3.0), built from Stud's fork of it and installed beside Stud's launcher.
 AGPLv3 section 13 permits combining a covered work with a GPLv3 work and
-conveying the result. The fork is https://github.com/CatPieLeaf/rosemary-stud,
+conveying the result. The fork is https://github.com/Studstrap/rosemary-stud,
 branch `stud`: upstream Rosemary with Stud's changes as commits on top. That
 branch is Rosemary's Corresponding Source for every Stud build, and Rosemary's
 licence is installed to `/usr/share/licenses/stud/`.

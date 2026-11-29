@@ -48,13 +48,13 @@
       "locked": {
         "lastModified": 1795484082,
         "narHash": "sha256-J8C9KSecjZU8T8YIIpn51/KapxAueNlAuLvkEuowLrg=",
-        "owner": "CatPieLeaf",
+        "owner": "Studstrap",
         "repo": "rosemary-stud",
         "rev": "9d10c537c2d8c4d7f4ead95ac52713c87f2f00e1",
         "type": "github"
       },
       "original": {
-        "owner": "CatPieLeaf",
+        "owner": "Studstrap",
         "ref": "stud",
         "repo": "rosemary-stud",
         "type": "github"

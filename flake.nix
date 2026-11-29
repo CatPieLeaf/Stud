@@ -6,7 +6,7 @@
     # Rosemary, built from source by its own flake: Stud's fork, branch stud.
     # On the same nixpkgs, so Stud and Rosemary share one glibc.
     rosemary = {
-      url = "github:CatPieLeaf/rosemary-stud/stud";
+      url = "github:Studstrap/rosemary-stud/stud";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
