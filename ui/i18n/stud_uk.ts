@@ -155,6 +155,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>By %1</source>
+        <translation>Від %1</translation>
+    </message>
+    <message>
         <source>Version %1</source>
         <translation>Версія %1</translation>
     </message>
@@ -1487,6 +1491,10 @@ Finding where a server is asks ipwho.is about the server&apos;s address, never y
     <message>
         <source>Version %1</source>
         <translation>Версія %1</translation>
+    </message>
+    <message>
+        <source>By %1</source>
+        <translation>Автор: %1</translation>
     </message>
 </context>
 <context>

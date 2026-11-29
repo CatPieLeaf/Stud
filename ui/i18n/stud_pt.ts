@@ -155,6 +155,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>By %1</source>
+        <translation>Por %1</translation>
+    </message>
+    <message>
         <source>Version %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1452,6 +1456,10 @@ Finding where a server is asks ipwho.is about the server&apos;s address, never y
     <message>
         <source>Version %1</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>By %1</source>
+        <translation type="unfinished">Por %1</translation>
     </message>
 </context>
 <context>

@@ -354,8 +354,11 @@ std::optional<client::Product> choose_product() {
 
     auto* about = new QVBoxLayout();
     about->addStretch();
+    auto* by = new QLabel(QCoreApplication::translate("stud::ui::Chooser", "By %1").arg(QStringLiteral("Studstrap")),
+                          &dialog);
     auto* version = new QLabel(
         QCoreApplication::translate("stud::ui::Chooser", "Version %1").arg(QString::fromLatin1(STUD_VERSION)), &dialog);
+    by->setAlignment(Qt::AlignRight);
     version->setAlignment(Qt::AlignRight);
     // A newer Stud exists: the version turns into a red link to it.
     const auto mark_outdated = [version] {
@@ -374,6 +377,7 @@ std::optional<client::Product> choose_product() {
                      [mark_outdated](const QString&) { mark_outdated(); });
     if (UpdateCheck::updateAvailable()) mark_outdated();
     UpdateCheck::start();
+    about->addWidget(by, 0, Qt::AlignRight);
     about->addWidget(version, 0, Qt::AlignRight);
     auto* notes = new QPushButton(&dialog);
     notes->setIcon(mono_icon("help-about", QStyle::SP_MessageBoxInformation));
@@ -388,9 +392,6 @@ std::optional<client::Product> choose_product() {
     links->addWidget(discord);
     links->addWidget(notes);
     about->addLayout(links);
-    // A line of room below keeps the block's height, so the version sits one line higher.
-    about->addSpacing(version->sizeHint().height() +
-                      dialog.style()->pixelMetric(QStyle::PM_LayoutVerticalSpacing));
     about->addStretch();
 
     auto* top = new QHBoxLayout();
