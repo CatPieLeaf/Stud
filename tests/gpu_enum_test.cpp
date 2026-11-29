@@ -44,6 +44,9 @@ int main() {
     const auto& last = gpus.back();
     check(chosen_gpu_index(GpuSelection{}) == stud::ui::default_gpu_index(),
           "nothing chosen yet gets the default device");
+    bool listed = false;
+    for (const auto& gpu : gpus) listed = listed || gpu.device_index == stud::ui::default_gpu_index();
+    check(listed, "the default device is one the kernel lists, even with no discrete GPU");
     if (!last.uuid.empty()) {
         GpuSelection moved;
         moved.device_name = last.name;

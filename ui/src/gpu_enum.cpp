@@ -147,7 +147,8 @@ uint32_t default_gpu_index() {
     for (const auto& gpu : gpus) {
         if (gpu.discrete) return gpu.device_index;
     }
-    return 0;
+    // The kernel's numbering need not start at 0: a machine with one integrated GPU may have only card1.
+    return gpus.empty() ? 0 : gpus.front().device_index;
 }
 
 uint32_t chosen_gpu_index(const stud::config::GpuSelection& selection) {
