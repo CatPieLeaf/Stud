@@ -128,7 +128,7 @@ modules:
     sources:
       - type: git
         url: https://github.com/Studstrap/rosemary-stud.git
-        commit: 43afa4689dad185d5fbaa4afc1f577d0ebd5890f
+        commit: 08228b839d5c6173913a759ecf5dc74d16471599
       - type: archive
         url: https://static.rust-lang.org/dist/2026-11-12/rust-1.100.0-x86_64-unknown-linux-gnu.tar.xz
         sha256: 98ee6bec240e1cfe944f17e7092412dc5ef6e008484bb668c6936d35a7d15acd
