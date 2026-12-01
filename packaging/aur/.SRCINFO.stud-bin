@@ -1,6 +1,6 @@
 pkgbase = stud-bin
 	pkgdesc = Play and create games on Roblox
-	pkgver = 2.0.8
+	pkgver = 2.0.9
 	pkgrel = 1
 	url = https://github.com/Studstrap/Stud
 	arch = x86_64
@@ -25,13 +25,13 @@ pkgbase = stud-bin
 	depends = hicolor-icon-theme
 	depends = ffmpeg
 	optdepends = mangohud: the performance overlay Stud can switch on in Settings
-	provides = stud=2.0.8
+	provides = stud=2.0.9
 	conflicts = stud
 	options = !strip
 	options = !debug
 	options = emptydirs
-	source = stud-bin-2.0.8.tar.zst::https://github.com/Studstrap/Stud/releases/download/2.0.8/stud-2.0.8-x86_64.tar.zst
-	source = stud-2.0.8.tar.gz::https://github.com/Studstrap/Stud/archive/refs/tags/2.0.8.tar.gz
+	source = stud-bin-2.0.9.tar.zst::https://github.com/Studstrap/Stud/releases/download/2.0.9/stud-2.0.9-x86_64.tar.zst
+	source = stud-2.0.9.tar.gz::https://github.com/Studstrap/Stud/archive/refs/tags/2.0.9.tar.gz
 	sha256sums = 0e7a038e3fa2d281ad532f24618b0678b5aa8487059982331917b4ebc771b9bd
 	sha256sums = 27d6d02baf74627d443a536eafe6e32f2f6d7e504604ca0cad050eefced4bc73
 

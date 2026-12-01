@@ -3,7 +3,7 @@
 %global debug_package %{nil}
 
 Name:           stud
-Version:        2.0.8
+Version:        2.0.9
 Release:        1%{?dist}
 Summary:        Play and create games on Roblox
 
@@ -72,6 +72,20 @@ cp -a usr %{buildroot}/
 %{_mandir}/man1/%{name}.1*
 
 %changelog
+* Tue Dec 01 2026 Stud Contributors <studstrap@proton.me> - 2.0.9-1
+- Fixed: the slash key on ABNT2 and other layouts, the numpad slash and AltGr+Q didn't open Roblox's chat, and the numpad didn't type into it (#8)
+- Fixed: keys could arrive late or go missing while the mouse moved during slow frames (#42, #43)
+- Fixed: drags inside games could fail to start (#50)
+- Fixed: VSync could hold the game at 20 fps
+- Fixed: Roblox Studio's MCP proxy failed to start (#49)
+- Fixed: Roblox's web pages stayed blank with the OpenGL renderer
+- Fixed: Ctrl+left click reached games as a right click
+- Fixed: closing gamescope left Roblox behind
+- New: Portuguese, Ukrainian and Russian translations, a language selector, and translations on Weblate
+- New: Exit in the tray ends Roblox and its whole session at once
+- New: the Settings window remembers its size
+- Changed: Stud now lives at github.com/Studstrap/Stud
+
 * Tue Nov 24 2026 Stud Contributors <studstrap@proton.me> - 2.0.8-1
 - Fixed: the AppImage crashed when Roblox opened a web page, such as signing in
 - Fixed: frames jittered back and forth on older NVIDIA cards under Wayland (#39)

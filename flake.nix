@@ -23,10 +23,10 @@
       packages.${system} = rec {
         stud = pkgs.stdenv.mkDerivation rec {
           pname = "stud";
-          version = "2.0.8";
+          version = "2.0.9";
 
           src = pkgs.fetchurl {
-            url = "https://github.com/Studstrap/Stud/archive/refs/tags/2.0.8.tar.gz";
+            url = "https://github.com/Studstrap/Stud/archive/refs/tags/2.0.9.tar.gz";
             sha256 = "27d6d02baf74627d443a536eafe6e32f2f6d7e504604ca0cad050eefced4bc73";
           };
 

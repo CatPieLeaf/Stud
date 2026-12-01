@@ -13,8 +13,8 @@ file: it builds `Containerfile.prebuilt` from the install tree every other
 package is made from.
 
 ```sh
-podman build -f packaging/cpak/Containerfile -t ghcr.io/studstrap/stud:2.0.8 .
-podman push ghcr.io/studstrap/stud:2.0.8
+podman build -f packaging/cpak/Containerfile -t ghcr.io/studstrap/stud:2.0.9 .
+podman push ghcr.io/studstrap/stud:2.0.9
 ```
 
 ## Where the manifest lives

@@ -93,6 +93,24 @@
   </content_rating>
 
   <releases>
+    <release version="2.0.9" date="2026-12-01">
+      <description>
+        <ul>
+          <li>Fixed: the slash key on ABNT2 and other layouts, the numpad slash and AltGr+Q didn't open Roblox's chat, and the numpad didn't type into it (#8)</li>
+          <li>Fixed: keys could arrive late or go missing while the mouse moved during slow frames (#42, #43)</li>
+          <li>Fixed: drags inside games could fail to start (#50)</li>
+          <li>Fixed: VSync could hold the game at 20 fps</li>
+          <li>Fixed: Roblox Studio's MCP proxy failed to start (#49)</li>
+          <li>Fixed: Roblox's web pages stayed blank with the OpenGL renderer</li>
+          <li>Fixed: Ctrl+left click reached games as a right click</li>
+          <li>Fixed: closing gamescope left Roblox behind</li>
+          <li>New: Portuguese, Ukrainian and Russian translations, a language selector, and translations on Weblate</li>
+          <li>New: Exit in the tray ends Roblox and its whole session at once</li>
+          <li>New: the Settings window remembers its size</li>
+          <li>Changed: Stud now lives at github.com/Studstrap/Stud</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0.8" date="2026-11-24">
       <description>
         <ul>
