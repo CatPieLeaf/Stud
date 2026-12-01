@@ -17,15 +17,15 @@
     </message>
     <message>
         <source>Also known as &quot;Roblox opener&quot;!</source>
-        <translation type="unfinished"></translation>
+        <translation>Também conhecido como &quot;Abridor de Roblox&quot;!</translation>
     </message>
     <message>
         <source>Not a virus, I swear!</source>
-        <translation type="unfinished"></translation>
+        <translation>Não é um virus, Eu juro!</translation>
     </message>
     <message>
         <source>Press Alt+F4 for free Robux! (Just kidding!)</source>
-        <translation type="unfinished"></translation>
+        <translation>Aperte Alt+F4 para Robux gratis! (é zueira)</translation>
     </message>
     <message>
         <source>Oof!</source>
@@ -33,11 +33,11 @@
     </message>
     <message>
         <source>Powered by Studs. Obviously ;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Feito de Studs. Obviamente ;)</translation>
     </message>
     <message>
         <source>It works on my machine!</source>
-        <translation type="unfinished"></translation>
+        <translation>Funciona no meu pc!</translation>
     </message>
     <message>
         <source>## ##### ## ## #######!</source>
@@ -50,7 +50,7 @@
     </message>
     <message>
         <source>Hello World!</source>
-        <translation type="unfinished"></translation>
+        <translation>Olá Mundo!</translation>
     </message>
     <message>
         <source>Built stud by stud!</source>
@@ -62,39 +62,39 @@
     </message>
     <message>
         <source>Error 404: Roblox not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Erro 404: Roblox não encontrado.</translation>
     </message>
     <message>
         <source>Wayland compatible!</source>
-        <translation type="unfinished"></translation>
+        <translation>Compatível com Wayland!</translation>
     </message>
     <message>
         <source>Linux is better than Windows ;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Linux é melhor que Windows ;)</translation>
     </message>
     <message>
         <source>&quot;I use Arch btw!&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;Eu uso Arch btw!&quot;</translation>
     </message>
     <message>
         <source>Did you know Xenia?</source>
-        <translation type="unfinished"></translation>
+        <translation>Você conhece a Xenia?</translation>
     </message>
     <message>
         <source>No telemetry included!</source>
-        <translation type="unfinished"></translation>
+        <translation>Sem rastreadores inclusos!</translation>
     </message>
     <message>
         <source>Tux approved!</source>
-        <translation type="unfinished"></translation>
+        <translation>Aprovado pelo Tux!</translation>
     </message>
     <message>
         <source>I&apos;m root, I know what I&apos;m doing!</source>
-        <translation type="unfinished"></translation>
+        <translation>Eu sou admin, Eu sei o que tô fazendo!</translation>
     </message>
     <message>
         <source>No Penguins were Harmed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Nenhum pinguim foi machucado!</translation>
     </message>
     <message>
         <source>IT&apos;S FREE!</source>
@@ -119,19 +119,19 @@
     </message>
     <message>
         <source>You have been kicked from this experience!</source>
-        <translation type="unfinished"></translation>
+        <translation>Você foi expulso desta experiência!</translation>
     </message>
     <message>
         <source>Click here for free Tix!</source>
-        <translation type="unfinished"></translation>
+        <translation>Clique aqui para ganhar Tix gratis!</translation>
     </message>
     <message>
         <source>Pizza!</source>
-        <translation type="unfinished"></translation>
+        <translation>Pizza!</translation>
     </message>
     <message>
         <source>Can I have free Robux?</source>
-        <translation type="unfinished"></translation>
+        <translation>Me dá Robux?</translation>
     </message>
     <message>
         <source>1x1x1x1 is watching!</source>
@@ -147,7 +147,7 @@
     </message>
     <message>
         <source>Do not play at 3 AM!</source>
-        <translation type="unfinished"></translation>
+        <translation>Não jogue as 3 da manhã!</translation>
     </message>
     <message>
         <source>:btools me</source>
@@ -160,15 +160,15 @@
     </message>
     <message>
         <source>Version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Versão %1</translation>
     </message>
     <message>
         <source>&lt;a href=&quot;%1&quot; style=&quot;color:#d62f2f; text-decoration:underline;&quot;&gt;Version %2&lt;/a&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;a href=&quot;%1&quot; style=&quot;color:#d62f2f; text-decoration:underline;&quot;&gt;Versão %2&lt;/a&gt;</translation>
     </message>
     <message>
         <source>Stud %1 is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud %1 está disponível</translation>
     </message>
     <message>
         <source>Release notes</source>
@@ -180,14 +180,14 @@
     </message>
     <message>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Opções</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::CommandWarning</name>
     <message>
         <source>Copy command</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar comando</translation>
     </message>
 </context>
 <context>
