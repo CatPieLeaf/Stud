@@ -128,10 +128,10 @@ modules:
     sources:
       - type: git
         url: https://github.com/Studstrap/rosemary-stud.git
-        commit: 08228b839d5c6173913a759ecf5dc74d16471599
+        commit: 7af8f9d846c58ac699bf4189c98574dff6d2e9dd
       - type: archive
-        url: https://static.rust-lang.org/dist/2026-11-12/rust-1.100.0-x86_64-unknown-linux-gnu.tar.xz
-        sha256: 98ee6bec240e1cfe944f17e7092412dc5ef6e008484bb668c6936d35a7d15acd
+        url: https://static.rust-lang.org/dist/2026-11-27/rust-1.100.1-x86_64-unknown-linux-gnu.tar.xz
+        sha256: cf0d1dc00dbccc0bc63ec0bdb3da8bafe3e969cb3fbfa36dc5e6205467a50fea
         dest: rust
         only-arches:
           - x86_64
@@ -157,7 +157,7 @@ modules:
     sources:
       - type: archive
         url: https://github.com/Studstrap/Stud/archive/refs/tags/2.0.9.tar.gz
-        sha256: 27d6d02baf74627d443a536eafe6e32f2f6d7e504604ca0cad050eefced4bc73
+        sha256: d66b654f554dcf7fcd3a353118b285d1655a8fdeb4b7cc5be05630546a44adf6
       - type: archive
         url: https://github.com/richgel999/miniz/archive/refs/tags/3.1.2.tar.gz
         sha256: 98468f8924934b723276680f85238b6c78bf1f8b49b4459cc9b7214a20e2e9fb

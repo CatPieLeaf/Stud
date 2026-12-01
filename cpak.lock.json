@@ -1,17 +1,17 @@
 {
   "lock_version": "1.0",
   "root": {
-    "origin": "local.cpak/package/6a2bf39f87e8a5e8",
-    "manifest_sha256": "6a2bf39f87e8a5e886687ac9e6fe2168c473ef3237b89871073c312e4f211beb",
-    "image": "ghcr.io/studstrap/stud@sha256:88be29fa35d221fa62832aa204c5cc6f53abc2e8d40a512bf0d1474c1c49f917",
-    "resolved_image": "ghcr.io/studstrap/stud@sha256:88be29fa35d221fa62832aa204c5cc6f53abc2e8d40a512bf0d1474c1c49f917",
+    "origin": "local.cpak/package/ddb81212cb6b902e",
+    "manifest_sha256": "ddb81212cb6b902e15ae431febfcb80c88ebffaa50582d48790ac95814e5d273",
+    "image": "ghcr.io/studstrap/stud@sha256:bb18535e61fd4bed1daa4ab54f17983ab5111eaf2d4ef0b3fb427693f267951f",
+    "resolved_image": "ghcr.io/studstrap/stud@sha256:bb18535e61fd4bed1daa4ab54f17983ab5111eaf2d4ef0b3fb427693f267951f",
     "manifest": {
       "$schema": "https://raw.githubusercontent.com/Containerpak/cpak/v2/schema/manifest-v3.json",
       "manifest_version": "3.0",
       "name": "Stud",
       "description": "Play and create games on Roblox",
       "version": "2.0.9",
-      "image": "ghcr.io/studstrap/stud@sha256:88be29fa35d221fa62832aa204c5cc6f53abc2e8d40a512bf0d1474c1c49f917",
+      "image": "ghcr.io/studstrap/stud@sha256:bb18535e61fd4bed1daa4ab54f17983ab5111eaf2d4ef0b3fb427693f267951f",
       "binaries": [
         "/usr/bin/stud"
       ],
