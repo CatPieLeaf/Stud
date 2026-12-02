@@ -9,23 +9,23 @@
     </message>
     <message>
         <source>Loading the release notes...</source>
-        <translation type="unfinished"></translation>
+        <translation>Загружаем список изменений...</translation>
     </message>
     <message>
         <source>There are no release notes for Stud %1 on GitHub.</source>
-        <translation type="unfinished"></translation>
+        <translation>На GitHub список изменений для Stud %1 не найден.</translation>
     </message>
     <message>
         <source>Also known as &quot;Roblox opener&quot;!</source>
-        <translation type="unfinished"></translation>
+        <translation>Также известен как &quot;Roblox открыватель&quot;!</translation>
     </message>
     <message>
         <source>Not a virus, I swear!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вирус, я клянусь!</translation>
     </message>
     <message>
         <source>Press Alt+F4 for free Robux! (Just kidding!)</source>
-        <translation type="unfinished"></translation>
+        <translation>Нажми Alt+F4 чтобы получить бесплатные Робуксы! (Шучу!)</translation>
     </message>
     <message>
         <source>Oof!</source>
@@ -33,11 +33,11 @@
     </message>
     <message>
         <source>Powered by Studs. Obviously ;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Работает на стадах. Очевидно ;)</translation>
     </message>
     <message>
         <source>It works on my machine!</source>
-        <translation type="unfinished"></translation>
+        <translation>У меня все работает!</translation>
     </message>
     <message>
         <source>## ##### ## ## #######!</source>
@@ -46,71 +46,71 @@
     </message>
     <message>
         <source>This message has been rephrased.</source>
-        <translation type="unfinished"></translation>
+        <translation>Это сообщение было перефразировано.</translation>
     </message>
     <message>
         <source>Hello World!</source>
-        <translation type="unfinished"></translation>
+        <translation>Привет, мир!</translation>
     </message>
     <message>
         <source>Built stud by stud!</source>
-        <translation type="unfinished"></translation>
+        <translation>Собрано стад за стадом!</translation>
     </message>
     <message>
         <source>Now with 50% more studs!</source>
-        <translation type="unfinished"></translation>
+        <translation>Теперь на 50% больше стадов!</translation>
     </message>
     <message>
         <source>Error 404: Roblox not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ошибка 404: Roblox не был найден.</translation>
     </message>
     <message>
         <source>Wayland compatible!</source>
-        <translation type="unfinished"></translation>
+        <translation>Совместим с Wayland!</translation>
     </message>
     <message>
         <source>Linux is better than Windows ;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Linux лучше Windows ;)</translation>
     </message>
     <message>
         <source>&quot;I use Arch btw!&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;Я использую Arch кстати!&quot;</translation>
     </message>
     <message>
         <source>Did you know Xenia?</source>
-        <translation type="unfinished"></translation>
+        <translation>Знаете Xenia?</translation>
     </message>
     <message>
         <source>No telemetry included!</source>
-        <translation type="unfinished"></translation>
+        <translation>Телеметрия в комплект не входит!</translation>
     </message>
     <message>
         <source>Tux approved!</source>
-        <translation type="unfinished"></translation>
+        <translation>Одобрено Таксом!</translation>
     </message>
     <message>
         <source>I&apos;m root, I know what I&apos;m doing!</source>
-        <translation type="unfinished"></translation>
+        <translation>Я root, я знаю, что я делаю!</translation>
     </message>
     <message>
         <source>No Penguins were Harmed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ни один пингвин не пострадал!</translation>
     </message>
     <message>
         <source>IT&apos;S FREE!</source>
-        <translation type="unfinished"></translation>
+        <translation>ЭТО БЕСПЛАТНО!</translation>
     </message>
     <message>
         <source>Mmm, cheeseburger!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ммм, чизбургер!</translation>
     </message>
     <message>
         <source>Do not step on the red bricks!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не наступай на красные блоки!</translation>
     </message>
     <message>
         <source>Yum!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ням!</translation>
     </message>
     <message>
         <source>/e dance2</source>
@@ -119,35 +119,35 @@
     </message>
     <message>
         <source>You have been kicked from this experience!</source>
-        <translation type="unfinished"></translation>
+        <translation>Вы были кикнуты с этого плейса!</translation>
     </message>
     <message>
         <source>Click here for free Tix!</source>
-        <translation type="unfinished"></translation>
+        <translation>Нажми сюда для бесплатных Тиксов!</translation>
     </message>
     <message>
         <source>Pizza!</source>
-        <translation type="unfinished"></translation>
+        <translation>Пицца!</translation>
     </message>
     <message>
         <source>Can I have free Robux?</source>
-        <translation type="unfinished"></translation>
+        <translation>Могу я получить бесплатные Робуксы?</translation>
     </message>
     <message>
         <source>1x1x1x1 is watching!</source>
-        <translation type="unfinished"></translation>
+        <translation>1x1x1x1 наблюдает!</translation>
     </message>
     <message>
         <source>Nom nom nom!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ном ном ном!</translation>
     </message>
     <message>
         <source>It&apos;s raining tacos!</source>
-        <translation type="unfinished"></translation>
+        <translation>Дождь из тако!</translation>
     </message>
     <message>
         <source>Do not play at 3 AM!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не играй в 3 часа ночи!</translation>
     </message>
     <message>
         <source>:btools me</source>
@@ -156,53 +156,53 @@
     </message>
     <message>
         <source>By %1</source>
-        <translation type="unfinished"></translation>
+        <translation>От %1</translation>
     </message>
     <message>
         <source>Version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Версия %1</translation>
     </message>
     <message>
         <source>&lt;a href=&quot;%1&quot; style=&quot;color:#d62f2f; text-decoration:underline;&quot;&gt;Version %2&lt;/a&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;a href=&quot;%1&quot; style=&quot;color:#d62f2f; text-decoration:underline;&quot;&gt;Версия%2&lt;/a&gt;</translation>
     </message>
     <message>
         <source>Stud %1 is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud %1 доступен</translation>
     </message>
     <message>
         <source>Release notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Список изменений</translation>
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which Fedora doesn&apos;t package. Add the Terra repository and install it, then restart Stud:</source>
-        <translation type="unfinished"></translation>
+        <translation>Для входа в Roblox и отображения веб-страниц требуется WPE WebKit, которого нет в стандартных репозиториях Fedora. Подключите репозиторий Terra, установите пакет и перезапустите Stud:</translation>
     </message>
     <message>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Настройки</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::CommandWarning</name>
     <message>
         <source>Copy command</source>
-        <translation type="unfinished"></translation>
+        <translation>Скопировать комманду</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::CustomizePage</name>
     <message>
         <source>Pointer</source>
-        <translation type="unfinished"></translation>
+        <translation>Указатель</translation>
     </message>
     <message>
         <source>Cursor</source>
-        <translation type="unfinished"></translation>
+        <translation>Курсор</translation>
     </message>
     <message>
         <source>Images (*.png)</source>
-        <translation type="unfinished"></translation>
+        <translation>Изображения (*.png)</translation>
     </message>
     <message>
         <source>Shift lock</source>
@@ -210,95 +210,95 @@
     </message>
     <message>
         <source>Interface</source>
-        <translation type="unfinished"></translation>
+        <translation>Интерфейс</translation>
     </message>
     <message>
         <source>Emote wheel</source>
-        <translation type="unfinished"></translation>
+        <translation>Колесо эмоций</translation>
     </message>
     <message>
         <source>Game font</source>
-        <translation type="unfinished"></translation>
+        <translation>Игровой шрифт</translation>
     </message>
     <message>
         <source>Fonts (*.ttf *.otf)</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифты (*.ttf *.otf)</translation>
     </message>
     <message>
         <source>Code font</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифт кода</translation>
     </message>
     <message>
         <source>Emoji</source>
-        <translation type="unfinished"></translation>
+        <translation>Эмодзи</translation>
     </message>
     <message>
         <source>Fonts (*.ttf)</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифты (*.ttf)</translation>
     </message>
     <message>
         <source>Sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>Звуки</translation>
     </message>
     <message>
         <source>Death sound</source>
-        <translation type="unfinished"></translation>
+        <translation>Звук смерти</translation>
     </message>
     <message>
         <source>Sounds (*.ogg)</source>
-        <translation type="unfinished"></translation>
+        <translation>Звуки (*.ogg)</translation>
     </message>
     <message>
         <source>Character sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>Звуки персонажа</translation>
     </message>
     <message>
         <source>Avatar</source>
-        <translation type="unfinished"></translation>
+        <translation>Аватар</translation>
     </message>
     <message>
         <source>Avatar background</source>
-        <translation type="unfinished"></translation>
+        <translation>Фон аватара</translation>
     </message>
     <message>
         <source>Change</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменить</translation>
     </message>
     <message>
         <source>Back to Roblox&apos;s default</source>
-        <translation type="unfinished"></translation>
+        <translation>Вернуться с стандарту Roblox</translation>
     </message>
     <message>
         <source>Choose file...</source>
-        <translation type="unfinished"></translation>
+        <translation>Выбрать файл...</translation>
     </message>
     <message>
         <source>Colour...</source>
-        <translation type="unfinished"></translation>
+        <translation>Цвет...</translation>
     </message>
     <message>
         <source>Looking for more in other bootstrappers...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ищем больше в других загрузчиках...</translation>
     </message>
     <message>
         <source>Nothing more from other bootstrappers</source>
-        <translation type="unfinished"></translation>
+        <translation>Ничего больше от других загрузчиков</translation>
     </message>
     <message>
         <source>Couldn&apos;t reach them: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось получить доступ: %1</translation>
     </message>
     <message>
         <source>From %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Из %1</translation>
     </message>
     <message>
         <source>Downloading from %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Скачиваем из %1...</translation>
     </message>
     <message>
         <source>These change Roblox Player, and take effect the next time it starts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Эти параметры изменяют Roblox Player, и применятся при следующем запуске.</translation>
     </message>
     <message>
         <source>Login screen</source>
