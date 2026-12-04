@@ -1521,180 +1521,180 @@ Achar onde um server é de onde pergunta ipwho.is sobre o endereço do server, n
     </message>
     <message>
         <source>The download did not match the release.</source>
-        <translation>O download não coincide com o lançamento.</translation>
+        <translation>O download não está de acordo com o lançamento.</translation>
     </message>
     <message>
         <source>The download did not finish.</source>
-        <translation type="unfinished"></translation>
+        <translation>O download não terminou.</translation>
     </message>
     <message>
         <source>The new AppImage could not replace %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>O novo Appimage não substituiu o %1.</translation>
     </message>
     <message>
         <source>Stud updated</source>
-        <translation type="unfinished"></translation>
+        <translation>O Stud foi atualizado</translation>
     </message>
     <message>
         <source>Restart Stud to use version %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Reinicie o Stud para usar a versão %1.</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::client</name>
     <message>
         <source>the download is not a readable zip</source>
-        <translation type="unfinished"></translation>
+        <translation>o download não é um zip legível</translation>
     </message>
     <message>
         <source>cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>cancelado</translation>
     </message>
     <message>
         <source>the download names a path outside its folder</source>
-        <translation type="unfinished"></translation>
+        <translation>o download nomeia uma parte fora da sua pasta</translation>
     </message>
     <message>
         <source>the download links to a path outside its folder</source>
-        <translation type="unfinished"></translation>
+        <translation>o download direciona para uma parte fora da sua pasta</translation>
     </message>
     <message>
         <source>the download could not be unpacked</source>
-        <translation type="unfinished"></translation>
+        <translation>o download não pôde ser extraído</translation>
     </message>
     <message>
         <source>Checking for %1 updates</source>
-        <translation type="unfinished"></translation>
+        <translation>Checando por %1 atualizações</translation>
     </message>
     <message>
         <source>Cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancelado.</translation>
     </message>
     <message>
         <source>%1 was changed since it was installed, and Roblox could not be reached to download it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 foi mudado desde que foi instalado, e o Roblox não conseguiu o alcançar para baixar novamente.</translation>
     </message>
     <message>
         <source>Could not reach Roblox to download %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Não foi possível alcançar o Roblox para baixar %1.</translation>
     </message>
     <message>
         <source>Updating %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Atualizando %1 de %2</translation>
     </message>
     <message>
         <source>Downloading %1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Baixando %1 %2</translation>
     </message>
     <message>
         <source>Could not download %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Não foi possível baixar %1.</translation>
     </message>
     <message>
         <source>Unpacking %1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Extraíndo %1 %2</translation>
     </message>
     <message>
         <source>Could not unpack %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Não foi possível extrair %1: %2</translation>
     </message>
     <message>
         <source>unexpected layout</source>
-        <translation type="unfinished"></translation>
+        <translation>layout inesperado</translation>
     </message>
     <message>
         <source>Could not record the installed %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Não foi possível gravar o instalado %1.</translation>
     </message>
     <message>
         <source>Setting up the macOS environment</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurando o ambiente macOS</translation>
     </message>
     <message>
         <source>Could not set up the macOS environment (rosemary prefix create failed; the log has its output).</source>
-        <translation type="unfinished"></translation>
+        <translation>Não foi possível configurar o ambiente macOS (criação prefix do rosemary falhou; o log tem o seu registro).</translation>
     </message>
     <message>
         <source>Could not write ClientAppSettings.json.</source>
-        <translation type="unfinished"></translation>
+        <translation>Não foi possível escrever o ClientAppSettings.json.</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::codesign</name>
     <message>
         <source>Apple&apos;s root did not load</source>
-        <translation type="unfinished"></translation>
+        <translation>O root da Apple não carregou</translation>
     </message>
     <message>
         <source>Info.plist was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>A Info.plist foi mudada</translation>
     </message>
     <message>
         <source>its seal was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>seu selo foi alterado</translation>
     </message>
     <message>
         <source>its seal cannot be read</source>
-        <translation type="unfinished"></translation>
+        <translation>seu selo não pôde ser lido</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::customization</name>
     <message>
         <source>could not apply the customization file %1</source>
-        <translation type="unfinished"></translation>
+        <translation>não foi possível aplicar o arquivo de customização %1</translation>
     </message>
     <message>
         <source>could not point %1 at the custom font</source>
-        <translation type="unfinished"></translation>
+        <translation>não foi possível apontar o %1 para a fonte customizada</translation>
     </message>
     <message>
         <source>could not record the applied customizations</source>
-        <translation type="unfinished"></translation>
+        <translation>não foi possível gravar as customizações aplicadas</translation>
     </message>
     <message>
         <source>could not copy %1 into the customizations folder</source>
-        <translation type="unfinished"></translation>
+        <translation>não foi possível copiar %1 para a pasta de customizações</translation>
     </message>
     <message>
         <source>Roblox is not installed yet; open it once first.</source>
-        <translation type="unfinished"></translation>
+        <translation>O Rbolox ainda não foi instalado ainda; abra-o uma vez primeiro.</translation>
     </message>
     <message>
         <source>could not write %1</source>
-        <translation type="unfinished"></translation>
+        <translation>não foi possível escrever %1</translation>
     </message>
     <message>
         <source>Roblox&apos;s default</source>
-        <translation type="unfinished"></translation>
+        <translation>Padrão do Roblox</translation>
     </message>
     <message>
         <source>Recoloured</source>
-        <translation type="unfinished"></translation>
+        <translation>Recolorido</translation>
     </message>
     <message>
         <source>%1&apos;s %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 de %2</translation>
     </message>
     <message>
         <source>Bloxstrap&apos;s classic</source>
-        <translation type="unfinished"></translation>
+        <translation>Clássico do Corestrap</translation>
     </message>
     <message>
         <source>Bloxstrap&apos;s %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 do Corestrap</translation>
     </message>
     <message>
         <source>Custom files</source>
-        <translation type="unfinished"></translation>
+        <translation>Arquivos customizados</translation>
     </message>
     <message>
         <source>could not keep the download</source>
-        <translation type="unfinished"></translation>
+        <translation>não foi possível manter o download</translation>
     </message>
     <message>
         <source>Froststrap no longer offers it</source>
-        <translation type="unfinished"></translation>
+        <translation>O Frostrap não o oferece mais</translation>
     </message>
 </context>
 </TS>
