@@ -146,6 +146,8 @@ StudSettings load_settings(const std::string& path) {
     }
     read_string("upscaler", result.upscaler, {"ravu-ar", "sgsr-ed"});
     read_string("frameGeneration", result.frame_generation, {"off", "mako", "openfg"});
+    if (result.frame_generation != "off") result.frame_generation_tool = result.frame_generation;
+    read_string("frameGenerationTool", result.frame_generation_tool, {"mako", "openfg"});
     read_string("studTexture", result.stud_texture, {"default", "theme", "custom", "random"});
     read_bool("studDepth", result.stud_depth);
     read_text("studTextureFile", result.stud_texture_file);
@@ -255,6 +257,7 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("renderResolution"), settings.render_scale);
     doc.insert(QStringLiteral("upscaler"), text(settings.upscaler));
     doc.insert(QStringLiteral("frameGeneration"), text(settings.frame_generation));
+    doc.insert(QStringLiteral("frameGenerationTool"), text(settings.frame_generation_tool));
     doc.insert(QStringLiteral("studTexture"), text(settings.stud_texture));
     doc.insert(QStringLiteral("studTextureFile"), text(settings.stud_texture_file));
     {

@@ -106,6 +106,7 @@ QTabWidget::pane { border: none; background: transparent; top: 6px; }
 QTabWidget::tab-bar { alignment: left; }
 QLabel#gridSection { color: #8493a7; font-weight: 600; font-size: 11px; letter-spacing: 0.5px; }
 QLabel#gridRowTitle { color: #edf2f8; }
+QLabel#gridRowHeading { color: #edf2f8; font-weight: bold; }
 QLabel#gridRowSubtitle { color: #acb9ca; font-size: 11.5px; }
 QLabel#gridNote { color: #acb9ca; }
 )";

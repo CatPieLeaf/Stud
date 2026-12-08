@@ -13,6 +13,7 @@
 #include <QLineEdit>
 #include <QPainter>
 #include <QPointer>
+#include <QPushButton>
 #include <QSlider>
 #include <QVBoxLayout>
 
@@ -102,6 +103,9 @@ QWidget* make_row(QWidget* title, const QString& subtitle, QWidget* control, QWi
     title->setObjectName(QStringLiteral("gridRowTitle"));
     text->addWidget(title);
     if (!subtitle.isEmpty()) {
+        // Shown here, so not again as a tooltip.
+        if (control != nullptr) control->setToolTip(QString());
+        for (QWidget* w : control == nullptr ? QList<QWidget*>() : control->findChildren<QWidget*>()) w->setToolTip(QString());
         auto* sub = new QLabel(subtitle);
         sub->setObjectName(QStringLiteral("gridRowSubtitle"));
         sub->setWordWrap(true);
@@ -138,7 +142,8 @@ bool label_and_controls(QLayout* layout, QLabel*& label, std::vector<QWidget*>& 
         if (w == nullptr) return false;
         if (label == nullptr && controls.empty() && qobject_cast<QLabel*>(w)) {
             label = static_cast<QLabel*>(w);
-        } else if (label != nullptr && (is_control(w) || (!controls.empty() && qobject_cast<QLabel*>(w)))) {
+        } else if (label != nullptr && (is_control(w) || qobject_cast<QPushButton*>(w) ||
+                                        (!controls.empty() && qobject_cast<QLabel*>(w)))) {
             // A label after a control is its readout, like a slider's value.
             controls.push_back(w);
         } else {
@@ -216,7 +221,10 @@ void grid_page(QVBoxLayout* page) {
             delete item;
             continue;
         }
-        if (auto* note = qobject_cast<QLabel*>(w)) note->setObjectName(QStringLiteral("gridNote"));
+        // A label styled already (a section's heading) keeps its own look.
+        if (auto* note = qobject_cast<QLabel*>(w); note != nullptr && note->objectName().isEmpty()) {
+            note->setObjectName(QStringLiteral("gridNote"));
+        }
         page->addItem(item);
     }
 }

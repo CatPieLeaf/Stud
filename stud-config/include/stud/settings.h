@@ -53,6 +53,8 @@ struct StudSettings {
 
     // "off", "mako" or "openfg": the Vulkan layer that generates frames for Roblox (frame_generation.h).
     std::string frame_generation = "off";
+    // The tool frame generation uses when on, kept while it is off.
+    std::string frame_generation_tool = "mako";
 
     // The spinning stud (ui/src/cube.h). Texture: "default" (Roblox's stud), "theme" (the theme's
     // own stud; no theme has one yet, so it is the default), "custom" (stud_texture_file from the

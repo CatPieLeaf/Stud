@@ -78,6 +78,8 @@ private:
     std::array<QToolButton*, 8> studCornerButtons_{};
     std::array<QColor, 8> studCorners_{};  // invalid: the stud's own colour
     QLabel* aboutLogo_ = nullptr;
+    QLabel* titlePreview_ = nullptr;
+    static constexpr int kTitlePreviewWidth = 220;
     QToolButton* logoTextButton_ = nullptr;
     std::vector<QToolButton*> logoStopButtons_;
     QColor logoText_;                 // invalid: the title's own
@@ -86,13 +88,18 @@ private:
     QLineEdit* studSpeedEdit_;
     QCheckBox* studDepthCheck_;
     // The frame generation card: "off", "mako" or "openfg", and what shows it.
-    QString frameGenChoice_;
+    QString frameGenChoice_;      // off, or the tool when on
+    QString frameGenToolChoice_;  // the tool, kept while off
     QLabel* frameGenPreview_;
     QLabel* frameGenName_;
     QLabel* frameGenState_;
     QLabel* frameGenError_;
-    QPushButton* frameGenButton_;
-    QToolButton* frameGenReset_;
+    QWidget* frameGenBody_;
+    QLabel* frameGenVersion_;
+    QToolButton* frameGenTool_;
+    QPushButton* frameGenUpdate_;
+    QPushButton* frameGenPage_;
+    QCheckBox* frameGenSwitch_;
     QComboBox* rendererCombo_;
     QComboBox* titleBarCombo_;
     QComboBox* notificationsCombo_;

@@ -353,8 +353,11 @@ CustomizePage::CustomizePage(std::function<void()> import, QWidget* parent) : QW
     auto* login = new QGroupBox(tr("Login screen"), this);
     auto* loginRows = new QVBoxLayout(login);
     auto* oldLogin = new QCheckBox(tr("Old login screen, from Froststrap"), login);
-    oldLogin->setToolTip(tr("The login background and logo Roblox had before."));
     loginRows->addWidget(oldLogin);
+    auto* oldLoginNote = new QLabel(tr("The login background and logo Roblox had before."), login);
+    oldLoginNote->setObjectName(QStringLiteral("gridRowSubtitle"));
+    oldLoginNote->setWordWrap(true);
+    loginRows->addWidget(oldLoginNote);
     QLabel* loginError = error_label(login);
     loginRows->addWidget(loginError);
     connect(oldLogin, &QCheckBox::toggled, this, [oldLogin, loginError](bool on) {
@@ -378,8 +381,6 @@ CustomizePage::CustomizePage(std::function<void()> import, QWidget* parent) : QW
     auto* actions = new QHBoxLayout();
     auto* importOther = new QPushButton(tr("Import from Bloxstrap, Fishstrap or Froststrap..."), this);
     importOther->setIcon(mono_icon("document-import", QStyle::SP_DialogOpenButton));
-    importOther->setToolTip(tr("Choose that bootstrapper's folder: its customizations are copied in, and "
-                               "its FastFlags added to the FFlags tab."));
     connect(importOther, &QPushButton::clicked, this, [this, import] {
         import();
         refresh();
@@ -405,6 +406,11 @@ CustomizePage::CustomizePage(std::function<void()> import, QWidget* parent) : QW
     actions->addWidget(folders);
     actions->addStretch();
     page->addLayout(actions);
+    auto* importNote = new QLabel(tr("Import: choose that bootstrapper's folder. Its customizations are copied in, "
+                                     "and its FastFlags added to the FFlags tab."), this);
+    importNote->setObjectName(QStringLiteral("gridRowSubtitle"));
+    importNote->setWordWrap(true);
+    page->addWidget(importNote);
     grid_page(page);  // Quadra's cards, like every other page (grid_rows.h)
 }
 
