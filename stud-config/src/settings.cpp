@@ -156,6 +156,10 @@ StudSettings load_settings(const std::string& path) {
     read_string("themeAccentSource", result.theme_accent_source, {"chosen", "system", "rainbow"});
     if (!has("themeAccentSource") && at("themeSystemAccent").toBool()) result.theme_accent_source = "system";
     read_text("themeBackground", result.theme_background);
+    read_string("themeBackgroundFit", result.theme_background_fit, {"fit", "stretch"});
+    if (read_int("themeRadius", result.theme_radius, "an integer") && result.theme_radius < 0) {
+        throw SettingsError("stud: config '" + path + "' has a \"themeRadius\" below 0");
+    }
     for (const auto& [key, field] : {std::pair<const char*, std::string*>{"themeTone", &result.theme_tone},
                                      std::pair<const char*, std::string*>{"themeAccent", &result.theme_accent}}) {
         if (!has(key)) continue;
@@ -309,6 +313,8 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeToneSource"), text(settings.theme_tone_source));
     doc.insert(QStringLiteral("themeAccentSource"), text(settings.theme_accent_source));
     doc.insert(QStringLiteral("themeBackground"), text(settings.theme_background));
+    doc.insert(QStringLiteral("themeBackgroundFit"), text(settings.theme_background_fit));
+    doc.insert(QStringLiteral("themeRadius"), settings.theme_radius);
     doc.insert(QStringLiteral("titleBar"), text(settings.title_bar));
     doc.insert(QStringLiteral("notifications"), text(settings.notifications));
     doc.insert(QStringLiteral("displayBackend"), text(settings.display_backend));

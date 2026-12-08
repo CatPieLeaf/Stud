@@ -86,6 +86,10 @@ struct StudSettings {
     std::string theme_accent;
     std::string theme_accent_source = "chosen";
     std::string theme_background;
+    // How the background picture meets the window: "fit" shows all of it, "stretch" fills the window.
+    std::string theme_background_fit = "fit";
+    // Corner radius of every surface in Stud's windows, in logical pixels; 0 is square.
+    int theme_radius = 0;
 
     // "macos" (with menu bar), "macos-no-menu", or "native" (the desktop's).
     std::string title_bar = "native";

@@ -256,9 +256,11 @@ protected:
                 }
                 break;
             case QEvent::Paint:
-                if (window->property(kInstalled).toBool()) {
+                if (window->windowType() == Qt::Window || window->windowType() == Qt::Dialog) {
                     QPainter p(window);
-                    theme::outline(&p, window->rect(), theme::kOutline);
+                    theme::paint_background(&p, window->rect());
+                    // The window itself is square, so its outline is too.
+                    if (window->property(kInstalled).toBool()) theme::outline(&p, window->rect(), theme::kOutline, false);
                 }
                 break;
             case QEvent::MouseButtonPress:

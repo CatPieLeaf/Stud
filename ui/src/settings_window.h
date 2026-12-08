@@ -90,6 +90,8 @@ private:
     QCheckBox* themeAccentSystem_ = nullptr;
     QCheckBox* themeAccentRainbow_ = nullptr;
     QLabel* themeBackgroundState_ = nullptr;
+    QComboBox* themeBackgroundFitCombo_ = nullptr;
+    QSpinBox* themeRadiusSpin_ = nullptr;
     QColor themeTone_;
     QColor themeAccent_;
     QString themeBackground_;

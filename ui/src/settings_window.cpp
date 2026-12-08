@@ -1,6 +1,7 @@
 #include "project_links.h"
 #include "mono_icon.h"
 #include "settings_window.h"
+#include <QSignalBlocker>
 #include "grid_rows.h"
 #include "cube.h"
 #include "logo.h"
@@ -1494,6 +1495,11 @@ void SettingsWindow::loadFromDisk() {
         rainbow->setChecked(from == "rainbow");
     }
     themeBackground_ = QString::fromStdString(settings.theme_background);
+    select_data(themeBackgroundFitCombo_, settings.theme_background_fit);
+    {
+        const QSignalBlocker quiet(themeRadiusSpin_);
+        themeRadiusSpin_->setValue(settings.theme_radius);
+    }
     previewTheme();
     studTextureFile_ = QString::fromStdString(settings.stud_texture_file);
     {
@@ -1723,6 +1729,8 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_tone_source = source_of(themeToneSystem_, themeToneRainbow_);
     settings.theme_accent_source = source_of(themeAccentSystem_, themeAccentRainbow_);
     settings.theme_background = themeBackground_.toStdString();
+    settings.theme_background_fit = selected_data(themeBackgroundFitCombo_);
+    settings.theme_radius = themeRadiusSpin_->value();
     settings.stud_depth = studDepthCheck_->isChecked();
     settings.renderer = selected_data(rendererCombo_);
     settings.title_bar = selected_data(titleBarCombo_);
@@ -1864,7 +1872,10 @@ void SettingsWindow::previewTheme() {
     look.tone_source = source_of(themeToneSystem_, themeToneRainbow_);
     look.accent_source = source_of(themeAccentSystem_, themeAccentRainbow_);
     look.background = themeBackground_;
+    look.stretch = themeBackgroundFitCombo_->currentData().toString() == QLatin1String("stretch");
+    look.radius = themeRadiusSpin_->value();
     theme::apply(look);
+    themeBackgroundFitCombo_->setEnabled(!themeBackground_.isEmpty());
     themeToneButton_->setEnabled(look.tone_source == theme::Source::Chosen);
     themeAccentButton_->setEnabled(look.accent_source == theme::Source::Chosen);
     const int side = fontMetrics().height();
@@ -1946,11 +1957,21 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
         previewTheme();
     });
     backgroundRow->addWidget(backgroundReset);
+    themeBackgroundFitCombo_ = new QComboBox(appearance);
+    themeBackgroundFitCombo_->addItem(tr("Fit"), QStringLiteral("fit"));
+    themeBackgroundFitCombo_->addItem(tr("Stretch"), QStringLiteral("stretch"));
+    connect(themeBackgroundFitCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
+    backgroundRow->addWidget(themeBackgroundFitCombo_);
     themeBackgroundState_ = new QLabel(appearance);
     themeBackgroundState_->setObjectName(QStringLiteral("gridRowSubtitle"));
     themeBackgroundState_->setTextFormat(Qt::PlainText);
     backgroundRow->addWidget(themeBackgroundState_, 1);
     appearanceRows->addRow(tr("Background"), backgroundRow);
+    themeRadiusSpin_ = new QSpinBox(appearance);
+    themeRadiusSpin_->setRange(0, std::numeric_limits<int>::max());
+    themeRadiusSpin_->setSuffix(tr(" px"));
+    connect(themeRadiusSpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
+    appearanceRows->addRow(tr("Corner radius"), themeRadiusSpin_);
     tab->addWidget(appearance);
 
     // ---- The spinning stud (cube.h) -------------------------------------

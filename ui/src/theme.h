@@ -44,6 +44,8 @@ struct Look {
     QColor accent;
     Source accent_source = Source::Chosen;
     QString background;
+    bool stretch = false;  // the background picture fills the window instead of fitting in it
+    int radius = 0;        // corner radius of every surface, in logical pixels
 };
 
 // Applies the look to the whole application. Call once QApplication exists.
@@ -54,10 +56,15 @@ Look look_of(const stud::config::StudSettings& settings);
 
 // A rectangle filled with its edges on whole device pixels, so a fractional display scale
 // cannot widen one side by a pixel.
-void fill(QPainter* p, const QRect& r, const QColor& colour);
+// `round`: with the chosen corner radius. Surfaces that are whole windows (menus, tooltips,
+// a dropdown's list) stay square, since a window itself has square corners.
+void fill(QPainter* p, const QRect& r, const QColor& colour, bool round = true);
 
 // A border inside `r`, one device-pixel thickness on every side at any display scale.
-void outline(QPainter* p, const QRect& r, const QColor& colour);
+void outline(QPainter* p, const QRect& r, const QColor& colour, bool round = true);
+
+// The background picture, if one is chosen, over a window's whole `r`.
+void paint_background(QPainter* p, const QRect& r);
 
 // A horizontal rule one device pixel thick, starting at logical (x, y), `width` long.
 void line(QPainter* p, int x, int y, int width, const QColor& colour);

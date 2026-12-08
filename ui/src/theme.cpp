@@ -52,6 +52,19 @@ QColor kClear{0x20, 0x2b, 0x38, 0};  // kRaised, fully transparent: fades in as 
 QColor kDisabled{0x5d, 0x68, 0x78};
 QColor kAccentHot{0xc1, 0xd8, 0xfa};
 QString g_background;
+bool g_stretch = false;
+int g_radius = 0;
+
+// The chosen background picture, read once per file; null for the grid or a picture that can't be read.
+const QImage& background_picture() {
+    static QString path;
+    static QImage picture;
+    if (path != g_background) {
+        path = g_background;
+        picture = g_background.isEmpty() ? QImage() : QImage(g_background);
+    }
+    return picture;
+}
 
 QString g_mono_family;
 
@@ -95,23 +108,8 @@ QPalette grid_palette() {
         p.drawLine(0, 0, kGridCell - 1, 0);
         p.drawLine(0, 0, 0, kGridCell - 1);
     }
-    // A chosen picture covers the screen in place of the grid; windows show their part of it.
-    // Read and scaled once per picture: a rainbow recolours every second.
-    static QString cached_path;
-    static QPixmap cached;
-    if (g_background != cached_path) {
-        cached_path = g_background;
-        cached = QPixmap();
-        if (const QImage picture(g_background); !picture.isNull()) {
-            const QScreen* screen = QGuiApplication::primaryScreen();
-            const QSize cover = screen != nullptr ? screen->size() : picture.size();
-            const QImage scaled = picture.scaled(cover, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-            cached = QPixmap::fromImage(scaled.copy((scaled.width() - cover.width()) / 2,
-                                                    (scaled.height() - cover.height()) / 2, cover.width(),
-                                                    cover.height()));
-        }
-    }
-    if (!cached.isNull()) grid = cached;
+    // A chosen picture is drawn over each window by paint_background; under it, the plain page.
+    if (!background_picture().isNull()) grid.fill(kWindow);
     QPalette pal;
     pal.setBrush(QPalette::Window, QBrush(kWindow, grid));
     pal.setColor(QPalette::WindowText, kText);
@@ -163,14 +161,36 @@ double on_of(const QStyleOption* option, const QWidget* widget) {
 // in half by the widget's edge at a fractional display scale (125%, 150%), on the left and top.
 }
 
-void fill(QPainter* p, const QRect& r, const QColor& colour) {
+// The corner radius `r` can take: the chosen one, at most half its shorter side.
+double radius_for(const QRect& r) { return std::min<double>(g_radius, std::min(r.width(), r.height()) / 2.0); }
+
+void fill(QPainter* p, const QRect& r, const QColor& colour, bool round) {
+    if (round && g_radius > 0) {
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing);
+        p->setPen(Qt::NoPen);
+        p->setBrush(colour);
+        p->drawRoundedRect(QRectF(r), radius_for(r), radius_for(r));
+        p->restore();
+        return;
+    }
     p->save();
     p->setRenderHint(QPainter::Antialiasing, false);
     fill_device(p, device_rect(p, r), colour);
     p->restore();
 }
 
-void outline(QPainter* p, const QRect& r, const QColor& colour) {
+void outline(QPainter* p, const QRect& r, const QColor& colour, bool round) {
+    if (round && g_radius > 0) {
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing);
+        p->setPen(QPen(colour, 1));
+        p->setBrush(Qt::NoBrush);
+        const double radius = std::max(0.0, radius_for(r) - 0.5);
+        p->drawRoundedRect(QRectF(r).adjusted(0.5, 0.5, -0.5, -0.5), radius, radius);
+        p->restore();
+        return;
+    }
     const QRect d = device_rect(p, r);
     const int px = std::max(1, qRound(p->deviceTransform().m11()));
     p->save();
@@ -768,17 +788,17 @@ public:
             case PE_IndicatorArrowUp:
                 return chevron(painter, r, element == PE_IndicatorArrowDown, enabled ? kSecondary : kMuted);
             case PE_PanelTipLabel:
-                theme::fill(painter, r, kBar);
-                return outline(painter, r, kOutline);
             case PE_PanelMenu:
-                theme::fill(painter, r, kBar);
-                return outline(painter, r, kOutline);
+                theme::fill(painter, r, kBar, false);
+                return outline(painter, r, kOutline, false);
             case PE_FrameMenu:
-                return outline(painter, r, kOutline);
+                return outline(painter, r, kOutline, false);
             case PE_Frame:
-                return outline(painter, r, qobject_cast<const QAbstractItemView*>(widget) == nullptr && (option->state & State_HasFocus)
-                                               ? kAccent
-                                               : kOutline);
+                return outline(painter, r,
+                               qobject_cast<const QAbstractItemView*>(widget) == nullptr && (option->state & State_HasFocus)
+                                   ? kAccent
+                                   : kOutline,
+                               widget == nullptr || !widget->isWindow());
             case PE_PanelItemViewRow:
                 return;
             case PE_PanelItemViewItem: {
@@ -956,6 +976,8 @@ void compute(double hue) {
     // A chosen accent is used as it is; the colours made from the grid's accent follow it.
     if (accent.isValid()) kAccent = QColor(accent.red(), accent.green(), accent.blue());
     g_background = g_look.background;
+    g_stretch = g_look.stretch;
+    g_radius = g_look.radius;
 }
 
 // Puts the current colours on screen: a palette change and a repaint, cheap enough for every
@@ -1036,7 +1058,32 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.tone_source = source(settings.theme_tone_source);
     look.accent_source = source(settings.theme_accent_source);
     look.background = QString::fromStdString(settings.theme_background);
+    look.stretch = settings.theme_background_fit == "stretch";
+    look.radius = settings.theme_radius;
     return look;
+}
+
+void paint_background(QPainter* p, const QRect& r) {
+    const QImage& picture = background_picture();
+    if (picture.isNull() || r.isEmpty()) return;
+    // One scaled copy, redone when the window's size, the picture or the fit changes.
+    // ponytail: a single cached size; two open windows of different sizes rescale in turn.
+    static QPixmap scaled;
+    static QSize scaled_for;
+    static qint64 picture_key = 0;
+    static bool scaled_stretch = false;
+    const qreal ratio = p->device()->devicePixelRatioF();
+    const QSize device = (QSizeF(r.size()) * ratio).toSize();
+    if (scaled.isNull() || scaled_for != device || picture_key != picture.cacheKey() || scaled_stretch != g_stretch) {
+        scaled = QPixmap::fromImage(picture.scaled(device, g_stretch ? Qt::IgnoreAspectRatio : Qt::KeepAspectRatio,
+                                                   Qt::SmoothTransformation));
+        scaled.setDevicePixelRatio(ratio);
+        scaled_for = device;
+        picture_key = picture.cacheKey();
+        scaled_stretch = g_stretch;
+    }
+    const QSizeF size = scaled.deviceIndependentSize();
+    p->drawPixmap(QPointF(r.x() + (r.width() - size.width()) / 2.0, r.y() + (r.height() - size.height()) / 2.0), scaled);
 }
 
 QFont mono_font(double pixel_size) {
