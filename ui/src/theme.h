@@ -44,7 +44,7 @@ struct Look {
     QColor accent;
     Source accent_source = Source::Chosen;
     QString background;
-    bool stretch = false;  // the background picture fills the window instead of fitting in it
+    bool stretch = false;  // the background picture is squashed to the window instead of cropped to it
     int radius = 0;        // corner radius of every surface, in logical pixels
 };
 

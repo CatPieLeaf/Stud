@@ -86,7 +86,7 @@ struct StudSettings {
     std::string theme_accent;
     std::string theme_accent_source = "chosen";
     std::string theme_background;
-    // How the background picture meets the window: "fit" shows all of it, "stretch" fills the window.
+    // How the background picture meets the window: "fit" fills it keeping its shape (cropped), "stretch" fills it squashed.
     std::string theme_background_fit = "fit";
     // Corner radius of every surface in Stud's windows, in logical pixels; 0 is square.
     int theme_radius = 0;

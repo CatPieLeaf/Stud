@@ -1075,7 +1075,7 @@ void paint_background(QPainter* p, const QRect& r) {
     const qreal ratio = p->device()->devicePixelRatioF();
     const QSize device = (QSizeF(r.size()) * ratio).toSize();
     if (scaled.isNull() || scaled_for != device || picture_key != picture.cacheKey() || scaled_stretch != g_stretch) {
-        scaled = QPixmap::fromImage(picture.scaled(device, g_stretch ? Qt::IgnoreAspectRatio : Qt::KeepAspectRatio,
+        scaled = QPixmap::fromImage(picture.scaled(device, g_stretch ? Qt::IgnoreAspectRatio : Qt::KeepAspectRatioByExpanding,
                                                    Qt::SmoothTransformation));
         scaled.setDevicePixelRatio(ratio);
         scaled_for = device;
