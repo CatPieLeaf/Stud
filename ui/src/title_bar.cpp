@@ -228,6 +228,13 @@ class Installer : public QObject {
 protected:
     bool eventFilter(QObject* object, QEvent* event) override {
         auto* window = qobject_cast<QWidget*>(object);
+        // Leaving an edge straight onto a widget inside: the moves go to that widget, so the
+        // window never sees them; its resize cursor is put back here.
+        if (event->type() == QEvent::Enter && window != nullptr && !window->isWindow() &&
+            window->window()->property(kInstalled).toBool()) {
+            window->window()->unsetCursor();
+            return false;
+        }
         if (window == nullptr || !window->isWindow()) return false;
         switch (event->type()) {
             case QEvent::Polish:

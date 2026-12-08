@@ -447,8 +447,12 @@ public:
                 return across ? QRect(r.left() + from, r.top(), size, r.height()) : QRect(r.left(), r.top() + from, r.width(), size);
             };
             switch (sub) {
+                // No arrows and no first/last buttons. Empty, not the whole bar: a click is
+                // matched against each part in turn, and these come before the handle.
                 case SC_ScrollBarAddLine:
                 case SC_ScrollBarSubLine:
+                case SC_ScrollBarFirst:
+                case SC_ScrollBarLast:
                     return {};
                 case SC_ScrollBarSlider:
                     return span(at, handle);
