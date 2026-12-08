@@ -943,6 +943,13 @@ void compute(double hue) {
             c = QColor::fromHslF(std::max(0.0f, c.hslHueF()), std::min(1.0, c.hslSaturationF() * kLightSaturation), light, c.alphaF());
         }
         if (base.role == Base::Tone && tone.isValid()) c = repainted(c, tone, window);
+        // A chosen tone is the page's own colour, lightness included: every surface moves by
+        // as much as the page does, keeping its distance from it. Text stays where it is.
+        if (base.role == Base::Tone && g_look.tone_source == Source::Chosen && tone.isValid() && !text) {
+            const double page = g_look.light ? 1.0 - window.lightnessF() : window.lightnessF();
+            const double light = std::clamp(c.lightnessF() + tone.lightnessF() - page, 0.0, 1.0);
+            c = QColor::fromHslF(std::max(0.0f, c.hslHueF()), c.hslSaturationF(), light, c.alphaF());
+        }
         if (base.role == Base::Accent && accent.isValid()) c = repainted(c, accent, grid_accent);
         *base.colour = c;
     }
