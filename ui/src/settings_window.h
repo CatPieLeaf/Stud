@@ -85,7 +85,10 @@ private:
     QComboBox* themeModeCombo_ = nullptr;
     QToolButton* themeToneButton_ = nullptr;
     QToolButton* themeAccentButton_ = nullptr;
-    QCheckBox* themeSystemAccentCheck_ = nullptr;
+    QCheckBox* themeToneSystem_ = nullptr;
+    QCheckBox* themeToneRainbow_ = nullptr;
+    QCheckBox* themeAccentSystem_ = nullptr;
+    QCheckBox* themeAccentRainbow_ = nullptr;
     QLabel* themeBackgroundState_ = nullptr;
     QColor themeTone_;
     QColor themeAccent_;

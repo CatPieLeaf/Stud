@@ -22,6 +22,8 @@
 #include <QScreen>
 #include <QGuiApplication>
 #include <vector>
+#include <QTimer>
+#include <QDateTime>
 #include <algorithm>
 
 namespace stud::ui::theme {
@@ -131,14 +133,22 @@ QPalette grid_palette() {
         p.drawLine(0, 0, 0, kGridCell - 1);
     }
     // A chosen picture covers the screen in place of the grid; windows show their part of it.
-    if (const QImage picture(g_background); !picture.isNull()) {
-        const QScreen* screen = QGuiApplication::primaryScreen();
-        const QSize cover = screen != nullptr ? screen->size() : picture.size();
-        const QImage scaled = picture.scaled(cover, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-        grid = QPixmap::fromImage(
-            scaled.copy((scaled.width() - cover.width()) / 2, (scaled.height() - cover.height()) / 2,
-                        cover.width(), cover.height()));
+    // Read and scaled once per picture: a rainbow recolours every second.
+    static QString cached_path;
+    static QPixmap cached;
+    if (g_background != cached_path) {
+        cached_path = g_background;
+        cached = QPixmap();
+        if (const QImage picture(g_background); !picture.isNull()) {
+            const QScreen* screen = QGuiApplication::primaryScreen();
+            const QSize cover = screen != nullptr ? screen->size() : picture.size();
+            const QImage scaled = picture.scaled(cover, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+            cached = QPixmap::fromImage(scaled.copy((scaled.width() - cover.width()) / 2,
+                                                    (scaled.height() - cover.height()) / 2, cover.width(),
+                                                    cover.height()));
+        }
     }
+    if (!cached.isNull()) grid = cached;
     QPalette pal;
     pal.setBrush(QPalette::Window, QBrush(kWindow, grid));
     pal.setColor(QPalette::WindowText, kText);
@@ -733,8 +743,16 @@ QColor repainted(const QColor& base, const QColor& towards, const QColor& refere
 
 }
 
-void apply(const Look& look) {
-    // The desktop's accent, read once, before Stud's own palette replaces the application's.
+namespace {
+
+// One turn of the colour wheel for a rainbow tone or accent, in seconds, moved once a second.
+constexpr int kRainbowSeconds = 120;
+
+Look g_look;
+QTimer* g_rainbow = nullptr;
+
+// The colours, the style and the style sheet for g_look, with a rainbow at `hue` (0 to 1).
+void recolour(double hue) {
     static const QColor system_accent = QGuiApplication::palette().color(QPalette::Accent);
     const std::vector<Base>& grid = bases();
     const auto dark_of = [&grid](const QColor* colour) {
@@ -743,18 +761,65 @@ void apply(const Look& look) {
         }
         return QColor();
     };
-    const QColor accent = look.system_accent && system_accent.isValid() ? system_accent : look.accent;
+    const QColor window = dark_of(&kWindow), grid_accent = dark_of(&kAccent);
+    const double accent_light = g_look.light ? 1.0 - grid_accent.lightnessF() : grid_accent.lightnessF();
+    const auto source = [&](Source from, const QColor& chosen, const QColor& rainbow) {
+        if (from == Source::System) return system_accent;
+        if (from == Source::Rainbow) return rainbow;
+        return chosen;
+    };
+    const QColor tone = source(g_look.tone_source, g_look.tone, QColor::fromHslF(hue, window.hslSaturationF(), 0.5));
+    const QColor accent = source(g_look.accent_source, g_look.accent,
+                                 QColor::fromHslF(hue, grid_accent.hslSaturationF(), accent_light));
     for (const Base& base : grid) {
-        QColor c = base.role == Base::Shadow && look.light ? QColor(0, 0, 0, 64)
-                   : look.light                           ? inverted(base.dark)
-                                                          : base.dark;
-        if (base.role == Base::Tone && look.tone.isValid()) c = repainted(c, look.tone, dark_of(&kWindow));
-        if (base.role == Base::Accent && accent.isValid()) c = repainted(c, accent, dark_of(&kAccent));
+        QColor c = base.role == Base::Shadow && g_look.light ? QColor(0, 0, 0, 64)
+                   : g_look.light                           ? inverted(base.dark)
+                                                            : base.dark;
+        if (base.role == Base::Tone && tone.isValid()) c = repainted(c, tone, window);
+        if (base.role == Base::Accent && accent.isValid()) c = repainted(c, accent, grid_accent);
         *base.colour = c;
     }
     // A chosen accent is used as it is; the colours made from the grid's accent follow it.
     if (accent.isValid()) kAccent = QColor(accent.red(), accent.green(), accent.blue());
-    g_background = look.background;
+    g_background = g_look.background;
+
+    auto* style = new GridStyle();
+    QApplication::setStyle(style);
+    QApplication::setPalette(style->standardPalette());
+    QString sheet = QString::fromLatin1(kStyleSheet);
+    for (const auto& [name, colour] : std::initializer_list<std::pair<const char*, const QColor*>>{
+             {"@BAR", &kBar}, {"@SECONDARY", &kSecondary}, {"@OUTLINE", &kOutline}, {"@LINE", &kLine},
+             {"@RAISED", &kRaised}, {"@TEXT", &kText}, {"@DISABLED", &kDisabled}, {"@ACCENTHOT", &kAccentHot},
+             {"@ACCENT", &kAccent}, {"@VIEW", &kView}, {"@FIELD", &kField}, {"@MUTED", &kMuted}}) {
+        sheet.replace(QLatin1String(name), colour->name(QColor::HexArgb));
+    }
+    qApp->setStyleSheet(sheet);
+}
+
+double rainbow_hue() {
+    const qint64 seconds = QDateTime::currentSecsSinceEpoch();
+    return double(seconds % kRainbowSeconds) / kRainbowSeconds;
+}
+
+}
+
+void apply(const Look& look) {
+    g_look = look;
+    const bool rainbow = look.tone_source == Source::Rainbow || look.accent_source == Source::Rainbow;
+    if (rainbow && g_rainbow == nullptr) {
+        g_rainbow = new QTimer(qApp);
+        g_rainbow->setInterval(1000);
+        QObject::connect(g_rainbow, &QTimer::timeout, qApp, [] {
+            // Nothing to recolour while no Stud window is on screen.
+            for (const QWidget* window : QApplication::topLevelWidgets()) {
+                if (window->isVisible() && !window->isMinimized()) return recolour(rainbow_hue());
+            }
+        });
+    }
+    if (g_rainbow != nullptr) {
+        if (rainbow) g_rainbow->start();
+        else g_rainbow->stop();
+    }
 
     const auto load = [](const char* file) {
         const QStringList families = QFontDatabase::applicationFontFamilies(QFontDatabase::addApplicationFont(file));
@@ -768,17 +833,7 @@ void apply(const Look& look) {
         font.setPointSizeF(10);  // grid.css: 13.5 px, which is 10 pt at 96 dpi
         QApplication::setFont(font);
     }
-    auto* style = new GridStyle();
-    QApplication::setStyle(style);
-    QApplication::setPalette(style->standardPalette());
-    QString sheet = QString::fromLatin1(kStyleSheet);
-    for (const auto& [name, colour] : std::initializer_list<std::pair<const char*, const QColor*>>{
-             {"@BAR", &kBar}, {"@SECONDARY", &kSecondary}, {"@OUTLINE", &kOutline}, {"@LINE", &kLine},
-             {"@RAISED", &kRaised}, {"@TEXT", &kText}, {"@DISABLED", &kDisabled}, {"@ACCENTHOT", &kAccentHot},
-             {"@ACCENT", &kAccent}, {"@VIEW", &kView}, {"@FIELD", &kField}, {"@MUTED", &kMuted}}) {
-        sheet.replace(QLatin1String(name), colour->name(QColor::HexArgb));
-    }
-    qApp->setStyleSheet(sheet);
+    recolour(rainbow_hue());
     static Animator* animator = nullptr;
     if (animator == nullptr) {
         animator = new Animator();
@@ -791,7 +846,11 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.light = settings.theme_mode == "light";
     look.tone = QColor(QString::fromStdString(settings.theme_tone));
     look.accent = QColor(QString::fromStdString(settings.theme_accent));
-    look.system_accent = settings.theme_system_accent;
+    const auto source = [](const std::string& from) {
+        return from == "system" ? Source::System : from == "rainbow" ? Source::Rainbow : Source::Chosen;
+    };
+    look.tone_source = source(settings.theme_tone_source);
+    look.accent_source = source(settings.theme_accent_source);
     look.background = QString::fromStdString(settings.theme_background);
     return look;
 }

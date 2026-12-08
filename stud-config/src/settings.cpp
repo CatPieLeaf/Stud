@@ -152,7 +152,9 @@ StudSettings load_settings(const std::string& path) {
     read_bool("studDepth", result.stud_depth);
     read_string("studBlend", result.stud_blend, {"overlay", "normal", "multiply", "screen", "soft-light"});
     read_string("themeMode", result.theme_mode, {"dark", "light"});
-    read_bool("themeSystemAccent", result.theme_system_accent);
+    read_string("themeToneSource", result.theme_tone_source, {"chosen", "system", "rainbow"});
+    read_string("themeAccentSource", result.theme_accent_source, {"chosen", "system", "rainbow"});
+    if (!has("themeAccentSource") && at("themeSystemAccent").toBool()) result.theme_accent_source = "system";
     read_text("themeBackground", result.theme_background);
     for (const auto& [key, field] : {std::pair<const char*, std::string*>{"themeTone", &result.theme_tone},
                                      std::pair<const char*, std::string*>{"themeAccent", &result.theme_accent}}) {
@@ -303,7 +305,9 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeMode"), text(settings.theme_mode));
     doc.insert(QStringLiteral("themeTone"), text(settings.theme_tone));
     doc.insert(QStringLiteral("themeAccent"), text(settings.theme_accent));
-    doc.insert(QStringLiteral("themeSystemAccent"), settings.theme_system_accent);
+    doc.remove(QStringLiteral("themeSystemAccent"));
+    doc.insert(QStringLiteral("themeToneSource"), text(settings.theme_tone_source));
+    doc.insert(QStringLiteral("themeAccentSource"), text(settings.theme_accent_source));
     doc.insert(QStringLiteral("themeBackground"), text(settings.theme_background));
     doc.insert(QStringLiteral("titleBar"), text(settings.title_bar));
     doc.insert(QStringLiteral("notifications"), text(settings.notifications));

@@ -32,13 +32,17 @@ inline QColor kOnAccent{0x0c, 0x18, 0x29};
 inline QColor kShadow{0x00, 0x00, 0x00};
 inline QColor kPanel{0x15, 0x1c, 0x25};
 
-// Stud's own look. An invalid tone or accent keeps the grid's own; a set system_accent takes the
-// desktop's accent in place of `accent`; a background is a picture shown in place of the grid.
+// Where the background tone or the accent comes from: the chosen colour (invalid keeps the grid's
+// own), the desktop's accent, or a hue that slowly goes round the colour wheel.
+enum class Source { Chosen, System, Rainbow };
+
+// Stud's own look. A background is a picture shown in place of the grid.
 struct Look {
     bool light = false;
     QColor tone;
+    Source tone_source = Source::Chosen;
     QColor accent;
-    bool system_accent = false;
+    Source accent_source = Source::Chosen;
     QString background;
 };
 

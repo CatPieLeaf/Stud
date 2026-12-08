@@ -1486,9 +1486,12 @@ void SettingsWindow::loadFromDisk() {
     select_data(themeModeCombo_, settings.theme_mode);
     themeTone_ = QColor(QString::fromStdString(settings.theme_tone));
     themeAccent_ = QColor(QString::fromStdString(settings.theme_accent));
-    {
-        const QSignalBlocker quiet(themeSystemAccentCheck_);
-        themeSystemAccentCheck_->setChecked(settings.theme_system_accent);
+    for (const auto& [system, rainbow, from] :
+         {std::tuple{themeToneSystem_, themeToneRainbow_, settings.theme_tone_source},
+          std::tuple{themeAccentSystem_, themeAccentRainbow_, settings.theme_accent_source}}) {
+        const QSignalBlocker quiet_system(system), quiet_rainbow(rainbow);
+        system->setChecked(from == "system");
+        rainbow->setChecked(from == "rainbow");
     }
     themeBackground_ = QString::fromStdString(settings.theme_background);
     previewTheme();
@@ -1714,7 +1717,11 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_mode = themeModeCombo_->currentData().toString().toStdString();
     settings.theme_tone = themeTone_.isValid() ? themeTone_.name(QColor::HexRgb).toStdString() : std::string();
     settings.theme_accent = themeAccent_.isValid() ? themeAccent_.name(QColor::HexRgb).toStdString() : std::string();
-    settings.theme_system_accent = themeSystemAccentCheck_->isChecked();
+    const auto source_of = [](const QCheckBox* system, const QCheckBox* rainbow) {
+        return std::string(system->isChecked() ? "system" : rainbow->isChecked() ? "rainbow" : "chosen");
+    };
+    settings.theme_tone_source = source_of(themeToneSystem_, themeToneRainbow_);
+    settings.theme_accent_source = source_of(themeAccentSystem_, themeAccentRainbow_);
     settings.theme_background = themeBackground_.toStdString();
     settings.stud_depth = studDepthCheck_->isChecked();
     settings.renderer = selected_data(rendererCombo_);
@@ -1849,17 +1856,24 @@ void SettingsWindow::previewTheme() {
     look.light = themeModeCombo_->currentData().toString() == QLatin1String("light");
     look.tone = themeTone_;
     look.accent = themeAccent_;
-    look.system_accent = themeSystemAccentCheck_->isChecked();
+    const auto source_of = [](const QCheckBox* system, const QCheckBox* rainbow) {
+        return system->isChecked() ? theme::Source::System
+               : rainbow->isChecked() ? theme::Source::Rainbow
+                                      : theme::Source::Chosen;
+    };
+    look.tone_source = source_of(themeToneSystem_, themeToneRainbow_);
+    look.accent_source = source_of(themeAccentSystem_, themeAccentRainbow_);
     look.background = themeBackground_;
     theme::apply(look);
-    themeAccentButton_->setEnabled(!look.system_accent);
+    themeToneButton_->setEnabled(look.tone_source == theme::Source::Chosen);
+    themeAccentButton_->setEnabled(look.accent_source == theme::Source::Chosen);
     const int side = fontMetrics().height();
-    for (const auto& [button, colour] : {std::pair{themeToneButton_, themeTone_.isValid() ? themeTone_ : theme::kOutline}, std::pair{themeAccentButton_, theme::kAccent}}) {
+    for (const auto& [button, colour] : {std::pair{themeToneButton_, themeTone_.isValid() && look.tone_source == theme::Source::Chosen ? themeTone_ : theme::kOutline}, std::pair{themeAccentButton_, theme::kAccent}}) {
         QPixmap swatch(side, side);
         swatch.fill(colour);
         button->setIcon(QIcon(swatch));
     }
-    themeBackgroundState_->setText(themeBackground_.isEmpty() ? tr("The grid") : QFileInfo(themeBackground_).fileName());
+    themeBackgroundState_->setText(themeBackground_.isEmpty() ? tr("Grid") : QFileInfo(themeBackground_).fileName());
 }
 
 void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
@@ -1872,7 +1886,8 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     themeModeCombo_->addItem(tr("Light"), QStringLiteral("light"));
     connect(themeModeCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
     appearanceRows->addRow(tr("Mode"), themeModeCombo_);
-    const auto colour_row = [this, appearance](QToolButton*& button, QColor& value, const QString& title) {
+    const auto colour_row = [this, appearance](QToolButton*& button, QColor& value, const QString& title,
+                                               QCheckBox*& system, QCheckBox*& rainbow) {
         auto* row = new QHBoxLayout();
         button = new QToolButton(appearance);
         button->setToolTip(tr("Pick a colour"));
@@ -1891,15 +1906,27 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
             previewTheme();
         });
         row->addWidget(reset);
+        // Either switch on turns the other off; both off is the chosen colour.
+        system = new QCheckBox(tr("System Accent"), appearance);
+        rainbow = new QCheckBox(tr("Rainbow"), appearance);
+        for (QCheckBox* own : {system, rainbow}) {
+            QCheckBox* other = own == system ? rainbow : system;
+            connect(own, &QCheckBox::toggled, this, [this, other](bool on) {
+                if (on) {
+                    const QSignalBlocker quiet(other);
+                    other->setChecked(false);
+                }
+                previewTheme();
+            });
+            row->addSpacing(12);
+            row->addWidget(own);
+        }
         return row;
     };
-    appearanceRows->addRow(tr("Background tone"), colour_row(themeToneButton_, themeTone_, tr("Background tone")));
-    auto* accentRow = colour_row(themeAccentButton_, themeAccent_, tr("Accent"));
-    themeSystemAccentCheck_ = new QCheckBox(tr("The desktop's accent"), appearance);
-    connect(themeSystemAccentCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewTheme);
-    accentRow->addSpacing(12);
-    accentRow->addWidget(themeSystemAccentCheck_);
-    appearanceRows->addRow(tr("Accent"), accentRow);
+    appearanceRows->addRow(tr("Background tone"), colour_row(themeToneButton_, themeTone_, tr("Background tone"),
+                                                             themeToneSystem_, themeToneRainbow_));
+    appearanceRows->addRow(tr("Accent"), colour_row(themeAccentButton_, themeAccent_, tr("Accent"),
+                                                    themeAccentSystem_, themeAccentRainbow_));
     auto* backgroundRow = new QHBoxLayout();
     auto* backgroundChoose = new QPushButton(mono_icon("document-open", QStyle::SP_DialogOpenButton),
                                              tr("Choose picture"), appearance);

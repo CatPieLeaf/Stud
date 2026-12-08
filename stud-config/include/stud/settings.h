@@ -77,13 +77,14 @@ struct StudSettings {
     // How a custom or random picture meets the gradient on the stud.
     std::string stud_blend = "overlay";
 
-    // Stud's own look: dark or light, the grid's background tone and the accent, each a
-    // #rrggbb or empty for the grid's own, the desktop's accent in place of the chosen one, and
-    // a picture behind the windows in place of the grid.
+    // Stud's own look: dark or light; the grid's background tone and the accent, each a
+    // #rrggbb or empty for the grid's own, and where each comes from ("chosen", "system" for the
+    // desktop's accent, or "rainbow"); and a picture behind the windows in place of the grid.
     std::string theme_mode = "dark";
     std::string theme_tone;
+    std::string theme_tone_source = "chosen";
     std::string theme_accent;
-    bool theme_system_accent = false;
+    std::string theme_accent_source = "chosen";
     std::string theme_background;
 
     // "macos" (with menu bar), "macos-no-menu", or "native" (the desktop's).
