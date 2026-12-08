@@ -1129,6 +1129,9 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
         }
     });
     g_client_app_started.store(false, std::memory_order_relaxed);
+    if (stud::ui::client::forget_stale_update_check(*build)) {
+        std::printf("stud: Roblox's last update check named another build; it checks again\n");
+    }
     std::printf("stud: starting Roblox %s (%s)%s\n", qPrintable(build->version),
                 qPrintable(build->upload), deep_link ? " with a deep link" : "");
     std::fflush(stdout);

@@ -29,6 +29,11 @@ QString prefix_home();
 
 std::optional<Build> installed(Product product = Product::Player);
 
+// Roblox trusts its last update check for hours, and one naming another build makes it start its
+// own updater and quit before it saves a fresh one, every launch. Forgets a check that names a
+// build other than `build`, so Roblox asks again. True if one was forgotten.
+bool forget_stale_update_check(const Build& build);
+
 // Percent is -1 when unknown.
 using Progress = std::function<void(const QString& text, int percent)>;
 

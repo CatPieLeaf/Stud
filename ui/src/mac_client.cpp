@@ -12,6 +12,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
+#include <QJsonObject>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -270,6 +271,29 @@ QString prefix_home() {
         if (name != QLatin1String("Shared")) return users.filePath(name);
     }
     return {};
+}
+
+bool forget_stale_update_check(const Build& build) {
+    const QString home = prefix_home();
+    if (home.isEmpty()) return false;
+    const QString path = home + QStringLiteral("/Library/Roblox/LocalStorage/appStorage.json");
+    QFile in(path);
+    if (!in.open(QIODevice::ReadOnly)) return false;
+    QJsonObject storage = QJsonDocument::fromJson(in.readAll()).object();
+    in.close();
+    const QString payload = storage.value(QStringLiteral("UpdateControllerCacheJsonPayload")).toString();
+    if (payload.isEmpty()) return false;
+    const QString cached =
+        QJsonDocument::fromJson(payload.toUtf8()).object().value(QStringLiteral("clientVersionUpload")).toString();
+    if (cached == build.upload) return false;
+    for (const char* key : {"UpdateControllerCacheJsonPayload", "UpdateControllerCacheTimestamp",
+                            "UpdateControllerCacheChannel"}) {
+        storage.remove(QLatin1String(key));
+    }
+    QSaveFile out(path);
+    if (!out.open(QIODevice::WriteOnly)) return false;
+    out.write(QJsonDocument(storage).toJson(QJsonDocument::Compact));
+    return out.commit();
 }
 
 std::optional<Build> installed(Product product) {
