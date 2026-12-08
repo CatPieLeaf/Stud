@@ -423,6 +423,14 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
     env.insert(QStringLiteral("SDL_AUDIO_DEVICE_APP_ICON_NAME"),
                QStringLiteral(STUD_APP_ID) + (studio ? QStringLiteral("-studio") : QStringLiteral("-player")));
     // Wayland when available; XWayland only when chosen in Settings.
+    // Roblox's own web views (login, 2FA, Robux, group pages) run in Rosemary's WPE WebKit. When
+    // WebKit judges a GPU unfit for compositing (Haswell, reported), its non-composited path
+    // never shows the page and the client waits on it forever. Forcing compositing is what
+    // fixed it for the people who hit it; a value of the user's own still wins.
+    if (!env.contains(QStringLiteral("WEBKIT_FORCE_COMPOSITING_MODE"))) {
+        env.insert(QStringLiteral("WEBKIT_FORCE_COMPOSITING_MODE"), QStringLiteral("1"));
+    }
+
     if (!env.value(QStringLiteral("WAYLAND_DISPLAY")).isEmpty()) {
         const bool xwayland = !env.value(QStringLiteral("DISPLAY")).isEmpty();
         env.insert(QStringLiteral("SDL_VIDEO_DRIVER"),
