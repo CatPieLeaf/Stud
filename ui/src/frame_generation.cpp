@@ -71,6 +71,11 @@ QString mako_launch() {
     return QFileInfo(launch).isExecutable() ? launch : QString();
 }
 
+QString mako_icon() {
+    const QString icon = mako_dir() + QStringLiteral("/share/icons/hicolor/128x128/apps/io.github.eugeniosegala.mako.png");
+    return QFileInfo::exists(icon) ? icon : QString();
+}
+
 QString installed_version(Tool tool) {
     if (tool == Tool::Mako) {
         if (mako_launch().isEmpty()) return {};

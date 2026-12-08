@@ -17,6 +17,7 @@ class QVBoxLayout;
 class QJsonObject;
 class QSlider;
 class QSpinBox;
+class QToolButton;
 
 namespace stud::ui {
 
@@ -67,9 +68,14 @@ private:
     QComboBox* presentationCombo_;
     QSpinBox* renderScaleSpin_;
     QComboBox* upscalerCombo_;
-    QComboBox* frameGenCombo_;
-    QLabel* frameGenStatus_;
+    // The frame generation card: "off", "mako" or "openfg", and what shows it.
+    QString frameGenChoice_;
+    QLabel* frameGenPreview_;
+    QLabel* frameGenName_;
+    QLabel* frameGenState_;
+    QLabel* frameGenError_;
     QPushButton* frameGenButton_;
+    QToolButton* frameGenReset_;
     QComboBox* rendererCombo_;
     QComboBox* titleBarCombo_;
     QComboBox* notificationsCombo_;

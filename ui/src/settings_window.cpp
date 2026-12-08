@@ -35,6 +35,9 @@
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QDesktopServices>
+#include <QGroupBox>
+#include <QMenu>
+#include <QToolButton>
 #include <QPointer>
 #include <QComboBox>
 #include <QDir>
@@ -325,29 +328,64 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     connect(renderScaleSpin_, qOverload<int>(&QSpinBox::valueChanged), this, scaling);
 
     // A layer someone else makes; MAKO is downloaded from its own releases, never shipped (frame_generation.h).
-    auto* frameGenRow = new QHBoxLayout();
-    frameGenRow->addWidget(new QLabel(tr("Frame generation"), this));
-    frameGenCombo_ = new QComboBox(this);
-    frameGenCombo_->addItem(tr("Off"), QStringLiteral("off"));
-    frameGenCombo_->addItem(QStringLiteral("MAKO FG"), QStringLiteral("mako"));
-    frameGenCombo_->addItem(QStringLiteral("OpenFG"), QStringLiteral("openfg"));
-    frameGenCombo_->setToolTip(
+    // Laid out like the Customization page's cards: preview, name over state, Change, reset.
+    auto* frameGenBox = new QGroupBox(tr("Frame generation"), this);
+    auto* frameGenRow = new QHBoxLayout(frameGenBox);
+    const int side = style()->pixelMetric(QStyle::PM_LargeIconSize);
+    frameGenPreview_ = new QLabel(frameGenBox);
+    frameGenPreview_->setFixedSize(side, side);
+    frameGenPreview_->setAlignment(Qt::AlignCenter);
+    frameGenRow->addWidget(frameGenPreview_);
+    auto* frameGenText = new QVBoxLayout();
+    frameGenText->setSpacing(0);
+    frameGenName_ = new QLabel(frameGenBox);
+    QFont bold = frameGenName_->font();
+    bold.setBold(true);
+    frameGenName_->setFont(bold);
+    frameGenText->addWidget(frameGenName_);
+    frameGenState_ = new QLabel(frameGenBox);
+    frameGenState_->setWordWrap(true);
+    frameGenState_->setTextFormat(Qt::PlainText);
+    QPalette muted = frameGenState_->palette();
+    muted.setColor(QPalette::WindowText, muted.color(QPalette::PlaceholderText));
+    frameGenState_->setPalette(muted);
+    frameGenText->addWidget(frameGenState_);
+    frameGenError_ = new QLabel(frameGenBox);
+    frameGenError_->setWordWrap(true);
+    frameGenError_->setTextFormat(Qt::PlainText);
+    frameGenError_->setStyleSheet(QStringLiteral("color:#d62f2f;"));
+    frameGenText->addWidget(frameGenError_);
+    frameGenRow->addLayout(frameGenText, 1);
+    frameGenButton_ = new QPushButton(frameGenBox);
+    frameGenRow->addWidget(frameGenButton_);
+    auto* frameGenChange = new QToolButton(frameGenBox);
+    frameGenChange->setText(tr("Change"));
+    frameGenChange->setPopupMode(QToolButton::InstantPopup);
+    frameGenChange->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    auto* frameGenMenu = new QMenu(frameGenChange);
+    frameGenMenu->setToolTipsVisible(true);
+    const auto choose = [this](const QString& choice) {
+        frameGenChoice_ = choice;
+        refreshFrameGeneration();
+    };
+    frameGenMenu->addAction(tr("Off"), this, [choose] { choose(QStringLiteral("off")); });
+    frameGenMenu->addAction(QStringLiteral("MAKO FG"), this, [choose] { choose(QStringLiteral("mako")); })
+        ->setToolTip(tr("MAKO FG by Eugenio Segala, CC BY-NC 4.0. Downloaded from MAKO's own releases on GitHub."));
+    frameGenMenu->addAction(QStringLiteral("OpenFG"), this, [choose] { choose(QStringLiteral("openfg")); })
+        ->setToolTip(tr("OpenFG, MIT. It has no downloadable build yet, so Stud uses one you installed."));
+    frameGenChange->setMenu(frameGenMenu);
+    frameGenRow->addWidget(frameGenChange);
+    frameGenReset_ = new QToolButton(frameGenBox);
+    frameGenReset_->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
+    frameGenReset_->setToolTip(tr("Turn frame generation off"));
+    connect(frameGenReset_, &QToolButton::clicked, this, [choose] { choose(QStringLiteral("off")); });
+    frameGenRow->addWidget(frameGenReset_);
+    frameGenBox->setToolTip(
         tr("Draws extra frames between the game's own, guessed from the motion between them. "
            "Smoother, with a little more latency, and menus and text can smear while things move "
            "behind them.\n"
-           "Vulkan only.\n"
-           "\n"
-           "MAKO FG by Eugenio Segala, CC BY-NC 4.0. Downloaded from MAKO's own releases on GitHub.\n"
-           "OpenFG, MIT. It has no downloadable build yet, so Stud uses one you installed."));
-    frameGenRow->addWidget(frameGenCombo_);
-    frameGenButton_ = new QPushButton(this);
-    frameGenRow->addWidget(frameGenButton_);
-    graphics->addLayout(frameGenRow);
-    frameGenStatus_ = new QLabel(this);
-    frameGenStatus_->setWordWrap(true);
-    frameGenStatus_->setTextFormat(Qt::PlainText);
-    graphics->addWidget(frameGenStatus_);
-    connect(frameGenCombo_, &QComboBox::currentIndexChanged, this, &SettingsWindow::refreshFrameGeneration);
+           "Vulkan only."));
+    graphics->addWidget(frameGenBox);
 
     // Frame rate while Roblox is hidden or unfocused; one step past the top is Unlimited.
     backgroundFpsLabel_ = new QLabel(this);
@@ -498,7 +536,6 @@ void SettingsWindow::installResets() {
     add(presentationCombo_, [this, d] { select_data(presentationCombo_, d.presentation); });
     add(renderScaleSpin_, [this, d] { renderScaleSpin_->setValue(d.render_scale); });
     add(upscalerCombo_, [this, d] { select_data(upscalerCombo_, d.upscaler); });
-    add(frameGenCombo_, [this, d] { select_data(frameGenCombo_, d.frame_generation); });
     add(rendererCombo_, [this, d] { select_data(rendererCombo_, d.renderer); });
     add(titleBarCombo_, [this, d] { select_data(titleBarCombo_, d.title_bar); });
     add(notificationsCombo_, [this, d] { select_data(notificationsCombo_, d.notifications); });
@@ -1354,7 +1391,7 @@ void SettingsWindow::loadFromDisk() {
     select_data(presentationCombo_, settings.presentation);
     renderScaleSpin_->setValue(settings.render_scale);
     select_data(upscalerCombo_, settings.upscaler);
-    select_data(frameGenCombo_, settings.frame_generation);
+    frameGenChoice_ = QString::fromStdString(settings.frame_generation);
     refreshFrameGeneration();
     upscalerCombo_->setEnabled(settings.render_scale < 100);
     select_data(rendererCombo_, settings.renderer);
@@ -1530,7 +1567,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.presentation = selected_data(presentationCombo_);
     settings.render_scale = renderScaleSpin_->value();
     settings.upscaler = selected_data(upscalerCombo_);
-    settings.frame_generation = selected_data(frameGenCombo_);
+    settings.frame_generation = frameGenChoice_.toStdString();
     settings.renderer = selected_data(rendererCombo_);
     settings.title_bar = selected_data(titleBarCombo_);
     settings.notifications = selected_data(notificationsCombo_);
@@ -1581,44 +1618,53 @@ bool SettingsWindow::onSaveClicked() {
 
 void SettingsWindow::refreshFrameGeneration() {
     using stud::ui::framegen::Tool;
-    const QString choice = frameGenCombo_->currentData().toString();
+    const QString choice = frameGenChoice_;
     frameGenButton_->hide();
     frameGenButton_->disconnect();
+    frameGenError_->hide();
+    frameGenReset_->setEnabled(choice != QLatin1String("off"));
+    const int side = frameGenPreview_->width();
     if (choice == QLatin1String("off")) {
-        frameGenStatus_->hide();
+        frameGenName_->setText(tr("Off"));
+        frameGenState_->setText(tr("Roblox shows only the frames it draws."));
+        frameGenPreview_->setPixmap(mono_icon("media-playback-pause", QStyle::SP_MediaPause).pixmap(side, side));
         return;
     }
     const Tool tool = choice == QLatin1String("mako") ? Tool::Mako : Tool::OpenFg;
     const QString name = tool == Tool::Mako ? QStringLiteral("MAKO FG") : QStringLiteral("OpenFG");
+    frameGenName_->setText(name);
+    const QPixmap mako(stud::ui::framegen::mako_icon());
+    frameGenPreview_->setPixmap(tool == Tool::Mako && !mako.isNull()
+                                    ? mako.scaled(side, side, Qt::KeepAspectRatio, Qt::SmoothTransformation)
+                                    : mono_icon("media-playback-start", QStyle::SP_MediaPlay).pixmap(side, side));
     const QString installed = stud::ui::framegen::installed_version(tool);
     const QString have = installed.isEmpty()
-                             ? (tool == Tool::Mako ? tr("MAKO FG isn't downloaded.")
-                                                   : tr("OpenFG isn't installed. It has no downloadable build: "
+                             ? (tool == Tool::Mako ? tr("Not downloaded.")
+                                                   : tr("Not installed. It has no downloadable build: "
                                                         "install it from its page."))
-                             : tr("%1 %2.").arg(name, installed);
-    frameGenStatus_->setText(have + QLatin1Char(' ') + tr("Looking for a newer one..."));
-    frameGenStatus_->show();
+                             : tr("Version %1.").arg(installed);
+    frameGenState_->setText(have + QLatin1Char(' ') + tr("Looking for a newer one..."));
 
     QPointer<SettingsWindow> self = this;
     stud::ui::framegen::fetch_newest(tool, [self, tool, choice, name, installed, have](
                                                const std::optional<stud::ui::framegen::Release>& release,
                                                const QString& error) {
         // Gone, or the choice moved on while GitHub answered.
-        if (!self || self->frameGenCombo_->currentData().toString() != choice) return;
+        if (!self || self->frameGenChoice_ != choice) return;
         if (!error.isEmpty() || !release) {
-            self->frameGenStatus_->setText(have + QLatin1Char(' ') +
-                                           tr("Could not look for a newer one: %1")
-                                               .arg(error.isEmpty() ? tr("no release found") : error)
-                                               );
+            self->frameGenState_->setText(have);
+            self->frameGenError_->setText(tr("Could not look for a newer one: %1")
+                                              .arg(error.isEmpty() ? tr("no release found") : error));
+            self->frameGenError_->show();
             return;
         }
         const bool update = stud::ui::framegen::newer(release->version, installed);
-        self->frameGenStatus_->setText(have + QLatin1Char(' ') +
-                                       (update ? tr("%1 %2 is out.").arg(name, release->version)
-                                               : tr("It's the newest.")));
+        self->frameGenState_->setText(have + QLatin1Char(' ') +
+                                      (update ? tr("%1 %2 is out.").arg(name, release->version)
+                                              : tr("It's the newest.")));
         if (tool == Tool::OpenFg) {
             if (!update && !installed.isEmpty()) return;
-            self->frameGenButton_->setText(tr("Open OpenFG's page"));
+            self->frameGenButton_->setText(tr("Open its page"));
             connect(self->frameGenButton_, &QPushButton::clicked, self,
                     [page = release->page] { QDesktopServices::openUrl(page); });
             self->frameGenButton_->show();
@@ -1629,12 +1675,13 @@ void SettingsWindow::refreshFrameGeneration() {
                                                            : tr("Update to %1").arg(release->version));
         connect(self->frameGenButton_, &QPushButton::clicked, self, [self, release = *release] {
             self->frameGenButton_->setEnabled(false);
-            self->frameGenStatus_->setText(tr("Downloading MAKO FG %1...").arg(release.version));
+            self->frameGenState_->setText(tr("Downloading MAKO FG %1...").arg(release.version));
             stud::ui::framegen::install_mako(release, [self](const QString& failed) {
                 if (!self) return;
                 self->frameGenButton_->setEnabled(true);
                 if (!failed.isEmpty()) {
-                    self->frameGenStatus_->setText(failed);
+                    self->frameGenError_->setText(failed);
+                    self->frameGenError_->show();
                     return;
                 }
                 self->refreshFrameGeneration();

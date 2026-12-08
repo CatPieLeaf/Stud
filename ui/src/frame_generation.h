@@ -44,6 +44,9 @@ QString installed_version(Tool tool);
 // The mako-launch of Stud's copy of MAKO; empty when it isn't downloaded.
 QString mako_launch();
 
+// MAKO's own icon from Stud's copy; empty when it isn't downloaded.
+QString mako_icon();
+
 // Fetches `tool`'s newest release from GitHub.
 void fetch_newest(Tool tool, std::function<void(const std::optional<Release>& release, const QString& error)> done);
 
