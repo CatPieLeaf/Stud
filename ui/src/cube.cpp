@@ -226,7 +226,7 @@ const std::array<QImage, 6>& face_images() {
 struct Quad {
     std::array<QPointF, 4> screen;
     double depth;
-    const QImage* image;  // null: a dark inside face of the Rubik's cube
+    const QImage* image;
     QRectF source;        // the part of `image` it shows
 };
 
@@ -256,15 +256,7 @@ void paint(QPainter& painter, std::vector<Quad>& quads) {
     const QTransform base = painter.worldTransform();
     painter.save();
     painter.setRenderHint(QPainter::SmoothPixmapTransform);
-    painter.setRenderHint(QPainter::Antialiasing);
     for (const Quad& q : quads) {
-        if (q.image == nullptr) {
-            painter.setWorldTransform(base);
-            painter.setPen(Qt::NoPen);
-            painter.setBrush(QColor(0x1B, 0x15, 0x0D));
-            painter.drawPolygon(q.screen.data(), 4);
-            continue;
-        }
         QPolygonF from, to;
         for (int c = 0; c < 4; ++c) {
             from << QPointF(q.source.left() + kUv[c][0] * q.source.width(), q.source.top() + kUv[c][1] * q.source.height());
@@ -297,123 +289,49 @@ Mat3 model(const QString& animation, double turns) {
     return tilt * rotation(kY, angle);
 }
 
-// The Rubik's cube: 27 cubies, a layer turning at a time. Each cycle is eight random quarter
-// turns and the same eight undone, so the picture comes back whole before the next one.
-constexpr int kScramble = 8;
-constexpr double kTurnSeconds = 0.6;
+// Rubik's cube: the stud turns a quarter at a time, left, right, up or down at random, and
+// stops on each face, the way a Rubik's cube is turned over in the hand to look at one face.
+// At speed 1 that is one face a second: a 0.45 s turn and the rest held still.
+constexpr double kFaceSeconds = 1.0;
+constexpr double kTurnShare = 0.45;
 
-struct Move {
-    int axis;   // 0 x, 1 y, 2 z
-    int layer;  // -1, 0 or 1
-    int sign;   // +1 or -1 quarter turn
-};
-
-std::array<Move, 2 * kScramble> cycle_moves(quint64 cycle) {
-    std::mt19937 random(static_cast<std::mt19937::result_type>(cycle * 2654435761u + 1));
-    std::array<Move, 2 * kScramble> moves{};
-    for (int i = 0; i < kScramble; ++i) {
-        moves[i] = {int(random() % 3), int(random() % 3) - 1, random() % 2 ? 1 : -1};
-        if (i > 0 && moves[i].axis == moves[i - 1].axis && moves[i].layer == moves[i - 1].layer) {
-            moves[i].axis = (moves[i].axis + 1) % 3;  // no turn straight back over the last one
-        }
-    }
-    for (int i = 0; i < kScramble; ++i) {
-        const Move& undo = moves[kScramble - 1 - i];
-        moves[kScramble + i] = {undo.axis, undo.layer, -undo.sign};
-    }
-    return moves;
+Mat3 quarter_turn(quint64 step) {
+    std::mt19937 random(static_cast<std::mt19937::result_type>(step * 2654435761u + 1));
+    const int pick = int(random() % 4);
+    const double quarter = std::numbers::pi / 2;
+    return rotation(pick < 2 ? kY : kX, pick % 2 ? quarter : -quarter);
 }
 
-Vec3 axis_of(int axis) { return axis == 0 ? kX : axis == 1 ? kY : kZ; }
-double along(const Vec3& v, int axis) { return axis == 0 ? v.x : axis == 1 ? v.y : v.z; }
-
-void rubiks_quads(const Camera& camera, double seconds, std::vector<Quad>& quads) {
-    const double pi = std::numbers::pi;
-    const double turn_time = seconds / kTurnSeconds;
-    const quint64 step = quint64(std::max(0.0, turn_time));
-    const quint64 cycle = step / (2 * kScramble);
-    const int index = int(step % (2 * kScramble));
-    const double phase = turn_time - std::floor(turn_time);
+// The stud's turn `seconds` into the animation. One state for every view, on one clock.
+Mat3 rubiks_model(double seconds) {
+    static Mat3 settled = rotation(kX, 0);  // the faces shown so far, all turns done
+    static quint64 done = 0;
+    const double faces = std::max(0.0, seconds / kFaceSeconds);
+    const quint64 step = quint64(faces);
+    if (step < done) {  // slowed down: start over
+        settled = rotation(kX, 0);
+        done = 0;
+    }
+    // At huge speeds only the last turns matter: the face it lands on is random either way.
+    if (step - done > 64) done = step - 64;
+    for (; done < step; ++done) settled = quarter_turn(done) * settled;
+    const double phase = std::min(1.0, (faces - double(step)) / kTurnShare);
     const double eased = phase * phase * (3 - 2 * phase);
-    const auto moves = cycle_moves(cycle);
-    const Mat3 view = model(QStringLiteral("spin"), seconds / 8.0);
-
-    const auto& faces = face_images();
-    // Each face picture cut in 3x3, row by row from its top left.
-    static unsigned cut_for = 0;
-    static std::array<std::array<QRectF, 9>, 6> tiles;
-    if (cut_for != g_generation) {
-        cut_for = g_generation;
-        for (int f = 0; f < 6; ++f) {
-            const double t = faces[f].width() / 3.0;
-            for (int i = 0; i < 9; ++i) tiles[f][i] = QRectF((i % 3) * t, (i / 3) * t, t, t);
-        }
+    // The turn in progress, as a part of its quarter.
+    const Mat3 full = quarter_turn(step);
+    const double quarter = std::numbers::pi / 2;
+    Vec3 axis = kY;
+    double sign = 1;
+    if (std::abs(full[0][2]) > 0.5) {  // about y
+        axis = kY;
+        sign = full[0][2] > 0 ? 1 : -1;
+    } else {  // about x
+        axis = kX;
+        sign = full[2][1] > 0 ? 1 : -1;
     }
-
-    constexpr double kSize = 1.0 / 3;
-    constexpr double kHalf = kSize / 2 * 0.94;  // a hairline gap between cubies
-    for (int gx = -1; gx <= 1; ++gx) {
-        for (int gy = -1; gy <= 1; ++gy) {
-            for (int gz = -1; gz <= 1; ++gz) {
-                const Vec3 home{double(gx), double(gy), double(gz)};
-                // Where the cycle's finished turns have taken it, and the turn in progress.
-                Mat3 placed = rotation(kX, 0);
-                Vec3 at = home;
-                for (int m = 0; m <= index; ++m) {
-                    const Move& move = moves[m];
-                    if (std::lround(along(at, move.axis)) != move.layer) continue;
-                    const double amount = (m < index ? 1.0 : eased) * move.sign * pi / 2;
-                    const Mat3 turn = rotation(axis_of(move.axis), amount);
-                    placed = turn * placed;
-                    if (m < index) {
-                        at = turn * at;
-                        at = {double(std::lround(at.x)), double(std::lround(at.y)), double(std::lround(at.z))};
-                    }
-                }
-                std::array<QPointF, 8> screen{};
-                std::array<double, 8> depth{};
-                for (size_t c = 0; c < kCorners.size(); ++c) {
-                    const Vec3 corner{home.x * kSize + kCorners[c].x * 2 * kHalf, home.y * kSize + kCorners[c].y * 2 * kHalf,
-                                      home.z * kSize + kCorners[c].z * 2 * kHalf};
-                    screen[c] = camera.project(view * (placed * corner), depth[c]);
-                }
-                for (int f = 0; f < 6; ++f) {
-                    Quad q{};
-                    for (int c = 0; c < 4; ++c) {
-                        q.screen[c] = screen[kFaces[f][c]];
-                        q.depth += depth[kFaces[f][c]];
-                    }
-                    if (!facing(q.screen)) continue;
-                    // A sticker where this face was on the outside of the solved cube; the big face's
-                    // picture, at the cubie's place on it. Inside faces are dark.
-                    Vec3 normal{0, 0, 0};
-                    for (int c = 0; c < 4; ++c) {
-                        normal.x += kCorners[kFaces[f][c]].x / 2;
-                        normal.y += kCorners[kFaces[f][c]].y / 2;
-                        normal.z += kCorners[kFaces[f][c]].z / 2;
-                    }
-                    const bool outside = home.x * normal.x + home.y * normal.y + home.z * normal.z > 0.5;
-                    if (outside) {
-                        // The big face's corners 1 -> 0 run along u, 1 -> 2 along v (kUv).
-                        const Vec3 origin = kCorners[kFaces[f][1]];
-                        const Vec3 u_end = kCorners[kFaces[f][0]], v_end = kCorners[kFaces[f][2]];
-                        const Vec3 centre{home.x * kSize, home.y * kSize, home.z * kSize};
-                        const auto coordinate = [&](const Vec3& end) {
-                            const Vec3 d{end.x - origin.x, end.y - origin.y, end.z - origin.z};
-                            return ((centre.x - origin.x) * d.x + (centre.y - origin.y) * d.y +
-                                    (centre.z - origin.z) * d.z) /
-                                   (d.x * d.x + d.y * d.y + d.z * d.z);
-                        };
-                        const int col = std::clamp(int(coordinate(u_end) * 3), 0, 2);
-                        const int row = std::clamp(int(coordinate(v_end) * 3), 0, 2);
-                        q.image = &faces[f];
-                        q.source = tiles[f][row * 3 + col];
-                    }
-                    quads.push_back(q);
-                }
-            }
-        }
-    }
+    // Seen nearly head-on, a little turned, so it still reads as a cube.
+    const double pi = std::numbers::pi;
+    return rotation(kX, 0.06 * pi) * rotation(kY, -0.06 * pi) * rotation(axis, sign * eased * quarter) * settled;
 }
 
 }
@@ -462,12 +380,11 @@ void draw_cube(QPainter& painter, const QRectF& area, double seconds) {
     pick_random_texture();
     const Camera camera{area, area.height() > 0 ? area.width() / area.height() : 1.0};
     std::vector<Quad> quads;
-    if (g_look.animation == QLatin1String("rubiks-cube")) {
-        // One clock for every view, so the cube in Settings and the one on the loading screen agree.
-        rubiks_quads(camera, cube_clock().elapsed() / 1000.0 * g_look.speed, quads);
-        return paint(painter, quads);
-    }
-    const Mat3 m = model(g_look.animation, seconds * g_look.speed / 4.0);
+    // Rubik's cube keeps one state for every view, so it reads one clock: Settings' preview and the
+    // loading screen show the same face.
+    const Mat3 m = g_look.animation == QLatin1String("rubiks-cube")
+                       ? rubiks_model(cube_clock().elapsed() / 1000.0 * g_look.speed)
+                       : model(g_look.animation, seconds * g_look.speed / 4.0);
     const auto& faces = face_images();
     std::array<QPointF, 8> screen{};
     std::array<double, 8> depth{};
