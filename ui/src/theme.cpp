@@ -1,15 +1,21 @@
 #include "theme.h"
 
+#include <QAbstractButton>
+#include <QAbstractSpinBox>
 #include <QApplication>
+#include <QComboBox>
 #include <QFontDatabase>
+#include <QLineEdit>
 #include <QPainter>
 #include <QPixmap>
+#include <QPointer>
 #include <QProxyStyle>
+#include <QPushButton>
 #include <QStyleFactory>
 #include <QStyleOption>
-#include <QTemporaryDir>
-
-#include <tuple>
+#include <QTabBar>
+#include <QToolButton>
+#include <QVariantAnimation>
 
 #include <algorithm>
 
@@ -19,63 +25,33 @@ namespace {
 // grid_backdrop.rs: a one-pixel line every 32 px.
 constexpr int kGridCell = 32;
 const QColor kGridLine = QColor::fromRgbF(128 / 255.0, 158 / 255.0, 197 / 255.0, 0.09);
+// Manga's hard square shadow, under buttons; a press slides the button into it.
+constexpr int kButtonShadow = 3;
+constexpr int kControlHeight = 30;
+// grid.css: transition: border-color 140ms, color 140ms, background-color 140ms.
+constexpr int kHoverMs = 140;
+constexpr int kSwitchMs = 160;
+
+const QColor kField{0x09, 0x0b, 0x0f};    // grid.css entry: rgba(0, 0, 0, 0.45) on the page
+const QColor kPressed{0x2b, 0x33, 0x40};  // rgba(240, 240, 240, 0.12) on a button
+const QColor kHot{0x26, 0x33, 0x44};      // a hovered button
+const QColor kSelected = QColor::fromRgbF(166 / 255.0, 200 / 255.0, 1.0, 0.10);
+const QColor kPrimary{0x9c, 0xc3, 0xff};
+const QColor kPrimaryHover{0xb8, 0xd4, 0xff};
+const QColor kClear{0x20, 0x2b, 0x38, 0};  // kRaised, fully transparent: fades in as kRaised
 
 QString g_mono_family;
 
-// Quadra's src/styles/grid.css, rule for rule where Qt has the rule. What Qt's style sheets
-// cannot draw (the switch, the chevron) GridStyle below draws instead.
+QColor mix(const QColor& a, const QColor& b, double t) {
+    t = std::clamp(t, 0.0, 1.0);
+    return QColor::fromRgbF(a.redF() + (b.redF() - a.redF()) * t, a.greenF() + (b.greenF() - a.greenF()) * t,
+                            a.blueF() + (b.blueF() - a.blueF()) * t, a.alphaF() + (b.alphaF() - a.alphaF()) * t);
+}
+
+// What the style sheet still draws: things Qt's style sheets do well and that need no
+// animation. Buttons, dropdowns, fields, switches and tabs are GridStyle's, below.
 const char* const kStyleSheet = R"(
-QWidget { color: #edf2f8; }
-QToolTip { background: #0c0e12; color: #acb9ca; border: 1px solid #344458; padding: 4px 6px; }
-QLabel:disabled, QCheckBox:disabled { color: #5d6878; }
-
-QPushButton {
-    padding: 5px 13px; border: 1px solid #344458; border-radius: 0;
-    background: #202b38; color: #edf2f8;
-}
-QPushButton:hover { border-color: #a6c8ff; color: #a6c8ff; }
-QPushButton:pressed, QPushButton:checked { background: rgba(240, 240, 240, 0.12); color: #a6c8ff; }
-QPushButton:disabled { border-color: #263343; color: #5d6878; background: transparent; }
-QPushButton:default, QPushButton[primary="true"] { background: #9cc3ff; border-color: #9cc3ff; color: #0c1829; font-weight: 600; }
-QPushButton[primary="true"] { padding: 7px 18px; }
-QPushButton:default:hover, QPushButton[primary="true"]:hover { background: #a6c8ff; color: #0c1829; }
-QPushButton::menu-indicator { image: none; width: 0; }
-
-QToolButton { border: 1px solid transparent; border-radius: 0; background: transparent; padding: 4px 6px; color: #acb9ca; }
-QToolButton:hover { background: #202b38; color: #edf2f8; }
-QToolButton:pressed, QToolButton:checked { background: rgba(240, 240, 240, 0.12); color: #a6c8ff; }
-QToolButton::menu-indicator { image: none; width: 0; }
-QToolButton[popupMode="2"] { padding-right: 6px; }
-
-QComboBox { border: 1px solid transparent; border-radius: 0; background: transparent; padding: 4px 9px; color: #edf2f8; min-height: 20px; }
-QComboBox:hover { border-color: #344458; background: #202b38; }
-QComboBox:disabled { color: #5d6878; }
-QComboBox::drop-down { border: none; width: 22px; }
-QComboBox::down-arrow { image: url(@ARROWS@/down.png); width: 12px; height: 12px; }
-QComboBox::down-arrow:disabled { image: url(@ARROWS@/down-off.png); }
-QAbstractSpinBox::up-arrow { image: url(@ARROWS@/up.png); width: 9px; height: 9px; }
-QAbstractSpinBox::down-arrow { image: url(@ARROWS@/down.png); width: 9px; height: 9px; }
-QComboBox QAbstractItemView {
-    background: #0c0e12; border: 1px solid #344458; color: #acb9ca; outline: 0;
-    selection-background-color: #202b38; selection-color: #edf2f8;
-}
-
-QLineEdit, QAbstractSpinBox, QPlainTextEdit, QTextEdit, QKeySequenceEdit {
-    background: rgba(0, 0, 0, 0.45); border: 1px solid #263343; border-radius: 0;
-    padding: 4px 6px; color: #edf2f8; selection-background-color: #344458;
-}
-QLineEdit:focus, QAbstractSpinBox:focus, QPlainTextEdit:focus, QTextEdit:focus { border-color: #7199ce; }
-QAbstractSpinBox::up-button, QAbstractSpinBox::down-button { border: none; background: transparent; width: 18px; }
-QAbstractSpinBox::up-button:hover, QAbstractSpinBox::down-button:hover { background: #202b38; }
-
-QCheckBox, QRadioButton { spacing: 8px; }
-
-QTabBar { qproperty-drawBase: 0; }
-QTabBar::tab { background: transparent; border: none; color: #acb9ca; padding: 9px 18px; margin: 0 2px; }
-QTabBar::tab:hover { background: #202b38; color: #edf2f8; }
-QTabBar::tab:selected { background: rgba(200, 200, 200, 0.1); color: #a6c8ff; }
-QTabWidget::pane { border: none; background: transparent; }
-QTabWidget::tab-bar { alignment: center; }
+QToolTip { background: #0c0e12; color: #acb9ca; border: 1px solid #344458; padding: 5px 8px; }
 
 QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; border: none; }
 QScrollBar { background: transparent; border: none; margin: 0; }
@@ -86,25 +62,40 @@ QScrollBar::handle:hover { background: #344458; }
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; border: none; }
 QScrollBar::add-page, QScrollBar::sub-page { background: none; }
 
-QMenu { background: #0c0e12; border: 1px solid #344458; color: #acb9ca; padding: 4px 0; }
-QMenu::item { padding: 5px 18px; background: transparent; }
-QMenu::item:selected { background: #202b38; color: #edf2f8; }
+QMenu { background: #0c0e12; border: 1px solid #344458; color: #acb9ca; padding: 4px; }
+QMenu::item { padding: 6px 22px 6px 12px; background: transparent; border: 1px solid transparent; }
+QMenu::item:selected { background: #202b38; border-color: #344458; color: #edf2f8; }
 QMenu::item:disabled { color: #5d6878; }
 QMenu::separator { height: 1px; background: #263343; margin: 4px 0; }
 
-QListView, QTreeView, QTableView, QListWidget {
-    background: #121820; border: 1px solid #263343; outline: 0; color: #edf2f8;
-    selection-background-color: #202b38; selection-color: #a6c8ff;
+QComboBox QAbstractItemView {
+    background: #0c0e12; border: 1px solid #344458; color: #acb9ca; outline: 0; padding: 4px;
 }
-QHeaderView::section { background: #121820; color: #8493a7; border: none; border-bottom: 1px solid #263343; padding: 4px 6px; }
+QComboBox QAbstractItemView::item { min-height: 26px; padding: 0 10px; border: 1px solid transparent; }
+QComboBox QAbstractItemView::item:hover { background: #202b38; border-color: #344458; color: #edf2f8; }
+QComboBox QAbstractItemView::item:selected { background: #202b38; border-color: #a6c8ff; color: #a6c8ff; }
+
+QListView, QTreeView, QTableView, QListWidget, QTreeWidget, QTableWidget {
+    background: #121820; border: 1px solid #344458; outline: 0; color: #edf2f8;
+}
+QListView::item, QTreeView::item, QTableView::item { padding: 4px 6px; border: 1px solid transparent; }
+QListView::item:hover, QTreeView::item:hover, QTableView::item:hover { background: #202b38; }
+QListView::item:selected, QTreeView::item:selected, QTableView::item:selected {
+    background: #202b38; border-color: #a6c8ff; color: #a6c8ff;
+}
+QHeaderView::section { background: #121820; color: #8493a7; border: none; border-bottom: 1px solid #344458; padding: 5px 8px; }
+QPlainTextEdit, QTextEdit { background: #090b0f; border: 1px solid #344458; color: #edf2f8; padding: 4px; }
+QPlainTextEdit:focus, QTextEdit:focus { border-color: #a6c8ff; }
 QProgressBar { background: #263343; border: none; max-height: 4px; text-align: center; color: transparent; }
 QProgressBar::chunk { background: #a6c8ff; }
 QSlider::groove:horizontal { height: 3px; background: #263343; }
 QSlider::sub-page:horizontal { background: #acb9ca; }
-QSlider::handle:horizontal { width: 11px; height: 11px; margin: -4px 0; background: #a6c8ff; }
+QSlider::handle:horizontal { width: 12px; height: 12px; margin: -5px 0; background: #a6c8ff; }
+QSlider::handle:horizontal:hover { background: #c1d8fa; }
 
-/* The pieces Quadra's preference pages are made of (grid_rows.h). */
 QGroupBox { border: none; background: transparent; margin: 0; padding: 0; }
+QTabWidget::pane { border: none; background: transparent; top: 6px; }
+QTabWidget::tab-bar { alignment: left; }
 QLabel#gridSection { color: #8493a7; font-weight: 600; font-size: 11px; letter-spacing: 0.5px; }
 QLabel#gridRowTitle { color: #edf2f8; }
 QLabel#gridRowSubtitle { color: #acb9ca; font-size: 11.5px; }
@@ -123,7 +114,7 @@ QPalette grid_palette() {
     QPalette pal;
     pal.setBrush(QPalette::Window, QBrush(kWindow, grid));
     pal.setColor(QPalette::WindowText, kText);
-    pal.setColor(QPalette::Base, kView);
+    pal.setColor(QPalette::Base, kField);
     pal.setColor(QPalette::AlternateBase, kCard);
     pal.setColor(QPalette::Text, kText);
     pal.setColor(QPalette::Button, kRaised);
@@ -148,11 +139,65 @@ QPalette grid_palette() {
     return pal;
 }
 
+// How far a widget is through its hover fade (0 to 1), from the Animator below; a widget it
+// doesn't follow is simply hovered or not.
+double hover_of(const QStyleOption* option, const QWidget* widget) {
+    if (widget != nullptr) {
+        const QVariant v = widget->property("gridHover");
+        if (v.isValid()) return v.toDouble();
+    }
+    return option->state & QStyle::State_MouseOver ? 1.0 : 0.0;
+}
+
+// How far a switch is towards on (0 to 1), animated when it is toggled.
+double on_of(const QStyleOption* option, const QWidget* widget) {
+    if (widget != nullptr) {
+        const QVariant v = widget->property("gridOn");
+        if (v.isValid()) return v.toDouble();
+    }
+    return option->state & QStyle::State_On ? 1.0 : 0.0;
+}
+
+void outline(QPainter* p, const QRect& r, const QColor& colour) {
+    p->save();
+    p->setPen(colour);
+    p->setBrush(Qt::NoBrush);
+    p->drawRect(r.adjusted(0, 0, -1, -1));
+    p->restore();
+}
+
+bool is_category(const QWidget* w) { return w != nullptr && w->property("gridCategory").toBool(); }
+bool is_primary(const QStyleOptionButton* b, const QWidget* w) {
+    return (b != nullptr && (b->features & QStyleOptionButton::DefaultButton)) ||
+           (w != nullptr && w->property("primary").toBool());
+}
+
+// Quadra's dropdown chevron.
+void chevron(QPainter* p, const QRect& r, bool down, const QColor& colour) {
+    p->save();
+    p->setRenderHint(QPainter::Antialiasing);
+    p->setPen(QPen(colour, 1.8, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
+    const QPointF c = QRectF(r).center();
+    const double s = std::clamp(std::min(r.width(), r.height()) / 4.0, 2.5, 4.5);
+    const double d = down ? 1 : -1;
+    p->drawPolyline(QPolygonF{c + QPointF(-s, -d * s / 2), c + QPointF(0, d * s / 2), c + QPointF(s, -d * s / 2)});
+    p->restore();
+}
+
 class GridStyle : public QProxyStyle {
 public:
     GridStyle() : QProxyStyle(QStyleFactory::create(QStringLiteral("Fusion"))), palette_(grid_palette()) {}
 
     QPalette standardPalette() const override { return palette_; }
+
+    void polish(QWidget* widget) override {
+        QProxyStyle::polish(widget);
+        if (qobject_cast<QAbstractButton*>(widget) || qobject_cast<QComboBox*>(widget) ||
+            qobject_cast<QAbstractSpinBox*>(widget) || qobject_cast<QLineEdit*>(widget) ||
+            qobject_cast<QTabBar*>(widget)) {
+            widget->setAttribute(Qt::WA_Hover);
+        }
+    }
 
     int pixelMetric(PixelMetric metric, const QStyleOption* option, const QWidget* widget) const override {
         switch (metric) {
@@ -162,56 +207,283 @@ public:
             case PM_ExclusiveIndicatorWidth:
             case PM_ExclusiveIndicatorHeight:
                 return 18;
+            case PM_CheckBoxLabelSpacing:
+            case PM_RadioButtonLabelSpacing:
+                return 10;
+            case PM_ButtonShiftHorizontal:
+            case PM_ButtonShiftVertical:
+                return 0;  // the press is drawn as the face sliding into its shadow
+            case PM_DefaultFrameWidth:
+            case PM_ComboBoxFrameWidth:
+            case PM_SpinBoxFrameWidth:
+                return 1;
+            case PM_TabBarTabHSpace:
+                return 28;
+            case PM_TabBarTabVSpace:
+                return 14;
             default:
                 return QProxyStyle::pixelMetric(metric, option, widget);
         }
     }
 
+    int styleHint(StyleHint hint, const QStyleOption* option, const QWidget* widget,
+                  QStyleHintReturn* data) const override {
+        if (hint == SH_ComboBox_Popup) return 0;  // a list under the box, like Quadra's popover
+        if (hint == SH_ComboBox_ListMouseTracking || hint == SH_Menu_MouseTracking) return 1;
+        // A form's label centred on its field, and fields as wide as they need, not the card.
+        if (hint == SH_FormLayoutLabelAlignment) return Qt::AlignLeft | Qt::AlignVCenter;
+        if (hint == SH_FormLayoutFieldGrowthPolicy) return 0;  // QFormLayout::FieldsStayAtSizeHint
+        return QProxyStyle::styleHint(hint, option, widget, data);
+    }
+
+    QSize sizeFromContents(ContentsType type, const QStyleOption* option, const QSize& contents,
+                           const QWidget* widget) const override {
+        QSize size = QProxyStyle::sizeFromContents(type, option, contents, widget);
+        switch (type) {
+            case CT_PushButton:
+                if (is_category(widget)) return {std::max(contents.width() + 40, 170), 38};
+                // grid.css button: padding 5px 13px, plus the shadow.
+                return {std::max(contents.width() + 30, 76) + kButtonShadow, kControlHeight + 2 + kButtonShadow};
+            case CT_ToolButton: {
+                // Room for the chevron of a button that opens a menu, beside its text.
+                const auto* tool = qstyleoption_cast<const QStyleOptionToolButton*>(option);
+                const int menu = tool != nullptr && (tool->features & QStyleOptionToolButton::HasMenu) ? 16 : 0;
+                return {std::max(size.width() + 8 + menu, kControlHeight), std::max(size.height() + 4, kControlHeight)};
+            }
+            case CT_ComboBox:
+                return {contents.width() + 10 + 30, std::max(size.height(), kControlHeight)};
+            case CT_LineEdit:
+                return {size.width(), std::max(size.height(), kControlHeight)};
+            case CT_SpinBox:
+                return {size.width() + 8, std::max(size.height(), kControlHeight)};
+            default:
+                return size;
+        }
+    }
+
+    QRect subElementRect(SubElement element, const QStyleOption* option, const QWidget* widget) const override {
+        QRect rect = QProxyStyle::subElementRect(element, option, widget);
+        if ((element == SE_PushButtonContents || element == SE_PushButtonFocusRect) && !is_category(widget)) {
+            rect.adjust(0, 0, -kButtonShadow, -kButtonShadow);
+        }
+        if (element == SE_LineEditContents) rect.adjust(6, 0, -6, 0);
+        return rect;
+    }
+
+    QRect subControlRect(ComplexControl control, const QStyleOptionComplex* option, SubControl sub,
+                         const QWidget* widget) const override {
+        const QRect r = option->rect;
+        if (control == CC_ComboBox) {
+            if (sub == SC_ComboBoxArrow) return {r.right() - 27, r.top(), 28, r.height()};
+            if (sub == SC_ComboBoxEditField) return r.adjusted(10, 1, -28, -1);
+            if (sub == SC_ComboBoxFrame || sub == SC_ComboBoxListBoxPopup) return r;
+        }
+        if (control == CC_SpinBox) {
+            const int half = r.height() / 2;
+            if (sub == SC_SpinBoxUp) return {r.right() - 21, r.top() + 1, 21, half - 1};
+            if (sub == SC_SpinBoxDown) return {r.right() - 21, r.top() + half, 21, r.height() - half - 1};
+            if (sub == SC_SpinBoxEditField) return r.adjusted(8, 1, -23, -1);
+            if (sub == SC_SpinBoxFrame) return r;
+        }
+        return QProxyStyle::subControlRect(control, option, sub, widget);
+    }
+
+    void drawComplexControl(ComplexControl control, const QStyleOptionComplex* option, QPainter* painter,
+                            const QWidget* widget) const override {
+        const bool enabled = option->state & State_Enabled;
+        const double hover = enabled ? hover_of(option, widget) : 0.0;
+        if (control == CC_ComboBox) {
+            const bool open = option->state & State_On;
+            painter->fillRect(option->rect, open ? kPressed : mix(kField, kHot, hover));
+            outline(painter, option->rect, !enabled ? kLine : open ? kAccent : mix(kOutline, kAccent, hover));
+            chevron(painter, subControlRect(control, option, SC_ComboBoxArrow, widget), true,
+                    enabled ? mix(kSecondary, kAccent, open ? 1.0 : hover) : kMuted);
+            return;
+        }
+        if (control == CC_SpinBox) {
+            const auto* spin = qstyleoption_cast<const QStyleOptionSpinBox*>(option);
+            const bool focus = option->state & State_HasFocus;
+            painter->fillRect(option->rect, kField);
+            outline(painter, option->rect, !enabled ? kLine : focus ? kAccent : mix(kOutline, kMuted, hover));
+            for (const SubControl sub : {SC_SpinBoxUp, SC_SpinBoxDown}) {
+                const QRect part = subControlRect(control, option, sub, widget);
+                const bool hot = (option->activeSubControls & sub) && (option->state & State_MouseOver);
+                const bool can = spin == nullptr ||
+                                 (spin->stepEnabled & (sub == SC_SpinBoxUp ? QAbstractSpinBox::StepUpEnabled
+                                                                           : QAbstractSpinBox::StepDownEnabled));
+                if (hot && can && enabled) painter->fillRect(part, kHot);
+                chevron(painter, part, sub == SC_SpinBoxDown, can && enabled ? (hot ? kAccent : kSecondary) : kLine);
+            }
+            return;
+        }
+        if (control == CC_ToolButton) {
+            // A button that opens a menu: its text, and Quadra's chevron beside it.
+            const auto* tool = qstyleoption_cast<const QStyleOptionToolButton*>(option);
+            if (tool != nullptr && (tool->features & QStyleOptionToolButton::HasMenu) &&
+                !(tool->features & QStyleOptionToolButton::MenuButtonPopup)) {
+                QStyleOptionToolButton face = *tool;
+                drawPrimitive(PE_PanelButtonTool, &face, painter, widget);
+                QStyleOptionToolButton label = *tool;
+                label.rect = tool->rect.adjusted(2, 0, -16, 0);
+                label.palette.setColor(QPalette::ButtonText, enabled ? mix(kText, kAccent, hover) : kMuted);
+                drawControl(CE_ToolButtonLabel, &label, painter, widget);
+                chevron(painter, QRect(tool->rect.right() - 19, tool->rect.top(), 16, tool->rect.height()), true,
+                        enabled ? mix(kSecondary, kAccent, hover) : kMuted);
+                return;
+            }
+        }
+        QProxyStyle::drawComplexControl(control, option, painter, widget);
+    }
+
+    void drawControl(ControlElement element, const QStyleOption* option, QPainter* painter,
+                     const QWidget* widget) const override {
+        const bool enabled = option->state & State_Enabled;
+        const double hover = enabled ? hover_of(option, widget) : 0.0;
+        switch (element) {
+            case CE_PushButtonLabel: {
+                const auto* button = qstyleoption_cast<const QStyleOptionButton*>(option);
+                if (button == nullptr) break;
+                const bool on = option->state & (State_On | State_Sunken);
+                if (is_category(widget)) {
+                    painter->save();
+                    painter->setPen(!enabled ? kMuted : (option->state & State_On) ? kAccent : mix(kSecondary, kText, hover));
+                    painter->drawText(option->rect.adjusted(18, 0, -10, 0), Qt::AlignLeft | Qt::AlignVCenter,
+                                      button->text);
+                    painter->restore();
+                    return;
+                }
+                const bool primary = is_primary(button, widget);
+                QColor text = primary ? kOnAccent : mix(kText, kAccent, on ? 1.0 : hover);
+                if (!enabled) text = kMuted;
+                QStyleOptionButton label = *button;
+                if (on && !primary) label.rect.translate(kButtonShadow, kButtonShadow);
+                label.palette.setColor(QPalette::ButtonText, text);
+                label.palette.setColor(QPalette::WindowText, text);
+                painter->save();
+                if (primary) {
+                    QFont bold = painter->font();
+                    bold.setWeight(QFont::DemiBold);
+                    painter->setFont(bold);
+                }
+                QProxyStyle::drawControl(element, &label, painter, widget);
+                painter->restore();
+                return;
+            }
+            case CE_TabBarTabShape: {
+                const QRect r = option->rect.adjusted(2, 2, -2, -2);
+                if (option->state & State_Selected) {
+                    painter->fillRect(r, kSelected);
+                    outline(painter, r, kAccent);
+                } else {
+                    painter->fillRect(r, mix(kClear, kRaised, hover));
+                    outline(painter, r, mix(kLine, kOutline, hover));
+                }
+                return;
+            }
+            case CE_TabBarTabLabel: {
+                const auto* tab = qstyleoption_cast<const QStyleOptionTab*>(option);
+                if (tab == nullptr) break;
+                QStyleOptionTab label = *tab;
+                const QColor text = option->state & State_Selected ? kAccent : mix(kSecondary, kText, hover);
+                label.palette.setColor(QPalette::WindowText, text);
+                label.palette.setColor(QPalette::ButtonText, text);
+                return QProxyStyle::drawControl(element, &label, painter, widget);
+            }
+            case CE_ComboBoxLabel: {
+                const auto* combo = qstyleoption_cast<const QStyleOptionComboBox*>(option);
+                if (combo == nullptr) break;
+                QStyleOptionComboBox label = *combo;
+                label.palette.setColor(QPalette::ButtonText, enabled ? kText : kMuted);
+                label.palette.setColor(QPalette::Text, enabled ? kText : kMuted);
+                return QProxyStyle::drawControl(element, &label, painter, widget);
+            }
+            default:
+                break;
+        }
+        QProxyStyle::drawControl(element, option, painter, widget);
+    }
+
     void drawPrimitive(PrimitiveElement element, const QStyleOption* option, QPainter* painter,
                        const QWidget* widget) const override {
-        const bool on = option->state & State_On;
         const bool enabled = option->state & State_Enabled;
-        const bool hover = option->state & State_MouseOver;
+        const double hover = enabled ? hover_of(option, widget) : 0.0;
+        const bool down = option->state & (State_Sunken | State_On);
         const QRect r = option->rect;
         switch (element) {
+            case PE_PanelButtonCommand:
+            case PE_PanelButtonBevel: {
+                if (is_category(widget)) {
+                    // A category: outlined; the open one filled and outlined in the accent.
+                    const bool on = option->state & State_On;
+                    painter->fillRect(r, on ? kSelected : mix(kClear, kRaised, hover));
+                    outline(painter, r, on ? kAccent : mix(kLine, kOutline, hover));
+                    if (on) painter->fillRect(QRect(r.left(), r.top(), 3, r.height()), kAccent);
+                    return;
+                }
+                // A face with its hard shadow down and to the right; pressed, it sits in the shadow.
+                const auto* button = qstyleoption_cast<const QStyleOptionButton*>(option);
+                const bool primary = is_primary(button, widget);
+                const QRect face = r.adjusted(0, 0, -kButtonShadow, -kButtonShadow)
+                                       .translated(down ? kButtonShadow : 0, down ? kButtonShadow : 0);
+                if (!down && enabled) painter->fillRect(face.translated(kButtonShadow, kButtonShadow), kShadow);
+                QColor fill = down ? kPressed : mix(kRaised, kHot, hover);
+                QColor border = mix(kOutline, kAccent, down ? 1.0 : hover);
+                if (primary) fill = border = mix(kPrimary, kPrimaryHover, hover);
+                if (!enabled) fill = kClear, border = kLine;
+                painter->fillRect(face, fill);
+                outline(painter, face, border);
+                return;
+            }
+            case PE_PanelButtonTool: {
+                const bool on = option->state & State_On;
+                painter->fillRect(r, on || down ? kPressed : mix(kClear, kRaised, hover));
+                outline(painter, r, !enabled ? kLine : on ? kAccent : mix(kOutline, kAccent, hover));
+                return;
+            }
+            case PE_FrameButtonTool:
+                return;
+            case PE_IndicatorButtonDropDown:
+                return;
+            case PE_PanelLineEdit: {
+                if (widget != nullptr && qobject_cast<const QAbstractSpinBox*>(widget->parentWidget())) return;
+                const bool focus = option->state & State_HasFocus;
+                painter->fillRect(r, kField);
+                const auto* frame = qstyleoption_cast<const QStyleOptionFrame*>(option);
+                if (frame == nullptr || frame->lineWidth > 0) {
+                    outline(painter, r, !enabled ? kLine : focus ? kAccent : mix(kOutline, kMuted, hover));
+                }
+                return;
+            }
+            case PE_FrameLineEdit:
+                return outline(painter, r, option->state & State_HasFocus ? kAccent : mix(kOutline, kMuted, hover));
             case PE_IndicatorCheckBox: {
-                // grid.css switch: a square track, a square slider at the end it is set to.
+                // grid.css switch: a square track, a square slider that slides to the end it is set to.
+                const double on = on_of(option, widget);
                 const QRect track = r.adjusted(0, 0, -1, -1);
+                const QColor tone = !enabled ? kLine : mix(mix(kMuted, kSecondary, hover), kAccent, on);
                 painter->save();
-                if (on) painter->fillRect(track, QColor(240, 240, 240, 36));
-                painter->setPen(!enabled ? kLine : on ? kAccent : hover ? kSecondary : kMuted);
+                painter->fillRect(track, mix(QColor(240, 240, 240, 0), QColor(240, 240, 240, 36), on));
+                painter->setPen(tone);
+                painter->setBrush(Qt::NoBrush);
                 painter->drawRect(track);
                 const int w = track.width() / 2 - 3, h = track.height() - 5;
-                const QRect slider(on ? track.right() - 2 - w : track.left() + 3, track.top() + 3, w, h);
-                painter->fillRect(slider, !enabled ? kLine : on ? kAccent : kMuted);
-                if (option->state & State_NoChange) painter->fillRect(slider.translated(track.width() / 4, 0), kMuted);
+                const int travel = track.width() - 5 - w;
+                painter->fillRect(QRect(track.left() + 3 + int(travel * on + 0.5), track.top() + 3, w, h), tone);
                 painter->restore();
                 return;
             }
             case PE_IndicatorRadioButton: {
-                const QRect box = r.adjusted(0, 0, -1, -1);
-                painter->save();
-                painter->setPen(!enabled ? kLine : on ? kAccent : hover ? kSecondary : kMuted);
-                painter->drawRect(box);
-                if (on) painter->fillRect(box.adjusted(4, 4, -3, -3), kAccent);
-                painter->restore();
+                const bool on = option->state & State_On;
+                outline(painter, r, !enabled ? kLine : on ? kAccent : mix(kMuted, kSecondary, hover));
+                if (on) painter->fillRect(r.adjusted(4, 4, -4, -4), kAccent);
                 return;
             }
             case PE_IndicatorArrowDown:
-            case PE_IndicatorArrowUp: {
-                // Quadra's dropdown chevron.
-                painter->save();
-                painter->setRenderHint(QPainter::Antialiasing);
-                painter->setPen(QPen(enabled ? kText : kMuted, 2, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
-                const QPointF c = QRectF(r).center();
-                const double s = std::min(r.width(), r.height()) / 4.0 + 1;
-                const double d = element == PE_IndicatorArrowDown ? 1 : -1;
-                painter->drawPolyline(QPolygonF{c + QPointF(-s, -d * s / 2), c + QPointF(0, d * s / 2),
-                                                c + QPointF(s, -d * s / 2)});
-                painter->restore();
-                return;
-            }
+            case PE_IndicatorArrowUp:
+                return chevron(painter, r, element == PE_IndicatorArrowDown, enabled ? kSecondary : kMuted);
             case PE_FrameFocusRect:
+            case PE_FrameTabBarBase:
+            case PE_FrameTabWidget:
                 return;
             default:
                 return QProxyStyle::drawPrimitive(element, option, painter, widget);
@@ -220,6 +492,60 @@ public:
 
 private:
     QPalette palette_;
+};
+
+// Fades a property of a widget to `to`, replacing a fade already running on it.
+void fade(QWidget* widget, const char* property, double to, int ms) {
+    const QString name = QString::fromLatin1(property);
+    for (auto* running : widget->findChildren<QVariantAnimation*>(name, Qt::FindDirectChildrenOnly)) {
+        running->stop();
+        running->deleteLater();
+    }
+    const QVariant now = widget->property(property);
+    auto* animation = new QVariantAnimation(widget);
+    animation->setObjectName(name);
+    animation->setStartValue(now.isValid() ? now.toDouble() : 1.0 - to);
+    animation->setEndValue(to);
+    animation->setDuration(ms);
+    animation->setEasingCurve(QEasingCurve::OutCubic);
+    QPointer<QWidget> target(widget);
+    QObject::connect(animation, &QVariantAnimation::valueChanged, widget, [target, property](const QVariant& v) {
+        if (!target) return;
+        target->setProperty(property, v);
+        target->update();
+    });
+    animation->start(QAbstractAnimation::DeleteWhenStopped);
+}
+
+// Hover fades for every button, dropdown and field, and the slide of every switch.
+class Animator : public QObject {
+protected:
+    bool eventFilter(QObject* object, QEvent* event) override {
+        const QEvent::Type type = event->type();
+        if (type != QEvent::Enter && type != QEvent::Leave && type != QEvent::Polish) return false;
+        auto* widget = qobject_cast<QWidget*>(object);
+        if (widget == nullptr) return false;
+        if (!qobject_cast<QAbstractButton*>(widget) && !qobject_cast<QComboBox*>(widget) &&
+            !qobject_cast<QAbstractSpinBox*>(widget) && !qobject_cast<QLineEdit*>(widget)) {
+            return false;
+        }
+        if (type == QEvent::Polish) {
+            auto* button = qobject_cast<QAbstractButton*>(widget);
+            if (button != nullptr && button->isCheckable() && !button->property("gridOn").isValid()) {
+                button->setProperty("gridOn", button->isChecked() ? 1.0 : 0.0);
+                QObject::connect(button, &QAbstractButton::toggled, button, [button](bool on) {
+                    if (button->isVisible()) {
+                        fade(button, "gridOn", on ? 1.0 : 0.0, kSwitchMs);
+                    } else {
+                        button->setProperty("gridOn", on ? 1.0 : 0.0);
+                    }
+                });
+            }
+            return false;
+        }
+        fade(widget, "gridHover", type == QEvent::Enter ? 1.0 : 0.0, kHoverMs);
+        return false;
+    }
 };
 
 }
@@ -240,22 +566,12 @@ void apply() {
     auto* style = new GridStyle();
     QApplication::setStyle(style);
     QApplication::setPalette(style->standardPalette());
-    // A style sheet draws an arrow only from an image file: Quadra's chevron, drawn once into a
-    // folder of Stud's own that lasts as long as the process.
-    static QTemporaryDir arrows;
-    for (const auto& [name, up, colour] : {std::tuple{"down", false, kText}, std::tuple{"down-off", false, kMuted},
-                                           std::tuple{"up", true, kText}}) {
-        QImage image(48, 48, QImage::Format_ARGB32_Premultiplied);
-        image.fill(Qt::transparent);
-        QPainter p(&image);
-        p.setRenderHint(QPainter::Antialiasing);
-        p.setPen(QPen(colour, 7, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
-        const double y0 = up ? 32 : 16, y1 = up ? 16 : 32;
-        p.drawPolyline(QPolygonF{QPointF(8, y0), QPointF(24, y1), QPointF(40, y0)});
-        p.end();
-        image.save(arrows.filePath(QString::fromLatin1(name) + QStringLiteral(".png")));
+    qApp->setStyleSheet(QString::fromLatin1(kStyleSheet));
+    static Animator* animator = nullptr;
+    if (animator == nullptr) {
+        animator = new Animator();
+        qApp->installEventFilter(animator);
     }
-    qApp->setStyleSheet(QString::fromLatin1(kStyleSheet).replace(QStringLiteral("@ARROWS@"), arrows.path()));
 }
 
 QFont mono_font(double pixel_size) {

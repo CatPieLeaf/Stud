@@ -16,6 +16,7 @@
 #include <QSlider>
 #include <QVBoxLayout>
 
+#include <algorithm>
 #include <vector>
 
 namespace stud::ui {
@@ -49,7 +50,7 @@ protected:
         const QRect face = rect().adjusted(0, 0, -kShadow, -kShadow);
         p.fillRect(face.translated(kShadow, kShadow), theme::kShadow);
         p.fillRect(face, kCardFill);
-        p.setPen(theme::kLine);
+        p.setPen(theme::kOutline);
         p.drawRect(face.adjusted(0, 0, -1, -1));
         // A divider under every visible row but the last.
         QWidget* last = nullptr;
@@ -95,8 +96,8 @@ bool is_control(QWidget* w) {
 QWidget* make_row(QWidget* title, const QString& subtitle, QWidget* control, QWidget* visibility) {
     auto* row = new QWidget();
     auto* line = new QHBoxLayout(row);
-    line->setContentsMargins(18, 9, 18, 9);
-    line->setSpacing(16);
+    line->setContentsMargins(18, 11, 18, 11);
+    line->setSpacing(24);
     auto* text = new QVBoxLayout();
     text->setSpacing(2);
     title->setObjectName(QStringLiteral("gridRowTitle"));
@@ -110,7 +111,7 @@ QWidget* make_row(QWidget* title, const QString& subtitle, QWidget* control, QWi
     }
     line->addLayout(text, 1);
     if (control != nullptr) line->addWidget(control, 0, Qt::AlignVCenter);
-    row->setMinimumHeight(44);
+    row->setMinimumHeight(52);
     new Follow(visibility, row);
     return row;
 }
@@ -118,7 +119,7 @@ QWidget* make_row(QWidget* title, const QString& subtitle, QWidget* control, QWi
 QLabel* section(const QString& title) {
     auto* label = new QLabel(title);
     label->setObjectName(QStringLiteral("gridSection"));
-    label->setContentsMargins(0, 12, 0, 3);
+    label->setContentsMargins(2, 10, 0, 0);
     return label;
 }
 
@@ -202,7 +203,8 @@ void grid_page(QVBoxLayout* page) {
             page->addWidget(heading);
             auto* panel = new Card();
             panel->rows()->addWidget(group);
-            group->layout()->setContentsMargins(18, 14, 18, 14);
+            group->layout()->setContentsMargins(18, 16, 18, 16);
+            group->layout()->setSpacing(std::max(group->layout()->spacing(), 12));
             new Follow(group, panel);
             page->addWidget(panel);
             delete item;

@@ -83,6 +83,7 @@
 #include <QCloseEvent>
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <QButtonGroup>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QListWidget>
@@ -140,22 +141,31 @@ QFrame* permission_box(QWidget* parent, QCheckBox* toggle, const QString& what,
 SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     setWindowTitle(tr("Stud Settings"));
 
-    // Quadra's settings: the categories as a row of tabs across the top, each page a centred
-    // column of cards (grid_rows.h).
+    // The categories down the left as outlined buttons, each page a column of Quadra's cards
+    // (grid_rows.h).
     auto* layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, 8, 0, 0);
-    auto* categories = new QTabBar(this);
-    categories->setExpanding(false);
-    categories->setDrawBase(false);
-    categories->setUsesScrollButtons(true);
-    auto* tabRow = new QHBoxLayout();
-    tabRow->addStretch();
-    tabRow->addWidget(categories);
-    tabRow->addStretch();
-    layout->addLayout(tabRow);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    auto* body = new QHBoxLayout();
+    body->setContentsMargins(16, 16, 0, 0);
+    body->setSpacing(8);
+    layout->addLayout(body, 1);
+    auto* categoryColumn = new QVBoxLayout();
+    categoryColumn->setSpacing(6);
+    body->addLayout(categoryColumn);
+    auto* categories = new QButtonGroup(this);
+    categories->setExclusive(true);
     auto* pages = new QStackedWidget(this);
-    layout->addWidget(pages, 1);
-    connect(categories, &QTabBar::currentChanged, pages, &QStackedWidget::setCurrentIndex);
+    body->addWidget(pages, 1);
+    connect(categories, &QButtonGroup::idClicked, pages, &QStackedWidget::setCurrentIndex);
+    const auto add_category = [this, categories, categoryColumn](const QString& title) {
+        auto* button = new QPushButton(title, this);
+        button->setCheckable(true);
+        button->setProperty("gridCategory", true);
+        button->setCursor(Qt::PointingHandCursor);
+        categories->addButton(button, int(categories->buttons().size()));
+        categoryColumn->addWidget(button);
+    };
     std::vector<QVBoxLayout*> gridPages;
 
     // Pages scroll instead of stretching the window.
@@ -165,12 +175,12 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
         scroll->setFrameShape(QFrame::NoFrame);
         auto* page = new QWidget();
         auto* centre = new QHBoxLayout(page);
-        centre->setContentsMargins(16, 6, 16, 18);
+        centre->setContentsMargins(16, 0, 20, 24);
         auto* column = new QWidget(page);
         column->setMaximumWidth(760);  // grid.css: Adwaita's clamp
         auto* page_layout = new QVBoxLayout(column);
         page_layout->setContentsMargins(0, 0, 0, 0);
-        page_layout->setSpacing(8);
+        page_layout->setSpacing(14);
         centre->addStretch();
         centre->addWidget(column, 1000);
         centre->addStretch();
@@ -182,7 +192,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     auto add_tab = [&](const QString& title) {
         QWidget* area = nullptr;
         QVBoxLayout* page = scroll_page(area);
-        categories->addTab(title);
+        add_category(title);
         pages->addWidget(area);
         return page;
     };
@@ -194,7 +204,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
             layouts.push_back(scroll_page(area));
             tabs->addTab(area, part);
         }
-        categories->addTab(title);
+        add_category(title);
         pages->addWidget(tabs);
         return layouts;
     };
@@ -498,7 +508,8 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     about->addLayout(links);
     about->addStretch();
 
-    categories->setCurrentIndex(0);
+    categoryColumn->addStretch();
+    categories->button(0)->setChecked(true);
     for (QVBoxLayout* page : gridPages) grid_page(page);
 
     // ---- Save, shared by every tab -------------------------------------
