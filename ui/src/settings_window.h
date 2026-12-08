@@ -20,6 +20,7 @@ class QVBoxLayout;
 class QJsonObject;
 class QSlider;
 class QSpinBox;
+class QDoubleSpinBox;
 class QToolButton;
 
 namespace stud::ui {
@@ -81,11 +82,20 @@ private:
     QLabel* titlePreview_ = nullptr;
     static constexpr int kTitlePreviewWidth = 220;
     QToolButton* logoTextButton_ = nullptr;
+    QComboBox* themeModeCombo_ = nullptr;
+    QToolButton* themeToneButton_ = nullptr;
+    QToolButton* themeAccentButton_ = nullptr;
+    QCheckBox* themeSystemAccentCheck_ = nullptr;
+    QLabel* themeBackgroundState_ = nullptr;
+    QColor themeTone_;
+    QColor themeAccent_;
+    QString themeBackground_;
+    QComboBox* studBlendCombo_ = nullptr;
     std::vector<QToolButton*> logoStopButtons_;
     QColor logoText_;                 // invalid: the title's own
     std::vector<QColor> logoStops_;   // invalid entries: the title's own
     QComboBox* studAnimationCombo_;
-    QLineEdit* studSpeedEdit_;
+    QDoubleSpinBox* studSpeedEdit_;
     QCheckBox* studDepthCheck_;
     // The frame generation card: "off", "mako" or "openfg", and what shows it.
     QString frameGenChoice_;      // off, or the tool when on
@@ -127,6 +137,7 @@ private:
     // Shows the Stud card's choices on its preview, and says what the texture is.
     void previewStud();
     void previewLogo();
+    void previewTheme();
     void buildRobloxTab(QVBoxLayout* tab);
     void buildDebugTab(QVBoxLayout* tab);
     void buildStudioTab(QVBoxLayout* tab);

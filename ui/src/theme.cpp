@@ -1,5 +1,7 @@
 #include "theme.h"
 
+#include "stud/settings.h"
+
 #include <QAbstractButton>
 #include <QAbstractSpinBox>
 #include <QApplication>
@@ -17,6 +19,9 @@
 #include <QToolButton>
 #include <QVariantAnimation>
 
+#include <QScreen>
+#include <QGuiApplication>
+#include <vector>
 #include <algorithm>
 
 namespace stud::ui::theme {
@@ -24,7 +29,7 @@ namespace {
 
 // grid_backdrop.rs: a one-pixel line every 32 px.
 constexpr int kGridCell = 32;
-const QColor kGridLine = QColor::fromRgbF(128 / 255.0, 158 / 255.0, 197 / 255.0, 0.09);
+QColor kGridLine = QColor::fromRgbF(128 / 255.0, 158 / 255.0, 197 / 255.0, 0.09);
 // Manga's hard square shadow, under buttons.
 constexpr int kButtonShadow = 3;
 constexpr int kControlHeight = 30;
@@ -32,11 +37,14 @@ constexpr int kControlHeight = 30;
 constexpr int kHoverMs = 140;
 constexpr int kSwitchMs = 160;
 
-const QColor kField{0x09, 0x0b, 0x0f};    // grid.css entry: rgba(0, 0, 0, 0.45) on the page
-const QColor kPressed{0x2b, 0x33, 0x40};  // rgba(240, 240, 240, 0.12) on a button
-const QColor kHot{0x26, 0x33, 0x44};      // a hovered button
-const QColor kSelected = QColor::fromRgbF(166 / 255.0, 200 / 255.0, 1.0, 0.10);
-const QColor kClear{0x20, 0x2b, 0x38, 0};  // kRaised, fully transparent: fades in as kRaised
+QColor kField{0x09, 0x0b, 0x0f};    // grid.css entry: rgba(0, 0, 0, 0.45) on the page
+QColor kPressed{0x2b, 0x33, 0x40};  // rgba(240, 240, 240, 0.12) on a button
+QColor kHot{0x26, 0x33, 0x44};      // a hovered button
+QColor kSelected = QColor::fromRgbF(166 / 255.0, 200 / 255.0, 1.0, 0.10);
+QColor kClear{0x20, 0x2b, 0x38, 0};  // kRaised, fully transparent: fades in as kRaised
+QColor kDisabled{0x5d, 0x68, 0x78};
+QColor kAccentHot{0xc1, 0xd8, 0xfa};
+QString g_background;
 
 QString g_mono_family;
 
@@ -60,57 +68,57 @@ QColor mix(const QColor& a, const QColor& b, double t) {
 // What the style sheet still draws: things Qt's style sheets do well and that need no
 // animation. Buttons, dropdowns, fields, switches and tabs are GridStyle's, below.
 const char* const kStyleSheet = R"(
-QToolTip { background: #0c0e12; color: #acb9ca; border: 1px solid #344458; padding: 5px 8px; }
+QToolTip { background: @BAR; color: @SECONDARY; border: 1px solid @OUTLINE; padding: 5px 8px; }
 
 QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; border: none; }
 QScrollBar { background: transparent; border: none; margin: 0; }
 QScrollBar:vertical { width: 8px; }
 QScrollBar:horizontal { height: 8px; }
-QScrollBar::handle { background: #263343; min-height: 24px; min-width: 24px; }
-QScrollBar::handle:hover { background: #344458; }
+QScrollBar::handle { background: @LINE; min-height: 24px; min-width: 24px; }
+QScrollBar::handle:hover { background: @OUTLINE; }
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; border: none; }
 QScrollBar::add-page, QScrollBar::sub-page { background: none; }
 
-QMenu { background: #0c0e12; border: 1px solid #344458; color: #acb9ca; padding: 4px; }
+QMenu { background: @BAR; border: 1px solid @OUTLINE; color: @SECONDARY; padding: 4px; }
 QMenu::item { padding: 6px 22px 6px 12px; background: transparent; border: 1px solid transparent; }
-QMenu::item:selected { background: #202b38; border-color: #344458; color: #edf2f8; }
-QMenu::item:disabled { color: #5d6878; }
-QMenu::separator { height: 1px; background: #263343; margin: 4px 0; }
+QMenu::item:selected { background: @RAISED; border-color: @OUTLINE; color: @TEXT; }
+QMenu::item:disabled { color: @DISABLED; }
+QMenu::separator { height: 1px; background: @LINE; margin: 4px 0; }
 
 QComboBox QAbstractItemView {
-    background: #0c0e12; border: 1px solid #344458; color: #acb9ca; outline: 0; padding: 4px;
+    background: @BAR; border: 1px solid @OUTLINE; color: @SECONDARY; outline: 0; padding: 4px;
 }
 QComboBox QAbstractItemView::item { min-height: 26px; padding: 0 10px; border: 1px solid transparent; }
-QComboBox QAbstractItemView::item:hover { background: #202b38; border-color: #344458; color: #edf2f8; }
-QComboBox QAbstractItemView::item:selected { background: #202b38; border-color: #a6c8ff; color: #a6c8ff; }
+QComboBox QAbstractItemView::item:hover { background: @RAISED; border-color: @OUTLINE; color: @TEXT; }
+QComboBox QAbstractItemView::item:selected { background: @RAISED; border-color: @ACCENT; color: @ACCENT; }
 
 QListView, QTreeView, QTableView, QListWidget, QTreeWidget, QTableWidget {
-    background: #121820; border: 1px solid #344458; outline: 0; color: #edf2f8;
+    background: @VIEW; border: 1px solid @OUTLINE; outline: 0; color: @TEXT;
 }
 QListView::item, QTreeView::item, QTableView::item { padding: 4px 6px; border: 1px solid transparent; }
-QListView::item:hover, QTreeView::item:hover, QTableView::item:hover { background: #202b38; }
+QListView::item:hover, QTreeView::item:hover, QTableView::item:hover { background: @RAISED; }
 QListView::item:selected, QTreeView::item:selected, QTableView::item:selected {
-    background: #202b38; border-color: #a6c8ff; color: #a6c8ff;
+    background: @RAISED; border-color: @ACCENT; color: @ACCENT;
 }
 /* A tree outlines its whole selected row itself, so its cells carry no borders of their own. */
 QTreeView::item, QTreeView::item:selected { border: none; }
-QHeaderView::section { background: #121820; color: #8493a7; border: none; border-bottom: 1px solid #344458; padding: 5px 8px; }
-QPlainTextEdit, QTextEdit { background: #090b0f; border: 1px solid #344458; color: #edf2f8; padding: 4px; }
-QPlainTextEdit:focus, QTextEdit:focus { border-color: #a6c8ff; }
-QProgressBar { background: #263343; border: none; max-height: 4px; text-align: center; color: transparent; }
-QProgressBar::chunk { background: #a6c8ff; }
-QSlider::groove:horizontal { height: 3px; background: #263343; }
-QSlider::sub-page:horizontal { background: #acb9ca; }
-QSlider::handle:horizontal { width: 12px; height: 12px; margin: -5px 0; background: #a6c8ff; }
-QSlider::handle:horizontal:hover { background: #c1d8fa; }
+QHeaderView::section { background: @VIEW; color: @MUTED; border: none; border-bottom: 1px solid @OUTLINE; padding: 5px 8px; }
+QPlainTextEdit, QTextEdit { background: @FIELD; border: 1px solid @OUTLINE; color: @TEXT; padding: 4px; }
+QPlainTextEdit:focus, QTextEdit:focus { border-color: @ACCENT; }
+QProgressBar { background: @LINE; border: none; max-height: 4px; text-align: center; color: transparent; }
+QProgressBar::chunk { background: @ACCENT; }
+QSlider::groove:horizontal { height: 3px; background: @LINE; }
+QSlider::sub-page:horizontal { background: @SECONDARY; }
+QSlider::handle:horizontal { width: 12px; height: 12px; margin: -5px 0; background: @ACCENT; }
+QSlider::handle:horizontal:hover { background: @ACCENTHOT; }
 
 QTabWidget::pane { border: none; background: transparent; top: 6px; }
 QTabWidget::tab-bar { alignment: left; }
-QLabel#gridSection { color: #edf2f8; font-weight: bold; }
-QLabel#gridRowTitle { color: #edf2f8; }
-QLabel#gridRowHeading { color: #edf2f8; font-weight: bold; }
-QLabel#gridRowSubtitle { color: #acb9ca; font-size: 11.5px; }
-QLabel#gridNote { color: #acb9ca; }
+QLabel#gridSection { color: @TEXT; font-weight: bold; }
+QLabel#gridRowTitle { color: @TEXT; }
+QLabel#gridRowHeading { color: @TEXT; font-weight: bold; }
+QLabel#gridRowSubtitle { color: @SECONDARY; font-size: 11.5px; }
+QLabel#gridNote { color: @SECONDARY; }
 )";
 
 QPalette grid_palette() {
@@ -121,6 +129,15 @@ QPalette grid_palette() {
         p.setPen(kGridLine);
         p.drawLine(0, 0, kGridCell - 1, 0);
         p.drawLine(0, 0, 0, kGridCell - 1);
+    }
+    // A chosen picture covers the screen in place of the grid; windows show their part of it.
+    if (const QImage picture(g_background); !picture.isNull()) {
+        const QScreen* screen = QGuiApplication::primaryScreen();
+        const QSize cover = screen != nullptr ? screen->size() : picture.size();
+        const QImage scaled = picture.scaled(cover, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+        grid = QPixmap::fromImage(
+            scaled.copy((scaled.width() - cover.width()) / 2, (scaled.height() - cover.height()) / 2,
+                        cover.width(), cover.height()));
     }
     QPalette pal;
     pal.setBrush(QPalette::Window, QBrush(kWindow, grid));
@@ -316,7 +333,14 @@ public:
             case CT_PushButton:
                 if (is_category(widget)) return {contents.width() + 28, kControlHeight};
                 // grid.css button: padding 5px 13px, plus the shadow.
-                return {std::max(contents.width() + 30, 76) + kButtonShadow, kControlHeight + kButtonShadow};
+                {
+                    // Room for the wider gap the label draws between an icon and its text.
+                    const auto* button = qstyleoption_cast<const QStyleOptionButton*>(option);
+                    const int gap = button != nullptr && !button->icon.isNull() && !button->text.isEmpty()
+                                        ? button->fontMetrics.height() / 2
+                                        : 0;
+                    return {std::max(contents.width() + gap + 30, 76) + kButtonShadow, kControlHeight + kButtonShadow};
+                }
             case CT_ToolButton: {
                 // Room for the chevron of a button that opens a menu, beside its text.
                 const auto* tool = qstyleoption_cast<const QStyleOptionToolButton*>(option);
@@ -470,6 +494,24 @@ public:
                 }
                 QColor text = mix(kText, kAccent, on ? 1.0 : hover);
                 if (!enabled) text = kMuted;
+                if (!button->icon.isNull() && !button->text.isEmpty()) {
+                    // Icon and text as one centred group, half a line apart, as on tool buttons.
+                    const QRect r = option->rect;
+                    const QFontMetrics metrics(button->fontMetrics);
+                    const int gap = metrics.height() / 2;
+                    const QSize icon = button->iconSize;
+                    const int width = icon.width() + gap + metrics.horizontalAdvance(button->text);
+                    const int left = r.left() + (r.width() - width) / 2;
+                    const QPixmap pixmap = button->icon.pixmap(icon, painter->device()->devicePixelRatioF(),
+                                                               enabled ? QIcon::Normal : QIcon::Disabled);
+                    painter->drawPixmap(left, r.top() + (r.height() - icon.height()) / 2, pixmap);
+                    painter->save();
+                    painter->setPen(text);
+                    painter->drawText(QRect(left + icon.width() + gap, r.top(), r.right() - left, r.height()),
+                                      Qt::AlignLeft | Qt::AlignVCenter | Qt::TextShowMnemonic, button->text);
+                    painter->restore();
+                    return;
+                }
                 QStyleOptionButton label = *button;
                 label.palette.setColor(QPalette::ButtonText, text);
                 label.palette.setColor(QPalette::WindowText, text);
@@ -651,7 +693,69 @@ protected:
 
 }
 
-void apply() {
+namespace {
+
+// The grid's own colours, dark. Every look is made from these.
+struct Base {
+    QColor* colour;
+    QColor dark;
+    enum Role { Tone, Accent, Shadow } role;
+};
+
+const std::vector<Base>& bases() {
+    static const std::vector<Base> all = [] {
+        std::vector<Base> list;
+        for (QColor* tone : {&kWindow, &kView, &kCard, &kRaised, &kBar, &kLine, &kOutline, &kText, &kSecondary,
+                             &kMuted, &kPanel, &kField, &kPressed, &kHot, &kClear, &kDisabled, &kGridLine}) {
+            list.push_back({tone, *tone, Base::Tone});
+        }
+        for (QColor* accent : {&kAccent, &kOnAccent, &kSelected, &kAccentHot}) {
+            list.push_back({accent, *accent, Base::Accent});
+        }
+        list.push_back({&kShadow, kShadow, Base::Shadow});
+        return list;
+    }();
+    return all;
+}
+
+QColor inverted(const QColor& c) {
+    return QColor::fromHslF(c.hslHueF(), c.hslSaturationF(), 1.0 - c.lightnessF(), c.alphaF());
+}
+
+// `base` in the hue of `towards`, its saturation scaled by how saturated `towards` is next to
+// `reference`, the grid colour `towards` takes the place of. Lightness and alpha stay.
+QColor repainted(const QColor& base, const QColor& towards, const QColor& reference) {
+    const double ref = reference.hslSaturationF();
+    const double scale = ref > 0 ? towards.hslSaturationF() / ref : 0;
+    return QColor::fromHslF(std::max(0.0f, towards.hslHueF()), std::min(1.0, base.hslSaturationF() * scale),
+                            base.lightnessF(), base.alphaF());
+}
+
+}
+
+void apply(const Look& look) {
+    // The desktop's accent, read once, before Stud's own palette replaces the application's.
+    static const QColor system_accent = QGuiApplication::palette().color(QPalette::Accent);
+    const std::vector<Base>& grid = bases();
+    const auto dark_of = [&grid](const QColor* colour) {
+        for (const Base& base : grid) {
+            if (base.colour == colour) return base.dark;
+        }
+        return QColor();
+    };
+    const QColor accent = look.system_accent && system_accent.isValid() ? system_accent : look.accent;
+    for (const Base& base : grid) {
+        QColor c = base.role == Base::Shadow && look.light ? QColor(0, 0, 0, 64)
+                   : look.light                           ? inverted(base.dark)
+                                                          : base.dark;
+        if (base.role == Base::Tone && look.tone.isValid()) c = repainted(c, look.tone, dark_of(&kWindow));
+        if (base.role == Base::Accent && accent.isValid()) c = repainted(c, accent, dark_of(&kAccent));
+        *base.colour = c;
+    }
+    // A chosen accent is used as it is; the colours made from the grid's accent follow it.
+    if (accent.isValid()) kAccent = QColor(accent.red(), accent.green(), accent.blue());
+    g_background = look.background;
+
     const auto load = [](const char* file) {
         const QStringList families = QFontDatabase::applicationFontFamilies(QFontDatabase::addApplicationFont(file));
         return families.isEmpty() ? QString() : families.first();
@@ -667,12 +771,29 @@ void apply() {
     auto* style = new GridStyle();
     QApplication::setStyle(style);
     QApplication::setPalette(style->standardPalette());
-    qApp->setStyleSheet(QString::fromLatin1(kStyleSheet));
+    QString sheet = QString::fromLatin1(kStyleSheet);
+    for (const auto& [name, colour] : std::initializer_list<std::pair<const char*, const QColor*>>{
+             {"@BAR", &kBar}, {"@SECONDARY", &kSecondary}, {"@OUTLINE", &kOutline}, {"@LINE", &kLine},
+             {"@RAISED", &kRaised}, {"@TEXT", &kText}, {"@DISABLED", &kDisabled}, {"@ACCENTHOT", &kAccentHot},
+             {"@ACCENT", &kAccent}, {"@VIEW", &kView}, {"@FIELD", &kField}, {"@MUTED", &kMuted}}) {
+        sheet.replace(QLatin1String(name), colour->name(QColor::HexArgb));
+    }
+    qApp->setStyleSheet(sheet);
     static Animator* animator = nullptr;
     if (animator == nullptr) {
         animator = new Animator();
         qApp->installEventFilter(animator);
     }
+}
+
+Look look_of(const stud::config::StudSettings& settings) {
+    Look look;
+    look.light = settings.theme_mode == "light";
+    look.tone = QColor(QString::fromStdString(settings.theme_tone));
+    look.accent = QColor(QString::fromStdString(settings.theme_accent));
+    look.system_accent = settings.theme_system_accent;
+    look.background = QString::fromStdString(settings.theme_background);
+    return look;
 }
 
 QFont mono_font(double pixel_size) {

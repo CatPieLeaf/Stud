@@ -195,6 +195,18 @@ const std::array<QImage, 6>& face_images() {
     const std::vector<unsigned char> stud = load_one_stud(size);
     const int n = !picture.isNull() ? picture.width() : stud.empty() ? 64 : size;
     const auto overlay = [](double base, double t) { return base < 0.5 ? 2 * base * t : 1 - 2 * (1 - base) * (1 - t); };
+    // The picture over the gradient, by the chosen blend mode (the usual formulas, picture on top).
+    const QString mode = g_look.blend;
+    const auto blended = [&overlay, &mode](double base, double t) {
+        if (mode == QLatin1String("normal")) return t;
+        if (mode == QLatin1String("multiply")) return base * t;
+        if (mode == QLatin1String("screen")) return 1 - (1 - base) * (1 - t);
+        if (mode == QLatin1String("soft-light")) {
+            return t < 0.5 ? base - (1 - 2 * t) * base * (1 - base)
+                           : base + (2 * t - 1) * ((base < 0.25 ? ((16 * base - 12) * base + 4) * base : std::sqrt(base)) - base);
+        }
+        return overlay(base, t);
+    };
     for (int f = 0; f < 6; ++f) {
         QImage image(n, n, QImage::Format_RGB32);
         for (int y = 0; y < n; ++y) {
@@ -218,7 +230,7 @@ const std::array<QImage, 6>& face_images() {
                     const QColor pixel = QColor::fromRgba(picture.pixel(x, y));  // unpremultiplied
                     const double a = pixel.alphaF();
                     const double t[3] = {pixel.redF(), pixel.greenF(), pixel.blueF()};
-                    for (int k = 0; k < 3; ++k) rgb[k] = a * overlay(gradient[k], t[k]) + (1 - a) * rgb[k];
+                    for (int k = 0; k < 3; ++k) rgb[k] = a * blended(gradient[k], t[k]) + (1 - a) * rgb[k];
                 }
                 image.setPixel(x, y, qRgb(int(rgb[0] * 255), int(rgb[1] * 255), int(rgb[2] * 255)));
             }
@@ -356,6 +368,7 @@ CubeLook cube_look(const stud::config::StudSettings& settings) {
     look.animation = QString::fromStdString(settings.stud_animation);
     look.speed = settings.stud_speed;
     look.depth = settings.stud_depth;
+    look.blend = QString::fromStdString(settings.stud_blend);
     return look;
 }
 

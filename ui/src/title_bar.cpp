@@ -151,7 +151,7 @@ public:
         title_->setFont(theme::mono_font(12));
         title_->setTextFormat(Qt::PlainText);
         title_->setAlignment(Qt::AlignCenter);
-        title_->setStyleSheet(QStringLiteral("color: #a6c8ff;"));
+        title_->setStyleSheet(QStringLiteral("color: %1;").arg(theme::kAccent.name()));
         title_->setAttribute(Qt::WA_TransparentForMouseEvents);
         row->addWidget(icon);
         row->addStretch(1);

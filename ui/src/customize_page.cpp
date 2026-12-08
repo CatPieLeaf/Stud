@@ -159,12 +159,24 @@ public:
         text->addWidget(error_);
         row->addLayout(text, 1);
 
-        auto* change = new QToolButton(this);
-        change->setText(QCoreApplication::translate("stud::ui::CustomizePage", "Change"));
-        change->setPopupMode(QToolButton::InstantPopup);
-        change->setToolButtonStyle(Qt::ToolButtonTextOnly);
-        change->setMenu(menu());
-        row->addWidget(change);
+        // One way to change it is a plain button; more than one is a menu, with no text of its
+        // own since the line beside it says what is chosen.
+        QMenu* choices = menu();
+        if (!spec.offers && choices->actions().size() == 1) {
+            QAction* only = choices->actions().constFirst();
+            auto* change = new QPushButton(only->icon(), only->text(), this);
+            connect(change, &QPushButton::clicked, only, &QAction::trigger);
+            change->setProperty("customizeChange", true);
+            row->addWidget(change);
+        } else {
+            auto* change = new QToolButton(this);
+            change->setPopupMode(QToolButton::InstantPopup);
+            change->setToolButtonStyle(Qt::ToolButtonTextOnly);
+            change->setToolTip(QCoreApplication::translate("stud::ui::CustomizePage", "Change"));
+            change->setMenu(choices);
+            change->setProperty("customizeChange", true);
+            row->addWidget(change);
+        }
 
         reset_ = new QToolButton(this);
         reset_->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
@@ -196,7 +208,7 @@ private:
         auto* menu = new QMenu(this);
         menu->setToolTipsVisible(true);
         if (spec_.filter != nullptr) {
-            menu->addAction(mono_icon("document-open", QStyle::SP_DialogOpenButton), QCoreApplication::translate("stud::ui::CustomizePage", "Choose file..."),
+            menu->addAction(mono_icon("document-open", QStyle::SP_DialogOpenButton), QCoreApplication::translate("stud::ui::CustomizePage", "Choose file"),
                             this, [this] {
                                 const QString file = QFileDialog::getOpenFileName(
                                     this, QCoreApplication::translate("stud::ui::CustomizePage", spec_.name),
@@ -208,7 +220,7 @@ private:
                             });
         }
         if (spec_.colour) {
-            menu->addAction(mono_icon("color-picker", QStyle::SP_DesktopIcon), QCoreApplication::translate("stud::ui::CustomizePage", "Colour..."), this, [this] {
+            menu->addAction(mono_icon("color-picker", QStyle::SP_DesktopIcon), QCoreApplication::translate("stud::ui::CustomizePage", "Colour"), this, [this] {
                 const QColor last = customization::applied(spec_.part).colour;
                 const QColor picked =
                     QColorDialog::getColor(last.isValid() ? last : QColor(Qt::white), this,
@@ -403,6 +415,15 @@ CustomizePage::CustomizePage(std::function<void()> import, QWidget* parent) : QW
     actions->addStretch();
     page->addLayout(actions);
     grid_page(page);  // Quadra's cards, like every other page (grid_rows.h)
+    // Every part's change button is one width, so the column lines up.
+    int widest = 0;
+    const QList<QWidget*> changes = findChildren<QWidget*>();
+    for (QWidget* w : changes) {
+        if (w->property("customizeChange").toBool()) widest = std::max(widest, w->sizeHint().width());
+    }
+    for (QWidget* w : changes) {
+        if (w->property("customizeChange").toBool()) w->setFixedWidth(widest);
+    }
 }
 
 void CustomizePage::showEvent(QShowEvent* event) {

@@ -2,6 +2,7 @@
 
 #include <QColor>
 #include <QFont>
+#include <QString>
 
 class QPainter;
 class QRect;
@@ -10,24 +11,42 @@ class QRect;
 // (github.com/QuadraHQ/Quadra, src/styles/grid.css and grid_backdrop.rs), as a style sheet plus
 // the few pieces a style sheet cannot draw. Its pages are built from grid_rows.h's rows and cards,
 // which carry Komi Store's Manga hard square shadow. Fixed colours: Grid has one palette.
+namespace stud::config {
+struct StudSettings;
+}
+
 namespace stud::ui::theme {
 
-inline const QColor kWindow{0x10, 0x14, 0x1b};     // the page, under the grid
-inline const QColor kView{0x12, 0x18, 0x20};       // lists and panels
-inline const QColor kCard{0x18, 0x21, 0x2c};       // group boxes and dialogs
-inline const QColor kRaised{0x20, 0x2b, 0x38};     // buttons, and anything hovered
-inline const QColor kBar{0x0c, 0x0e, 0x12};        // title bars, menus, tooltips
-inline const QColor kLine{0x26, 0x33, 0x43};       // separators
-inline const QColor kOutline{0x34, 0x44, 0x58};    // borders
-inline const QColor kText{0xed, 0xf2, 0xf8};
-inline const QColor kSecondary{0xac, 0xb9, 0xca};
-inline const QColor kMuted{0x84, 0x93, 0xa7};
-inline const QColor kAccent{0xa6, 0xc8, 0xff};
-inline const QColor kOnAccent{0x0c, 0x18, 0x29};
-inline const QColor kShadow{0x00, 0x00, 0x00};
+inline QColor kWindow{0x10, 0x14, 0x1b};     // the page, under the grid
+inline QColor kView{0x12, 0x18, 0x20};       // lists and panels
+inline QColor kCard{0x18, 0x21, 0x2c};       // group boxes and dialogs
+inline QColor kRaised{0x20, 0x2b, 0x38};     // buttons, and anything hovered
+inline QColor kBar{0x0c, 0x0e, 0x12};        // title bars, menus, tooltips
+inline QColor kLine{0x26, 0x33, 0x43};       // separators
+inline QColor kOutline{0x34, 0x44, 0x58};    // borders
+inline QColor kText{0xed, 0xf2, 0xf8};
+inline QColor kSecondary{0xac, 0xb9, 0xca};
+inline QColor kMuted{0x84, 0x93, 0xa7};
+inline QColor kAccent{0xa6, 0xc8, 0xff};
+inline QColor kOnAccent{0x0c, 0x18, 0x29};
+inline QColor kShadow{0x00, 0x00, 0x00};
+inline QColor kPanel{0x15, 0x1c, 0x25};
+
+// Stud's own look. An invalid tone or accent keeps the grid's own; a set system_accent takes the
+// desktop's accent in place of `accent`; a background is a picture shown in place of the grid.
+struct Look {
+    bool light = false;
+    QColor tone;
+    QColor accent;
+    bool system_accent = false;
+    QString background;
+};
 
 // Applies the look to the whole application. Call once QApplication exists.
-void apply();
+// Sets the colours above, the style and the style sheet for `look`. Safe to call again.
+void apply(const Look& look = {});
+
+Look look_of(const stud::config::StudSettings& settings);
 
 // A rectangle filled with its edges on whole device pixels, so a fractional display scale
 // cannot widen one side by a pixel.

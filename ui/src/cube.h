@@ -20,6 +20,7 @@ struct CubeLook {
     QString animation = QStringLiteral("spin");
     double speed = 1.0;
     bool depth = true;  // the close camera's perspective; off, it is nearly flat
+    QString blend = QStringLiteral("overlay");  // how a picture meets the gradient
 };
 
 // The look `settings` chooses.

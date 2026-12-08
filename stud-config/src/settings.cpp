@@ -150,6 +150,19 @@ StudSettings load_settings(const std::string& path) {
     read_string("frameGenerationTool", result.frame_generation_tool, {"mako", "openfg"});
     read_string("studTexture", result.stud_texture, {"default", "theme", "custom", "random"});
     read_bool("studDepth", result.stud_depth);
+    read_string("studBlend", result.stud_blend, {"overlay", "normal", "multiply", "screen", "soft-light"});
+    read_string("themeMode", result.theme_mode, {"dark", "light"});
+    read_bool("themeSystemAccent", result.theme_system_accent);
+    read_text("themeBackground", result.theme_background);
+    for (const auto& [key, field] : {std::pair<const char*, std::string*>{"themeTone", &result.theme_tone},
+                                     std::pair<const char*, std::string*>{"themeAccent", &result.theme_accent}}) {
+        if (!has(key)) continue;
+        const QString value = at(key).toString();
+        if (!value.isEmpty() && !QRegularExpression(QStringLiteral("^#[0-9a-fA-F]{6}$")).match(value).hasMatch()) {
+            throw SettingsError("stud: config '" + path + "' has a \"" + key + "\" that is not a #rrggbb colour");
+        }
+        *field = value.toStdString();
+    }
     read_text("studTextureFile", result.stud_texture_file);
     read_string("studAnimation", result.stud_animation,
                 {"spin", "side-spin", "inverted-spin", "up-spin", "down-spin", "diagonal-spin", "rubiks-cube"});
@@ -286,6 +299,12 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("studAnimation"), text(settings.stud_animation));
     doc.insert(QStringLiteral("studSpeed"), settings.stud_speed);
     doc.insert(QStringLiteral("studDepth"), settings.stud_depth);
+    doc.insert(QStringLiteral("studBlend"), text(settings.stud_blend));
+    doc.insert(QStringLiteral("themeMode"), text(settings.theme_mode));
+    doc.insert(QStringLiteral("themeTone"), text(settings.theme_tone));
+    doc.insert(QStringLiteral("themeAccent"), text(settings.theme_accent));
+    doc.insert(QStringLiteral("themeSystemAccent"), settings.theme_system_accent);
+    doc.insert(QStringLiteral("themeBackground"), text(settings.theme_background));
     doc.insert(QStringLiteral("titleBar"), text(settings.title_bar));
     doc.insert(QStringLiteral("notifications"), text(settings.notifications));
     doc.insert(QStringLiteral("displayBackend"), text(settings.display_backend));

@@ -28,7 +28,6 @@ namespace {
 constexpr int kShadow = 5;
 // grid.css list.boxed-list: rgba(24, 33, 44, 0.6) over the page, made opaque so the shadow
 // under it stays hidden.
-const QColor kCardFill{0x15, 0x1c, 0x25};
 
 // Whether `w` was hidden on purpose. A new child counts as hidden until its window is shown,
 // so isHidden() alone would hide every row.
@@ -52,7 +51,7 @@ protected:
         QPainter p(this);
         const QRect face = rect().adjusted(0, 0, -kShadow, -kShadow);
         theme::fill(&p, face.translated(kShadow, kShadow), theme::kShadow);
-        theme::fill(&p, face, kCardFill);
+        theme::fill(&p, face, theme::kPanel);
         theme::outline(&p, face, theme::kOutline);
         // A divider under every visible row but the last.
         QWidget* last = nullptr;

@@ -1482,6 +1482,16 @@ void SettingsWindow::loadFromDisk() {
         frameGenSwitch_->setChecked(settings.frame_generation != "off");
     }
     select_data(studTextureCombo_, settings.stud_texture);
+    select_data(studBlendCombo_, settings.stud_blend);
+    select_data(themeModeCombo_, settings.theme_mode);
+    themeTone_ = QColor(QString::fromStdString(settings.theme_tone));
+    themeAccent_ = QColor(QString::fromStdString(settings.theme_accent));
+    {
+        const QSignalBlocker quiet(themeSystemAccentCheck_);
+        themeSystemAccentCheck_->setChecked(settings.theme_system_accent);
+    }
+    themeBackground_ = QString::fromStdString(settings.theme_background);
+    previewTheme();
     studTextureFile_ = QString::fromStdString(settings.stud_texture_file);
     {
         const CubeLook look = cube_look(settings);
@@ -1494,7 +1504,7 @@ void SettingsWindow::loadFromDisk() {
     }
     previewLogo();
     select_data(studAnimationCombo_, settings.stud_animation);
-    studSpeedEdit_->setText(QString::number(settings.stud_speed, 'g', 15));
+    studSpeedEdit_->setValue(settings.stud_speed);
     studDepthCheck_->setChecked(settings.stud_depth);
     previewStud();
     refreshFrameGeneration();
@@ -1551,6 +1561,11 @@ void SettingsWindow::saveWindowGeometry() const {
 
 void SettingsWindow::closeEvent(QCloseEvent* event) {
     saveWindowGeometry();
+    // An Appearance change that was never saved goes back to the saved look.
+    try {
+        theme::apply(theme::look_of(stud::config::load_settings(stud::config::default_config_path())));
+    } catch (const stud::config::SettingsError&) {
+    }
     QWidget::closeEvent(event);
 }
 
@@ -1694,7 +1709,13 @@ bool SettingsWindow::onSaveClicked() {
         }
     }
     settings.stud_animation = selected_data(studAnimationCombo_);
-    settings.stud_speed = std::max(0.0, QLocale().toDouble(studSpeedEdit_->text()));
+    settings.stud_speed = studSpeedEdit_->value();
+    settings.stud_blend = studBlendCombo_->currentData().toString().toStdString();
+    settings.theme_mode = themeModeCombo_->currentData().toString().toStdString();
+    settings.theme_tone = themeTone_.isValid() ? themeTone_.name(QColor::HexRgb).toStdString() : std::string();
+    settings.theme_accent = themeAccent_.isValid() ? themeAccent_.name(QColor::HexRgb).toStdString() : std::string();
+    settings.theme_system_accent = themeSystemAccentCheck_->isChecked();
+    settings.theme_background = themeBackground_.toStdString();
     settings.stud_depth = studDepthCheck_->isChecked();
     settings.renderer = selected_data(rendererCombo_);
     settings.title_bar = selected_data(titleBarCombo_);
@@ -1770,8 +1791,8 @@ void SettingsWindow::refreshFrameGeneration() {
     frameGenName_->setText(name);
     frameGenTool_->setText(name);
     frameGenAbout_->setText(tool == Tool::Mako
-                                ? tr("Draws extra frames between the game's own. MAKO FG is by Eugenio Segala.")
-                                : tr("Draws extra frames between the game's own. OpenFG is by sky-is-green."));
+                                ? tr("Draws extra frames between the game's own. MAKO FG by Eugenio Segala, CC BY-NC 4.0.")
+                                : tr("Draws extra frames between the game's own. OpenFG by sky-is-green, MIT."));
     const int side = frameGenPreview_->width();
     const QPixmap mako(stud::ui::framegen::mako_icon());
     frameGenPreview_->setPixmap(tool == Tool::Mako && !mako.isNull()
@@ -1822,7 +1843,89 @@ void SettingsWindow::refreshFrameGeneration() {
     });
 }
 
+// Stud's look follows the Appearance card as it changes; Save keeps it.
+void SettingsWindow::previewTheme() {
+    theme::Look look;
+    look.light = themeModeCombo_->currentData().toString() == QLatin1String("light");
+    look.tone = themeTone_;
+    look.accent = themeAccent_;
+    look.system_accent = themeSystemAccentCheck_->isChecked();
+    look.background = themeBackground_;
+    theme::apply(look);
+    themeAccentButton_->setEnabled(!look.system_accent);
+    const int side = fontMetrics().height();
+    for (const auto& [button, colour] : {std::pair{themeToneButton_, themeTone_.isValid() ? themeTone_ : theme::kOutline}, std::pair{themeAccentButton_, theme::kAccent}}) {
+        QPixmap swatch(side, side);
+        swatch.fill(colour);
+        button->setIcon(QIcon(swatch));
+    }
+    themeBackgroundState_->setText(themeBackground_.isEmpty() ? tr("The grid") : QFileInfo(themeBackground_).fileName());
+}
+
 void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
+    // ---- Stud's own look (theme.h) --------------------------------------
+    auto* appearance = new QGroupBox(tr("Appearance"), this);
+    auto* appearanceRows = new QFormLayout(appearance);
+    appearanceRows->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+    themeModeCombo_ = new QComboBox(appearance);
+    themeModeCombo_->addItem(tr("Dark"), QStringLiteral("dark"));
+    themeModeCombo_->addItem(tr("Light"), QStringLiteral("light"));
+    connect(themeModeCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
+    appearanceRows->addRow(tr("Mode"), themeModeCombo_);
+    const auto colour_row = [this, appearance](QToolButton*& button, QColor& value, const QString& title) {
+        auto* row = new QHBoxLayout();
+        button = new QToolButton(appearance);
+        button->setToolTip(tr("Pick a colour"));
+        connect(button, &QToolButton::clicked, this, [this, &value, title] {
+            const QColor picked = QColorDialog::getColor(value.isValid() ? value : theme::kAccent, this, title);
+            if (!picked.isValid()) return;
+            value = picked;
+            previewTheme();
+        });
+        row->addWidget(button);
+        auto* reset = new QToolButton(appearance);
+        reset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
+        reset->setToolTip(tr("Back to the grid's own"));
+        connect(reset, &QToolButton::clicked, this, [this, &value] {
+            value = QColor();
+            previewTheme();
+        });
+        row->addWidget(reset);
+        return row;
+    };
+    appearanceRows->addRow(tr("Background tone"), colour_row(themeToneButton_, themeTone_, tr("Background tone")));
+    auto* accentRow = colour_row(themeAccentButton_, themeAccent_, tr("Accent"));
+    themeSystemAccentCheck_ = new QCheckBox(tr("The desktop's accent"), appearance);
+    connect(themeSystemAccentCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewTheme);
+    accentRow->addSpacing(12);
+    accentRow->addWidget(themeSystemAccentCheck_);
+    appearanceRows->addRow(tr("Accent"), accentRow);
+    auto* backgroundRow = new QHBoxLayout();
+    auto* backgroundChoose = new QPushButton(mono_icon("document-open", QStyle::SP_DialogOpenButton),
+                                             tr("Choose picture"), appearance);
+    connect(backgroundChoose, &QPushButton::clicked, this, [this] {
+        const QString file = QFileDialog::getOpenFileName(this, tr("Background"), QString(),
+                                                          tr("Images (*.png *.jpg *.jpeg *.webp)"));
+        if (file.isEmpty()) return;
+        themeBackground_ = file;
+        previewTheme();
+    });
+    backgroundRow->addWidget(backgroundChoose);
+    auto* backgroundReset = new QToolButton(appearance);
+    backgroundReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
+    backgroundReset->setToolTip(tr("Back to the grid"));
+    connect(backgroundReset, &QToolButton::clicked, this, [this] {
+        themeBackground_.clear();
+        previewTheme();
+    });
+    backgroundRow->addWidget(backgroundReset);
+    themeBackgroundState_ = new QLabel(appearance);
+    themeBackgroundState_->setObjectName(QStringLiteral("gridRowSubtitle"));
+    themeBackgroundState_->setTextFormat(Qt::PlainText);
+    backgroundRow->addWidget(themeBackgroundState_, 1);
+    appearanceRows->addRow(tr("Background"), backgroundRow);
+    tab->addWidget(appearance);
+
     // ---- The spinning stud (cube.h) -------------------------------------
     auto* stud = new QGroupBox(tr("Stud"), this);
     auto* studRow = new QHBoxLayout(stud);
@@ -1840,7 +1943,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     studTextureCombo_->addItem(tr("Custom"), QStringLiteral("custom"));
     studTextureCombo_->addItem(tr("Random"), QStringLiteral("random"));
     textureRow->addWidget(studTextureCombo_);
-    auto* choose = new QPushButton(tr("Choose picture..."), stud);
+    auto* choose = new QPushButton(tr("Choose picture"), stud);
     textureRow->addWidget(choose);
     auto* folder = new QPushButton(tr("Open folder"), stud);
     folder->setToolTip(stud_textures_dir());
@@ -1891,17 +1994,26 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     studRows->addRow(tr("Animation"), studAnimationCombo_);
 
     // No maximum: a spin box needs one, a validator doesn't.
+        // Times the usual speed: below 1 is slow motion, and there is no upper limit.
+    studSpeedEdit_ = new QDoubleSpinBox(stud);
+    studSpeedEdit_->setRange(0, std::numeric_limits<float>::max());
+    studSpeedEdit_->setDecimals(2);
+    studSpeedEdit_->setSingleStep(0.1);
+    studSpeedEdit_->setValue(1);
+    studSpeedEdit_->setMaximumWidth(fontMetrics().horizontalAdvance(QStringLiteral("0000000000")) + 30);
     auto* speedRow = new QHBoxLayout();
-    studSpeedEdit_ = new QLineEdit(stud);
-    auto* speedValidator = new QDoubleValidator(studSpeedEdit_);
-    speedValidator->setBottom(0);
-    speedValidator->setNotation(QDoubleValidator::StandardNotation);
-    studSpeedEdit_->setValidator(speedValidator);
-    studSpeedEdit_->setMaximumWidth(fontMetrics().horizontalAdvance(QStringLiteral("0000000000")));
     speedRow->addWidget(studSpeedEdit_);
-    speedRow->addWidget(new QLabel(QStringLiteral("×"), stud));
     speedRow->addStretch();
     studRows->addRow(tr("Speed"), speedRow);
+    studBlendCombo_ = new QComboBox(stud);
+    studBlendCombo_->addItem(tr("Overlay"), QStringLiteral("overlay"));
+    studBlendCombo_->addItem(tr("Normal"), QStringLiteral("normal"));
+    studBlendCombo_->addItem(tr("Multiply"), QStringLiteral("multiply"));
+    studBlendCombo_->addItem(tr("Screen"), QStringLiteral("screen"));
+    studBlendCombo_->addItem(tr("Soft light"), QStringLiteral("soft-light"));
+    studBlendCombo_->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
+    connect(studBlendCombo_, &QComboBox::activated, this, &SettingsWindow::previewStud);
+    studRows->addRow(tr("Picture blending"), studBlendCombo_);
     studDepthCheck_ = new QCheckBox(tr("Depth"), stud);
     studRows->addRow(QString(), studDepthCheck_);
     // QFormLayout puts a label at the top of a field that is a layout; as tall as its field and
@@ -1986,7 +2098,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
 
     connect(studTextureCombo_, &QComboBox::currentIndexChanged, this, &SettingsWindow::previewStud);
     connect(studAnimationCombo_, &QComboBox::currentIndexChanged, this, &SettingsWindow::previewStud);
-    connect(studSpeedEdit_, &QLineEdit::textChanged, this, &SettingsWindow::previewStud);
+    connect(studSpeedEdit_, &QDoubleSpinBox::valueChanged, this, &SettingsWindow::previewStud);
     connect(studDepthCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewStud);
     connect(folder, &QPushButton::clicked, this, [] {
         QDir().mkpath(stud_textures_dir());
@@ -2040,9 +2152,8 @@ void SettingsWindow::previewStud() {
     if (!studTextureFile_.isEmpty()) look.file = stud_textures_dir() + QLatin1Char('/') + studTextureFile_;
     look.corners = studCorners_;
     look.animation = studAnimationCombo_->currentData().toString();
-    bool ok = false;
-    const double speed = QLocale().toDouble(studSpeedEdit_->text(), &ok);
-    look.speed = ok ? std::max(0.0, speed) : 1.0;
+    look.speed = studSpeedEdit_->value();
+    look.blend = studBlendCombo_->currentData().toString();
     look.depth = studDepthCheck_->isChecked();
     set_cube_look(look);
 

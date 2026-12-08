@@ -74,6 +74,18 @@ struct StudSettings {
     // Whether the stud is drawn with the close camera's perspective; off, it is nearly flat.
     bool stud_depth = true;
 
+    // How a custom or random picture meets the gradient on the stud.
+    std::string stud_blend = "overlay";
+
+    // Stud's own look: dark or light, the grid's background tone and the accent, each a
+    // #rrggbb or empty for the grid's own, the desktop's accent in place of the chosen one, and
+    // a picture behind the windows in place of the grid.
+    std::string theme_mode = "dark";
+    std::string theme_tone;
+    std::string theme_accent;
+    bool theme_system_accent = false;
+    std::string theme_background;
+
     // "macos" (with menu bar), "macos-no-menu", or "native" (the desktop's).
     std::string title_bar = "native";
 
