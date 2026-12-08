@@ -6,7 +6,7 @@
     # Rosemary, built from source by its own flake: Stud's fork, branch stud.
     # On the same nixpkgs, so Stud and Rosemary share one glibc.
     rosemary = {
-      url = "github:Studstrap/rosemary-stud/stud";
+      url = "github:CatPieLeaf/rosemary-stud/stud";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -26,7 +26,7 @@
           version = "2.0.9";
 
           src = pkgs.fetchurl {
-            url = "https://github.com/Studstrap/Stud/archive/refs/tags/2.0.9.tar.gz";
+            url = "https://github.com/CatPieLeaf/Stud/archive/refs/tags/2.0.9.tar.gz";
             sha256 = "d66b654f554dcf7fcd3a353118b285d1655a8fdeb4b7cc5be05630546a44adf6";
           };
 
@@ -90,7 +90,7 @@
 
           meta = {
             description = "Play and create games on Roblox";
-            homepage = "https://github.com/Studstrap/Stud";
+            homepage = "https://github.com/CatPieLeaf/Stud";
             license = lib.licenses.agpl3Plus;
             sourceProvenance = [ lib.sourceTypes.fromSource ];
             platforms = [ "x86_64-linux" ];

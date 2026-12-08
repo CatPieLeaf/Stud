@@ -12,9 +12,9 @@ endif()
 option(STUD_BUILD_TESTS "Build Stud tests" ON)
 option(STUD_BUILD_UI "Build the Qt6 launcher" ON)
 # Off when Rosemary comes from elsewhere (STUD_ROSEMARY, or rosemary on PATH).
-option(STUD_BUILD_ROSEMARY "Build Rosemary from github.com/Studstrap/rosemary-stud" ON)
+option(STUD_BUILD_ROSEMARY "Build Rosemary from github.com/CatPieLeaf/rosemary-stud" ON)
 # Upstream (microlift/rosemary) with Stud's changes, rebased onto its newest.
-set(STUD_ROSEMARY_REPOSITORY "https://github.com/Studstrap/rosemary-stud.git" CACHE STRING
+set(STUD_ROSEMARY_REPOSITORY "https://github.com/CatPieLeaf/rosemary-stud.git" CACHE STRING
     "Git repository Rosemary is built from")
 set(STUD_ROSEMARY_BRANCH "stud" CACHE STRING "Branch of STUD_ROSEMARY_REPOSITORY to build")
 option(STUD_SANITIZE "Build with -fsanitize=address,undefined" OFF)

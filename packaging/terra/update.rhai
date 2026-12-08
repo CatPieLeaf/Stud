@@ -1,1 +1,1 @@
-rpm.version(gh("Studstrap/Stud"));
+rpm.version(gh("CatPieLeaf/Stud"));

@@ -229,7 +229,7 @@ void Tray::showAbout() {
         header->addLayout(lead, 1);
         auto* credits = new QVBoxLayout();
         auto* version = new QLabel(tr("Version %1").arg(QString::fromLatin1(STUD_VERSION)), about);
-        auto* by = new QLabel(tr("By %1").arg(QStringLiteral("Studstrap")), about);
+        auto* by = new QLabel(tr("By %1").arg(QStringLiteral("CatPieLeaf")), about);
         credits->addWidget(version, 0, Qt::AlignRight);
         credits->addWidget(by, 0, Qt::AlignRight);
         credits->addStretch();

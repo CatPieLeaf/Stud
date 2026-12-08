@@ -31,7 +31,7 @@ import sys
 import urllib.request
 from pathlib import Path
 
-REPO = "Studstrap/Stud"
+REPO = "CatPieLeaf/Stud"
 ROOT = Path(__file__).resolve().parent.parent
 
 MANIFEST = ROOT / "packaging/flatpak/io.github.catpieleaf.Stud.yml"

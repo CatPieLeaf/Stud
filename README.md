@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/version-2.0.9-white?logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0iYmxhY2siPjxwYXRoIGQ9Ik0xMiAxLjYgMi44IDYuOHYxMC40TDEyIDIyLjRsOS4yLTUuMlY2LjhMMTIgMS42em0wIDIuMyA3IDQtNyA0LTctNCA3LTR6TTQuOCA4LjVsNi4yIDMuNnY3LjJsLTYuMi0zLjVWOC41em0xNC40IDB2Ny4zTDEzIDE5LjN2LTcuMmw2LjItMy42eiIvPjwvc3ZnPg==&style=for-the-badge&color=9a3fbd&labelColor=EBD6F5" alt="Version">
   <img src="https://img.shields.io/badge/license-AGPLv3-white?logo=gnu&logoColor=000000&style=for-the-badge&color=4c8bf5&labelColor=D6E3FC" alt="License">
   <img src="https://img.shields.io/badge/platform-linux-white?logo=linux&logoColor=000000&style=for-the-badge&color=f5bd20&labelColor=FDEFC7" alt="Platform">
-  <img src="https://img.shields.io/github/downloads/Studstrap/Stud/total?label=Downloads&logo=github&logoColor=000000&style=for-the-badge&color=179299&labelColor=D3F6F8" alt="Downloads">
+  <img src="https://img.shields.io/github/downloads/CatPieLeaf/Stud/total?label=Downloads&logo=github&logoColor=000000&style=for-the-badge&color=179299&labelColor=D3F6F8" alt="Downloads">
   <a href="https://discord.gg/6dmBTA4cJw"><img src="https://img.shields.io/discord/1568340222557687828?label=discord&logo=discord&style=for-the-badge&color=5965f1&labelColor=D6D9FC" alt="Discord"></a>
   <a href="https://hosted.weblate.org/engage/stud/"><img src="https://img.shields.io/weblate/progress/stud?server=https%3A%2F%2Fhosted.weblate.org&label=translated&logo=weblate&logoColor=000000&style=for-the-badge&color=2eccaa&labelColor=D5F5EE" alt="Translated"></a>
 </p>
@@ -30,7 +30,7 @@
 <br>
 
 <p align="center">
-  <a href="https://github.com/Studstrap/Stud/releases"><img src=".github/get-it-on-github.webp" alt="Get it on GitHub" height="70" align="middle"></a>
+  <a href="https://github.com/CatPieLeaf/Stud/releases"><img src=".github/get-it-on-github.webp" alt="Get it on GitHub" height="70" align="middle"></a>
   <a href="https://cpak.it/store/apps/stud"><img src=".github/get-it-on-cpak.webp" alt="Get it on cpak" height="70" align="middle"></a>
   <a href="https://flathub.org/en/apps/io.github.catpieleaf.Stud"><img src=".github/get-it-on-flathub.webp" alt="Get it on Flathub" height="47" align="middle"></a>
 </p>
@@ -101,7 +101,7 @@ It's a one-person project, built because I wanted a launcher that stays out of t
   <h4 id="contributions"><img src=".github/headers/contributions.webp" width="800" alt="Contributions"></h4>
 </div>
 
-**Contributions of any kind are welcome**: code, bug reports, a log from a machine that isn't ours, a GPU we've never tested on, a screenshot of something rendering wrong. Open an [issue](https://github.com/Studstrap/Stud/issues) and say what happened; the tray's **Export logs** puts every session in one file for you.
+**Contributions of any kind are welcome**: code, bug reports, a log from a machine that isn't ours, a GPU we've never tested on, a screenshot of something rendering wrong. Open an [issue](https://github.com/CatPieLeaf/Stud/issues) and say what happened; the tray's **Export logs** puts every session in one file for you.
 
 Translations happen on [Weblate](https://hosted.weblate.org/engage/stud/): pick your language there, no GitHub account or code needed.
 
@@ -176,7 +176,7 @@ cmake --build build
 ./build/ui/stud-ui
 ```
 
-The build fetches Rosemary's source from Stud's fork, [rosemary-stud](https://github.com/Studstrap/rosemary-stud) (branch `stud`: upstream Rosemary with Stud's changes on top), and compiles it. To use a Rosemary you already have, configure with `-DSTUD_BUILD_ROSEMARY=OFF` and put it on `PATH` or in `STUD_ROSEMARY`.
+The build fetches Rosemary's source from Stud's fork, [rosemary-stud](https://github.com/CatPieLeaf/rosemary-stud) (branch `stud`: upstream Rosemary with Stud's changes on top), and compiles it. To use a Rosemary you already have, configure with `-DSTUD_BUILD_ROSEMARY=OFF` and put it on `PATH` or in `STUD_ROSEMARY`.
 
 The first launch downloads the macOS client and Rosemary's base system, a few hundred megabytes, then goes straight to Roblox.
 
@@ -216,7 +216,7 @@ Every debugging switch is listed in [`docs/environment.md`](docs/environment.md)
   <h4 id="installation"><img src=".github/headers/installation.webp" width="800" alt="Installation"></h4>
 </div>
 
-Pre-built packages are on the [Releases](https://github.com/Studstrap/Stud/releases) page.
+Pre-built packages are on the [Releases](https://github.com/CatPieLeaf/Stud/releases) page.
 
 > [!NOTE]
 > **Updating from Stud 1.x:** install 2.0 over it as usual. At its first start Stud removes 1.x's Android engine, APK and caches, which run to gigabytes, and keeps your settings (the ones 2.0 still has), FFlags, customizations and logs. You'll log in to Roblox again, in the new client.
@@ -257,7 +257,7 @@ Installs and starts on Ubuntu 26.04, Debian 14 and newer, and the Mint releases 
 
 ## 🔷 A R C H  ( P A C M A N )
 
-Stud is not on the AUR. Get the package from [Releases](https://github.com/Studstrap/Stud/releases):
+Stud is not on the AUR. Get the package from [Releases](https://github.com/CatPieLeaf/Stud/releases):
 
 ```bash
 sudo pacman -U stud-*-x86_64.pkg.tar.zst
@@ -285,7 +285,7 @@ The manifest is in `packaging/flatpak`.
 ## ⬛ C P A K
 
 ```bash
-cpak install github.com/studstrap/stud
+cpak install github.com/catpieleaf/stud
 ```
 
 [cpak](https://github.com/Containerpak/cpak) installs from an OCI image and runs it rootless. Stud is in the [cpak store](https://cpak.it/store/apps/stud).
@@ -307,13 +307,13 @@ experimental-features = nix-command flakes
 Try it without installing:
 
 ```bash
-nix run github:Studstrap/Stud
+nix run github:CatPieLeaf/Stud
 ```
 
 Or install it for your user (`nix profile install` on Nix older than 2.30):
 
 ```bash
-nix profile add github:Studstrap/Stud
+nix profile add github:CatPieLeaf/Stud
 ```
 
 Or on NixOS, add the flake as an input and install it system-wide:
@@ -322,7 +322,7 @@ Or on NixOS, add the flake as an input and install it system-wide:
 # flake.nix
 {
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-  inputs.stud.url = "github:Studstrap/Stud";
+  inputs.stud.url = "github:CatPieLeaf/Stud";
 
   outputs = { nixpkgs, stud, ... }: {
     nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
@@ -380,7 +380,7 @@ In a Flatpak these live under the sandbox's own home, so `~/.config/stud/` becom
 
 Roblox is a trademark of Roblox Corporation. Stud is an independent, non-commercial project and is not affiliated with, endorsed by or supported by them.
 
- - [Rosemary](https://github.com/microlift/rosemary): runs the macOS client on Linux (GPL-3.0), built from Stud's fork, [rosemary-stud](https://github.com/Studstrap/rosemary-stud)
+ - [Rosemary](https://github.com/microlift/rosemary): runs the macOS client on Linux (GPL-3.0), built from Stud's fork, [rosemary-stud](https://github.com/CatPieLeaf/rosemary-stud)
  - [mpv-prescalers](https://github.com/bjin/mpv-prescalers): the RAVU-Zoom upscaler, compiled into Rosemary (LGPL-3.0-or-later)
  - [Snapdragon Game Super Resolution](https://github.com/SnapdragonStudios/snapdragon-gsr): the SGSR upscaler, compiled into Rosemary (BSD-3-Clause)
  - [AMD FidelityFX Super Resolution 1](https://github.com/GPUOpen-Effects/FidelityFX-FSR): RCAS, the sharpening pass after RAVU, compiled into Rosemary (MIT)

@@ -13,14 +13,14 @@ file: it builds `Containerfile.prebuilt` from the install tree every other
 package is made from.
 
 ```sh
-podman build -f packaging/cpak/Containerfile -t ghcr.io/studstrap/stud:2.0.9 .
-podman push ghcr.io/studstrap/stud:2.0.9
+podman build -f packaging/cpak/Containerfile -t ghcr.io/catpieleaf/stud:2.0.9 .
+podman push ghcr.io/catpieleaf/stud:2.0.9
 ```
 
 ## Where the manifest lives
 
 `cpak.json` is at the **root of the repository**, not in this directory,
-and it has to be: `cpak install github.com/studstrap/stud` fetches that
+and it has to be: `cpak install github.com/catpieleaf/stud` fetches that
 one path and nothing else. With it in here the install fails with
 
     Error: failed to get manifest file: failed to get file content: 404 Not Found
@@ -42,7 +42,7 @@ cpak test cpak.json                    # installs temporarily and runs it
 ```
 
 The locked `cpak.json` goes at the root of the repository cpak installs
-from (`cpak install github.com/Studstrap/Stud`).
+from (`cpak install github.com/CatPieLeaf/Stud`).
 
 ## Why each permission is in the manifest
 

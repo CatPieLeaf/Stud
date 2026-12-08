@@ -263,7 +263,7 @@ void show_release_notes(QWidget* parent) {
     dialog->show();
 
     auto* net = new QNetworkAccessManager(dialog);
-    QNetworkRequest request(QUrl(QStringLiteral("https://api.github.com/repos/Studstrap/Stud/releases/tags/%1")
+    QNetworkRequest request(QUrl(QStringLiteral("https://api.github.com/repos/CatPieLeaf/Stud/releases/tags/%1")
                                      .arg(QStringLiteral(STUD_VERSION))));
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Stud/" STUD_VERSION));
     request.setRawHeader("Accept", "application/vnd.github.html+json");
@@ -354,7 +354,7 @@ std::optional<client::Product> choose_product() {
 
     auto* about = new QVBoxLayout();
     about->addStretch();
-    auto* by = new QLabel(QCoreApplication::translate("stud::ui::Chooser", "By %1").arg(QStringLiteral("Studstrap")),
+    auto* by = new QLabel(QCoreApplication::translate("stud::ui::Chooser", "By %1").arg(QStringLiteral("CatPieLeaf")),
                           &dialog);
     auto* version = new QLabel(
         QCoreApplication::translate("stud::ui::Chooser", "Version %1").arg(QString::fromLatin1(STUD_VERSION)), &dialog);

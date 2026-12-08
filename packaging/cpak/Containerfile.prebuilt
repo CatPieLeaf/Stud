@@ -54,4 +54,4 @@ COPY install-tree/usr /usr
 LABEL org.opencontainers.image.title="Stud" \
       org.opencontainers.image.description="Play and create games on Roblox" \
       org.opencontainers.image.licenses="AGPL-3.0-or-later" \
-      org.opencontainers.image.source="https://github.com/Studstrap/Stud"
+      org.opencontainers.image.source="https://github.com/CatPieLeaf/Stud"

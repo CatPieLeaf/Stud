@@ -1,7 +1,7 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Stud
 Upstream-Contact: Stud Contributors <studstrap@proton.me>
-Source: https://github.com/Studstrap/Stud
+Source: https://github.com/CatPieLeaf/Stud
 Comment:
  Stud contains no Roblox code and distributes none. It downloads Roblox's
  macOS client from Roblox's own servers onto the machine it runs on, and
@@ -27,7 +27,7 @@ Copyright: The Rosemary contributors
 License: GPL-3.0-only
 Comment:
  /usr/libexec/stud/rosemary, which runs the macOS client. Built from
- https://github.com/Studstrap/rosemary-stud, branch stud: upstream
+ https://github.com/CatPieLeaf/rosemary-stud, branch stud: upstream
  Rosemary (https://github.com/microlift/rosemary) with Stud's changes on
  top. That branch is its Corresponding Source. AGPLv3 section 13 permits
  combining it with Stud and conveying the result.

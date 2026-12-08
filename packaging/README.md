@@ -31,7 +31,7 @@ packaging/build-appimage.sh                                       # anywhere
 ```
 
 The build compiles Rosemary with cargo, from Stud's fork,
-[rosemary-stud](https://github.com/Studstrap/rosemary-stud), branch `stud`.
+[rosemary-stud](https://github.com/CatPieLeaf/rosemary-stud), branch `stud`.
 It needs Rust 1.99 or newer, git (Rosemary's Microlift dependencies are git
 dependencies), and `glslc` for the upscalers' shaders.
 

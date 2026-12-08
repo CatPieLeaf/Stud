@@ -115,14 +115,14 @@ response to your use of it.
 If Roblox Corporation, Apple, or any other rights holder sends a
 verifiable, direct communication asking this project to stop or to change
 something, it will be honoured. Write to studstrap@proton.me, or open an
-issue at https://github.com/Studstrap/Stud/issues.
+issue at https://github.com/CatPieLeaf/Stud/issues.
 
 ## 9. Third-party software
 
 Stud runs the client on Rosemary (https://github.com/microlift/rosemary,
 GPL-3.0), built from Stud's fork of it and installed beside Stud's launcher.
 AGPLv3 section 13 permits combining a covered work with a GPLv3 work and
-conveying the result. The fork is https://github.com/Studstrap/rosemary-stud,
+conveying the result. The fork is https://github.com/CatPieLeaf/rosemary-stud,
 branch `stud`: upstream Rosemary with Stud's changes as commits on top. That
 branch is Rosemary's Corresponding Source for every Stud build, and Rosemary's
 licence is installed to `/usr/share/licenses/stud/`.

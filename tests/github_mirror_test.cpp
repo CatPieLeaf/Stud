@@ -13,7 +13,7 @@ int main() {
     check_eq(copy_of("https://raw.githubusercontent.com/Froststrap/config/main/Data.json"),
              "https://cdn.jsdelivr.net/gh/Froststrap/config@main/Data.json", "a file at the repository's root");
     check_eq(copy_of("https://raw.githubusercontent.com/owner/repository/HEAD"), "", "no file named: no copy");
-    check_eq(copy_of("https://api.github.com/repos/Studstrap/Stud/releases/latest"), "", "the API has no copy");
+    check_eq(copy_of("https://api.github.com/repos/CatPieLeaf/Stud/releases/latest"), "", "the API has no copy");
     check_eq(copy_of("https://cdn.froststrap.xyz/Download/Snowy.zip"), "", "other hosts have no copy");
     return 0;
 }

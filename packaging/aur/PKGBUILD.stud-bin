@@ -11,7 +11,7 @@ pkgver=2.0.9
 pkgrel=1
 pkgdesc="Play and create games on Roblox"
 arch=('x86_64')
-url="https://github.com/Studstrap/Stud"
+url="https://github.com/CatPieLeaf/Stud"
 license=('AGPL-3.0-or-later')
 provides=("$_pkgname=$pkgver")
 conflicts=("$_pkgname")

@@ -127,7 +127,7 @@ modules:
       - install -Dm644 LICENSE /app/share/licenses/io.github.catpieleaf.Stud/rosemary/LICENSE-Rosemary.txt
     sources:
       - type: git
-        url: https://github.com/Studstrap/rosemary-stud.git
+        url: https://github.com/CatPieLeaf/rosemary-stud.git
         commit: 7af8f9d846c58ac699bf4189c98574dff6d2e9dd
       - type: archive
         url: https://static.rust-lang.org/dist/2026-11-27/rust-1.100.1-x86_64-unknown-linux-gnu.tar.xz
@@ -156,7 +156,7 @@ modules:
       - /share/doc
     sources:
       - type: archive
-        url: https://github.com/Studstrap/Stud/archive/refs/tags/2.0.9.tar.gz
+        url: https://github.com/CatPieLeaf/Stud/archive/refs/tags/2.0.9.tar.gz
         sha256: d66b654f554dcf7fcd3a353118b285d1655a8fdeb4b7cc5be05630546a44adf6
       - type: archive
         url: https://github.com/richgel999/miniz/archive/refs/tags/3.1.2.tar.gz
