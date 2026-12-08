@@ -222,7 +222,8 @@ const std::array<QImage, 6>& face_images() {
                     rgb[2] += w * col.z;
                 }
                 const double gradient[3] = {rgb[0], rgb[1], rgb[2]};
-                if (!stud.empty()) {
+                // A chosen picture replaces Roblox's stud: where it is transparent, the gradient shows.
+                if (!stud.empty() && picture.isNull()) {
                     const double t = stud[static_cast<size_t>(y * size / n) * size + x * size / n] / 255.0;
                     for (double& c : rgb) c = overlay(c, t);
                 }
