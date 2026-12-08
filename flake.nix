@@ -50,6 +50,7 @@
             qt6.qtwayland
             openssl
             libsecret
+            kdePackages.kwindowsystem
           ];
 
           cmakeFlags = [

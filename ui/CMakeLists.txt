@@ -103,6 +103,13 @@ target_link_libraries(stud-ui PRIVATE Qt6::Widgets Qt6::Network Qt6::DBus
                                        stud_ui_gpu_enum stud_ui_notifications stud_ui_mono_icon
                                        stud_ui_launch_uri stud_ui_log_archive stud_ui_mac_client
                                        stud_ui_stud1_cleanup PkgConfig::LIBSECRET)
+# KDE draws a shadow round Stud's own-titled windows from tiles it is handed (title_bar.cpp).
+# Optional: without it the windows simply have none.
+find_package(KF6WindowSystem QUIET)
+if(KF6WindowSystem_FOUND)
+    target_link_libraries(stud-ui PRIVATE KF6::WindowSystem)
+    target_compile_definitions(stud-ui PRIVATE STUD_HAS_KWINDOWSYSTEM)
+endif()
 
 set_target_properties(stud-ui PROPERTIES
     AUTOMOC ON

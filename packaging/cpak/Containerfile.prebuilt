@@ -23,7 +23,7 @@ RUN dnf install -y --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com
         libX11 libXext libdecor \
         pipewire-libs pulseaudio-libs alsa-lib \
         libavcodec-free libavutil-free \
-        dbus-libs libnotify wl-clipboard libsecret hwdata \
+        dbus-libs libnotify wl-clipboard libsecret kf6-kwindowsystem hwdata \
         plasma-breeze-qt6 \
     && dnf clean all
 

@@ -39,7 +39,7 @@ set(CPACK_RPM_PACKAGE_URL "${CPACK_PACKAGE_HOMEPAGE_URL}")
 # Fedora's and RPM Fusion's FFmpeg both provide libavcodec-free and
 # libavutil-free.
 set(CPACK_RPM_PACKAGE_REQUIRES
-    "qt6-qtbase-gui, vulkan-loader, SDL3 >= 3.4.0, libcurl.so.4()(64bit), libcrypto.so.3()(64bit), libsecret-1.so.0()(64bit), libz.so.1()(64bit), libxkbcommon.so.0()(64bit), libudev.so.1()(64bit), (libavcodec-free or ffmpeg-libs), (libavutil-free or ffmpeg-libs), gamemode")
+    "qt6-qtbase-gui, vulkan-loader, SDL3 >= 3.4.0, libcurl.so.4()(64bit), libcrypto.so.3()(64bit), libsecret-1.so.0()(64bit), libKF6WindowSystem.so.6()(64bit), libz.so.1()(64bit), libxkbcommon.so.0()(64bit), libudev.so.1()(64bit), (libavcodec-free or ffmpeg-libs), (libavutil-free or ffmpeg-libs), gamemode")
 # WPE WebKit comes from Terra, which plain Fedora lacks: wanted, so dnf installs
 # it wherever Terra is enabled, without failing the install where it is not.
 # Stud's welcome page then shows the command that adds it.
@@ -101,7 +101,7 @@ libqt6widgets6 (>= 6.10) | libqt6widgets6t64 (>= 6.10), \
 libqt6opengl6 (>= 6.10) | libqt6opengl6t64 (>= 6.10), \
 libqt6network6 (>= 6.10) | libqt6network6t64 (>= 6.10), \
 libqt6dbus6 (>= 6.10) | libqt6dbus6t64 (>= 6.10), \
-libvulkan1, libsdl3-0 (>= 3.4.0), libcurl4t64 | libcurl4, libssl3t64 | libssl3, libsecret-1-0, zlib1g, libxkbcommon0, libudev1, ffmpeg, gamemode")
+libvulkan1, libsdl3-0 (>= 3.4.0), libcurl4t64 | libcurl4, libssl3t64 | libssl3, libsecret-1-0, libkf6windowsystem6, zlib1g, libxkbcommon0, libudev1, ffmpeg, gamemode")
 # WPE WebKit shows the client's web pages; Ubuntu has no WPE WebKit 2.0, so
 # requiring it would leave the package uninstallable there.
 set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "libwpewebkit-2.0-1, mangohud")

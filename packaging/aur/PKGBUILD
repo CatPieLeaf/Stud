@@ -21,6 +21,7 @@ depends=(
   'curl'
   'openssl'
   'libsecret'
+  'kwindowsystem'
   'zlib'
   'libxkbcommon'
   'systemd-libs'

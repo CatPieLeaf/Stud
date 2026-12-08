@@ -11,6 +11,13 @@
 #include <QPainter>
 #include <QWindow>
 
+#include <algorithm>
+#include <vector>
+
+#ifdef STUD_HAS_KWINDOWSYSTEM
+#include <KWindowShadow>
+#endif
+
 namespace stud::ui::title_bar {
 namespace {
 
@@ -20,6 +27,79 @@ const char* const kInstalled = "stud-title-bar";
 const char* const kBar = "stud-title-bar-widget";
 
 bool resizable(const QWidget* window) { return window->minimumSize() != window->maximumSize(); }
+
+#ifdef STUD_HAS_KWINDOWSYSTEM
+// A drawn title bar takes the compositor's frame away, and its shadow with it. KWin draws one
+// again from tiles a window hands it (KDE only; elsewhere this does nothing), as Breeze does
+// for its menus: one soft square, its corners as they are and its edges stretched.
+constexpr int kShadowReach = 24;  // how far the shadow spreads past the window
+constexpr int kShadowDrop = 6;    // how much lower it falls than the window
+
+QImage shadow_image() {
+    const int r = kShadowReach;
+    const int size = 4 * r;
+    std::vector<float> alpha(size_t(size) * size, 0.0f);
+    for (int y = r + kShadowDrop; y < std::min(size, 3 * r + kShadowDrop); ++y) {
+        for (int x = r; x < 3 * r; ++x) alpha[size_t(y) * size + x] = 0.5f;
+    }
+    // Three box blurs each way come close to a Gaussian.
+    const int b = r / 3;
+    std::vector<float> line(size);
+    for (int pass = 0; pass < 3; ++pass) {
+        for (int axis = 0; axis < 2; ++axis) {
+            for (int i = 0; i < size; ++i) {
+                const auto at = [&](int j) -> float& {
+                    return axis == 0 ? alpha[size_t(i) * size + j] : alpha[size_t(j) * size + i];
+                };
+                for (int j = 0; j < size; ++j) {
+                    float sum = 0;
+                    for (int k = j - b; k <= j + b; ++k) sum += (k >= 0 && k < size) ? at(k) : 0.0f;
+                    line[j] = sum / float(2 * b + 1);
+                }
+                for (int j = 0; j < size; ++j) at(j) = line[j];
+            }
+        }
+    }
+    QImage image(size, size, QImage::Format_ARGB32_Premultiplied);
+    for (int y = 0; y < size; ++y) {
+        auto* row = reinterpret_cast<QRgb*>(image.scanLine(y));
+        for (int x = 0; x < size; ++x) row[x] = qRgba(0, 0, 0, int(alpha[size_t(y) * size + x] * 255.0f + 0.5f));
+    }
+    return image;
+}
+
+void set_shadow(QWidget* window, bool shown) {
+    if (window->windowHandle() == nullptr) return;
+    auto* shadow = window->findChild<KWindowShadow*>(QString(), Qt::FindDirectChildrenOnly);
+    if (shadow == nullptr) {
+        static const QImage image = shadow_image();
+        const int r = kShadowReach;
+        const auto tile = [](const QRect& part) {
+            auto t = KWindowShadowTile::Ptr::create();
+            t->setImage(image.copy(part));
+            return t;
+        };
+        static const KWindowShadowTile::Ptr tiles[8] = {
+            tile({0, 0, r, r}),         tile({2 * r, 0, 1, r}),     tile({3 * r, 0, r, r}),
+            tile({3 * r, 2 * r, r, 1}), tile({3 * r, 3 * r, r, r}), tile({2 * r, 3 * r, 1, r}),
+            tile({0, 3 * r, r, r}),     tile({0, 2 * r, r, 1}),
+        };
+        shadow = new KWindowShadow(window);
+        shadow->setTopLeftTile(tiles[0]);
+        shadow->setTopTile(tiles[1]);
+        shadow->setTopRightTile(tiles[2]);
+        shadow->setRightTile(tiles[3]);
+        shadow->setBottomRightTile(tiles[4]);
+        shadow->setBottomTile(tiles[5]);
+        shadow->setBottomLeftTile(tiles[6]);
+        shadow->setLeftTile(tiles[7]);
+        shadow->setPadding(QMargins(r, r, r, r));
+        shadow->setWindow(window->windowHandle());
+    }
+    if (shown && !shadow->isCreated()) shadow->create();
+    if (!shown && shadow->isCreated()) shadow->destroy();
+}
+#endif
 
 // One of the window's controls: a glyph drawn in the bar's colours (grid.css windowcontrols).
 class Control : public QAbstractButton {
@@ -146,9 +226,21 @@ protected:
             case QEvent::Polish:
                 adopt(window);
                 break;
+#ifdef STUD_HAS_KWINDOWSYSTEM
+            case QEvent::Show:
+                if (window->property(kInstalled).toBool()) {
+                    set_shadow(window, !(window->windowState() & (Qt::WindowMaximized | Qt::WindowFullScreen)));
+                }
+                break;
+#endif
             case QEvent::Resize:
             case QEvent::WindowTitleChange:
             case QEvent::WindowStateChange:
+#ifdef STUD_HAS_KWINDOWSYSTEM
+                if (event->type() == QEvent::WindowStateChange && window->property(kInstalled).toBool()) {
+                    set_shadow(window, !(window->windowState() & (Qt::WindowMaximized | Qt::WindowFullScreen)));
+                }
+#endif
                 if (auto* bar = window->property(kBar).value<Bar*>()) {
                     bar->setGeometry(1, 1, window->width() - 2, kHeight);
                     bar->raise();

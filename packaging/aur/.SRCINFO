@@ -19,6 +19,7 @@ pkgbase = stud
 	depends = curl
 	depends = openssl
 	depends = libsecret
+	depends = kwindowsystem
 	depends = zlib
 	depends = libxkbcommon
 	depends = systemd-libs

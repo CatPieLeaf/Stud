@@ -22,6 +22,7 @@ Requires:       SDL3 >= 3.4.0
 Requires:       libvulkan.so.1()(64bit)
 Requires:       libcrypto.so.3()(64bit)
 Requires:       libsecret-1.so.0()(64bit)
+Requires:       libKF6WindowSystem.so.6()(64bit)
 Requires:       (libavcodec-free or ffmpeg-libs)
 Requires:       (libavutil-free or ffmpeg-libs)
 Requires:       gamemode
