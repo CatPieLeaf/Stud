@@ -127,7 +127,18 @@ QWidget* make_row(QWidget* title, const QString& subtitle, QWidget* control, QWi
     if (auto* slider = qobject_cast<QSlider*>(control)) sliders.append(slider);
     for (QSlider* slider : sliders)
         slider->setMinimumWidth(slider->fontMetrics().horizontalAdvance(QLatin1Char('0')) * 28);
-    if (control != nullptr) line->addWidget(control, 0, Qt::AlignVCenter);
+    if (control != nullptr) {
+        line->addWidget(control, 0, Qt::AlignVCenter);
+        QList<QWidget*> parts = control->findChildren<QWidget*>(Qt::FindDirectChildrenOnly);
+        parts.append(control);
+        for (QWidget* part : parts) {
+            if (qobject_cast<QPushButton*>(part) || qobject_cast<QComboBox*>(part)) part->setProperty("gridSameWidth", true);
+        }
+        // A field alone in its row lines up with the dropdowns.
+        if (qobject_cast<QAbstractSpinBox*>(control) || qobject_cast<QLineEdit*>(control)) {
+            control->setProperty("gridSameWidth", true);
+        }
+    }
     row->setMinimumHeight(52);
     new Follow(visibility, row);
     return row;
@@ -164,14 +175,32 @@ bool label_and_controls(QLayout* layout, QLabel*& label, std::vector<QWidget*>& 
 
 }
 
+// The buttons of a card's rows share one width, and so do its dropdowns and lone fields.
+void same_widths(Card* card) {
+    const auto even = [](const QList<QWidget*>& widgets) {
+        int widest = 0;
+        for (QWidget* w : widgets) widest = std::max(widest, w->sizeHint().width());
+        for (QWidget* w : widgets) w->setMinimumWidth(widest);
+    };
+    QList<QWidget*> buttons, combos;
+    for (QWidget* w : card->findChildren<QWidget*>()) {
+        if (!w->property("gridSameWidth").toBool() || w->minimumWidth() == w->maximumWidth()) continue;
+        (qobject_cast<QPushButton*>(w) ? buttons : combos).append(w);
+    }
+    even(buttons);
+    even(combos);
+}
+
 void grid_page(QVBoxLayout* page) {
     std::vector<QLayoutItem*> items;
     while (page->count() > 0) items.push_back(page->takeAt(0));
 
     Card* card = nullptr;
+    std::vector<Card*> cards;
     const auto add_row = [&](QWidget* row) {
         if (card == nullptr) {
             card = new Card();
+            cards.push_back(card);
             page->addWidget(card);
         }
         card->rows()->addWidget(row);
@@ -236,6 +265,7 @@ void grid_page(QVBoxLayout* page) {
         }
         page->addItem(item);
     }
+    for (Card* each : cards) same_widths(each);
 }
 
 }

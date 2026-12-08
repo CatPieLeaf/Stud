@@ -330,7 +330,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     playerDirectlyCheck_ = new QCheckBox(tr("Open Roblox Player directly, without the welcome page"), this);
     general->addWidget(playerDirectlyCheck_);
     gamemodeCheck_ = new QCheckBox(tr("GameMode"), this);
-    gamemodeCheck_->setToolTip(tr("Ask Feral GameMode for its performance settings while Roblox runs."));
+    gamemodeCheck_->setToolTip(tr("Runs Roblox with Feral GameMode."));
     general->addWidget(gamemodeCheck_);
     controllersCheck_ = new QCheckBox(tr("Game controllers"), this);
     controllersCheck_->setVisible(stud::config::in_flatpak());
@@ -368,8 +368,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     notificationsCombo_->addItem(tr("Always in Roblox"), QStringLiteral("always"));
     notificationsCombo_->addItem(tr("System notifications"), QStringLiteral("system"));
     notificationsCombo_->setToolTip(
-        tr("Where Stud's notifications show while Roblox or Studio is open. The desktop hides its own "
-           "over a fullscreen game, so Stud can show a Mac-style one in Roblox instead."));
+        tr("Where Stud's notifications show while Roblox or Studio is open."));
     general->addWidget(notificationsCombo_);
 
     // Only offered on Wayland desktops that also run XWayland.
@@ -387,22 +386,18 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     general->addWidget(new QLabel(tr("Launch Roblox through"), this));
     wrapperEdit_ = new QLineEdit(this);
     wrapperEdit_->setPlaceholderText(tr("gamescope -f --"));
-    wrapperEdit_->setToolTip(tr("A command Roblox starts through, such as gamescope or prime-run. "
-                                "Quotes work as in a shell. Empty for none."));
+    wrapperEdit_->setToolTip(tr("A command Roblox starts through, such as gamescope or prime-run."));
     general->addWidget(wrapperEdit_);
     general->addWidget(new QLabel(tr("Environment variables"), this));
     environmentEdit_ = new QPlainTextEdit(this);
     environmentEdit_->setPlaceholderText(tr("NAME=value, one a line"));
-    environmentEdit_->setToolTip(tr("Set for Roblox when it starts, after Stud's own, so one here wins "
-                                    "over Stud's value for the same name. Lines starting with # are "
-                                    "skipped."));
+    environmentEdit_->setToolTip(tr("Environment variables for Roblox, one NAME=value per line."));
     environmentEdit_->setTabChangesFocus(true);
     environmentEdit_->setMaximumHeight(environmentEdit_->fontMetrics().lineSpacing() * 5);
     general->addWidget(environmentEdit_);
 
     jsdelivrCheck_ = new QCheckBox(tr("Use jsDelivr mirror instead of GitHub"), this);
-    jsdelivrCheck_->setToolTip(tr("Update checks and customization downloads go through jsDelivr's mirror of "
-                                  "GitHub first, for networks where GitHub is slow or blocked."));
+    jsdelivrCheck_->setToolTip(tr("Update checks and customization downloads use jsDelivr's mirror of GitHub first."));
     general->addWidget(jsdelivrCheck_);
 
     general->addStretch();
@@ -427,8 +422,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     rendererCombo_ = new QComboBox(this);
     rendererCombo_->addItem(tr("Vulkan"), QStringLiteral("vulkan"));
     rendererCombo_->addItem(tr("OpenGL"), QStringLiteral("opengl"));
-    rendererCombo_->setToolTip(tr("Vulkan: Roblox's Metal renderer, run on Vulkan.\n"
-                                  "OpenGL: Roblox's OpenGL renderer, for hardware Vulkan does not run on."));
+    rendererCombo_->setToolTip(tr("Vulkan: the fast one. OpenGL: for GPUs without Vulkan."));
     graphics->addWidget(rendererCombo_);
 
     graphics->addWidget(new QLabel(tr("Presentation")));
@@ -438,11 +432,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     presentationCombo_->addItem(tr("No VSync, no tearing"), QStringLiteral("mailbox"));
     presentationCombo_->addItem(tr("No VSync"), QStringLiteral("immediate"));
     presentationCombo_->setToolTip(
-        tr("VSync: every frame waits for the display's refresh. Smooth, and the frame rate follows the display.\n"
-           "Adaptive VSync: waits, unless a frame is already late; then it tears instead of halving the frame rate.\n"
-           "No VSync, no tearing: uncapped, and the newest frame is shown at each refresh. On OpenGL, "
-           "the same as No VSync.\n"
-           "No VSync: uncapped, and frames are shown at once, so they may tear. The lowest latency."));
+        tr("How frames reach the screen. VSync is the smoothest; No VSync has the lowest latency and may tear."));
     graphics->addWidget(presentationCombo_);
 
     auto* scaleRow = new QHBoxLayout();
@@ -450,20 +440,13 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     renderScaleSpin_ = new QSpinBox(this);
     renderScaleSpin_->setRange(1, 100);
     renderScaleSpin_->setSuffix(tr("%"));
-    renderScaleSpin_->setToolTip(tr("The game is drawn at this share of the window's size and scaled "
-                                    "back up as it is shown. Lower draws fewer pixels: it helps when "
-                                    "the GPU is the limit, and softens the picture and the menus with it.\n"
-                                    "Vulkan only."));
+    renderScaleSpin_->setToolTip(tr("The share of the window's size the game is drawn at, and the filter that scales it up. Vulkan only."));
     scaleRow->addWidget(renderScaleSpin_);
     upscalerCombo_ = new QComboBox(this);
     upscalerCombo_->addItem(tr("RAVU-Zoom AR"), QStringLiteral("ravu-ar"));
     upscalerCombo_->addItem(tr("SGSR1 ED"), QStringLiteral("sgsr-ed"));
     upscalerCombo_->setToolTip(
-        tr("RAVU-Zoom AR: the better picture, and about three times the cost. Trained\n"
-           "filter weights, clamped so a hard edge cannot grow a bright or dark border.\n"
-           "\n"
-           "SGSR1 ED: the lightweight one. Reconstructs edges from the pixels alone.\n"
-           "The one to pick on a laptop or an integrated GPU."));
+        tr("RAVU-Zoom AR: sharper. SGSR1 ED: lighter."));
     scaleRow->addWidget(upscalerCombo_);
     graphics->addLayout(scaleRow);
     const auto scaling = [this] { upscalerCombo_->setEnabled(renderScaleSpin_->value() < 100); };
@@ -526,6 +509,11 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     frameGenTop->addWidget(frameGenSwitch_, 0, Qt::AlignVCenter);
     frameGenColumn->addLayout(frameGenTop);
 
+    frameGenAbout_ = new QLabel(frameGenBox);
+    frameGenAbout_->setObjectName(QStringLiteral("gridRowSubtitle"));
+    frameGenAbout_->setWordWrap(true);
+    frameGenAbout_->setTextFormat(Qt::PlainText);
+    frameGenColumn->addWidget(frameGenAbout_);
     frameGenError_ = new QLabel(frameGenBox);
     frameGenError_->setWordWrap(true);
     frameGenError_->setTextFormat(Qt::PlainText);
@@ -540,8 +528,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     backgroundFpsSlider_->setRange(1, stud::config::kBackgroundFpsUnlimited + 1);
     backgroundFpsSlider_->setPageStep(10);
     backgroundFpsSlider_->setToolTip(
-        tr("Frames per second while Roblox is not the window you are using: minimised,\n"
-           "on another workspace, covered, or alt-tabbed away. All the way right is Unlimited."));
+        tr("Frame rate while Roblox is not the window you are using."));
     graphics->addWidget(backgroundFpsSlider_);
     connect(backgroundFpsSlider_, &QSlider::valueChanged, this,
             &SettingsWindow::onBackgroundFpsChanged);
@@ -555,8 +542,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     // ---- Discord RPC ---------------------------------------------------
     auto* discord = add_tab(tr("Discord RPC"));
     discordCheck_ = new QCheckBox(tr("Discord Rich Presence"), this);
-    discordCheck_->setToolTip(tr("Shows the game you are playing on your Discord profile, with what "
-                                 "the game itself reports."));
+    discordCheck_->setToolTip(tr("Shows the game you are playing on your Discord profile."));
     discord->addWidget(discordCheck_);
     discordJoinCheck_ = new QCheckBox(tr("Show a Join server button"), this);
     discord->addWidget(discordJoinCheck_);
@@ -933,8 +919,7 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
         {"PreferredTransparency", "Background transparency", Kind::Fraction, "preferences-desktop-theme", QStyle::SP_DesktopIcon},
     };
 
-    auto* note = new QLabel(tr("The settings from Roblox's in-game menu. Close Roblox before changing them, "
-                               "or it will overwrite them when it exits."), this);
+    auto* note = new QLabel(tr("Roblox's in-game settings. Close Roblox before changing them."), this);
     note->setWordWrap(true);
     tab->addWidget(note);
     struct Control {
@@ -1037,8 +1022,7 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
 void SettingsWindow::buildStudioTab(QVBoxLayout* tab) {
     tab->addWidget(new QLabel(tr("<b>FastFlags</b>"), this));
     auto* note = new QLabel(
-        tr("Studio's own, separate from the Player's: a JSON object, written into Studio's "
-           "ClientAppSettings.json each time it starts."), this);
+        tr("Studio's own FastFlags, separate from the Player's."), this);
     note->setWordWrap(true);
     tab->addWidget(note);
     auto* editor = new QPlainTextEdit(this);
@@ -1248,11 +1232,10 @@ void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
 
 void SettingsWindow::buildHistoryTab(QVBoxLayout* tab) {
     historyGamesCheck_ = new QCheckBox(tr("Track games"), this);
-    historyGamesCheck_->setToolTip(tr("Keeps each game you play here, with the time played."));
+    historyGamesCheck_->setToolTip(tr("Keeps each game you play, with the time played."));
     historyServersCheck_ = new QCheckBox(tr("Track servers"), this);
     historyServersCheck_->setToolTip(
-        tr("Keeps each server you join in a game, with where it is, so you can rejoin it.\n"
-           "Finding where a server is asks ipwho.is about the server's address, never yours."));
+        tr("Keeps each server you join and where it is (from ipwho.is), so you can rejoin it."));
     connect(historyGamesCheck_, &QCheckBox::toggled, historyServersCheck_, &QWidget::setEnabled);
     tab->addWidget(historyGamesCheck_);
     tab->addWidget(historyServersCheck_);
@@ -1770,7 +1753,7 @@ void SettingsWindow::refreshFrameGeneration() {
                                                                            : QStringLiteral("mako");
     frameGenChoice_ = on ? choice : QStringLiteral("off");
     // Off: everything but the switch fades, and keeps the tool chosen for when it is on again.
-    for (QWidget* part : {frameGenBody_, static_cast<QWidget*>(frameGenError_)}) {
+    for (QWidget* part : {frameGenBody_, static_cast<QWidget*>(frameGenAbout_), static_cast<QWidget*>(frameGenError_)}) {
         part->setEnabled(on);
         auto* fade = qobject_cast<QGraphicsOpacityEffect*>(part->graphicsEffect());
         if (fade == nullptr) part->setGraphicsEffect(fade = new QGraphicsOpacityEffect(part));
@@ -1786,19 +1769,22 @@ void SettingsWindow::refreshFrameGeneration() {
     const QString name = tool == Tool::Mako ? QStringLiteral("MAKO FG") : QStringLiteral("OpenFG");
     frameGenName_->setText(name);
     frameGenTool_->setText(name);
+    frameGenAbout_->setText(tool == Tool::Mako
+                                ? tr("Draws extra frames between the game's own. MAKO FG is by Eugenio Segala.")
+                                : tr("Draws extra frames between the game's own. OpenFG is by sky-is-green."));
     const int side = frameGenPreview_->width();
     const QPixmap mako(stud::ui::framegen::mako_icon());
     frameGenPreview_->setPixmap(tool == Tool::Mako && !mako.isNull()
                                     ? mako.scaled(side, side, Qt::KeepAspectRatio, Qt::SmoothTransformation)
                                     : mono_icon("media-playback-start", QStyle::SP_MediaPlay).pixmap(side, side));
     const QString installed = stud::ui::framegen::installed_version(tool);
-    frameGenVersion_->setText(installed.isEmpty()
-                                  ? (tool == Tool::Mako ? tr("Not downloaded") : tr("Not installed"))
-                                  : tr("Version %1").arg(installed));
-    if (tool == Tool::Mako && installed.isEmpty()) frameGenUpdate_->setText(tr("Download"));
+    const QString state = installed.isEmpty() ? (tool == Tool::Mako ? tr("Not downloaded") : tr("Not installed"))
+                                              : tr("Version %1, installed").arg(installed);
+    frameGenVersion_->setText(state);
+    if (installed.isEmpty()) frameGenUpdate_->setText(tr("Download"));
 
     QPointer<SettingsWindow> self = this;
-    stud::ui::framegen::fetch_newest(tool, [self, tool, choice, installed](
+    stud::ui::framegen::fetch_newest(tool, [self, tool, choice, installed, state](
                                                const std::optional<stud::ui::framegen::Release>& release,
                                                const QString& error) {
         // Gone, or the choice moved on while GitHub answered.
@@ -1810,9 +1796,15 @@ void SettingsWindow::refreshFrameGeneration() {
             return;
         }
         // OpenFG has nothing to download yet, so its button stays dimmed.
-        if (tool == Tool::OpenFg || !stud::ui::framegen::newer(release->version, installed)) return;
+        if (!stud::ui::framegen::newer(release->version, installed)) {
+            self->frameGenVersion_->setText(tr("Version %1, up to date").arg(installed));
+            return;
+        }
+        self->frameGenVersion_->setText(installed.isEmpty() ? tr("%1, version %2 available").arg(state, release->version)
+                                                            : tr("Version %1, %2 available").arg(installed, release->version));
+        // OpenFG has no build to download yet; its page has it.
+        if (tool == Tool::OpenFg) return;
         self->frameGenUpdate_->setEnabled(true);
-        self->frameGenUpdate_->setToolTip(tr("Version %1").arg(release->version));
         connect(self->frameGenUpdate_, &QPushButton::clicked, self, [self, release = *release] {
             self->frameGenUpdate_->setEnabled(false);
             self->frameGenVersion_->setText(tr("Downloading %1...").arg(release.version));
