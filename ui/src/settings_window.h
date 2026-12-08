@@ -92,7 +92,6 @@ private:
     QString frameGenToolChoice_;  // the tool, kept while off
     QLabel* frameGenPreview_;
     QLabel* frameGenName_;
-    QLabel* frameGenState_;
     QLabel* frameGenError_;
     QWidget* frameGenBody_;
     QLabel* frameGenVersion_;

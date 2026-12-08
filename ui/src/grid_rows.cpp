@@ -14,6 +14,8 @@
 #include <QPainter>
 #include <QPointer>
 #include <QPushButton>
+#include <QIcon>
+#include <QStyle>
 #include <QSlider>
 #include <QVBoxLayout>
 
@@ -98,6 +100,13 @@ QWidget* make_row(QWidget* title, const QString& subtitle, QWidget* control, QWi
     auto* line = new QHBoxLayout(row);
     line->setContentsMargins(18, 11, 18, 11);
     line->setSpacing(24);
+    // An icon the control carries goes before its title.
+    if (const QIcon icon = visibility->property("gridIcon").value<QIcon>(); !icon.isNull()) {
+        const int side = visibility->style()->pixelMetric(QStyle::PM_SmallIconSize);
+        auto* picture = new QLabel();
+        picture->setPixmap(icon.pixmap(QSize(side, side), visibility->devicePixelRatioF()));
+        line->addWidget(picture, 0, Qt::AlignVCenter);
+    }
     auto* text = new QVBoxLayout();
     text->setSpacing(2);
     title->setObjectName(QStringLiteral("gridRowTitle"));

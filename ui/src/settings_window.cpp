@@ -159,23 +159,20 @@ protected:
 
     void drawBranches(QPainter* painter, const QRect& rect, const QModelIndex& index) const override {
         if (model()->hasChildren(index)) {
-            const QRect slot(rect.right() - indentation() + 1, rect.top(), indentation(), rect.height());
-            const int side = std::min(slot.width(), slot.height()) - 6;
-            const QRect box(slot.center().x() - side / 2, slot.center().y() - side / 2, side, side);
-            const bool row = indexAt(hover_).siblingAtColumn(0) == index.siblingAtColumn(0);
-            const bool on_box = row && box.contains(hover_);
-            theme::fill(painter, box, on_box ? theme::kOutline : theme::kRaised);
-            theme::outline(painter, box, row ? theme::kAccent : theme::kOutline);
-            // Right when closed, down when open.
+            // The chevron's own square, divided from the row by a line, lit while the pointer is on it.
+            const QRect box(rect.right() - indentation() + 1, rect.top(), indentation(), rect.height());
+            const bool on_box = box.contains(hover_);
+            if (on_box) theme::fill(painter, box, theme::kRaised);
+            painter->fillRect(QRect(box.right(), box.top(), 1, box.height()), theme::kLine);
             const QPointF c = QRectF(box).center();
-            const double arm = side / 5.0;
+            const double arm = std::min(box.width(), box.height()) / 8.0;
             QPolygonF tip = isExpanded(index) ? QPolygonF({c + QPointF(-arm * 1.5, -arm * 0.75), c + QPointF(0, arm * 0.75),
                                                            c + QPointF(arm * 1.5, -arm * 0.75)})
                                               : QPolygonF({c + QPointF(-arm * 0.75, -arm * 1.5), c + QPointF(arm * 0.75, 0),
                                                            c + QPointF(-arm * 0.75, arm * 1.5)});
             painter->save();
             painter->setRenderHint(QPainter::Antialiasing);
-            painter->setPen(QPen(row ? theme::kAccent : theme::kText, 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            painter->setPen(QPen(on_box ? theme::kAccent : theme::kText, 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
             painter->drawPolyline(tip);
             painter->restore();
             return;
@@ -529,18 +526,6 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     frameGenTop->addWidget(frameGenSwitch_, 0, Qt::AlignVCenter);
     frameGenColumn->addLayout(frameGenTop);
 
-    auto* frameGenAbout = new QLabel(
-        tr("Draws extra frames between the game's own, guessed from the motion between them. Smoother, with a "
-           "little more latency, and menus and text can smear while things move behind them. Vulkan only."),
-        frameGenBox);
-    frameGenAbout->setObjectName(QStringLiteral("gridRowSubtitle"));
-    frameGenAbout->setWordWrap(true);
-    frameGenColumn->addWidget(frameGenAbout);
-    frameGenState_ = new QLabel(frameGenBox);
-    frameGenState_->setObjectName(QStringLiteral("gridRowSubtitle"));
-    frameGenState_->setWordWrap(true);
-    frameGenState_->setTextFormat(Qt::PlainText);
-    frameGenColumn->addWidget(frameGenState_);
     frameGenError_ = new QLabel(frameGenBox);
     frameGenError_->setWordWrap(true);
     frameGenError_->setTextFormat(Qt::PlainText);
@@ -795,8 +780,6 @@ void SettingsWindow::buildFlagsTab(QVBoxLayout* presets_tab, QVBoxLayout* tab) {
     flagsEdit_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
     flagsEdit_->setPlaceholderText(tr("{\n    \"FIntDebugForceMSAASamples\": \"4\"\n}"));
 
-    auto* presets = new QGridLayout();
-    int row = 0;
     const auto edit_flags = [this](const std::function<void(QJsonObject&)>& change) {
         QString error;
         auto flags = parse_flags(flagsEdit_->toPlainText(), &error);
@@ -811,8 +794,8 @@ void SettingsWindow::buildFlagsTab(QVBoxLayout* presets_tab, QVBoxLayout* tab) {
                            const QList<QPair<QString, int>>& choices) {
         auto* box = new QComboBox(this);
         for (const auto& [text, value] : choices) box->addItem(text, value);
-        presets->addWidget(new QLabel(QString::fromLatin1(label), this), row, 0);
-        presets->addWidget(box, row++, 1);
+        presets_tab->addWidget(new QLabel(QString::fromLatin1(label), this));
+        presets_tab->addWidget(box);
         connect(box, &QComboBox::activated, this, [box, preset, edit_flags] {
             edit_flags([&](QJsonObject& f) { fflags::set(f, preset, box->currentData().toInt()); });
         });
@@ -823,7 +806,7 @@ void SettingsWindow::buildFlagsTab(QVBoxLayout* presets_tab, QVBoxLayout* tab) {
     };
     const auto check_box = [&](const char* label, fflags::Preset preset) {
         auto* box = new QCheckBox(QString::fromLatin1(label), this);
-        presets->addWidget(box, row++, 0, 1, 2);
+        presets_tab->addWidget(box);
         connect(box, &QCheckBox::clicked, this, [box, preset, edit_flags] {
             edit_flags([&](QJsonObject& f) { fflags::set(f, preset, box->isChecked() ? 1 : 0); });
         });
@@ -845,7 +828,6 @@ void SettingsWindow::buildFlagsTab(QVBoxLayout* presets_tab, QVBoxLayout* tab) {
     check_box("Gray sky", fflags::Preset::GraySky);
     check_box("Pause voxelizer", fflags::Preset::PauseVoxelizer);
     check_box("Keep rendering quality with display scaling", fflags::Preset::KeepQualityWhenScaled);
-    presets_tab->addLayout(presets);
     presets_tab->addStretch();
 
     auto* profiles = new QHBoxLayout();
@@ -908,12 +890,6 @@ void SettingsWindow::buildFlagsTab(QVBoxLayout* presets_tab, QVBoxLayout* tab) {
     buttons->addWidget(clean);
     buttons->addStretch();
     tab->addLayout(buttons);
-    auto* buttonsNote = new QLabel(tr("Import adds a JSON file's flags to these; a flag both have takes the imported "
-                                      "value. Clean list removes the flags Roblox ignores: those not on its "
-                                      "allowlist."), this);
-    buttonsNote->setObjectName(QStringLiteral("gridRowSubtitle"));
-    buttonsNote->setWordWrap(true);
-    tab->addWidget(buttonsNote);
 
     connect(flagsEdit_, &QPlainTextEdit::textChanged, this, [this] {
         QString error;
@@ -940,19 +916,21 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
         const char* name;
         const char* label;
         Kind kind;
+        const char* icon;
+        QStyle::StandardPixmap fallback;
     };
     static const Row rows[] = {
-        {"MasterVolume", "Volume", Kind::Fraction},
-        {"VoiceChatVolume", "Voice chat volume", Kind::Fraction},
-        {"PartyVoiceVolume", "Party voice volume", Kind::Fraction},
-        {"MouseSensitivity", "Mouse sensitivity", Kind::Number},
-        {"GamepadCameraSensitivity", "Gamepad camera sensitivity", Kind::Number},
-        {"HapticStrength", "Controller vibration", Kind::Fraction},
-        {"CameraYInverted", "Invert the camera", Kind::Toggle},
-        {"Fullscreen", "Fullscreen", Kind::Toggle},
-        {"PerformanceStatsVisible", "Performance stats", Kind::Toggle},
-        {"ReducedMotion", "Reduce motion", Kind::Toggle},
-        {"PreferredTransparency", "Background transparency", Kind::Fraction},
+        {"MasterVolume", "Volume", Kind::Fraction, "audio-volume-high", QStyle::SP_MediaVolume},
+        {"VoiceChatVolume", "Voice chat volume", Kind::Fraction, "audio-input-microphone", QStyle::SP_MediaVolume},
+        {"PartyVoiceVolume", "Party voice volume", Kind::Fraction, "system-users", QStyle::SP_MediaVolume},
+        {"MouseSensitivity", "Mouse sensitivity", Kind::Number, "input-mouse", QStyle::SP_ComputerIcon},
+        {"GamepadCameraSensitivity", "Gamepad camera sensitivity", Kind::Number, "input-gaming", QStyle::SP_ComputerIcon},
+        {"HapticStrength", "Controller vibration", Kind::Fraction, "input-gaming", QStyle::SP_ComputerIcon},
+        {"CameraYInverted", "Invert the camera", Kind::Toggle, "camera-photo", QStyle::SP_DesktopIcon},
+        {"Fullscreen", "Fullscreen", Kind::Toggle, "view-fullscreen", QStyle::SP_TitleBarMaxButton},
+        {"PerformanceStatsVisible", "Performance stats", Kind::Toggle, "utilities-system-monitor", QStyle::SP_FileDialogDetailedView},
+        {"ReducedMotion", "Reduce motion", Kind::Toggle, "preferences-desktop-accessibility", QStyle::SP_DesktopIcon},
+        {"PreferredTransparency", "Background transparency", Kind::Fraction, "preferences-desktop-theme", QStyle::SP_DesktopIcon},
     };
 
     auto* note = new QLabel(tr("The settings from Roblox's in-game menu. Close Roblox before changing them, "
@@ -1003,6 +981,7 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
             tab->addWidget(new QLabel(QString::fromLatin1(row.label), this));
             tab->addWidget(spin);
         }
+        c.widget->setProperty("gridIcon", mono_icon(row.icon, row.fallback));
         controls->push_back(std::move(c));
     }
 
@@ -1097,11 +1076,10 @@ void SettingsWindow::buildStudioTab(QVBoxLayout* tab) {
 
     tab->addWidget(section_title(tr("Folders"), this));
     auto* plugins = action(tab, this, tr("Plugins folder"),
-                           tr("Where Studio loads local plugins from, such as Rojo's: Documents/Roblox/Plugins "
-                              "inside Stud's macOS environment."),
+                           QString(),
                            tr("Open"), mono_icon("folder-open", QStyle::SP_DirOpenIcon));
     auto* documents = action(tab, this, tr("Documents"),
-                             tr("Studio's Documents folder inside Stud's macOS environment."), tr("Open"),
+                             QString(), tr("Open"),
                              mono_icon("folder-documents", QStyle::SP_DirOpenIcon));
     const auto open = [this](const QString& relative) {
         const QString home = client::prefix_home();
@@ -1120,21 +1098,16 @@ void SettingsWindow::buildStudioTab(QVBoxLayout* tab) {
 
 void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
     tab->addWidget(section_title(tr("Logs"), this));
-    auto* logsNote = new QLabel(tr("For a bug report: every session's log and Roblox's own, or only the "
-                                   "newest session's."), this);
-    logsNote->setWordWrap(true);
-    tab->addWidget(logsNote);
     auto* exportAll = action(tab, this, tr("Export logs"),
-                             tr("Every session log, and Roblox's own logs from the same days, as one .tar.gz."),
+                             QString(),
                              tr("Export"), mono_icon("document-export", QStyle::SP_DialogSaveButton));
     auto* exportLatest = action(tab, this, tr("Export the latest log"),
-                                tr("Only the newest session's log, as a .log file."), tr("Export"),
+                                QString(), tr("Export"),
                                 mono_icon("text-x-generic", QStyle::SP_FileIcon));
-    auto* openLogs = action(tab, this, tr("Logs folder"), tr("Where every session's log is kept."), tr("Open"),
+    auto* openLogs = action(tab, this, tr("Logs folder"), QString(), tr("Open"),
                             mono_icon("folder-open", QStyle::SP_DirOpenIcon));
     auto* copyInfo = action(tab, this, tr("System info"),
-                            tr("Stud's and Rosemary's versions, the system, GPU and settings: the top of every "
-                               "session log, ready to paste into a report. Nothing secret is in it."),
+                            QString(),
                             tr("Copy"), mono_icon("edit-copy", QStyle::SP_FileDialogDetailedView));
 
     tab->addWidget(section_title(tr("Storage"), this));
@@ -1144,28 +1117,24 @@ void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
     QLabel* cacheTitle = nullptr;
     QLabel* dataTitle = nullptr;
     auto* clearCache = action(tab, this, tr("Stud's cache"),
-                              tr("The web pages' cache. Nothing in it is needed; it fills up again as pages load."),
+                              QString(),
                               tr("Clear"), mono_icon("edit-clear", QStyle::SP_DialogResetButton), &cacheTitle);
     auto* clearData = action(tab, this, tr("Stud's data"),
-                             tr("The Roblox client and Studio, the macOS environment, your Roblox login and your "
-                                "game history. The next launch downloads and sets up everything again."),
+                             QString(),
                              tr("Clear"), mono_icon("edit-delete", QStyle::SP_TrashIcon), &dataTitle);
     auto* repairRoblox = action(tab, this, tr("Repair Roblox"),
-                                tr("Removes the installed Roblox and Studio, so the next launch downloads them "
-                                   "fresh. Your Roblox login and the macOS environment stay."),
+                                QString(),
                                 tr("Repair"), mono_icon("tools-wizard", QStyle::SP_BrowserReload));
     auto* resetPrefix = action(tab, this, tr("macOS environment"),
-                               tr("Removes the macOS environment Roblox runs in, which the next launch sets up "
-                                  "again. Roblox itself stays; your Roblox login and Roblox's own settings go."),
+                               QString(),
                                tr("Reset"), mono_icon("view-refresh", QStyle::SP_BrowserReload));
     auto* openData = action(tab, this, tr("Data folder"),
-                            tr("Where Roblox, Studio and the macOS environment are kept."), tr("Open"),
+                            QString(), tr("Open"),
                             mono_icon("folder-open", QStyle::SP_DirOpenIcon));
 
     tab->addWidget(section_title(tr("Settings"), this));
     auto* resetAll = action(tab, this, tr("Reset all settings"),
-                            tr("Every setting here back to its default, as right-clicking each one does. "
-                               "Nothing changes until you save."),
+                            QString(),
                             tr("Reset"), mono_icon("edit-undo", QStyle::SP_DialogResetButton));
 
     auto* status = new QLabel(this);
@@ -1801,7 +1770,7 @@ void SettingsWindow::refreshFrameGeneration() {
                                                                            : QStringLiteral("mako");
     frameGenChoice_ = on ? choice : QStringLiteral("off");
     // Off: everything but the switch fades, and keeps the tool chosen for when it is on again.
-    for (QWidget* part : {frameGenBody_, static_cast<QWidget*>(frameGenState_)}) {
+    for (QWidget* part : {frameGenBody_}) {
         part->setEnabled(on);
         auto* fade = qobject_cast<QGraphicsOpacityEffect*>(part->graphicsEffect());
         if (fade == nullptr) part->setGraphicsEffect(fade = new QGraphicsOpacityEffect(part));
@@ -1822,11 +1791,6 @@ void SettingsWindow::refreshFrameGeneration() {
     frameGenPreview_->setPixmap(tool == Tool::Mako && !mako.isNull()
                                     ? mako.scaled(side, side, Qt::KeepAspectRatio, Qt::SmoothTransformation)
                                     : mono_icon("media-playback-start", QStyle::SP_MediaPlay).pixmap(side, side));
-    frameGenState_->setText(tool == Tool::Mako
-                                ? tr("MAKO FG by Eugenio Segala, CC BY-NC 4.0. Stud downloads it from MAKO's own "
-                                     "releases on GitHub.")
-                                : tr("OpenFG, MIT. It has no downloadable build yet, so Stud uses one you installed "
-                                     "from its page."));
     const QString installed = stud::ui::framegen::installed_version(tool);
     frameGenVersion_->setText(installed.isEmpty()
                                   ? (tool == Tool::Mako ? tr("Not downloaded") : tr("Not installed"))
@@ -1946,18 +1910,8 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     speedRow->addWidget(new QLabel(QStringLiteral("×"), stud));
     speedRow->addStretch();
     studRows->addRow(tr("Speed"), speedRow);
-    auto* speedNote = new QLabel(tr("Times the usual speed, with no limit. 0 stops it. The stud is drawn about 60 "
-                                    "times a second, so very high speeds strobe."), stud);
-    speedNote->setObjectName(QStringLiteral("gridRowSubtitle"));
-    speedNote->setWordWrap(true);
-    studRows->addRow(QString(), speedNote);
     studDepthCheck_ = new QCheckBox(tr("Depth"), stud);
     studRows->addRow(QString(), studDepthCheck_);
-    auto* depthNote = new QLabel(tr("Draws the stud close up, so its nearest edges swell as it turns. Off, it is "
-                                    "nearly flat. It turns about its centre either way."), stud);
-    depthNote->setObjectName(QStringLiteral("gridRowSubtitle"));
-    depthNote->setWordWrap(true);
-    studRows->addRow(QString(), depthNote);
     // QFormLayout puts a label at the top of a field that is a layout; as tall as its field and
     // centred in it, each label sits level with its controls.
     for (int row = 0; row < studRows->rowCount(); ++row) {
@@ -2028,9 +1982,6 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
                                        [this] { std::fill(logoStops_.begin(), logoStops_.end(), QColor()); }));
     outlineRow->addStretch();
     titleRows->addRow(tr("Outline gradient"), outlineRow);
-    auto* outlineNote = new QLabel(tr("Left to right across the word."), titleBox);
-    outlineNote->setObjectName(QStringLiteral("gridRowSubtitle"));
-    titleRows->addRow(QString(), outlineNote);
     for (int row = 0; row < titleRows->rowCount(); ++row) {
         QLayoutItem* label = titleRows->itemAt(row, QFormLayout::LabelRole);
         QLayoutItem* field = titleRows->itemAt(row, QFormLayout::FieldRole);
@@ -2111,21 +2062,17 @@ void SettingsWindow::previewStud() {
         studCornerButtons_[i]->setIcon(QIcon(colour));
     }
     if (look.texture == QLatin1String("custom")) {
-        studTextureState_->setText(tr("One picture of yours on every face: %1")
-                                       .arg(studTextureFile_.isEmpty() ? tr("choose one.") : studTextureFile_));
+        studTextureState_->setText(studTextureFile_.isEmpty() ? tr("Choose a picture.") : studTextureFile_);
     } else if (look.texture == QLatin1String("random")) {
         const int pngs = int(QDir(stud_textures_dir())
                                  .entryList({QStringLiteral("*.png"), QStringLiteral("*.PNG")}, QDir::Files)
                                  .size());
-        studTextureState_->setText(
-            tr("A different PNG from the textures folder each time Stud starts, and again with every loading "
-               "line. ") +
-            (pngs == 0 ? tr("There is none yet, so it is Roblox's stud.")
-                       : tr("%n PNG(s) in the textures folder.", nullptr, pngs)));
+        studTextureState_->setText(pngs == 0 ? tr("No PNG in the textures folder yet.")
+                                             : tr("%n PNG(s) in the textures folder.", nullptr, pngs));
     } else if (look.texture == QLatin1String("theme")) {
-        studTextureState_->setText(tr("The stud a theme brings. No theme brings its own yet, so it is Roblox's stud."));
+        studTextureState_->setText(tr("No theme brings its own stud yet."));
     } else {
-        studTextureState_->setText(tr("Roblox's stud, in the gradient below."));
+        studTextureState_->clear();
     }
 }
 
