@@ -139,7 +139,7 @@ QImage logo_image(int width, qreal ratio) {
 
     QPainter p(&image);
     p.setRenderHint(QPainter::Antialiasing);
-    p.scale(scale * ratio, scale * ratio);
+    p.scale(scale, scale);  // the image's own pixel ratio already scales to device pixels
     p.translate(-t.view.topLeft());
     p.setPen(QPen(QBrush(gradient), t.outline, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
     p.setBrush(gradient);
