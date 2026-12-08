@@ -240,7 +240,8 @@ struct Camera {
     QRectF area;
     double aspect;
     // Depth: the close camera the stud always had, its near edges swelling as they turn. Without
-    // it, far away and zoomed in, so it is nearly flat. Either way draw_cube() recentres the outline.
+    // it, far away and zoomed in, so it is nearly flat. The cube's centre is the view's centre
+    // either way, so it turns in place; moving the outline back to the middle made it slide.
     double distance;
     double zoom;
 
@@ -399,15 +400,6 @@ void draw_cube(QPainter& painter, const QRectF& area, double seconds) {
     std::array<QPointF, 8> screen{};
     std::array<double, 8> depth{};
     for (size_t i = 0; i < kCorners.size(); ++i) screen[i] = camera.project(m * kCorners[i], depth[i]);
-    // Perspective swells whichever edge is nearest, so the outline drifts off the middle as it
-    // turns (7-15 px in a 200 px view, measured). Moved back, so the stud turns about its centre.
-    QPointF low = screen[0], high = screen[0];
-    for (const QPointF& point : screen) {
-        low = {std::min(low.x(), point.x()), std::min(low.y(), point.y())};
-        high = {std::max(high.x(), point.x()), std::max(high.y(), point.y())};
-    }
-    const QPointF shift = area.center() - (low + high) / 2;
-    for (QPointF& point : screen) point += shift;
     for (int f = 0; f < 6; ++f) {
         Quad q{};
         for (int c = 0; c < 4; ++c) {

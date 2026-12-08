@@ -1,0 +1,216 @@
+#include "grid_rows.h"
+
+#include "theme.h"
+
+#include <QAbstractSpinBox>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QEvent>
+#include <QGroupBox>
+#include <QHBoxLayout>
+#include <QKeySequenceEdit>
+#include <QLabel>
+#include <QLineEdit>
+#include <QPainter>
+#include <QPointer>
+#include <QSlider>
+#include <QVBoxLayout>
+
+#include <vector>
+
+namespace stud::ui {
+namespace {
+
+constexpr int kShadow = 5;
+// grid.css list.boxed-list: rgba(24, 33, 44, 0.6) over the page, made opaque so the shadow
+// under it stays hidden.
+const QColor kCardFill{0x15, 0x1c, 0x25};
+
+// Whether `w` was hidden on purpose. A new child counts as hidden until its window is shown,
+// so isHidden() alone would hide every row.
+bool hidden_on_purpose(const QWidget* w) {
+    return w->testAttribute(Qt::WA_WState_Hidden) && w->testAttribute(Qt::WA_WState_ExplicitShowHide);
+}
+
+// A square panel with a one-pixel outline, a hard shadow down and to the right, and a line
+// between the rows in it.
+class Card : public QWidget {
+public:
+    explicit Card(QWidget* parent = nullptr) : QWidget(parent) {
+        rows_ = new QVBoxLayout(this);
+        rows_->setContentsMargins(1, 1, 1 + kShadow, 1 + kShadow);
+        rows_->setSpacing(1);
+    }
+    QVBoxLayout* rows() const { return rows_; }
+
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter p(this);
+        const QRect face = rect().adjusted(0, 0, -kShadow, -kShadow);
+        p.fillRect(face.translated(kShadow, kShadow), theme::kShadow);
+        p.fillRect(face, kCardFill);
+        p.setPen(theme::kLine);
+        p.drawRect(face.adjusted(0, 0, -1, -1));
+        // A divider under every visible row but the last.
+        QWidget* last = nullptr;
+        for (int i = 0; i < rows_->count(); ++i) {
+            QWidget* row = rows_->itemAt(i)->widget();
+            if (row == nullptr || hidden_on_purpose(row)) continue;
+            if (last != nullptr) p.fillRect(QRect(1, last->geometry().bottom() + 1, face.width() - 2, 1), theme::kLine);
+            last = row;
+        }
+    }
+
+private:
+    QVBoxLayout* rows_;
+};
+
+// Hides `follower` whenever `leader` is hidden on purpose, and shows it with it.
+class Follow : public QObject {
+public:
+    Follow(QWidget* leader, QWidget* follower) : QObject(leader), follower_(follower) {
+        leader->installEventFilter(this);
+        if (hidden_on_purpose(leader)) follower->hide();
+    }
+
+protected:
+    bool eventFilter(QObject* watched, QEvent* event) override {
+        if ((event->type() == QEvent::ShowToParent || event->type() == QEvent::HideToParent) && follower_) {
+            follower_->setVisible(!hidden_on_purpose(static_cast<QWidget*>(watched)));
+            if (auto* card = follower_->parentWidget()) card->update();
+        }
+        return false;
+    }
+
+private:
+    QPointer<QWidget> follower_;
+};
+
+bool is_control(QWidget* w) {
+    return qobject_cast<QComboBox*>(w) || qobject_cast<QLineEdit*>(w) || qobject_cast<QAbstractSpinBox*>(w) ||
+           qobject_cast<QKeySequenceEdit*>(w) || qobject_cast<QSlider*>(w);
+}
+
+// grid.css: row > box.header { min-height: 44px }, .title 13px, .subtitle 11.5px.
+QWidget* make_row(QWidget* title, const QString& subtitle, QWidget* control, QWidget* visibility) {
+    auto* row = new QWidget();
+    auto* line = new QHBoxLayout(row);
+    line->setContentsMargins(18, 9, 18, 9);
+    line->setSpacing(16);
+    auto* text = new QVBoxLayout();
+    text->setSpacing(2);
+    title->setObjectName(QStringLiteral("gridRowTitle"));
+    text->addWidget(title);
+    if (!subtitle.isEmpty()) {
+        auto* sub = new QLabel(subtitle);
+        sub->setObjectName(QStringLiteral("gridRowSubtitle"));
+        sub->setWordWrap(true);
+        sub->setTextFormat(Qt::PlainText);
+        text->addWidget(sub);
+    }
+    line->addLayout(text, 1);
+    if (control != nullptr) line->addWidget(control, 0, Qt::AlignVCenter);
+    row->setMinimumHeight(44);
+    new Follow(visibility, row);
+    return row;
+}
+
+QLabel* section(const QString& title) {
+    auto* label = new QLabel(title);
+    label->setObjectName(QStringLiteral("gridSection"));
+    label->setContentsMargins(0, 12, 0, 3);
+    return label;
+}
+
+// A [label, control, control..., stretch] line of a page, as its label and its controls.
+bool label_and_controls(QLayout* layout, QLabel*& label, std::vector<QWidget*>& controls) {
+    label = nullptr;
+    controls.clear();
+    for (int i = 0; i < layout->count(); ++i) {
+        QLayoutItem* item = layout->itemAt(i);
+        if (item->spacerItem() != nullptr) continue;
+        QWidget* w = item->widget();
+        if (w == nullptr) return false;
+        if (label == nullptr && controls.empty() && qobject_cast<QLabel*>(w)) {
+            label = static_cast<QLabel*>(w);
+        } else if (label != nullptr && is_control(w)) {
+            controls.push_back(w);
+        } else {
+            return false;
+        }
+    }
+    return label != nullptr && !controls.empty();
+}
+
+}
+
+void grid_page(QVBoxLayout* page) {
+    std::vector<QLayoutItem*> items;
+    while (page->count() > 0) items.push_back(page->takeAt(0));
+
+    Card* card = nullptr;
+    const auto add_row = [&](QWidget* row) {
+        if (card == nullptr) {
+            card = new Card();
+            page->addWidget(card);
+        }
+        card->rows()->addWidget(row);
+    };
+
+    for (size_t i = 0; i < items.size(); ++i) {
+        QLayoutItem* item = items[i];
+        QWidget* w = item->widget();
+        if (auto* check = qobject_cast<QCheckBox*>(w)) {
+            auto* title = new QLabel(check->text());
+            title->setTextFormat(Qt::PlainText);
+            check->setText(QString());
+            add_row(make_row(title, check->toolTip(), check, check));
+            delete item;
+            continue;
+        }
+        if (auto* label = qobject_cast<QLabel*>(w); label != nullptr && i + 1 < items.size()) {
+            QWidget* next = items[i + 1]->widget();
+            if (next != nullptr && is_control(next)) {
+                label->setWordWrap(false);
+                add_row(make_row(label, next->toolTip(), next, next));
+                delete item;
+                delete items[++i];
+                continue;
+            }
+        }
+        if (QLayout* layout = item->layout()) {
+            QLabel* label = nullptr;
+            std::vector<QWidget*> controls;
+            if (label_and_controls(layout, label, controls)) {
+                QWidget* control = controls.front();
+                if (controls.size() > 1) {
+                    control = new QWidget();
+                    auto* line = new QHBoxLayout(control);
+                    line->setContentsMargins(0, 0, 0, 0);
+                    for (QWidget* w : controls) line->addWidget(w);
+                }
+                add_row(make_row(label, controls.front()->toolTip(), control, controls.front()));
+                delete layout;
+                continue;
+            }
+        }
+        card = nullptr;
+        if (auto* group = qobject_cast<QGroupBox*>(w)) {
+            auto* heading = section(group->title());
+            group->setTitle(QString());
+            new Follow(group, heading);
+            page->addWidget(heading);
+            auto* panel = new Card();
+            panel->rows()->addWidget(group);
+            group->layout()->setContentsMargins(18, 14, 18, 14);
+            new Follow(group, panel);
+            page->addWidget(panel);
+            delete item;
+            continue;
+        }
+        if (auto* note = qobject_cast<QLabel*>(w)) note->setObjectName(QStringLiteral("gridNote"));
+        page->addItem(item);
+    }
+}
+
+}

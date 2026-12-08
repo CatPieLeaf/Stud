@@ -89,6 +89,7 @@ add_executable(stud-ui
     src/cube.cpp
     src/theme.cpp
     src/title_bar.cpp
+    src/grid_rows.cpp
     src/update_check.cpp
     src/tray.cpp
     src/loading_screen.cpp

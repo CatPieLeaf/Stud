@@ -1,6 +1,7 @@
 #include "project_links.h"
 #include "mono_icon.h"
 #include "settings_window.h"
+#include "grid_rows.h"
 #include "cube.h"
 #include "cube_view.h"
 #include "theme.h"
@@ -82,6 +83,7 @@
 #include <QCloseEvent>
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <QTabBar>
 #include <QTabWidget>
 #include <QListWidget>
 #include <QScrollArea>
@@ -138,31 +140,49 @@ QFrame* permission_box(QWidget* parent, QCheckBox* toggle, const QString& what,
 SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     setWindowTitle(tr("Stud Settings"));
 
+    // Quadra's settings: the categories as a row of tabs across the top, each page a centred
+    // column of cards (grid_rows.h).
     auto* layout = new QVBoxLayout(this);
-    auto* body = new QHBoxLayout();
-    layout->addLayout(body, 1);
-    auto* categories = new QListWidget(this);
-    categories->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Expanding);
+    layout->setContentsMargins(0, 8, 0, 0);
+    auto* categories = new QTabBar(this);
+    categories->setExpanding(false);
+    categories->setDrawBase(false);
+    categories->setUsesScrollButtons(true);
+    auto* tabRow = new QHBoxLayout();
+    tabRow->addStretch();
+    tabRow->addWidget(categories);
+    tabRow->addStretch();
+    layout->addLayout(tabRow);
     auto* pages = new QStackedWidget(this);
-    body->addWidget(categories);
-    body->addWidget(pages, 1);
-    connect(categories, &QListWidget::currentRowChanged, pages, &QStackedWidget::setCurrentIndex);
+    layout->addWidget(pages, 1);
+    connect(categories, &QTabBar::currentChanged, pages, &QStackedWidget::setCurrentIndex);
+    std::vector<QVBoxLayout*> gridPages;
 
     // Pages scroll instead of stretching the window.
-    const auto scroll_page = [](QWidget*& area) {
+    const auto scroll_page = [&gridPages](QWidget*& area) {
         auto* scroll = new QScrollArea();
         scroll->setWidgetResizable(true);
         scroll->setFrameShape(QFrame::NoFrame);
         auto* page = new QWidget();
-        auto* page_layout = new QVBoxLayout(page);
+        auto* centre = new QHBoxLayout(page);
+        centre->setContentsMargins(16, 6, 16, 18);
+        auto* column = new QWidget(page);
+        column->setMaximumWidth(760);  // grid.css: Adwaita's clamp
+        auto* page_layout = new QVBoxLayout(column);
+        page_layout->setContentsMargins(0, 0, 0, 0);
+        page_layout->setSpacing(8);
+        centre->addStretch();
+        centre->addWidget(column, 1000);
+        centre->addStretch();
         scroll->setWidget(page);
         area = scroll;
+        gridPages.push_back(page_layout);
         return page_layout;
     };
     auto add_tab = [&](const QString& title) {
         QWidget* area = nullptr;
         QVBoxLayout* page = scroll_page(area);
-        categories->addItem(title);
+        categories->addTab(title);
         pages->addWidget(area);
         return page;
     };
@@ -174,7 +194,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
             layouts.push_back(scroll_page(area));
             tabs->addTab(area, part);
         }
-        categories->addItem(title);
+        categories->addTab(title);
         pages->addWidget(tabs);
         return layouts;
     };
@@ -478,9 +498,8 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     about->addLayout(links);
     about->addStretch();
 
-    categories->setMaximumWidth(categories->sizeHintForColumn(0) + 2 * categories->frameWidth() +
-                                categories->style()->pixelMetric(QStyle::PM_ScrollBarExtent));
-    categories->setCurrentRow(0);
+    categories->setCurrentIndex(0);
+    for (QVBoxLayout* page : gridPages) grid_page(page);
 
     // ---- Save, shared by every tab -------------------------------------
     auto* buttonRow = new QHBoxLayout();
@@ -496,8 +515,11 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     buttonRow->addWidget(restartButton_);
     connect(restartButton_, &QPushButton::clicked, this, &SettingsWindow::onRestartClicked);
 
+    // Quadra's primary action: the accent button, at the end of the row.
     auto* saveButton = new QPushButton(tr("Save"), this);
-    saveButton->setIcon(mono_icon("document-save", QStyle::SP_DialogSaveButton));
+    saveButton->setProperty("primary", true);
+    buttonRow->setContentsMargins(16, 8, 16, 12);
+    buttonRow->addStretch();
     buttonRow->addWidget(saveButton);
     layout->addLayout(buttonRow);
     connect(saveButton, &QPushButton::clicked, this, &SettingsWindow::onSaveClicked);

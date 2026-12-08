@@ -14,7 +14,7 @@
 namespace stud::ui::title_bar {
 namespace {
 
-constexpr int kHeight = 30;  // grid.css .topbar min-height
+constexpr int kHeight = 44;  // Quadra's header bar with its buttons in it (grid.css headerbar)
 constexpr int kEdge = 4;     // how far in from the outline a press resizes
 const char* const kInstalled = "stud-title-bar";
 const char* const kBar = "stud-title-bar-widget";
@@ -26,7 +26,7 @@ class Control : public QAbstractButton {
 public:
     enum Kind { Minimise, Maximise, Close };
     Control(Kind kind, QWidget* parent) : QAbstractButton(parent), kind_(kind) {
-        setFixedSize(26, 22);
+        setFixedSize(34, 30);
         setFocusPolicy(Qt::NoFocus);
         setAttribute(Qt::WA_Hover);
         setToolTip(kind == Minimise ? QApplication::translate("TitleBar", "Minimise")
@@ -39,13 +39,13 @@ protected:
         QPainter p(this);
         const bool hot = underMouse();
         if (hot) p.fillRect(rect(), kind_ == Close ? QColor(255, 255, 255, 51) : theme::kRaised);
-        p.setPen(QPen(hot ? theme::kText : theme::kMuted, 1.2));
+        p.setPen(QPen(hot ? theme::kText : theme::kSecondary, 2, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
         p.setRenderHint(QPainter::Antialiasing);
-        const QRectF g = QRectF(0, 0, 9, 9).translated(QPointF(width() - 9, height() - 9) / 2);
+        const QRectF g = QRectF(0, 0, 10, 10).translated(QPointF(width() - 10, height() - 10) / 2);
         if (kind_ == Minimise) {
-            p.drawLine(QPointF(g.left(), g.center().y() + 0.5), QPointF(g.right(), g.center().y() + 0.5));
+            p.drawLine(QPointF(g.left() + 1, g.bottom()), QPointF(g.right() - 1, g.bottom()));
         } else if (kind_ == Maximise) {
-            p.drawRect(g);
+            p.drawRect(g.adjusted(1.5, 1.5, -1.5, -1.5));
             if (window()->isMaximized()) p.drawRect(g.adjusted(2, -2, 2, -2));
         } else {
             p.drawLine(g.topLeft(), g.bottomRight());
@@ -61,15 +61,20 @@ class Bar : public QWidget {
 public:
     explicit Bar(QWidget* window) : QWidget(window), window_(window) {
         auto* row = new QHBoxLayout(this);
-        row->setContentsMargins(10, 0, 4, 0);
-        row->setSpacing(2);
+        row->setContentsMargins(14, 0, 10, 0);
+        row->setSpacing(6);
+        auto* icon = new QLabel(this);
+        icon->setPixmap(QApplication::windowIcon().pixmap(20, 20));
+        icon->setFixedWidth(20);
+        // The title centred, as Quadra's dialogs have it: mono, in the accent.
         title_ = new QLabel(this);
-        title_->setFont(theme::mono_font(11.5));
+        title_->setFont(theme::mono_font(12));
         title_->setTextFormat(Qt::PlainText);
-        QPalette pal = title_->palette();
-        pal.setColor(QPalette::WindowText, theme::kAccent);
-        title_->setPalette(pal);
-        row->addWidget(title_, 1);
+        title_->setAlignment(Qt::AlignCenter);
+        title_->setStyleSheet(QStringLiteral("color: #a6c8ff;"));
+        title_->setAttribute(Qt::WA_TransparentForMouseEvents);
+        row->addWidget(icon);
+        row->addStretch(1);
         if (window->windowType() != Qt::Dialog) {
             auto* minimise = new Control(Control::Minimise, this);
             connect(minimise, &QAbstractButton::clicked, window, &QWidget::showMinimized);
@@ -93,6 +98,12 @@ protected:
         QPainter p(this);
         p.fillRect(rect(), theme::kBar);
         p.fillRect(QRect(0, height() - 1, width(), 1), theme::kLine);
+    }
+
+    // Centred on the whole bar, under the icon and the controls.
+    void resizeEvent(QResizeEvent*) override {
+        title_->setGeometry(rect());
+        title_->lower();
     }
 
     void mousePressEvent(QMouseEvent* event) override {
@@ -179,15 +190,19 @@ protected:
     }
 
 private:
-    // Before the window exists on screen, so it is created without the desktop's frame.
+    // Before the window is on screen, so it is never shown with the desktop's frame.
     static void adopt(QWidget* window) {
         const Qt::WindowType type = window->windowType();
         if ((type != Qt::Window && type != Qt::Dialog) || window->property(kInstalled).isValid() ||
-            (window->windowFlags() & Qt::FramelessWindowHint) || window->testAttribute(Qt::WA_WState_Created)) {
+            (window->windowFlags() & Qt::FramelessWindowHint)) {
             return;
         }
         window->setProperty(kInstalled, true);
-        window->overrideWindowFlags(window->windowFlags() | Qt::FramelessWindowHint);
+        // Qt 6 creates a window before it polishes it, so the platform window usually exists by
+        // now, though it is not on screen yet: it is told directly, before it is first mapped.
+        const Qt::WindowFlags flags = window->windowFlags() | Qt::FramelessWindowHint;
+        window->overrideWindowFlags(flags);
+        if (window->windowHandle() != nullptr) window->windowHandle()->setFlags(flags);
         const QMargins m = window->contentsMargins();
         window->setContentsMargins(m.left() + kEdge, m.top() + 1 + kHeight, m.right() + kEdge, m.bottom() + kEdge);
         window->setMouseTracking(true);
