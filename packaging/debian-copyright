@@ -22,21 +22,29 @@ License: MIT
 Comment:
  Compiled into the launcher: miniz.
 
-Files: ui/resources/fonts/Anton-Regular.ttf
-Copyright: 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+Files: ui/resources/fonts/Archivo.ttf
+Copyright: 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
 License: OFL-1.1
 Comment:
- Compiled into the launcher as Manga's display face. The licence's full
- text is /usr/share/licenses/stud/anton/LICENSE-Anton.txt.
+ Compiled into the launcher as its body face. The licence's full text is
+ /usr/share/licenses/stud/archivo/LICENSE-Archivo.txt.
 
-Files: ui/src/theme.cpp
-Copyright: Komi Store contributors (https://github.com/komi-store/komi-store)
-License: Apache-2.0
+Files: ui/resources/fonts/JetBrainsMono.ttf
+Copyright: 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+License: OFL-1.1
 Comment:
- Stud's look is Komi Store's Manga: its paper and accent colours, border
- widths and shadow offsets are taken from Komi Store's
- personality/manga/*.kt. On Debian the licence's full text is
- /usr/share/common-licenses/Apache-2.0.
+ Compiled into the launcher for its title bars and headings. The licence's
+ full text is /usr/share/licenses/stud/jetbrains-mono/LICENSE-JetBrainsMono.txt.
+
+Files: ui/src/theme.cpp ui/src/title_bar.cpp
+Copyright: 2026 Stud Contributors <studstrap@proton.me>
+License: AGPL-3.0-or-later with Roblox-Engine exception
+Comment:
+ The launcher's look follows Quadra's Grid theme
+ (https://github.com/QuadraHQ/Quadra, GPL-3.0): its colours, grid backdrop,
+ fonts and title bar. Square hard shadows and outlines follow Komi Store's
+ Manga (https://github.com/komi-store/komi-store, Apache-2.0). No code from
+ either is included; the Qt code is Stud's own.
 
 Files: (fetched at build time, not in this source tree: Rosemary)
 Copyright: The Rosemary contributors

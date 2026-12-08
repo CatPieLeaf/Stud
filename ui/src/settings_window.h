@@ -72,8 +72,6 @@ private:
     QSpinBox* renderScaleSpin_;
     QComboBox* upscalerCombo_;
     // Themes.
-    QComboBox* themeCombo_;
-    QComboBox* accentCombo_;
     QComboBox* studTextureCombo_;
     QLabel* studTextureState_;
     QString studTextureFile_;
@@ -81,6 +79,7 @@ private:
     std::array<QColor, 8> studCorners_{};  // invalid: the stud's own colour
     QComboBox* studAnimationCombo_;
     QLineEdit* studSpeedEdit_;
+    QCheckBox* studDepthCheck_;
     // The frame generation card: "off", "mako" or "openfg", and what shows it.
     QString frameGenChoice_;
     QLabel* frameGenPreview_;

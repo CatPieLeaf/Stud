@@ -22,6 +22,7 @@
 #include "settings_window.h"
 #include "stud1_cleanup.h"
 #include "theme.h"
+#include "title_bar.h"
 #include "tray.h"
 #include "login_keyring.h"
 #include "stud/session_log.h"
@@ -1363,7 +1364,8 @@ int main(int argc, char** argv) {
             look = stud::config::load_settings(stud::config::default_config_path());
         } catch (const stud::config::SettingsError&) {
         }
-        stud::ui::theme::apply(look);
+        stud::ui::theme::apply();
+        stud::ui::title_bar::install();
         set_cube_look(cube_look(look));
     }
 

@@ -19,6 +19,7 @@ struct CubeLook {
     std::array<QColor, 8> corners{};              // an invalid colour is the stud's own
     QString animation = QStringLiteral("spin");
     double speed = 1.0;
+    bool depth = true;  // the close camera's perspective; off, it is nearly flat
 };
 
 // The look `settings` chooses.

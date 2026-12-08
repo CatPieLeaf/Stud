@@ -1400,8 +1400,6 @@ void SettingsWindow::loadFromDisk() {
     renderScaleSpin_->setValue(settings.render_scale);
     select_data(upscalerCombo_, settings.upscaler);
     frameGenChoice_ = QString::fromStdString(settings.frame_generation);
-    select_data(themeCombo_, settings.theme);
-    select_data(accentCombo_, settings.accent);
     select_data(studTextureCombo_, settings.stud_texture);
     studTextureFile_ = QString::fromStdString(settings.stud_texture_file);
     {
@@ -1410,6 +1408,7 @@ void SettingsWindow::loadFromDisk() {
     }
     select_data(studAnimationCombo_, settings.stud_animation);
     studSpeedEdit_->setText(QString::number(settings.stud_speed, 'g', 15));
+    studDepthCheck_->setChecked(settings.stud_depth);
     previewStud();
     refreshFrameGeneration();
     upscalerCombo_->setEnabled(settings.render_scale < 100);
@@ -1587,8 +1586,6 @@ bool SettingsWindow::onSaveClicked() {
     settings.render_scale = renderScaleSpin_->value();
     settings.upscaler = selected_data(upscalerCombo_);
     settings.frame_generation = frameGenChoice_.toStdString();
-    settings.theme = selected_data(themeCombo_);
-    settings.accent = selected_data(accentCombo_);
     settings.stud_texture = selected_data(studTextureCombo_);
     settings.stud_texture_file = studTextureFile_.toStdString();
     settings.stud_gradient.clear();
@@ -1601,6 +1598,7 @@ bool SettingsWindow::onSaveClicked() {
     }
     settings.stud_animation = selected_data(studAnimationCombo_);
     settings.stud_speed = std::max(0.0, QLocale().toDouble(studSpeedEdit_->text()));
+    settings.stud_depth = studDepthCheck_->isChecked();
     settings.renderer = selected_data(rendererCombo_);
     settings.title_bar = selected_data(titleBarCombo_);
     settings.notifications = selected_data(notificationsCombo_);
@@ -1635,7 +1633,6 @@ bool SettingsWindow::onSaveClicked() {
     flagsEdit_->setPlainText(QString::fromUtf8(flags_text));
     try {
         stud::config::save_settings(stud::config::default_config_path(), settings);
-        stud::ui::theme::apply(settings);
         set_cube_look(cube_look(settings));
         if (settings.language != language_before) {
             statusLabel_->setText(tr("Language saved. Restart Stud to apply it."));
@@ -1727,36 +1724,6 @@ void SettingsWindow::refreshFrameGeneration() {
 }
 
 void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
-    // ---- The look: Manga, from Komi Store (theme.h) ----------------------
-    auto* look = new QGroupBox(tr("Look"), this);
-    auto* lookRows = new QFormLayout(look);
-    themeCombo_ = new QComboBox(look);
-    themeCombo_->addItem(tr("Follow the desktop"), QStringLiteral("system"));
-    themeCombo_->addItem(tr("Day"), QStringLiteral("day"));
-    themeCombo_->addItem(tr("Night"), QStringLiteral("night"));
-    themeCombo_->addItem(tr("Nord"), QStringLiteral("nord"));
-    themeCombo_->setToolTip(tr("Manga's paper. Follow the desktop is Day while the desktop is light and Night "
-                               "while it is dark."));
-    lookRows->addRow(tr("Paper"), themeCombo_);
-    accentCombo_ = new QComboBox(look);
-    const auto swatch = [this](const QColor& colour) {
-        const int side = fontMetrics().height();
-        QPixmap pixmap(side, side);
-        pixmap.fill(colour);
-        return QIcon(pixmap);
-    };
-    accentCombo_->addItem(tr("Mono"), QStringLiteral("mono"));
-    accentCombo_->addItem(swatch(QColor(0xD8, 0x20, 0x2A)), tr("Crimson"), QStringLiteral("crimson"));
-    accentCombo_->addItem(swatch(QColor(0x1F, 0x4E, 0xD8)), tr("Cobalt"), QStringLiteral("cobalt"));
-    accentCombo_->addItem(swatch(QColor(0xF5, 0xA3, 0x00)), tr("Sun"), QStringLiteral("sun"));
-    accentCombo_->addItem(swatch(QColor(0x88, 0xC0, 0xD0)), tr("Frost"), QStringLiteral("frost"));
-    accentCombo_->setToolTip(tr("The colour of selections and checked boxes. Mono uses the ink."));
-    lookRows->addRow(tr("Accent"), accentCombo_);
-    auto* credit = new QLabel(tr("Manga is Komi Store's look, by rainxchzed and its contributors."), look);
-    credit->setWordWrap(true);
-    lookRows->addRow(credit);
-    tab->addWidget(look);
-
     // ---- The spinning stud (cube.h) -------------------------------------
     auto* stud = new QGroupBox(tr("Stud"), this);
     auto* studRow = new QHBoxLayout(stud);
@@ -1841,12 +1808,17 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     speedRow->addWidget(new QLabel(QStringLiteral("×"), stud));
     speedRow->addStretch();
     studRows->addRow(tr("Speed"), speedRow);
+    studDepthCheck_ = new QCheckBox(tr("Depth"), stud);
+    studDepthCheck_->setToolTip(tr("Draws the stud close up, so its nearest edges swell as it turns. Off, it is "
+                                   "nearly flat. It turns about its centre either way."));
+    studRows->addRow(QString(), studDepthCheck_);
     tab->addWidget(stud);
     tab->addStretch();
 
     connect(studTextureCombo_, &QComboBox::currentIndexChanged, this, &SettingsWindow::previewStud);
     connect(studAnimationCombo_, &QComboBox::currentIndexChanged, this, &SettingsWindow::previewStud);
     connect(studSpeedEdit_, &QLineEdit::textChanged, this, &SettingsWindow::previewStud);
+    connect(studDepthCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewStud);
     connect(folder, &QPushButton::clicked, this, [] {
         QDir().mkpath(stud_textures_dir());
         QDesktopServices::openUrl(QUrl::fromLocalFile(stud_textures_dir()));
@@ -1882,6 +1854,7 @@ void SettingsWindow::previewStud() {
     bool ok = false;
     const double speed = QLocale().toDouble(studSpeedEdit_->text(), &ok);
     look.speed = ok ? std::max(0.0, speed) : 1.0;
+    look.depth = studDepthCheck_->isChecked();
     set_cube_look(look);
 
     const auto own = default_cube_colours();

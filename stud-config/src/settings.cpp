@@ -146,9 +146,8 @@ StudSettings load_settings(const std::string& path) {
     }
     read_string("upscaler", result.upscaler, {"ravu-ar", "sgsr-ed"});
     read_string("frameGeneration", result.frame_generation, {"off", "mako", "openfg"});
-    read_string("theme", result.theme, {"system", "day", "night", "nord"});
-    read_string("accent", result.accent, {"mono", "crimson", "cobalt", "sun", "frost"});
     read_string("studTexture", result.stud_texture, {"default", "theme", "custom", "random"});
+    read_bool("studDepth", result.stud_depth);
     read_text("studTextureFile", result.stud_texture_file);
     read_string("studAnimation", result.stud_animation,
                 {"spin", "side-spin", "inverted-spin", "up-spin", "down-spin", "diagonal-spin", "rubiks-cube"});
@@ -238,8 +237,6 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("renderResolution"), settings.render_scale);
     doc.insert(QStringLiteral("upscaler"), text(settings.upscaler));
     doc.insert(QStringLiteral("frameGeneration"), text(settings.frame_generation));
-    doc.insert(QStringLiteral("theme"), text(settings.theme));
-    doc.insert(QStringLiteral("accent"), text(settings.accent));
     doc.insert(QStringLiteral("studTexture"), text(settings.stud_texture));
     doc.insert(QStringLiteral("studTextureFile"), text(settings.stud_texture_file));
     {
@@ -253,6 +250,7 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     }
     doc.insert(QStringLiteral("studAnimation"), text(settings.stud_animation));
     doc.insert(QStringLiteral("studSpeed"), settings.stud_speed);
+    doc.insert(QStringLiteral("studDepth"), settings.stud_depth);
     doc.insert(QStringLiteral("titleBar"), text(settings.title_bar));
     doc.insert(QStringLiteral("notifications"), text(settings.notifications));
     doc.insert(QStringLiteral("displayBackend"), text(settings.display_backend));

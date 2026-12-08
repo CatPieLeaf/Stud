@@ -3,28 +3,30 @@
 #include <QColor>
 #include <QFont>
 
-#include "stud/settings.h"
-
-// Stud's own look, in place of Qt's or the desktop's: Manga, from Komi Store
-// (github.com/komi-store/komi-store, Apache-2.0), the base every Stud theme builds on.
-// Paper-coloured pages on faint grid paper, ink-black square borders, hard offset shadows
-// with no blur, Anton for headings. The values are Komi's own (personality/manga/*.kt).
+// Stud's own look, in place of Qt's or the desktop's: Quadra's Grid theme
+// (github.com/QuadraHQ/Quadra, src/styles/grid.css and grid_backdrop.rs), with Komi Store's
+// Manga shapes on top: square corners everywhere, solid outlines, and hard shadows that are
+// the same square moved down and right, with no blur. Fixed colours: Grid has one palette.
 namespace stud::ui::theme {
 
-// The colours of one paper, plus the chosen accent.
-struct Colours {
-    QColor page, panel, well, ink, muted, shadow, error;
-    QColor accent, on_accent;  // the accent and text on it; Mono is the ink itself
-    double grid_opacity = 0;
-};
+inline const QColor kWindow{0x10, 0x14, 0x1b};     // the page, under the grid
+inline const QColor kView{0x12, 0x18, 0x20};       // lists and panels
+inline const QColor kCard{0x18, 0x21, 0x2c};       // group boxes and dialogs
+inline const QColor kRaised{0x20, 0x2b, 0x38};     // buttons, and anything hovered
+inline const QColor kBar{0x0c, 0x0e, 0x12};        // title bars, menus, tooltips
+inline const QColor kLine{0x26, 0x33, 0x43};       // separators
+inline const QColor kOutline{0x34, 0x44, 0x58};    // borders
+inline const QColor kText{0xed, 0xf2, 0xf8};
+inline const QColor kSecondary{0xac, 0xb9, 0xca};
+inline const QColor kMuted{0x84, 0x93, 0xa7};
+inline const QColor kAccent{0xa6, 0xc8, 0xff};
+inline const QColor kOnAccent{0x0c, 0x18, 0x29};
+inline const QColor kShadow{0x00, 0x00, 0x00};
 
-// The colours `settings` chooses: its paper ("system" follows the desktop's light or dark) and accent.
-Colours colours(const stud::config::StudSettings& settings);
+// Applies the look to the whole application. Call once QApplication exists.
+void apply();
 
-// Applies the look to the whole application. Call once QApplication exists, and after Settings saves.
-void apply(const stud::config::StudSettings& settings);
-
-// Manga's display face for headings (Anton, bundled), at `pixel_size`.
-QFont display_font(int pixel_size);
+// JetBrains Mono (bundled), Grid's face for title bars and headings, at `pixel_size`.
+QFont mono_font(double pixel_size);
 
 }

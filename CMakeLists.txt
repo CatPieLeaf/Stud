@@ -209,9 +209,12 @@ endif()
 install(FILES "${miniz_SOURCE_DIR}/LICENSE"
         DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/stud/miniz"
         RENAME "LICENSE-miniz.txt")
-# Anton, Manga's display face, compiled into the launcher (ui/src/theme.cpp).
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/ui/resources/fonts/Anton-OFL.txt"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/stud/anton"
-        RENAME "LICENSE-Anton.txt")
+# Archivo and JetBrains Mono, the Grid look's faces, compiled into the launcher (ui/src/theme.cpp).
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/ui/resources/fonts/Archivo-OFL.txt"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/stud/archivo"
+        RENAME "LICENSE-Archivo.txt")
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/ui/resources/fonts/JetBrainsMono-OFL.txt"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/stud/jetbrains-mono"
+        RENAME "LICENSE-JetBrainsMono.txt")
 
 include(packaging/Packaging.cmake)

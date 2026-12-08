@@ -174,7 +174,7 @@ QImage chosen_texture() {
     const int side = std::min(512, std::max(image.width(), image.height()));
     image = image.scaled(side, side, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
     return image.copy((image.width() - side) / 2, (image.height() - side) / 2, side, side)
-        .convertToFormat(QImage::Format_ARGB32_Premultiplied);
+        .convertToFormat(QImage::Format_ARGB32);
 }
 
 const std::array<QImage, 6>& face_images() {
@@ -182,11 +182,9 @@ const std::array<QImage, 6>& face_images() {
     static std::array<QImage, 6> faces;
     if (generation == g_generation) return faces;
     generation = g_generation;
-    if (const QImage texture = chosen_texture(); !texture.isNull()) {
-        // The chosen picture as it is, on every face.
-        faces.fill(texture);
-        return faces;
-    }
+    // A custom or random picture is blended into the gradient the same way Roblox's stud is,
+    // and where it is transparent the gradient-coloured stud shows instead.
+    const QImage picture = chosen_texture();
     std::array<Vec3, 8> colours = kColors;
     for (size_t i = 0; i < colours.size(); ++i) {
         if (g_look.corners[i].isValid()) {
@@ -195,7 +193,8 @@ const std::array<QImage, 6>& face_images() {
     }
     int size = 0;
     const std::vector<unsigned char> stud = load_one_stud(size);
-    const int n = stud.empty() ? 64 : size;
+    const int n = !picture.isNull() ? picture.width() : stud.empty() ? 64 : size;
+    const auto overlay = [](double base, double t) { return base < 0.5 ? 2 * base * t : 1 - 2 * (1 - base) * (1 - t); };
     for (int f = 0; f < 6; ++f) {
         QImage image(n, n, QImage::Format_RGB32);
         for (int y = 0; y < n; ++y) {
@@ -210,9 +209,16 @@ const std::array<QImage, 6>& face_images() {
                     rgb[1] += w * col.y;
                     rgb[2] += w * col.z;
                 }
+                const double gradient[3] = {rgb[0], rgb[1], rgb[2]};
                 if (!stud.empty()) {
-                    const double t = stud[static_cast<size_t>(y) * n + x] / 255.0;
-                    for (double& c : rgb) c = c < 0.5 ? 2 * c * t : 1 - 2 * (1 - c) * (1 - t);
+                    const double t = stud[static_cast<size_t>(y * size / n) * size + x * size / n] / 255.0;
+                    for (double& c : rgb) c = overlay(c, t);
+                }
+                if (!picture.isNull()) {
+                    const QColor pixel = QColor::fromRgba(picture.pixel(x, y));  // unpremultiplied
+                    const double a = pixel.alphaF();
+                    const double t[3] = {pixel.redF(), pixel.greenF(), pixel.blueF()};
+                    for (int k = 0; k < 3; ++k) rgb[k] = a * overlay(gradient[k], t[k]) + (1 - a) * rgb[k];
                 }
                 image.setPixel(x, y, qRgb(int(rgb[0] * 255), int(rgb[1] * 255), int(rgb[2] * 255)));
             }
@@ -233,18 +239,16 @@ struct Quad {
 struct Camera {
     QRectF area;
     double aspect;
-    // Far away and zoomed in. Up close (it was 2.1) the nearest edge swells, so the outline
-    // lurches off the cube's centre as it turns: measured 7-15 px low in a 200 px view;
-    // at 40 it stays within a pixel.
-    static constexpr double kDistance = 40.0;
-    // As big as it can be: a corner (0.87 from the centre) just reaches the edge of the view.
-    static constexpr double kZoom = kDistance / 1.75;
+    // Depth: the close camera the stud always had, its near edges swelling as they turn. Without
+    // it, far away and zoomed in, so it is nearly flat. Either way draw_cube() recentres the outline.
+    double distance;
+    double zoom;
 
     // Into the view, and where on screen. `z` comes back as depth: larger is nearer.
     QPointF project(const Vec3& p, double& z) const {
-        z = p.z - kDistance;
-        const double nx = (p.x / (0.5 * aspect)) * kZoom / -z;
-        const double ny = (p.y / 0.5) * kZoom / -z;
+        z = p.z - distance;
+        const double nx = (p.x / (0.5 * aspect)) * zoom / -z;
+        const double ny = (p.y / 0.5) * zoom / -z;
         return {area.left() + (nx + 1) / 2 * area.width(), area.top() + (1 - ny) / 2 * area.height()};
     }
 };
@@ -350,6 +354,7 @@ CubeLook cube_look(const stud::config::StudSettings& settings) {
     }
     look.animation = QString::fromStdString(settings.stud_animation);
     look.speed = settings.stud_speed;
+    look.depth = settings.stud_depth;
     return look;
 }
 
@@ -381,7 +386,9 @@ QString stud_textures_dir() { return QString::fromStdString(stud::paths::config_
 
 void draw_cube(QPainter& painter, const QRectF& area, double seconds) {
     pick_random_texture();
-    const Camera camera{area, area.height() > 0 ? area.width() / area.height() : 1.0};
+    const double aspect = area.height() > 0 ? area.width() / area.height() : 1.0;
+    // Far: a corner (0.87 from the centre) just reaches the edge of the view.
+    const Camera camera = g_look.depth ? Camera{area, aspect, 2.1, 1.0} : Camera{area, aspect, 40.0, 40.0 / 1.75};
     std::vector<Quad> quads;
     // Rubik's cube keeps one state for every view, so it reads one clock: Settings' preview and the
     // loading screen show the same face.
@@ -392,6 +399,15 @@ void draw_cube(QPainter& painter, const QRectF& area, double seconds) {
     std::array<QPointF, 8> screen{};
     std::array<double, 8> depth{};
     for (size_t i = 0; i < kCorners.size(); ++i) screen[i] = camera.project(m * kCorners[i], depth[i]);
+    // Perspective swells whichever edge is nearest, so the outline drifts off the middle as it
+    // turns (7-15 px in a 200 px view, measured). Moved back, so the stud turns about its centre.
+    QPointF low = screen[0], high = screen[0];
+    for (const QPointF& point : screen) {
+        low = {std::min(low.x(), point.x()), std::min(low.y(), point.y())};
+        high = {std::max(high.x(), point.x()), std::max(high.y(), point.y())};
+    }
+    const QPointF shift = area.center() - (low + high) / 2;
+    for (QPointF& point : screen) point += shift;
     for (int f = 0; f < 6; ++f) {
         Quad q{};
         for (int c = 0; c < 4; ++c) {
