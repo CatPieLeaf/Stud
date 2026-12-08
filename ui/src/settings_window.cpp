@@ -1844,6 +1844,17 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     studDepthCheck_->setToolTip(tr("Draws the stud close up, so its nearest edges swell as it turns. Off, it is "
                                    "nearly flat. It turns about its centre either way."));
     studRows->addRow(QString(), studDepthCheck_);
+    // QFormLayout puts a label at the top of a field that is a layout; as tall as its field and
+    // centred in it, each label sits level with its controls.
+    for (int row = 0; row < studRows->rowCount(); ++row) {
+        auto* label = qobject_cast<QLabel*>(
+            studRows->itemAt(row, QFormLayout::LabelRole) ? studRows->itemAt(row, QFormLayout::LabelRole)->widget()
+                                                          : nullptr);
+        QLayoutItem* field = studRows->itemAt(row, QFormLayout::FieldRole);
+        if (label == nullptr || field == nullptr) continue;
+        label->setMinimumHeight(field->sizeHint().height());
+        label->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    }
     tab->addWidget(stud);
     tab->addStretch();
 

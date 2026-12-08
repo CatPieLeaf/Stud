@@ -220,6 +220,35 @@ public:
 
     QPalette standardPalette() const override { return palette_; }
 
+    // Fusion's reset and discard icons are coloured bitmaps that look like nothing at a
+    // button's size; when the desktop's icon theme has no glyph, Stud draws its own.
+    QIcon standardIcon(StandardPixmap icon, const QStyleOption* option, const QWidget* widget) const override {
+        if (icon != SP_DialogResetButton && icon != SP_DialogDiscardButton) {
+            return QProxyStyle::standardIcon(icon, option, widget);
+        }
+        QIcon drawn;
+        for (const int size : {16, 24, 32, 48}) {
+            QPixmap pixmap(size, size);
+            pixmap.fill(Qt::transparent);
+            QPainter p(&pixmap);
+            p.setRenderHint(QPainter::Antialiasing);
+            const qreal unit = size / 16.0;
+            p.setPen(QPen(kText, 1.6 * unit, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            if (icon == SP_DialogResetButton) {
+                // An arc turning back on itself, with its head at the open end.
+                const QRectF ring(3 * unit, 3 * unit, 10 * unit, 10 * unit);
+                p.drawArc(ring, 100 * 16, 280 * 16);
+                const QPointF tip(ring.center().x() - 0.9 * unit, ring.top());
+                p.drawPolyline(QPolygonF{tip + QPointF(2.6 * unit, -2.4 * unit), tip, tip + QPointF(2.6 * unit, 2.4 * unit)});
+            } else {
+                p.drawLine(QPointF(4 * unit, 4 * unit), QPointF(12 * unit, 12 * unit));
+                p.drawLine(QPointF(12 * unit, 4 * unit), QPointF(4 * unit, 12 * unit));
+            }
+            drawn.addPixmap(pixmap);
+        }
+        return drawn;
+    }
+
     void polish(QWidget* widget) override {
         QProxyStyle::polish(widget);
         if (qobject_cast<QAbstractButton*>(widget) || qobject_cast<QComboBox*>(widget) ||
