@@ -1,6 +1,9 @@
 #include "project_links.h"
 #include "mono_icon.h"
 #include "settings_window.h"
+#include "cube.h"
+#include "cube_view.h"
+#include "theme.h"
 #include "frame_generation.h"
 #include "translations.h"
 
@@ -38,6 +41,9 @@
 #include <QGroupBox>
 #include <QMenu>
 #include <QToolButton>
+#include <QColorDialog>
+#include <QDoubleValidator>
+#include <QFormLayout>
 #include <QPointer>
 #include <QComboBox>
 #include <QDir>
@@ -424,6 +430,8 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     auto* customizeTab = add_tab(tr("Customize"));
     customizeTab->addWidget(new CustomizePage([this] { onImportBootstrapperClicked(); }, this));
     customizeTab->addStretch();
+
+    buildThemesTab(add_tab(tr("Themes")));
 
     // ---- FFlags --------------------------------------------------------
     buildRobloxTab(add_tab(tr("Roblox")));
@@ -1392,6 +1400,17 @@ void SettingsWindow::loadFromDisk() {
     renderScaleSpin_->setValue(settings.render_scale);
     select_data(upscalerCombo_, settings.upscaler);
     frameGenChoice_ = QString::fromStdString(settings.frame_generation);
+    select_data(themeCombo_, settings.theme);
+    select_data(accentCombo_, settings.accent);
+    select_data(studTextureCombo_, settings.stud_texture);
+    studTextureFile_ = QString::fromStdString(settings.stud_texture_file);
+    {
+        const CubeLook look = cube_look(settings);
+        studCorners_ = look.corners;
+    }
+    select_data(studAnimationCombo_, settings.stud_animation);
+    studSpeedEdit_->setText(QString::number(settings.stud_speed, 'g', 15));
+    previewStud();
     refreshFrameGeneration();
     upscalerCombo_->setEnabled(settings.render_scale < 100);
     select_data(rendererCombo_, settings.renderer);
@@ -1568,6 +1587,20 @@ bool SettingsWindow::onSaveClicked() {
     settings.render_scale = renderScaleSpin_->value();
     settings.upscaler = selected_data(upscalerCombo_);
     settings.frame_generation = frameGenChoice_.toStdString();
+    settings.theme = selected_data(themeCombo_);
+    settings.accent = selected_data(accentCombo_);
+    settings.stud_texture = selected_data(studTextureCombo_);
+    settings.stud_texture_file = studTextureFile_.toStdString();
+    settings.stud_gradient.clear();
+    if (std::any_of(studCorners_.begin(), studCorners_.end(), [](const QColor& c) { return c.isValid(); })) {
+        const auto own = default_cube_colours();
+        for (size_t i = 0; i < studCorners_.size(); ++i) {
+            settings.stud_gradient.push_back(
+                (studCorners_[i].isValid() ? studCorners_[i] : own[i]).name(QColor::HexRgb).toStdString());
+        }
+    }
+    settings.stud_animation = selected_data(studAnimationCombo_);
+    settings.stud_speed = std::max(0.0, QLocale().toDouble(studSpeedEdit_->text()));
     settings.renderer = selected_data(rendererCombo_);
     settings.title_bar = selected_data(titleBarCombo_);
     settings.notifications = selected_data(notificationsCombo_);
@@ -1602,6 +1635,8 @@ bool SettingsWindow::onSaveClicked() {
     flagsEdit_->setPlainText(QString::fromUtf8(flags_text));
     try {
         stud::config::save_settings(stud::config::default_config_path(), settings);
+        stud::ui::theme::apply(settings);
+        set_cube_look(cube_look(settings));
         if (settings.language != language_before) {
             statusLabel_->setText(tr("Language saved. Restart Stud to apply it."));
         } else {
@@ -1689,6 +1724,186 @@ void SettingsWindow::refreshFrameGeneration() {
         });
         self->frameGenButton_->show();
     });
+}
+
+void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
+    // ---- The look: Manga, from Komi Store (theme.h) ----------------------
+    auto* look = new QGroupBox(tr("Look"), this);
+    auto* lookRows = new QFormLayout(look);
+    themeCombo_ = new QComboBox(look);
+    themeCombo_->addItem(tr("Follow the desktop"), QStringLiteral("system"));
+    themeCombo_->addItem(tr("Day"), QStringLiteral("day"));
+    themeCombo_->addItem(tr("Night"), QStringLiteral("night"));
+    themeCombo_->addItem(tr("Nord"), QStringLiteral("nord"));
+    themeCombo_->setToolTip(tr("Manga's paper. Follow the desktop is Day while the desktop is light and Night "
+                               "while it is dark."));
+    lookRows->addRow(tr("Paper"), themeCombo_);
+    accentCombo_ = new QComboBox(look);
+    const auto swatch = [this](const QColor& colour) {
+        const int side = fontMetrics().height();
+        QPixmap pixmap(side, side);
+        pixmap.fill(colour);
+        return QIcon(pixmap);
+    };
+    accentCombo_->addItem(tr("Mono"), QStringLiteral("mono"));
+    accentCombo_->addItem(swatch(QColor(0xD8, 0x20, 0x2A)), tr("Crimson"), QStringLiteral("crimson"));
+    accentCombo_->addItem(swatch(QColor(0x1F, 0x4E, 0xD8)), tr("Cobalt"), QStringLiteral("cobalt"));
+    accentCombo_->addItem(swatch(QColor(0xF5, 0xA3, 0x00)), tr("Sun"), QStringLiteral("sun"));
+    accentCombo_->addItem(swatch(QColor(0x88, 0xC0, 0xD0)), tr("Frost"), QStringLiteral("frost"));
+    accentCombo_->setToolTip(tr("The colour of selections and checked boxes. Mono uses the ink."));
+    lookRows->addRow(tr("Accent"), accentCombo_);
+    auto* credit = new QLabel(tr("Manga is Komi Store's look, by rainxchzed and its contributors."), look);
+    credit->setWordWrap(true);
+    lookRows->addRow(credit);
+    tab->addWidget(look);
+
+    // ---- The spinning stud (cube.h) -------------------------------------
+    auto* stud = new QGroupBox(tr("Stud"), this);
+    auto* studRow = new QHBoxLayout(stud);
+    auto* preview = new CubeView(stud);
+    preview->setFixedSize(128, 128);
+    studRow->addWidget(preview, 0, Qt::AlignTop);
+    auto* studRows = new QFormLayout();
+    studRow->addLayout(studRows, 1);
+
+    auto* textureRow = new QHBoxLayout();
+    studTextureCombo_ = new QComboBox(stud);
+    studTextureCombo_->addItem(tr("Default"), QStringLiteral("default"));
+    studTextureCombo_->addItem(tr("Theme"), QStringLiteral("theme"));
+    studTextureCombo_->addItem(tr("Custom"), QStringLiteral("custom"));
+    studTextureCombo_->addItem(tr("Random"), QStringLiteral("random"));
+    studTextureCombo_->setToolTip(
+        tr("Default: Roblox's stud, in the gradient below.\n"
+           "Theme: the stud a theme brings. No theme brings one yet, so it is the default.\n"
+           "Custom: one picture of yours on every face.\n"
+           "Random: a different PNG from the textures folder each time Stud starts, and again with "
+           "every loading line."));
+    textureRow->addWidget(studTextureCombo_);
+    auto* choose = new QPushButton(tr("Choose picture..."), stud);
+    textureRow->addWidget(choose);
+    auto* folder = new QPushButton(tr("Open folder"), stud);
+    folder->setToolTip(stud_textures_dir());
+    textureRow->addWidget(folder);
+    textureRow->addStretch();
+    studRows->addRow(tr("Texture"), textureRow);
+    studTextureState_ = new QLabel(stud);
+    studTextureState_->setWordWrap(true);
+    studTextureState_->setTextFormat(Qt::PlainText);
+    studRows->addRow(QString(), studTextureState_);
+
+    auto* corners = new QHBoxLayout();
+    corners->setSpacing(2);
+    for (size_t i = 0; i < studCornerButtons_.size(); ++i) {
+        auto* button = new QToolButton(stud);
+        button->setToolTip(tr("Corner %1").arg(i + 1));
+        connect(button, &QToolButton::clicked, this, [this, i] {
+            const QColor now = studCorners_[i].isValid() ? studCorners_[i] : default_cube_colours()[i];
+            const QColor picked = QColorDialog::getColor(now, this, tr("Corner %1").arg(i + 1));
+            if (!picked.isValid()) return;
+            studCorners_[i] = picked;
+            previewStud();
+        });
+        studCornerButtons_[i] = button;
+        corners->addWidget(button);
+    }
+    auto* ownColours = new QToolButton(stud);
+    ownColours->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
+    ownColours->setToolTip(tr("Back to the stud's own colours"));
+    connect(ownColours, &QToolButton::clicked, this, [this] {
+        studCorners_ = {};
+        previewStud();
+    });
+    corners->addWidget(ownColours);
+    corners->addStretch();
+    studRows->addRow(tr("Gradient"), corners);
+
+    studAnimationCombo_ = new QComboBox(stud);
+    studAnimationCombo_->addItem(tr("Spin"), QStringLiteral("spin"));
+    studAnimationCombo_->addItem(tr("Side spin"), QStringLiteral("side-spin"));
+    studAnimationCombo_->addItem(tr("Inverted spin"), QStringLiteral("inverted-spin"));
+    studAnimationCombo_->addItem(tr("Up spin"), QStringLiteral("up-spin"));
+    studAnimationCombo_->addItem(tr("Down spin"), QStringLiteral("down-spin"));
+    studAnimationCombo_->addItem(tr("Diagonal spin"), QStringLiteral("diagonal-spin"));
+    studAnimationCombo_->addItem(tr("Rubik's cube"), QStringLiteral("rubiks-cube"));
+    studRows->addRow(tr("Animation"), studAnimationCombo_);
+
+    // No maximum: a spin box needs one, a validator doesn't.
+    auto* speedRow = new QHBoxLayout();
+    studSpeedEdit_ = new QLineEdit(stud);
+    auto* speedValidator = new QDoubleValidator(studSpeedEdit_);
+    speedValidator->setBottom(0);
+    speedValidator->setNotation(QDoubleValidator::StandardNotation);
+    studSpeedEdit_->setValidator(speedValidator);
+    studSpeedEdit_->setMaximumWidth(fontMetrics().horizontalAdvance(QStringLiteral("0000000000")));
+    studSpeedEdit_->setToolTip(tr("Times the usual speed, with no limit. 0 stops it. The stud is drawn about 60 "
+                                  "times a second, so very high speeds strobe."));
+    speedRow->addWidget(studSpeedEdit_);
+    speedRow->addWidget(new QLabel(QStringLiteral("×"), stud));
+    speedRow->addStretch();
+    studRows->addRow(tr("Speed"), speedRow);
+    tab->addWidget(stud);
+    tab->addStretch();
+
+    connect(studTextureCombo_, &QComboBox::currentIndexChanged, this, &SettingsWindow::previewStud);
+    connect(studAnimationCombo_, &QComboBox::currentIndexChanged, this, &SettingsWindow::previewStud);
+    connect(studSpeedEdit_, &QLineEdit::textChanged, this, &SettingsWindow::previewStud);
+    connect(folder, &QPushButton::clicked, this, [] {
+        QDir().mkpath(stud_textures_dir());
+        QDesktopServices::openUrl(QUrl::fromLocalFile(stud_textures_dir()));
+    });
+    connect(choose, &QPushButton::clicked, this, [this] {
+        const QString file = QFileDialog::getOpenFileName(this, tr("Stud texture"), QString(),
+                                                          tr("Pictures (*.png *.jpg *.jpeg *.webp *.bmp)"));
+        if (file.isEmpty()) return;
+        // Into the textures folder, so the stud keeps it if the original moves.
+        const QDir dir(stud_textures_dir());
+        QDir().mkpath(dir.path());
+        const QFileInfo source(file);
+        QString name = source.fileName();
+        for (int n = 2; QFileInfo::exists(dir.filePath(name)) && source.absoluteFilePath() != dir.filePath(name); ++n) {
+            name = QStringLiteral("%1-%2.%3").arg(source.completeBaseName()).arg(n).arg(source.suffix());
+        }
+        if (source.absoluteFilePath() != dir.filePath(name) && !QFile::copy(file, dir.filePath(name))) {
+            studTextureState_->setText(tr("Could not copy %1 into %2.").arg(source.fileName(), dir.path()));
+            return;
+        }
+        studTextureFile_ = name;
+        select_data(studTextureCombo_, "custom");
+        previewStud();
+    });
+}
+
+void SettingsWindow::previewStud() {
+    CubeLook look;
+    look.texture = studTextureCombo_->currentData().toString();
+    if (!studTextureFile_.isEmpty()) look.file = stud_textures_dir() + QLatin1Char('/') + studTextureFile_;
+    look.corners = studCorners_;
+    look.animation = studAnimationCombo_->currentData().toString();
+    bool ok = false;
+    const double speed = QLocale().toDouble(studSpeedEdit_->text(), &ok);
+    look.speed = ok ? std::max(0.0, speed) : 1.0;
+    set_cube_look(look);
+
+    const auto own = default_cube_colours();
+    const int side = fontMetrics().height();
+    for (size_t i = 0; i < studCornerButtons_.size(); ++i) {
+        QPixmap colour(side, side);
+        colour.fill(studCorners_[i].isValid() ? studCorners_[i] : own[i]);
+        studCornerButtons_[i]->setIcon(QIcon(colour));
+    }
+    if (look.texture == QLatin1String("custom")) {
+        studTextureState_->setText(studTextureFile_.isEmpty() ? tr("Choose a picture.") : studTextureFile_);
+    } else if (look.texture == QLatin1String("random")) {
+        const int pngs = int(QDir(stud_textures_dir())
+                                 .entryList({QStringLiteral("*.png"), QStringLiteral("*.PNG")}, QDir::Files)
+                                 .size());
+        studTextureState_->setText(pngs == 0 ? tr("No PNG in the textures folder yet, so it is Roblox's stud.")
+                                             : tr("%n PNG(s) in the textures folder.", nullptr, pngs));
+    } else if (look.texture == QLatin1String("theme")) {
+        studTextureState_->setText(tr("No theme brings its own stud yet, so it is Roblox's stud."));
+    } else {
+        studTextureState_->setText(tr("Roblox's stud."));
+    }
 }
 
 }  // namespace stud::ui

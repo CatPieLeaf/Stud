@@ -21,6 +21,7 @@
 #include "notifications.h"
 #include "settings_window.h"
 #include "stud1_cleanup.h"
+#include "theme.h"
 #include "tray.h"
 #include "login_keyring.h"
 #include "stud/session_log.h"
@@ -1356,6 +1357,15 @@ int main(int argc, char** argv) {
     } catch (const stud::config::SettingsError&) {
     }
     stud::ui::translation::install(language);
+    {
+        stud::config::StudSettings look;
+        try {
+            look = stud::config::load_settings(stud::config::default_config_path());
+        } catch (const stud::config::SettingsError&) {
+        }
+        stud::ui::theme::apply(look);
+        set_cube_look(cube_look(look));
+    }
 
     // Remove Stud 1.x's Android engine, APK and caches; its settings, flags,
     // customizations and logs stay.

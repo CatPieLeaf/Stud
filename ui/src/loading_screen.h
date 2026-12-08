@@ -7,6 +7,9 @@
 
 namespace stud::ui {
 
+// How long each loading line stays; the stud's random texture changes just as often.
+inline constexpr int kQuoteIntervalMs = 2000;
+
 // The startup window: spinning stud, a line, a progress bar and Cancel.
 
 // Rotates the loading lines every two seconds; Cancel closes and calls on_cancel.

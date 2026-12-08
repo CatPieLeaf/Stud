@@ -22,6 +22,22 @@ License: MIT
 Comment:
  Compiled into the launcher: miniz.
 
+Files: ui/resources/fonts/Anton-Regular.ttf
+Copyright: 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)
+License: OFL-1.1
+Comment:
+ Compiled into the launcher as Manga's display face. The licence's full
+ text is /usr/share/licenses/stud/anton/LICENSE-Anton.txt.
+
+Files: ui/src/theme.cpp
+Copyright: Komi Store contributors (https://github.com/komi-store/komi-store)
+License: Apache-2.0
+Comment:
+ Stud's look is Komi Store's Manga: its paper and accent colours, border
+ widths and shadow offsets are taken from Komi Store's
+ personality/manga/*.kt. On Debian the licence's full text is
+ /usr/share/common-licenses/Apache-2.0.
+
 Files: (fetched at build time, not in this source tree: Rosemary)
 Copyright: The Rosemary contributors
 License: GPL-3.0-only

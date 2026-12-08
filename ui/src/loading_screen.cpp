@@ -93,7 +93,7 @@ void raise() {
         layout->addWidget(s.cancel, 0, Qt::AlignHCenter);
         fit();
         s.timer = new QTimer(s.window.get());
-        s.timer->setInterval(2000);
+        s.timer->setInterval(kQuoteIntervalMs);
         QObject::connect(s.timer, &QTimer::timeout, s.window.get(), next_line);
     }
     s.window->show();

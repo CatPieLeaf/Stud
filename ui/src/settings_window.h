@@ -1,6 +1,9 @@
 #pragma once
 
 #include <QWidget>
+#include <array>
+#include <QString>
+#include <QColor>
 #include <QHash>
 #include <functional>
 
@@ -68,6 +71,16 @@ private:
     QComboBox* presentationCombo_;
     QSpinBox* renderScaleSpin_;
     QComboBox* upscalerCombo_;
+    // Themes.
+    QComboBox* themeCombo_;
+    QComboBox* accentCombo_;
+    QComboBox* studTextureCombo_;
+    QLabel* studTextureState_;
+    QString studTextureFile_;
+    std::array<QToolButton*, 8> studCornerButtons_{};
+    std::array<QColor, 8> studCorners_{};  // invalid: the stud's own colour
+    QComboBox* studAnimationCombo_;
+    QLineEdit* studSpeedEdit_;
     // The frame generation card: "off", "mako" or "openfg", and what shows it.
     QString frameGenChoice_;
     QLabel* frameGenPreview_;
@@ -99,6 +112,9 @@ private:
     QCheckBox* historyServersCheck_;
     QSpinBox* cleanerSpin_;
     void buildHistoryTab(QVBoxLayout* tab);
+    void buildThemesTab(QVBoxLayout* tab);
+    // Shows the Stud card's choices on its preview, and says what the texture is.
+    void previewStud();
     void buildRobloxTab(QVBoxLayout* tab);
     void buildDebugTab(QVBoxLayout* tab);
     void buildStudioTab(QVBoxLayout* tab);

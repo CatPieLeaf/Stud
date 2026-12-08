@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 // Stud's settings in ~/.config/stud/config.json. Roblox's own settings stay in
 // Roblox's menu.
@@ -52,6 +53,23 @@ struct StudSettings {
 
     // "off", "mako" or "openfg": the Vulkan layer that generates frames for Roblox (frame_generation.h).
     std::string frame_generation = "off";
+
+    // The look (ui/src/theme.h): a Manga paper ("system", "day", "night", "nord") and accent
+    // ("mono", "crimson", "cobalt", "sun", "frost").
+    std::string theme = "system";
+    std::string accent = "sun";
+
+    // The spinning stud (ui/src/cube.h). Texture: "default" (Roblox's stud), "theme" (the theme's
+    // own stud; no theme has one yet, so it is the default), "custom" (stud_texture_file from the
+    // textures folder) or "random" (a PNG from that folder, changed with each loading quote).
+    std::string stud_texture = "default";
+    std::string stud_texture_file;
+    // The eight corner colours the faces blend between, "#rrggbb"; empty for the stud's own.
+    std::vector<std::string> stud_gradient;
+    // "spin", "side-spin", "inverted-spin", "up-spin", "down-spin", "diagonal-spin" or "rubiks-cube".
+    std::string stud_animation = "spin";
+    // Times the default speed; no upper limit.
+    double stud_speed = 1.0;
 
     // "macos" (with menu bar), "macos-no-menu", or "native" (the desktop's).
     std::string title_bar = "native";

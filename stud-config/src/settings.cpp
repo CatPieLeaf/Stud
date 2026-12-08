@@ -6,6 +6,8 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QRegularExpression>
+#include <QJsonArray>
 #include <QSaveFile>
 
 #include <algorithm>
@@ -144,6 +146,28 @@ StudSettings load_settings(const std::string& path) {
     }
     read_string("upscaler", result.upscaler, {"ravu-ar", "sgsr-ed"});
     read_string("frameGeneration", result.frame_generation, {"off", "mako", "openfg"});
+    read_string("theme", result.theme, {"system", "day", "night", "nord"});
+    read_string("accent", result.accent, {"mono", "crimson", "cobalt", "sun", "frost"});
+    read_string("studTexture", result.stud_texture, {"default", "theme", "custom", "random"});
+    read_text("studTextureFile", result.stud_texture_file);
+    read_string("studAnimation", result.stud_animation,
+                {"spin", "side-spin", "inverted-spin", "up-spin", "down-spin", "diagonal-spin", "rubiks-cube"});
+    if (has("studSpeed")) {
+        if (!at("studSpeed").isDouble() || at("studSpeed").toDouble() < 0) {
+            throw SettingsError("stud: config '" + path + "' has a \"studSpeed\" that is not a number of 0 or more");
+        }
+        result.stud_speed = at("studSpeed").toDouble();
+    }
+    if (has("studGradient")) {
+        const QJsonArray colours = at("studGradient").toArray();
+        result.stud_gradient.clear();
+        for (const QJsonValue& colour : colours) {
+            if (!QRegularExpression(QStringLiteral("^#[0-9a-fA-F]{6}$")).match(colour.toString()).hasMatch() || colours.size() != 8) {
+                throw SettingsError("stud: config '" + path + "' has a \"studGradient\" that is not eight colours");
+            }
+            result.stud_gradient.push_back(colour.toString().toStdString());
+        }
+    }
     read_string("titleBar", result.title_bar, {"macos", "macos-no-menu", "native"});
     read_string("notifications", result.notifications, {"system", "fullscreen", "always"});
     // Older builds wrote "auto", which meant Wayland.
@@ -214,6 +238,21 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("renderResolution"), settings.render_scale);
     doc.insert(QStringLiteral("upscaler"), text(settings.upscaler));
     doc.insert(QStringLiteral("frameGeneration"), text(settings.frame_generation));
+    doc.insert(QStringLiteral("theme"), text(settings.theme));
+    doc.insert(QStringLiteral("accent"), text(settings.accent));
+    doc.insert(QStringLiteral("studTexture"), text(settings.stud_texture));
+    doc.insert(QStringLiteral("studTextureFile"), text(settings.stud_texture_file));
+    {
+        QJsonArray gradient;
+        for (const std::string& colour : settings.stud_gradient) gradient.append(text(colour));
+        if (gradient.isEmpty()) {
+            doc.remove(QStringLiteral("studGradient"));
+        } else {
+            doc.insert(QStringLiteral("studGradient"), gradient);
+        }
+    }
+    doc.insert(QStringLiteral("studAnimation"), text(settings.stud_animation));
+    doc.insert(QStringLiteral("studSpeed"), settings.stud_speed);
     doc.insert(QStringLiteral("titleBar"), text(settings.title_bar));
     doc.insert(QStringLiteral("notifications"), text(settings.notifications));
     doc.insert(QStringLiteral("displayBackend"), text(settings.display_backend));

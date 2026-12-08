@@ -209,5 +209,9 @@ endif()
 install(FILES "${miniz_SOURCE_DIR}/LICENSE"
         DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/stud/miniz"
         RENAME "LICENSE-miniz.txt")
+# Anton, Manga's display face, compiled into the launcher (ui/src/theme.cpp).
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/ui/resources/fonts/Anton-OFL.txt"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/stud/anton"
+        RENAME "LICENSE-Anton.txt")
 
 include(packaging/Packaging.cmake)

@@ -1,6 +1,7 @@
 <RCC>
     <qresource prefix="/">
         <file>stud-logo-color.png</file>
+        <file>fonts/Anton-Regular.ttf</file>
         <file>stud-title.png</file>
         <file>stud-logo-update.png</file>
         <file>studred.png</file>
