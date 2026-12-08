@@ -1,4 +1,5 @@
 #include "customize_page.h"
+#include "grid_rows.h"
 
 #include "customization.h"
 #include "mono_icon.h"
@@ -126,6 +127,7 @@ public:
         const int side = style()->pixelMetric(QStyle::PM_LargeIconSize);
         auto* row = new QHBoxLayout(this);
         row->setContentsMargins(0, 0, 0, 0);
+        row->setSpacing(12);
 
         preview_ = new QLabel(this);
         preview_->setFixedSize(side, side);
@@ -403,6 +405,7 @@ CustomizePage::CustomizePage(std::function<void()> import, QWidget* parent) : QW
     actions->addWidget(folders);
     actions->addStretch();
     page->addLayout(actions);
+    grid_page(page);  // Quadra's cards, like every other page (grid_rows.h)
 }
 
 void CustomizePage::showEvent(QShowEvent* event) {

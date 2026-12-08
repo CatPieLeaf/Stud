@@ -199,6 +199,7 @@ void grid_page(QVBoxLayout* page) {
         if (auto* group = qobject_cast<QGroupBox*>(w)) {
             auto* heading = section(group->title());
             group->setTitle(QString());
+            group->setStyleSheet(QStringLiteral("QGroupBox { border: none; background: transparent; margin: 0; padding: 0; }"));
             new Follow(group, heading);
             page->addWidget(heading);
             auto* panel = new Card();

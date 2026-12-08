@@ -25,7 +25,7 @@ namespace {
 // grid_backdrop.rs: a one-pixel line every 32 px.
 constexpr int kGridCell = 32;
 const QColor kGridLine = QColor::fromRgbF(128 / 255.0, 158 / 255.0, 197 / 255.0, 0.09);
-// Manga's hard square shadow, under buttons; a press slides the button into it.
+// Manga's hard square shadow, under buttons.
 constexpr int kButtonShadow = 3;
 constexpr int kControlHeight = 30;
 // grid.css: transition: border-color 140ms, color 140ms, background-color 140ms.
@@ -93,7 +93,6 @@ QSlider::sub-page:horizontal { background: #acb9ca; }
 QSlider::handle:horizontal { width: 12px; height: 12px; margin: -5px 0; background: #a6c8ff; }
 QSlider::handle:horizontal:hover { background: #c1d8fa; }
 
-QGroupBox { border: none; background: transparent; margin: 0; padding: 0; }
 QTabWidget::pane { border: none; background: transparent; top: 6px; }
 QTabWidget::tab-bar { alignment: left; }
 QLabel#gridSection { color: #8493a7; font-weight: 600; font-size: 11px; letter-spacing: 0.5px; }
@@ -158,12 +157,13 @@ double on_of(const QStyleOption* option, const QWidget* widget) {
     return option->state & QStyle::State_On ? 1.0 : 0.0;
 }
 
+// A one-pixel border inside `r`, as four filled strips. A pen line on the edge would be cut
+// in half by the widget's edge at a fractional display scale (125%, 150%), on the left and top.
 void outline(QPainter* p, const QRect& r, const QColor& colour) {
-    p->save();
-    p->setPen(colour);
-    p->setBrush(Qt::NoBrush);
-    p->drawRect(r.adjusted(0, 0, -1, -1));
-    p->restore();
+    p->fillRect(QRect(r.left(), r.top(), r.width(), 1), colour);
+    p->fillRect(QRect(r.left(), r.bottom(), r.width(), 1), colour);
+    p->fillRect(QRect(r.left(), r.top(), 1, r.height()), colour);
+    p->fillRect(QRect(r.right(), r.top(), 1, r.height()), colour);
 }
 
 bool is_category(const QWidget* w) { return w != nullptr && w->property("gridCategory").toBool(); }
@@ -356,7 +356,6 @@ public:
                 QColor text = primary ? kOnAccent : mix(kText, kAccent, on ? 1.0 : hover);
                 if (!enabled) text = kMuted;
                 QStyleOptionButton label = *button;
-                if (on && !primary) label.rect.translate(kButtonShadow, kButtonShadow);
                 label.palette.setColor(QPalette::ButtonText, text);
                 label.palette.setColor(QPalette::WindowText, text);
                 painter->save();
@@ -420,15 +419,14 @@ public:
                     if (on) painter->fillRect(QRect(r.left(), r.top(), 3, r.height()), kAccent);
                     return;
                 }
-                // A face with its hard shadow down and to the right; pressed, it sits in the shadow.
+                // A face with its hard shadow down and to the right. Pressed, it darkens in place.
                 const auto* button = qstyleoption_cast<const QStyleOptionButton*>(option);
                 const bool primary = is_primary(button, widget);
-                const QRect face = r.adjusted(0, 0, -kButtonShadow, -kButtonShadow)
-                                       .translated(down ? kButtonShadow : 0, down ? kButtonShadow : 0);
-                if (!down && enabled) painter->fillRect(face.translated(kButtonShadow, kButtonShadow), kShadow);
+                const QRect face = r.adjusted(0, 0, -kButtonShadow, -kButtonShadow);
+                if (enabled) painter->fillRect(face.translated(kButtonShadow, kButtonShadow), kShadow);
                 QColor fill = down ? kPressed : mix(kRaised, kHot, hover);
                 QColor border = mix(kOutline, kAccent, down ? 1.0 : hover);
-                if (primary) fill = border = mix(kPrimary, kPrimaryHover, hover);
+                if (primary) fill = border = down ? kAccent.darker(115) : mix(kPrimary, kPrimaryHover, hover);
                 if (!enabled) fill = kClear, border = kLine;
                 painter->fillRect(face, fill);
                 outline(painter, face, border);
@@ -459,17 +457,13 @@ public:
             case PE_IndicatorCheckBox: {
                 // grid.css switch: a square track, a square slider that slides to the end it is set to.
                 const double on = on_of(option, widget);
-                const QRect track = r.adjusted(0, 0, -1, -1);
+                const QRect track = r.adjusted(1, 0, -1, 0);
                 const QColor tone = !enabled ? kLine : mix(mix(kMuted, kSecondary, hover), kAccent, on);
-                painter->save();
                 painter->fillRect(track, mix(QColor(240, 240, 240, 0), QColor(240, 240, 240, 36), on));
-                painter->setPen(tone);
-                painter->setBrush(Qt::NoBrush);
-                painter->drawRect(track);
-                const int w = track.width() / 2 - 3, h = track.height() - 5;
-                const int travel = track.width() - 5 - w;
+                outline(painter, track, tone);
+                const int w = track.width() / 2 - 3, h = track.height() - 6;
+                const int travel = track.width() - 6 - w;
                 painter->fillRect(QRect(track.left() + 3 + int(travel * on + 0.5), track.top() + 3, w, h), tone);
-                painter->restore();
                 return;
             }
             case PE_IndicatorRadioButton: {
