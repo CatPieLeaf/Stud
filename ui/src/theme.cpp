@@ -92,6 +92,8 @@ QListView::item:hover, QTreeView::item:hover, QTableView::item:hover { backgroun
 QListView::item:selected, QTreeView::item:selected, QTableView::item:selected {
     background: #202b38; border-color: #a6c8ff; color: #a6c8ff;
 }
+/* A tree outlines its whole selected row itself, so its cells carry no borders of their own. */
+QTreeView::item, QTreeView::item:selected { border: none; }
 QHeaderView::section { background: #121820; color: #8493a7; border: none; border-bottom: 1px solid #344458; padding: 5px 8px; }
 QPlainTextEdit, QTextEdit { background: #090b0f; border: 1px solid #344458; color: #edf2f8; padding: 4px; }
 QPlainTextEdit:focus, QTextEdit:focus { border-color: #a6c8ff; }

@@ -73,6 +73,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QTreeWidget>
+#include <QMouseEvent>
 #include <QHeaderView>
 #include <QFontDatabase>
 #include <QJsonDocument>
@@ -140,6 +141,73 @@ QPushButton* action(QVBoxLayout* page, QWidget* parent, const QString& title, co
     if (title_label != nullptr) *title_label = name;
     return button;
 }
+
+// The history list: a selected row is one outlined box, an expandable row's chevron looks like a
+// button, and clicking anywhere on that row opens or closes it.
+class HistoryTree : public QTreeWidget {
+public:
+    explicit HistoryTree(QWidget* parent) : QTreeWidget(parent) {
+        setMouseTracking(true);
+        setExpandsOnDoubleClick(false);
+    }
+
+protected:
+    void drawRow(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override {
+        QTreeWidget::drawRow(painter, option, index);
+        if (selectionModel()->isSelected(index)) theme::outline(painter, option.rect, theme::kAccent);
+    }
+
+    void drawBranches(QPainter* painter, const QRect& rect, const QModelIndex& index) const override {
+        if (model()->hasChildren(index)) {
+            const QRect slot(rect.right() - indentation() + 1, rect.top(), indentation(), rect.height());
+            const int side = std::min(slot.width(), slot.height()) - 6;
+            const QRect box(slot.center().x() - side / 2, slot.center().y() - side / 2, side, side);
+            const bool row = indexAt(hover_).siblingAtColumn(0) == index.siblingAtColumn(0);
+            const bool on_box = row && box.contains(hover_);
+            theme::fill(painter, box, on_box ? theme::kOutline : theme::kRaised);
+            theme::outline(painter, box, row ? theme::kAccent : theme::kOutline);
+            // Right when closed, down when open.
+            const QPointF c = QRectF(box).center();
+            const double arm = side / 5.0;
+            QPolygonF tip = isExpanded(index) ? QPolygonF({c + QPointF(-arm * 1.5, -arm * 0.75), c + QPointF(0, arm * 0.75),
+                                                           c + QPointF(arm * 1.5, -arm * 0.75)})
+                                              : QPolygonF({c + QPointF(-arm * 0.75, -arm * 1.5), c + QPointF(arm * 0.75, 0),
+                                                           c + QPointF(-arm * 0.75, arm * 1.5)});
+            painter->save();
+            painter->setRenderHint(QPainter::Antialiasing);
+            painter->setPen(QPen(row ? theme::kAccent : theme::kText, 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            painter->drawPolyline(tip);
+            painter->restore();
+            return;
+        }
+        QTreeWidget::drawBranches(painter, rect, index);
+    }
+
+    void mouseMoveEvent(QMouseEvent* event) override {
+        hover_ = event->position().toPoint();
+        viewport()->update();
+        QTreeWidget::mouseMoveEvent(event);
+    }
+
+    void leaveEvent(QEvent* event) override {
+        hover_ = QPoint(-1, -1);
+        viewport()->update();
+        QTreeWidget::leaveEvent(event);
+    }
+
+    void mousePressEvent(QMouseEvent* event) override {
+        const QModelIndex at = indexAt(event->position().toPoint());
+        // The chevron itself is Qt's own; anywhere else on the row toggles it here.
+        const bool on_branch = at.isValid() && event->position().x() < visualRect(at.siblingAtColumn(0)).left();
+        QTreeWidget::mousePressEvent(event);
+        if (event->button() == Qt::LeftButton && at.isValid() && !on_branch && model()->hasChildren(at.siblingAtColumn(0))) {
+            setExpanded(at.siblingAtColumn(0), !isExpanded(at.siblingAtColumn(0)));
+        }
+    }
+
+private:
+    QPoint hover_{-1, -1};
+};
 
 // A heading over the rows that follow it, as a group box's title looks.
 QLabel* section_title(const QString& text, QWidget* parent) {
@@ -1222,7 +1290,7 @@ void SettingsWindow::buildHistoryTab(QVBoxLayout* tab) {
 
     auto* total = new QLabel(this);
     tab->addWidget(total);
-    auto* list = new QTreeWidget(this);
+    auto* list = new HistoryTree(this);
     list->setColumnCount(3);
     list->setHeaderLabels({"Game", "Played", "Last played"});
     list->header()->setSectionResizeMode(0, QHeaderView::Stretch);
