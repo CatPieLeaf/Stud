@@ -97,7 +97,7 @@ protected:
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
         p.fillRect(rect(), theme::kBar);
-        p.fillRect(QRect(0, height() - 1, width(), 1), theme::kLine);
+        theme::line(&p, 0, height() - 1, width(), theme::kLine);
     }
 
     // Centred on the whole bar, under the icon and the controls.
@@ -159,8 +159,7 @@ protected:
             case QEvent::Paint:
                 if (window->property(kInstalled).toBool()) {
                     QPainter p(window);
-                    p.setPen(theme::kOutline);
-                    p.drawRect(window->rect().adjusted(0, 0, -1, -1));
+                    theme::outline(&p, window->rect(), theme::kOutline);
                 }
                 break;
             case QEvent::MouseMove:

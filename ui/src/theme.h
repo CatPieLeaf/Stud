@@ -3,6 +3,9 @@
 #include <QColor>
 #include <QFont>
 
+class QPainter;
+class QRect;
+
 // Stud's own look, in place of Qt's or the desktop's: Quadra's Grid theme
 // (github.com/QuadraHQ/Quadra, src/styles/grid.css and grid_backdrop.rs), as a style sheet plus
 // the few pieces a style sheet cannot draw. Its pages are built from grid_rows.h's rows and cards,
@@ -25,6 +28,16 @@ inline const QColor kShadow{0x00, 0x00, 0x00};
 
 // Applies the look to the whole application. Call once QApplication exists.
 void apply();
+
+// A rectangle filled with its edges on whole device pixels, so a fractional display scale
+// cannot widen one side by a pixel.
+void fill(QPainter* p, const QRect& r, const QColor& colour);
+
+// A border inside `r`, one device-pixel thickness on every side at any display scale.
+void outline(QPainter* p, const QRect& r, const QColor& colour);
+
+// A horizontal rule one device pixel thick, starting at logical (x, y), `width` long.
+void line(QPainter* p, int x, int y, int width, const QColor& colour);
 
 // JetBrains Mono (bundled), Grid's face for title bars and headings, at `pixel_size`.
 QFont mono_font(double pixel_size);

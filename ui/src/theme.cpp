@@ -36,11 +36,20 @@ const QColor kField{0x09, 0x0b, 0x0f};    // grid.css entry: rgba(0, 0, 0, 0.45)
 const QColor kPressed{0x2b, 0x33, 0x40};  // rgba(240, 240, 240, 0.12) on a button
 const QColor kHot{0x26, 0x33, 0x44};      // a hovered button
 const QColor kSelected = QColor::fromRgbF(166 / 255.0, 200 / 255.0, 1.0, 0.10);
-const QColor kPrimary{0x9c, 0xc3, 0xff};
-const QColor kPrimaryHover{0xb8, 0xd4, 0xff};
 const QColor kClear{0x20, 0x2b, 0x38, 0};  // kRaised, fully transparent: fades in as kRaised
 
 QString g_mono_family;
+
+// The rectangle `r` (logical) in device pixels, each edge rounded to a whole pixel.
+QRect device_rect(QPainter* p, const QRect& r) {
+    const QRectF d = p->deviceTransform().mapRect(QRectF(r));
+    const int left = qRound(d.left()), top = qRound(d.top());
+    return {left, top, qRound(d.right()) - left, qRound(d.bottom()) - top};
+}
+
+void fill_device(QPainter* p, const QRect& d, const QColor& colour) {
+    p->fillRect(p->deviceTransform().inverted().mapRect(QRectF(d)), colour);
+}
 
 QColor mix(const QColor& a, const QColor& b, double t) {
     t = std::clamp(t, 0.0, 1.0);
@@ -159,18 +168,39 @@ double on_of(const QStyleOption* option, const QWidget* widget) {
 
 // A one-pixel border inside `r`, as four filled strips. A pen line on the edge would be cut
 // in half by the widget's edge at a fractional display scale (125%, 150%), on the left and top.
-void outline(QPainter* p, const QRect& r, const QColor& colour) {
-    p->fillRect(QRect(r.left(), r.top(), r.width(), 1), colour);
-    p->fillRect(QRect(r.left(), r.bottom(), r.width(), 1), colour);
-    p->fillRect(QRect(r.left(), r.top(), 1, r.height()), colour);
-    p->fillRect(QRect(r.right(), r.top(), 1, r.height()), colour);
 }
 
-bool is_category(const QWidget* w) { return w != nullptr && w->property("gridCategory").toBool(); }
-bool is_primary(const QStyleOptionButton* b, const QWidget* w) {
-    return (b != nullptr && (b->features & QStyleOptionButton::DefaultButton)) ||
-           (w != nullptr && w->property("primary").toBool());
+void fill(QPainter* p, const QRect& r, const QColor& colour) {
+    p->save();
+    p->setRenderHint(QPainter::Antialiasing, false);
+    fill_device(p, device_rect(p, r), colour);
+    p->restore();
 }
+
+void outline(QPainter* p, const QRect& r, const QColor& colour) {
+    const QRect d = device_rect(p, r);
+    const int px = std::max(1, qRound(p->deviceTransform().m11()));
+    p->save();
+    p->setRenderHint(QPainter::Antialiasing, false);
+    fill_device(p, QRect(d.left(), d.top(), d.width(), px), colour);
+    fill_device(p, QRect(d.left(), d.bottom() + 1 - px, d.width(), px), colour);
+    fill_device(p, QRect(d.left(), d.top(), px, d.height()), colour);
+    fill_device(p, QRect(d.right() + 1 - px, d.top(), px, d.height()), colour);
+    p->restore();
+}
+
+void line(QPainter* p, int x, int y, int width, const QColor& colour) {
+    const QRect d = device_rect(p, QRect(x, y, width, 1));
+    const int px = std::max(1, qRound(p->deviceTransform().m11()));
+    p->save();
+    p->setRenderHint(QPainter::Antialiasing, false);
+    fill_device(p, QRect(d.left(), d.top(), d.width(), px), colour);
+    p->restore();
+}
+
+namespace {
+
+bool is_category(const QWidget* w) { return w != nullptr && w->property("gridCategory").toBool(); }
 
 // Quadra's dropdown chevron.
 void chevron(QPainter* p, const QRect& r, bool down, const QColor& colour) {
@@ -241,7 +271,7 @@ public:
         QSize size = QProxyStyle::sizeFromContents(type, option, contents, widget);
         switch (type) {
             case CT_PushButton:
-                if (is_category(widget)) return {std::max(contents.width() + 40, 170), 38};
+                if (is_category(widget)) return {contents.width() + 28, kControlHeight};
                 // grid.css button: padding 5px 13px, plus the shadow.
                 return {std::max(contents.width() + 30, 76) + kButtonShadow, kControlHeight + 2 + kButtonShadow};
             case CT_ToolButton: {
@@ -294,7 +324,7 @@ public:
         const double hover = enabled ? hover_of(option, widget) : 0.0;
         if (control == CC_ComboBox) {
             const bool open = option->state & State_On;
-            painter->fillRect(option->rect, open ? kPressed : mix(kField, kHot, hover));
+            theme::fill(painter, option->rect, open ? kPressed : mix(kField, kHot, hover));
             outline(painter, option->rect, !enabled ? kLine : open ? kAccent : mix(kOutline, kAccent, hover));
             chevron(painter, subControlRect(control, option, SC_ComboBoxArrow, widget), true,
                     enabled ? mix(kSecondary, kAccent, open ? 1.0 : hover) : kMuted);
@@ -303,7 +333,7 @@ public:
         if (control == CC_SpinBox) {
             const auto* spin = qstyleoption_cast<const QStyleOptionSpinBox*>(option);
             const bool focus = option->state & State_HasFocus;
-            painter->fillRect(option->rect, kField);
+            theme::fill(painter, option->rect, kField);
             outline(painter, option->rect, !enabled ? kLine : focus ? kAccent : mix(kOutline, kMuted, hover));
             for (const SubControl sub : {SC_SpinBoxUp, SC_SpinBoxDown}) {
                 const QRect part = subControlRect(control, option, sub, widget);
@@ -311,7 +341,7 @@ public:
                 const bool can = spin == nullptr ||
                                  (spin->stepEnabled & (sub == SC_SpinBoxUp ? QAbstractSpinBox::StepUpEnabled
                                                                            : QAbstractSpinBox::StepDownEnabled));
-                if (hot && can && enabled) painter->fillRect(part, kHot);
+                if (hot && can && enabled) theme::fill(painter, part, kHot);
                 chevron(painter, part, sub == SC_SpinBoxDown, can && enabled ? (hot ? kAccent : kSecondary) : kLine);
             }
             return;
@@ -347,34 +377,25 @@ public:
                 if (is_category(widget)) {
                     painter->save();
                     painter->setPen(!enabled ? kMuted : (option->state & State_On) ? kAccent : mix(kSecondary, kText, hover));
-                    painter->drawText(option->rect.adjusted(18, 0, -10, 0), Qt::AlignLeft | Qt::AlignVCenter,
+                    painter->drawText(option->rect.adjusted(14, 0, -10, 0), Qt::AlignLeft | Qt::AlignVCenter,
                                       button->text);
                     painter->restore();
                     return;
                 }
-                const bool primary = is_primary(button, widget);
-                QColor text = primary ? kOnAccent : mix(kText, kAccent, on ? 1.0 : hover);
+                QColor text = mix(kText, kAccent, on ? 1.0 : hover);
                 if (!enabled) text = kMuted;
                 QStyleOptionButton label = *button;
                 label.palette.setColor(QPalette::ButtonText, text);
                 label.palette.setColor(QPalette::WindowText, text);
-                painter->save();
-                if (primary) {
-                    QFont bold = painter->font();
-                    bold.setWeight(QFont::DemiBold);
-                    painter->setFont(bold);
-                }
-                QProxyStyle::drawControl(element, &label, painter, widget);
-                painter->restore();
-                return;
+                return QProxyStyle::drawControl(element, &label, painter, widget);
             }
             case CE_TabBarTabShape: {
                 const QRect r = option->rect.adjusted(2, 2, -2, -2);
                 if (option->state & State_Selected) {
-                    painter->fillRect(r, kSelected);
+                    theme::fill(painter, r, kSelected);
                     outline(painter, r, kAccent);
                 } else {
-                    painter->fillRect(r, mix(kClear, kRaised, hover));
+                    theme::fill(painter, r, mix(kClear, kRaised, hover));
                     outline(painter, r, mix(kLine, kOutline, hover));
                 }
                 return;
@@ -414,27 +435,24 @@ public:
                 if (is_category(widget)) {
                     // A category: outlined; the open one filled and outlined in the accent.
                     const bool on = option->state & State_On;
-                    painter->fillRect(r, on ? kSelected : mix(kClear, kRaised, hover));
-                    outline(painter, r, on ? kAccent : mix(kLine, kOutline, hover));
-                    if (on) painter->fillRect(QRect(r.left(), r.top(), 3, r.height()), kAccent);
+                    theme::fill(painter, r, on ? kPressed : mix(kCard, kRaised, hover));
+                    outline(painter, r, on ? kAccent : mix(kOutline, kAccent, hover * 0.6));
+                    if (on) theme::fill(painter, QRect(r.left(), r.top(), 3, r.height()), kAccent);
                     return;
                 }
                 // A face with its hard shadow down and to the right. Pressed, it darkens in place.
-                const auto* button = qstyleoption_cast<const QStyleOptionButton*>(option);
-                const bool primary = is_primary(button, widget);
                 const QRect face = r.adjusted(0, 0, -kButtonShadow, -kButtonShadow);
-                if (enabled) painter->fillRect(face.translated(kButtonShadow, kButtonShadow), kShadow);
+                if (enabled) theme::fill(painter, face.translated(kButtonShadow, kButtonShadow), kShadow);
                 QColor fill = down ? kPressed : mix(kRaised, kHot, hover);
                 QColor border = mix(kOutline, kAccent, down ? 1.0 : hover);
-                if (primary) fill = border = down ? kAccent.darker(115) : mix(kPrimary, kPrimaryHover, hover);
                 if (!enabled) fill = kClear, border = kLine;
-                painter->fillRect(face, fill);
+                theme::fill(painter, face, fill);
                 outline(painter, face, border);
                 return;
             }
             case PE_PanelButtonTool: {
                 const bool on = option->state & State_On;
-                painter->fillRect(r, on || down ? kPressed : mix(kClear, kRaised, hover));
+                theme::fill(painter, r, on || down ? kPressed : mix(kClear, kRaised, hover));
                 outline(painter, r, !enabled ? kLine : on ? kAccent : mix(kOutline, kAccent, hover));
                 return;
             }
@@ -445,7 +463,7 @@ public:
             case PE_PanelLineEdit: {
                 if (widget != nullptr && qobject_cast<const QAbstractSpinBox*>(widget->parentWidget())) return;
                 const bool focus = option->state & State_HasFocus;
-                painter->fillRect(r, kField);
+                theme::fill(painter, r, kField);
                 const auto* frame = qstyleoption_cast<const QStyleOptionFrame*>(option);
                 if (frame == nullptr || frame->lineWidth > 0) {
                     outline(painter, r, !enabled ? kLine : focus ? kAccent : mix(kOutline, kMuted, hover));
@@ -459,17 +477,17 @@ public:
                 const double on = on_of(option, widget);
                 const QRect track = r.adjusted(1, 0, -1, 0);
                 const QColor tone = !enabled ? kLine : mix(mix(kMuted, kSecondary, hover), kAccent, on);
-                painter->fillRect(track, mix(QColor(240, 240, 240, 0), QColor(240, 240, 240, 36), on));
+                theme::fill(painter, track, mix(QColor(240, 240, 240, 0), QColor(240, 240, 240, 36), on));
                 outline(painter, track, tone);
                 const int w = track.width() / 2 - 3, h = track.height() - 6;
                 const int travel = track.width() - 6 - w;
-                painter->fillRect(QRect(track.left() + 3 + int(travel * on + 0.5), track.top() + 3, w, h), tone);
+                theme::fill(painter, QRect(track.left() + 3 + int(travel * on + 0.5), track.top() + 3, w, h), tone);
                 return;
             }
             case PE_IndicatorRadioButton: {
                 const bool on = option->state & State_On;
                 outline(painter, r, !enabled ? kLine : on ? kAccent : mix(kMuted, kSecondary, hover));
-                if (on) painter->fillRect(r.adjusted(4, 4, -4, -4), kAccent);
+                if (on) theme::fill(painter, r.adjusted(4, 4, -4, -4), kAccent);
                 return;
             }
             case PE_IndicatorArrowDown:

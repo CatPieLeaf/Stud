@@ -528,7 +528,6 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
 
     // Quadra's primary action: the accent button, at the end of the row.
     auto* saveButton = new QPushButton(tr("Save"), this);
-    saveButton->setProperty("primary", true);
     buttonRow->setContentsMargins(16, 8, 16, 12);
     buttonRow->addStretch();
     buttonRow->addWidget(saveButton);

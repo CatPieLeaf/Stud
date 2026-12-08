@@ -31,6 +31,7 @@
 #include "stud/stud_paths.h"
 
 #include <QApplication>
+#include <QScreen>
 #include <QHash>
 #include <QClipboard>
 #include <QDBusConnection>
@@ -495,6 +496,16 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
         // The layer's own switches, with its defaults (2x). MAKO_ENV builds MAKO's profile from the
         // environment instead of the user's MAKO config, which has no profile for Roblox.
         if (settings.frame_generation == "mako") env.insert(QStringLiteral("MAKO_ENV"), QStringLiteral("1"));
+        // 2x generation shows two frames for every one Roblox draws. Paced to the full refresh, Roblox
+        // draws as many frames as the display shows, generation doubles that, presenting blocks, and
+        // the real frame rate falls back unevenly: motion skips instead of flowing. Paced to half,
+        // real and generated frames fill the refreshes exactly.
+        // ponytail: the primary screen's rate; a window on another display keeps that one's half.
+        const QScreen* screen = QGuiApplication::primaryScreen();
+        if (settings.frame_generation != "off" && stud::config::waits_for_refresh(settings) && screen != nullptr &&
+            screen->refreshRate() > 0 && !env.contains(QStringLiteral("ROSEMARY_SCREEN_REFRESH_RATE"))) {
+            env.insert(QStringLiteral("ROSEMARY_SCREEN_REFRESH_RATE"), QString::number(screen->refreshRate() / 2.0));
+        }
         if (settings.frame_generation == "openfg") env.insert(QStringLiteral("OPENFG_ENABLE"), QStringLiteral("1"));
     }
 

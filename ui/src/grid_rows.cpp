@@ -48,16 +48,15 @@ protected:
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
         const QRect face = rect().adjusted(0, 0, -kShadow, -kShadow);
-        p.fillRect(face.translated(kShadow, kShadow), theme::kShadow);
-        p.fillRect(face, kCardFill);
-        p.setPen(theme::kOutline);
-        p.drawRect(face.adjusted(0, 0, -1, -1));
+        theme::fill(&p, face.translated(kShadow, kShadow), theme::kShadow);
+        theme::fill(&p, face, kCardFill);
+        theme::outline(&p, face, theme::kOutline);
         // A divider under every visible row but the last.
         QWidget* last = nullptr;
         for (int i = 0; i < rows_->count(); ++i) {
             QWidget* row = rows_->itemAt(i)->widget();
             if (row == nullptr || hidden_on_purpose(row)) continue;
-            if (last != nullptr) p.fillRect(QRect(1, last->geometry().bottom() + 1, face.width() - 2, 1), theme::kLine);
+            if (last != nullptr) theme::line(&p, 1, last->geometry().bottom() + 1, face.width() - 2, theme::kLine);
             last = row;
         }
     }
