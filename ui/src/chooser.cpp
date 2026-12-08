@@ -4,6 +4,7 @@
 #include "command_warning.h"
 
 #include "cube.h"
+#include "logo.h"
 #include "cube_view.h"
 #include "gpu_enum.h"
 #include "settings_window.h"
@@ -60,11 +61,7 @@ public:
     Emblem(int cube, int title, int overlap, QWidget* parent) : QWidget(parent), cube_size_(cube) {
         // One scale, fixed at creation, so later DPI changes don't resize the images.
         const qreal ratio = devicePixelRatioF();
-        logo_ = QPixmap(QStringLiteral(":/stud-title.png"))
-                    .scaledToWidth(int(title * ratio), Qt::SmoothTransformation)
-                    .toImage()
-                    .convertToFormat(QImage::Format_ARGB32_Premultiplied);
-        logo_.setDevicePixelRatio(ratio);
+        logo_ = logo_image(title, ratio);
         const QSizeF size = logo_.deviceIndependentSize();
 
         anchor_ = QPointF(-(size.width() / 2.0 + cube / 2.0 - overlap), 0.0);

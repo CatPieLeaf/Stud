@@ -167,6 +167,24 @@ StudSettings load_settings(const std::string& path) {
             result.stud_gradient.push_back(colour.toString().toStdString());
         }
     }
+    {
+        const QRegularExpression hex(QStringLiteral("^#[0-9a-fA-F]{6}$"));
+        if (has("logoText")) {
+            if (!hex.match(at("logoText").toString()).hasMatch()) {
+                throw SettingsError("stud: config '" + path + "' has a \"logoText\" that is not a #rrggbb colour");
+            }
+            result.logo_text = at("logoText").toString().toStdString();
+        }
+        if (has("logoGradient")) {
+            result.logo_gradient.clear();
+            for (const QJsonValue& colour : at("logoGradient").toArray()) {
+                if (!hex.match(colour.toString()).hasMatch()) {
+                    throw SettingsError("stud: config '" + path + "' has a \"logoGradient\" that is not #rrggbb colours");
+                }
+                result.logo_gradient.push_back(colour.toString().toStdString());
+            }
+        }
+    }
     read_string("titleBar", result.title_bar, {"macos", "macos-no-menu", "native"});
     read_string("notifications", result.notifications, {"system", "fullscreen", "always"});
     // Older builds wrote "auto", which meant Wayland.
@@ -246,6 +264,20 @@ void save_settings(const std::string& path, const StudSettings& settings) {
             doc.remove(QStringLiteral("studGradient"));
         } else {
             doc.insert(QStringLiteral("studGradient"), gradient);
+        }
+    }
+    if (settings.logo_text.empty()) {
+        doc.remove(QStringLiteral("logoText"));
+    } else {
+        doc.insert(QStringLiteral("logoText"), text(settings.logo_text));
+    }
+    {
+        QJsonArray gradient;
+        for (const std::string& colour : settings.logo_gradient) gradient.append(text(colour));
+        if (gradient.isEmpty()) {
+            doc.remove(QStringLiteral("logoGradient"));
+        } else {
+            doc.insert(QStringLiteral("logoGradient"), gradient);
         }
     }
     doc.insert(QStringLiteral("studAnimation"), text(settings.stud_animation));

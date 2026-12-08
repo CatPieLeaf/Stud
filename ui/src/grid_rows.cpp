@@ -109,6 +109,11 @@ QWidget* make_row(QWidget* title, const QString& subtitle, QWidget* control, QWi
         text->addWidget(sub);
     }
     line->addLayout(text, 1);
+    // A slider has no width of its own; give it room for a fine drag, from the font.
+    QList<QSlider*> sliders = control == nullptr ? QList<QSlider*>() : control->findChildren<QSlider*>();
+    if (auto* slider = qobject_cast<QSlider*>(control)) sliders.append(slider);
+    for (QSlider* slider : sliders)
+        slider->setMinimumWidth(slider->fontMetrics().horizontalAdvance(QLatin1Char('0')) * 28);
     if (control != nullptr) line->addWidget(control, 0, Qt::AlignVCenter);
     row->setMinimumHeight(52);
     new Follow(visibility, row);
@@ -122,7 +127,7 @@ QLabel* section(const QString& title) {
     return label;
 }
 
-// A [label, control, control..., stretch] line of a page, as its label and its controls.
+// A [label, control, control or readout..., stretch] line of a page, as its label and its controls.
 bool label_and_controls(QLayout* layout, QLabel*& label, std::vector<QWidget*>& controls) {
     label = nullptr;
     controls.clear();
@@ -133,7 +138,8 @@ bool label_and_controls(QLayout* layout, QLabel*& label, std::vector<QWidget*>& 
         if (w == nullptr) return false;
         if (label == nullptr && controls.empty() && qobject_cast<QLabel*>(w)) {
             label = static_cast<QLabel*>(w);
-        } else if (label != nullptr && is_control(w)) {
+        } else if (label != nullptr && (is_control(w) || (!controls.empty() && qobject_cast<QLabel*>(w)))) {
+            // A label after a control is its readout, like a slider's value.
             controls.push_back(w);
         } else {
             return false;

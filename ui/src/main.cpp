@@ -7,6 +7,7 @@
 #include "desktop_entry.h"
 #include "chooser.h"
 #include "cube.h"
+#include "logo.h"
 #include "cpu_cores.h"
 #include "diagnose.h"
 #include "flatpak_permissions.h"
@@ -1375,6 +1376,7 @@ int main(int argc, char** argv) {
         stud::ui::theme::apply();
         stud::ui::title_bar::install();
         set_cube_look(cube_look(look));
+        set_logo_look(logo_look(look));
     }
 
     // Remove Stud 1.x's Android engine, APK and caches; its settings, flags,

@@ -77,6 +77,11 @@ private:
     QString studTextureFile_;
     std::array<QToolButton*, 8> studCornerButtons_{};
     std::array<QColor, 8> studCorners_{};  // invalid: the stud's own colour
+    QLabel* aboutLogo_ = nullptr;
+    QToolButton* logoTextButton_ = nullptr;
+    std::vector<QToolButton*> logoStopButtons_;
+    QColor logoText_;                 // invalid: the title's own
+    std::vector<QColor> logoStops_;   // invalid entries: the title's own
     QComboBox* studAnimationCombo_;
     QLineEdit* studSpeedEdit_;
     QCheckBox* studDepthCheck_;
@@ -114,6 +119,7 @@ private:
     void buildThemesTab(QVBoxLayout* tab);
     // Shows the Stud card's choices on its preview, and says what the texture is.
     void previewStud();
+    void previewLogo();
     void buildRobloxTab(QVBoxLayout* tab);
     void buildDebugTab(QVBoxLayout* tab);
     void buildStudioTab(QVBoxLayout* tab);

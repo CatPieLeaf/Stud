@@ -61,6 +61,10 @@ struct StudSettings {
     std::string stud_texture_file;
     // The eight corner colours the faces blend between, "#rrggbb"; empty for the stud's own.
     std::vector<std::string> stud_gradient;
+
+    // The title's colours, #rrggbb; empty is the title's own.
+    std::string logo_text;
+    std::vector<std::string> logo_gradient;
     // "spin", "side-spin", "inverted-spin", "up-spin", "down-spin", "diagonal-spin" or "rubiks-cube".
     std::string stud_animation = "spin";
     // Times the default speed; no upper limit.

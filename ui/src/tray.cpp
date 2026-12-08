@@ -1,6 +1,7 @@
 #include "project_links.h"
 #include "tray.h"
 
+#include "logo.h"
 #include "mac_client.h"
 
 #include "game_activity.h"
@@ -213,8 +214,8 @@ void Tray::showAbout() {
         auto* side = new QVBoxLayout();
         auto* header = new QHBoxLayout();
         auto* title = new QLabel(about);
-        title->setPixmap(QPixmap(QStringLiteral(":/stud-title.png"))
-                             .scaledToHeight(kIcon * 42 / 100, Qt::SmoothTransformation));
+        title->setPixmap(QPixmap::fromImage(
+            logo_image(qRound(kIcon * 42 / 100 * logo_aspect()), about->devicePixelRatioF())));
         auto* lead = new QVBoxLayout();
         lead->addWidget(title, 0, Qt::AlignLeft | Qt::AlignTop);
         lead->addSpacing(about->style()->pixelMetric(QStyle::PM_LayoutVerticalSpacing));

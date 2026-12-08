@@ -399,6 +399,31 @@ public:
         const bool enabled = option->state & State_Enabled;
         const double hover = enabled ? hover_of(option, widget) : 0.0;
         switch (element) {
+            case CE_ToolButtonLabel: {
+                // Icon and text beside it, as one group centred both ways: Qt's own starts at the
+                // left edge, which drifts once the button is bigger than what it holds.
+                const auto* tool = qstyleoption_cast<const QStyleOptionToolButton*>(option);
+                if (tool == nullptr || tool->toolButtonStyle != Qt::ToolButtonTextBesideIcon || tool->icon.isNull() ||
+                    tool->text.isEmpty() || (tool->features & QStyleOptionToolButton::HasMenu)) {
+                    break;
+                }
+                const QRect r = option->rect;
+                const QFontMetrics metrics(tool->font);
+                const int gap = metrics.height() / 2;
+                const int text_width = metrics.horizontalAdvance(tool->text);
+                const QSize icon = tool->iconSize;
+                const int left = r.left() + (r.width() - (icon.width() + gap + text_width)) / 2;
+                const QPixmap pixmap = tool->icon.pixmap(icon, painter->device()->devicePixelRatioF(),
+                                                         enabled ? QIcon::Normal : QIcon::Disabled);
+                painter->drawPixmap(QRect(QPoint(left, r.top() + (r.height() - icon.height()) / 2), icon), pixmap);
+                painter->save();
+                painter->setFont(tool->font);
+                painter->setPen(enabled ? mix(kText, kAccent, hover) : kMuted);
+                painter->drawText(QRect(left + icon.width() + gap, r.top(), text_width + 1, r.height()),
+                                  Qt::AlignLeft | Qt::AlignVCenter | Qt::TextShowMnemonic, tool->text);
+                painter->restore();
+                return;
+            }
             case CE_PushButtonLabel: {
                 const auto* button = qstyleoption_cast<const QStyleOptionButton*>(option);
                 if (button == nullptr) break;

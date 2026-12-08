@@ -3,6 +3,7 @@
 #include "settings_window.h"
 #include "grid_rows.h"
 #include "cube.h"
+#include "logo.h"
 #include "cube_view.h"
 #include "theme.h"
 #include "frame_generation.h"
@@ -107,6 +108,21 @@ void relaunch_stud();
 namespace stud::ui {
 
 namespace {
+
+// The bar under the pages: the buttons' colour, partly see-through, with a line along its top.
+class Footer : public QWidget {
+public:
+    using QWidget::QWidget;
+
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter p(this);
+        QColor face = theme::kRaised;
+        face.setAlphaF(0.6);
+        theme::fill(&p, rect(), face);
+        theme::line(&p, 0, 0, width(), theme::kOutline);
+    }
+};
 void select_data(QComboBox* combo, const std::string& value) {
     const int index = combo->findData(QString::fromStdString(value));
     combo->setCurrentIndex(index >= 0 ? index : 0);
@@ -484,11 +500,9 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
         send_notification(QStringLiteral("Stud"), QString::fromLatin1(kNvidiaNote));
     };
     about->addWidget(cube, 0, Qt::AlignHCenter);
-    auto* logo = new QLabel(this);
-    logo->setPixmap(QPixmap(":/stud-title.png")
-                        .scaled(138, 138, Qt::KeepAspectRatio, Qt::SmoothTransformation));
-    logo->setAlignment(Qt::AlignCenter);
-    about->addWidget(logo);
+    aboutLogo_ = new QLabel(this);
+    aboutLogo_->setAlignment(Qt::AlignCenter);
+    about->addWidget(aboutLogo_);
     auto* aboutText = new QLabel(
         tr("<div style='text-align:center'>"
            "<p><b>Version %1</b></p>"
@@ -513,7 +527,8 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     for (QVBoxLayout* page : gridPages) grid_page(page);
 
     // ---- Save, shared by every tab -------------------------------------
-    auto* buttonRow = new QHBoxLayout();
+        auto* footer = new Footer(this);
+    auto* buttonRow = new QHBoxLayout(footer);
     // Shown only while a session runs, to compare settings quickly.
     restartButton_ = new QPushButton(this);
     paintRestartIcon();
@@ -528,10 +543,8 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
 
     // Quadra's primary action: the accent button, at the end of the row.
     auto* saveButton = new QPushButton(tr("Save"), this);
-    buttonRow->setContentsMargins(16, 8, 16, 12);
-    buttonRow->addStretch();
-    buttonRow->addWidget(saveButton);
-    layout->addLayout(buttonRow);
+    buttonRow->setContentsMargins(16, 10, 16, 10);
+    buttonRow->setSpacing(8);
     connect(saveButton, &QPushButton::clicked, this, &SettingsWindow::onSaveClicked);
 
     statusLabel_ = new QLabel(this);
@@ -546,7 +559,11 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
             open_location(QUrl(link));
         }
     });
-    layout->addWidget(statusLabel_);
+    // The status on the left, centred on the buttons' height.
+    statusLabel_->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    buttonRow->insertWidget(0, statusLabel_, 1);
+    buttonRow->addWidget(saveButton);
+    layout->addWidget(footer);
 
     connect(UpdateCheck::instance(), &UpdateCheck::updateFound, this,
             [this] { showIdleStatus(); });
@@ -830,8 +847,6 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
                                "or it will overwrite them when it exits."), this);
     note->setWordWrap(true);
     tab->addWidget(note);
-    auto* grid = new QGridLayout();
-    tab->addLayout(grid);
     struct Control {
         const char* name;
         QWidget* widget;
@@ -839,7 +854,6 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
         std::function<QString()> get;
     };
     auto controls = std::make_shared<std::vector<Control>>();
-    int line = 0;
     for (const Row& row : rows) {
         Control c{row.name, nullptr, {}, {}};
         if (row.kind == Kind::Toggle) {
@@ -847,7 +861,7 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
             c.widget = box;
             c.set = [box](const QString& v) { box->setChecked(v == QLatin1String("true")); };
             c.get = [box] { return box->isChecked() ? QStringLiteral("true") : QStringLiteral("false"); };
-            grid->addWidget(box, line, 0, 1, 2);
+            tab->addWidget(box);
         } else if (row.kind == Kind::Fraction) {
             // Stored as 0 to 1, shown as a percentage.
             auto* slider = new QSlider(Qt::Horizontal, this);
@@ -858,9 +872,14 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
             c.widget = slider;
             c.set = [slider](const QString& v) { slider->setValue(qRound(v.toDouble() * 100)); };
             c.get = [slider] { return QString::number(slider->value() / 100.0); };
-            grid->addWidget(new QLabel(QString::fromLatin1(row.label), this), line, 0);
-            grid->addWidget(slider, line, 1);
-            grid->addWidget(value, line, 2);
+            // A row of its own in the page's card: the name, then the slider and its value.
+            value->setMinimumWidth(fontMetrics().horizontalAdvance(QStringLiteral("100%")) + 8);
+            value->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+            auto* line_row = new QHBoxLayout();
+            line_row->addWidget(new QLabel(QString::fromLatin1(row.label), this));
+            line_row->addWidget(slider);
+            line_row->addWidget(value);
+            tab->addLayout(line_row);
         } else {
             auto* spin = new QDoubleSpinBox(this);
             spin->setRange(0, std::numeric_limits<float>::max());
@@ -869,11 +888,10 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
             c.widget = spin;
             c.set = [spin](const QString& v) { spin->setValue(v.toDouble()); };
             c.get = [spin] { return QString::number(spin->value()); };
-            grid->addWidget(new QLabel(QString::fromLatin1(row.label), this), line, 0);
-            grid->addWidget(spin, line, 1);
+            tab->addWidget(new QLabel(QString::fromLatin1(row.label), this));
+            tab->addWidget(spin);
         }
         controls->push_back(std::move(c));
-        ++line;
     }
 
     auto* status = new QLabel(this);
@@ -1437,7 +1455,13 @@ void SettingsWindow::loadFromDisk() {
     {
         const CubeLook look = cube_look(settings);
         studCorners_ = look.corners;
+        const LogoLook logo = logo_look(settings);
+        logoText_ = logo.text;
+        for (size_t i = 0; i < logoStops_.size(); ++i) {
+            logoStops_[i] = logo.outline.size() == logoStops_.size() ? logo.outline[i] : QColor();
+        }
     }
+    previewLogo();
     select_data(studAnimationCombo_, settings.stud_animation);
     studSpeedEdit_->setText(QString::number(settings.stud_speed, 'g', 15));
     studDepthCheck_->setChecked(settings.stud_depth);
@@ -1628,6 +1652,15 @@ bool SettingsWindow::onSaveClicked() {
                 (studCorners_[i].isValid() ? studCorners_[i] : own[i]).name(QColor::HexRgb).toStdString());
         }
     }
+    settings.logo_text = logoText_.isValid() ? logoText_.name(QColor::HexRgb).toStdString() : std::string();
+    settings.logo_gradient.clear();
+    if (std::any_of(logoStops_.begin(), logoStops_.end(), [](const QColor& c) { return c.isValid(); })) {
+        const LogoLook own = default_logo_look();
+        for (size_t i = 0; i < logoStops_.size(); ++i) {
+            settings.logo_gradient.push_back(
+                (logoStops_[i].isValid() ? logoStops_[i] : own.outline[i]).name(QColor::HexRgb).toStdString());
+        }
+    }
     settings.stud_animation = selected_data(studAnimationCombo_);
     settings.stud_speed = std::max(0.0, QLocale().toDouble(studSpeedEdit_->text()));
     settings.stud_depth = studDepthCheck_->isChecked();
@@ -1666,6 +1699,7 @@ bool SettingsWindow::onSaveClicked() {
     try {
         stud::config::save_settings(stud::config::default_config_path(), settings);
         set_cube_look(cube_look(settings));
+        set_logo_look(logo_look(settings));
         if (settings.language != language_before) {
             statusLabel_->setText(tr("Language saved. Restart Stud to apply it."));
         } else {
@@ -1816,6 +1850,47 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     corners->addStretch();
     studRows->addRow(tr("Gradient"), corners);
 
+    // The title beside the stud: its letters' colour and its outline's gradient, left to right.
+    const LogoLook ownLogo = default_logo_look();
+    auto* logoColours = new QHBoxLayout();
+    logoColours->setSpacing(2);
+    logoTextButton_ = new QToolButton(stud);
+    logoTextButton_->setToolTip(tr("Letters"));
+    connect(logoTextButton_, &QToolButton::clicked, this, [this] {
+        const QColor picked = QColorDialog::getColor(logoText_.isValid() ? logoText_ : default_logo_look().text,
+                                                     this, tr("Letters"));
+        if (!picked.isValid()) return;
+        logoText_ = picked;
+        previewLogo();
+    });
+    logoColours->addWidget(logoTextButton_);
+    logoColours->addSpacing(fontMetrics().height() / 2);
+    logoStops_.assign(ownLogo.outline.size(), QColor());
+    for (size_t i = 0; i < ownLogo.outline.size(); ++i) {
+        auto* button = new QToolButton(stud);
+        button->setToolTip(tr("Outline %1").arg(i + 1));
+        connect(button, &QToolButton::clicked, this, [this, i] {
+            const QColor now = logoStops_[i].isValid() ? logoStops_[i] : default_logo_look().outline[i];
+            const QColor picked = QColorDialog::getColor(now, this, tr("Outline %1").arg(i + 1));
+            if (!picked.isValid()) return;
+            logoStops_[i] = picked;
+            previewLogo();
+        });
+        logoStopButtons_.push_back(button);
+        logoColours->addWidget(button);
+    }
+    auto* ownLogoColours = new QToolButton(stud);
+    ownLogoColours->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
+    ownLogoColours->setToolTip(tr("Back to the title's own colours"));
+    connect(ownLogoColours, &QToolButton::clicked, this, [this] {
+        logoText_ = QColor();
+        std::fill(logoStops_.begin(), logoStops_.end(), QColor());
+        previewLogo();
+    });
+    logoColours->addWidget(ownLogoColours);
+    logoColours->addStretch();
+    studRows->addRow(tr("Title"), logoColours);
+
     studAnimationCombo_ = new QComboBox(stud);
     studAnimationCombo_->addItem(tr("Spin"), QStringLiteral("spin"));
     studAnimationCombo_->addItem(tr("Side spin"), QStringLiteral("side-spin"));
@@ -1886,6 +1961,25 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
         select_data(studTextureCombo_, "custom");
         previewStud();
     });
+}
+
+// The chosen colours on the About page's title and on the buttons that pick them.
+void SettingsWindow::previewLogo() {
+    LogoLook look;
+    look.text = logoText_;
+    look.outline = logoStops_;
+    set_logo_look(look);
+    aboutLogo_->setPixmap(QPixmap::fromImage(logo_image(138, devicePixelRatioF())));
+
+    const LogoLook own = default_logo_look();
+    const int side = fontMetrics().height();
+    QPixmap colour(side, side);
+    colour.fill(logoText_.isValid() ? logoText_ : own.text);
+    logoTextButton_->setIcon(QIcon(colour));
+    for (size_t i = 0; i < logoStopButtons_.size(); ++i) {
+        colour.fill(logoStops_[i].isValid() ? logoStops_[i] : own.outline[i]);
+        logoStopButtons_[i]->setIcon(QIcon(colour));
+    }
 }
 
 void SettingsWindow::previewStud() {
