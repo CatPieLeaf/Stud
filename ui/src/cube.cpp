@@ -233,13 +233,18 @@ struct Quad {
 struct Camera {
     QRectF area;
     double aspect;
-    static constexpr double kDistance = 2.1;
+    // Far away and zoomed in. Up close (it was 2.1) the nearest edge swells, so the outline
+    // lurches off the cube's centre as it turns: measured 7-15 px low in a 200 px view;
+    // at 40 it stays within a pixel.
+    static constexpr double kDistance = 40.0;
+    // As big as it can be: a corner (0.87 from the centre) just reaches the edge of the view.
+    static constexpr double kZoom = kDistance / 1.75;
 
     // Into the view, and where on screen. `z` comes back as depth: larger is nearer.
     QPointF project(const Vec3& p, double& z) const {
         z = p.z - kDistance;
-        const double nx = (p.x / (0.5 * aspect)) / -z;
-        const double ny = (p.y / 0.5) / -z;
+        const double nx = (p.x / (0.5 * aspect)) * kZoom / -z;
+        const double ny = (p.y / 0.5) * kZoom / -z;
         return {area.left() + (nx + 1) / 2 * area.width(), area.top() + (1 - ny) / 2 * area.height()};
     }
 };
@@ -275,17 +280,16 @@ Mat3 model(const QString& animation, double turns) {
     const double pi = std::numbers::pi;
     const double angle = 2 * pi * turns;
     const Mat3 tilt = rotation(kX, 0.15 * pi);
-    const Mat3 yaw = rotation(kY, 0.15 * pi);
     if (animation == QLatin1String("inverted-spin")) return tilt * rotation(kY, -angle);
-    // Rolling over, the front going up or down, turned a little so it reads as a cube.
-    if (animation == QLatin1String("up-spin")) return rotation(kX, -angle) * yaw;
-    if (animation == QLatin1String("down-spin")) return rotation(kX, angle) * yaw;
+    // Rolling straight over, the front going up or down.
+    if (animation == QLatin1String("up-spin")) return rotation(kX, -angle);
+    if (animation == QLatin1String("down-spin")) return rotation(kX, angle);
     if (animation == QLatin1String("diagonal-spin")) {
         const double r = std::sqrt(0.5);
         return tilt * rotation({r, r, 0}, angle);
     }
-    // Like Roblox's loading screen: the face turning in place, seen nearly head-on.
-    if (animation == QLatin1String("side-spin")) return rotation(kZ, -angle) * rotation(kX, 0.06 * pi) * rotation(kY, 0.06 * pi);
+    // Like Roblox's loading screen: the face turning in place, head-on.
+    if (animation == QLatin1String("side-spin")) return rotation(kZ, -angle);
     return tilt * rotation(kY, angle);
 }
 
@@ -329,9 +333,8 @@ Mat3 rubiks_model(double seconds) {
         axis = kX;
         sign = full[2][1] > 0 ? 1 : -1;
     }
-    // Seen nearly head-on, a little turned, so it still reads as a cube.
-    const double pi = std::numbers::pi;
-    return rotation(kX, 0.06 * pi) * rotation(kY, -0.06 * pi) * rotation(axis, sign * eased * quarter) * settled;
+    // Head-on: between turns, one face square to the viewer.
+    return rotation(axis, sign * eased * quarter) * settled;
 }
 
 }
