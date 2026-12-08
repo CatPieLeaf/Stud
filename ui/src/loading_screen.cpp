@@ -1,6 +1,7 @@
 #include "loading_screen.h"
 
 #include "cube_view.h"
+#include "title_bar.h"
 
 #include <QCoreApplication>
 #include <QLabel>
@@ -64,7 +65,11 @@ void raise() {
         // A dialog of a fixed size: tiling window managers float both.
         s.window = std::make_unique<QWidget>(nullptr, Qt::Dialog);
         s.window->setWindowTitle(QStringLiteral("Stud"));
+        s.window->setProperty(title_bar::kBarlessProperty, true);
         auto* layout = new QVBoxLayout(s.window.get());
+        const int gap = s.window->fontMetrics().height();
+        layout->setContentsMargins(gap, gap, gap, gap);
+        layout->setSpacing(gap / 2);
         auto* stud = new CubeView(s.window.get());
         stud->setFixedSize(128, 128);
         layout->addWidget(stud, 0, Qt::AlignHCenter);
@@ -72,12 +77,15 @@ void raise() {
         s.label->setAlignment(Qt::AlignCenter);
         s.label->setWordWrap(true);
         layout->addWidget(s.label);
+        layout->addSpacing(gap / 2);
         // A moving bar while nobody knows how far along it is; a progress bar
         // while something says (a download, the unpacking).
         s.bar = new QProgressBar(s.window.get());
         s.bar->setRange(0, 0);
         s.bar->setTextVisible(false);
+        s.bar->setFixedHeight(gap / 2);
         layout->addWidget(s.bar);
+        layout->addSpacing(gap / 2);
         s.cancel = new QPushButton(QCoreApplication::translate("stud::ui::LoadingScreen", "Cancel"), s.window.get());
         s.cancel->hide();
         QObject::connect(s.cancel, &QPushButton::clicked, s.window.get(), []() {

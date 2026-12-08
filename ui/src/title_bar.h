@@ -9,4 +9,8 @@ namespace stud::ui::title_bar {
 // Call once, after QApplication exists and before any window is shown.
 void install();
 
+// Set to true on a window before it is shown for the outline and shadow without the bar; it then
+// moves when dragged anywhere.
+inline const char* const kBarlessProperty = "stud-title-bar-none";
+
 }

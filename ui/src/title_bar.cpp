@@ -25,6 +25,7 @@ constexpr int kHeight = 44;  // Quadra's header bar with its buttons in it (grid
 constexpr int kEdge = 4;     // how far in from the outline a press resizes
 const char* const kInstalled = "stud-title-bar";
 const char* const kBar = "stud-title-bar-widget";
+const char* const kBarless = kBarlessProperty;
 
 bool resizable(const QWidget* window) { return window->minimumSize() != window->maximumSize(); }
 
@@ -118,7 +119,7 @@ protected:
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
         const bool hot = underMouse();
-        if (hot) p.fillRect(rect(), kind_ == Close ? QColor(255, 255, 255, 51) : theme::kRaised);
+        if (hot) p.fillRect(rect(), theme::kRaised);
         p.setPen(QPen(hot ? theme::kText : theme::kSecondary, 2, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
         p.setRenderHint(QPainter::Antialiasing);
         const QRectF g = QRectF(0, 0, 10, 10).translated(QPointF(width() - 10, height() - 10) / 2);
@@ -128,8 +129,9 @@ protected:
             p.drawRect(g.adjusted(1.5, 1.5, -1.5, -1.5));
             if (window()->isMaximized()) p.drawRect(g.adjusted(2, -2, 2, -2));
         } else {
-            p.drawLine(g.topLeft(), g.bottomRight());
-            p.drawLine(g.topRight(), g.bottomLeft());
+            const QRectF x = g.adjusted(1.5, 1.5, -1.5, -1.5);
+            p.drawLine(x.topLeft(), x.bottomRight());
+            p.drawLine(x.topRight(), x.bottomLeft());
         }
     }
 
@@ -151,7 +153,6 @@ public:
         title_->setFont(theme::mono_font(12));
         title_->setTextFormat(Qt::PlainText);
         title_->setAlignment(Qt::AlignCenter);
-        title_->setStyleSheet(QStringLiteral("color: %1;").arg(theme::kAccent.name()));
         title_->setAttribute(Qt::WA_TransparentForMouseEvents);
         row->addWidget(icon);
         row->addStretch(1);
@@ -175,6 +176,12 @@ public:
 
 protected:
     void paintEvent(QPaintEvent*) override {
+        // The title is in the accent, which can change while the window is open.
+        if (title_->palette().color(QPalette::WindowText) != theme::kAccent) {
+            QPalette accent = title_->palette();
+            accent.setColor(QPalette::WindowText, theme::kAccent);
+            title_->setPalette(accent);
+        }
         QPainter p(this);
         p.fillRect(rect(), theme::kBar);
         theme::line(&p, 0, height() - 1, width(), theme::kLine);
@@ -254,8 +261,15 @@ protected:
                     theme::outline(&p, window->rect(), theme::kOutline);
                 }
                 break;
-            case QEvent::MouseMove:
             case QEvent::MouseButtonPress:
+                // A window without a bar moves from anywhere nothing else takes the click.
+                if (window->property(kBarless).toBool() && static_cast<QMouseEvent*>(event)->button() == Qt::LeftButton &&
+                    window->windowHandle() != nullptr) {
+                    window->windowHandle()->startSystemMove();
+                    return true;
+                }
+                [[fallthrough]];
+            case QEvent::MouseMove:
                 if (window->property(kInstalled).toBool() && resizable(window) && !window->isMaximized()) {
                     auto* mouse = static_cast<QMouseEvent*>(event);
                     const Qt::Edges edges = edges_at(window, mouse->position().toPoint());
@@ -295,6 +309,10 @@ private:
         window->overrideWindowFlags(flags);
         if (window->windowHandle() != nullptr) window->windowHandle()->setFlags(flags);
         const QMargins m = window->contentsMargins();
+        if (window->property(kBarless).toBool()) {
+            window->setContentsMargins(m.left() + 1, m.top() + 1, m.right() + 1, m.bottom() + 1);
+            return;
+        }
         window->setContentsMargins(m.left() + kEdge, m.top() + 1 + kHeight, m.right() + kEdge, m.bottom() + kEdge);
         window->setMouseTracking(true);
         auto* bar = new Bar(window);
