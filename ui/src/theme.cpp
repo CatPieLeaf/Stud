@@ -205,6 +205,17 @@ namespace {
 
 bool is_category(const QWidget* w) { return w != nullptr && w->property("gridCategory").toBool(); }
 
+// A field inside a spin box or combo box is laid out by its owner.
+bool is_inner(const QWidget* w) {
+    return w != nullptr && (qobject_cast<const QAbstractSpinBox*>(w->parentWidget()) ||
+                            qobject_cast<const QComboBox*>(w->parentWidget()));
+}
+
+// Every button, dropdown and field has one face height, with the button shadow's room below
+// it, so they line up wherever they sit together. Buttons and dropdowns draw the shadow.
+QRect face_of(const QRect& r) { return r.adjusted(0, 0, -kButtonShadow, -kButtonShadow); }
+QRect field_of(const QRect& r) { return r.adjusted(0, 0, 0, -kButtonShadow); }
+
 // Quadra's dropdown chevron.
 void chevron(QPainter* p, const QRect& r, bool down, const QColor& colour) {
     p->save();
@@ -305,19 +316,21 @@ public:
             case CT_PushButton:
                 if (is_category(widget)) return {contents.width() + 28, kControlHeight};
                 // grid.css button: padding 5px 13px, plus the shadow.
-                return {std::max(contents.width() + 30, 76) + kButtonShadow, kControlHeight + 2 + kButtonShadow};
+                return {std::max(contents.width() + 30, 76) + kButtonShadow, kControlHeight + kButtonShadow};
             case CT_ToolButton: {
                 // Room for the chevron of a button that opens a menu, beside its text.
                 const auto* tool = qstyleoption_cast<const QStyleOptionToolButton*>(option);
                 const int menu = tool != nullptr && (tool->features & QStyleOptionToolButton::HasMenu) ? 16 : 0;
-                return {std::max(size.width() + 8 + menu, kControlHeight), std::max(size.height() + 4, kControlHeight)};
+                return {std::max(size.width() + 8 + menu, kControlHeight) + kButtonShadow,
+                        std::max(size.height() + 4, kControlHeight) + kButtonShadow};
             }
             case CT_ComboBox:
-                return {contents.width() + 10 + 30, std::max(size.height(), kControlHeight)};
+                return {contents.width() + 10 + 30 + kButtonShadow, kControlHeight + kButtonShadow};
             case CT_LineEdit:
-                return {size.width(), std::max(size.height(), kControlHeight)};
+                if (is_inner(widget)) return size;
+                return {size.width(), kControlHeight + kButtonShadow};
             case CT_SpinBox:
-                return {size.width() + 8, std::max(size.height(), kControlHeight)};
+                return {size.width() + 8, kControlHeight + kButtonShadow};
             default:
                 return size;
         }
@@ -328,13 +341,15 @@ public:
         if ((element == SE_PushButtonContents || element == SE_PushButtonFocusRect) && !is_category(widget)) {
             rect.adjust(0, 0, -kButtonShadow, -kButtonShadow);
         }
-        if (element == SE_LineEditContents) rect.adjust(6, 0, -6, 0);
+        if (element == SE_LineEditContents) rect.adjust(6, 0, -6, is_inner(widget) ? 0 : -kButtonShadow);
         return rect;
     }
 
     QRect subControlRect(ComplexControl control, const QStyleOptionComplex* option, SubControl sub,
                          const QWidget* widget) const override {
-        const QRect r = option->rect;
+        const QRect r = control == CC_ComboBox  ? face_of(option->rect)
+                        : control == CC_SpinBox ? field_of(option->rect)
+                                                : option->rect;
         if (control == CC_ComboBox) {
             if (sub == SC_ComboBoxArrow) return {r.right() - 27, r.top(), 28, r.height()};
             if (sub == SC_ComboBoxEditField) return r.adjusted(10, 1, -28, -1);
@@ -356,8 +371,10 @@ public:
         const double hover = enabled ? hover_of(option, widget) : 0.0;
         if (control == CC_ComboBox) {
             const bool open = option->state & State_On;
-            theme::fill(painter, option->rect, open ? kPressed : mix(kField, kHot, hover));
-            outline(painter, option->rect, !enabled ? kLine : open ? kAccent : mix(kOutline, kAccent, hover));
+            const QRect face = face_of(option->rect);
+            if (enabled) theme::fill(painter, face.translated(kButtonShadow, kButtonShadow), kShadow);
+            theme::fill(painter, face, open ? kPressed : mix(kField, kHot, hover));
+            outline(painter, face, !enabled ? kLine : open ? kAccent : mix(kOutline, kAccent, hover));
             chevron(painter, subControlRect(control, option, SC_ComboBoxArrow, widget), true,
                     enabled ? mix(kSecondary, kAccent, open ? 1.0 : hover) : kMuted);
             return;
@@ -365,8 +382,9 @@ public:
         if (control == CC_SpinBox) {
             const auto* spin = qstyleoption_cast<const QStyleOptionSpinBox*>(option);
             const bool focus = option->state & State_HasFocus;
-            theme::fill(painter, option->rect, kField);
-            outline(painter, option->rect, !enabled ? kLine : focus ? kAccent : mix(kOutline, kMuted, hover));
+            const QRect field = field_of(option->rect);
+            theme::fill(painter, field, kField);
+            outline(painter, field, !enabled ? kLine : focus ? kAccent : mix(kOutline, kMuted, hover));
             for (const SubControl sub : {SC_SpinBoxUp, SC_SpinBoxDown}) {
                 const QRect part = subControlRect(control, option, sub, widget);
                 const bool hot = (option->activeSubControls & sub) && (option->state & State_MouseOver);
@@ -386,11 +404,22 @@ public:
                 QStyleOptionToolButton face = *tool;
                 drawPrimitive(PE_PanelButtonTool, &face, painter, widget);
                 QStyleOptionToolButton label = *tool;
-                label.rect = tool->rect.adjusted(2, 0, -16, 0);
+                const QRect inside = face_of(tool->rect);
+                label.rect = inside.adjusted(2, 0, -16, 0);
                 label.palette.setColor(QPalette::ButtonText, enabled ? mix(kText, kAccent, hover) : kMuted);
                 drawControl(CE_ToolButtonLabel, &label, painter, widget);
-                chevron(painter, QRect(tool->rect.right() - 19, tool->rect.top(), 16, tool->rect.height()), true,
+                chevron(painter, QRect(inside.right() - 19, inside.top(), 16, inside.height()), true,
                         enabled ? mix(kSecondary, kAccent, hover) : kMuted);
+                return;
+            }
+            if (tool != nullptr && !(tool->features & QStyleOptionToolButton::MenuButtonPopup)) {
+                if (tool->state & (State_MouseOver | State_Sunken | State_On) || !tool->icon.isNull() ||
+                    !tool->text.isEmpty()) {
+                    drawPrimitive(PE_PanelButtonTool, tool, painter, widget);
+                }
+                QStyleOptionToolButton label = *tool;
+                label.rect = face_of(tool->rect).adjusted(3, 3, -3, -3);
+                drawControl(CE_ToolButtonLabel, &label, painter, widget);
                 return;
             }
         }
@@ -509,8 +538,10 @@ public:
             }
             case PE_PanelButtonTool: {
                 const bool on = option->state & State_On;
-                theme::fill(painter, r, on || down ? kPressed : mix(kClear, kRaised, hover));
-                outline(painter, r, !enabled ? kLine : on ? kAccent : mix(kOutline, kAccent, hover));
+                const QRect face = face_of(r);
+                if (enabled) theme::fill(painter, face.translated(kButtonShadow, kButtonShadow), kShadow);
+                theme::fill(painter, face, on || down ? kPressed : mix(kRaised, kHot, hover));
+                outline(painter, face, !enabled ? kLine : on ? kAccent : mix(kOutline, kAccent, hover));
                 return;
             }
             case PE_FrameButtonTool:
@@ -520,10 +551,11 @@ public:
             case PE_PanelLineEdit: {
                 if (widget != nullptr && qobject_cast<const QAbstractSpinBox*>(widget->parentWidget())) return;
                 const bool focus = option->state & State_HasFocus;
-                theme::fill(painter, r, kField);
+                const QRect field = qobject_cast<const QLineEdit*>(widget) && !is_inner(widget) ? field_of(r) : r;
+                theme::fill(painter, field, kField);
                 const auto* frame = qstyleoption_cast<const QStyleOptionFrame*>(option);
                 if (frame == nullptr || frame->lineWidth > 0) {
-                    outline(painter, r, !enabled ? kLine : focus ? kAccent : mix(kOutline, kMuted, hover));
+                    outline(painter, field, !enabled ? kLine : focus ? kAccent : mix(kOutline, kMuted, hover));
                 }
                 return;
             }

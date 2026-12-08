@@ -57,5 +57,15 @@ int main() {
     check(!newer("0.1.0-preview1", "0.1.0"), "a preview of 0.1.0 is not newer than an installed 0.1.0");
     check(newer("0.2.0", "0.1.0"), "0.2.0 is newer than 0.1.0");
     check(newer("1.0", ""), "anything is newer than nothing installed");
+
+    const auto listed = stud::ui::framegen::newest_tag(Tool::Mako, R"({"versions": [
+        {"version": "decky-v1.2.0"}, {"version": "render-v5.6.0-rc1"}, {"version": "render-v5.5.0"}]})");
+    check(listed.has_value(), "jsDelivr's tag list gives a MAKO Renderer release past the Decky plugin and an rc");
+    check_eq(listed->version.toStdString(), "5.5.0", "its version comes from the tag");
+    check_eq(listed->archive.toString().toStdString(),
+             "https://github.com/eugeniosegala/MAKO/releases/download/render-v5.5.0/MAKO-Renderer-v5.5.0-linux.tar.xz",
+             "the archive is GitHub's own download link for that tag");
+    const auto listed_openfg = stud::ui::framegen::newest_tag(Tool::OpenFg, R"({"versions": [{"version": "0.1.0-preview1"}]})");
+    check(listed_openfg && listed_openfg->version == QStringLiteral("0.1.0-preview1"), "OpenFG's tag is its version");
     return 0;
 }

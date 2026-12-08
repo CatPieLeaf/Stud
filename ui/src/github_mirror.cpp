@@ -28,8 +28,10 @@ void fetch(const QUrl& url, std::function<void(const QByteArray& body, const QSt
     QObject::connect(reply, &QNetworkReply::finished, net, [net, reply, url, done] {
         net->deleteLater();
         if (reply->error() != QNetworkReply::NoError) {
-            done({}, QStringLiteral("could not download %1 from %2: %3")
-                         .arg(url.fileName(), url.host(), reply->errorString()));
+            // Qt's own text for an HTTP error quotes the whole URL, which no label can wrap.
+            const QVariant status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute);
+            done({}, status.isValid() ? QStringLiteral("%1 answered %2").arg(url.host()).arg(status.toInt())
+                                      : QStringLiteral("%1: %2").arg(url.host(), reply->errorString()));
             return;
         }
         done(reply->readAll(), QString());

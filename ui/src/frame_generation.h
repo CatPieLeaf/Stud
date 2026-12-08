@@ -13,8 +13,8 @@
 // MAKO is never shipped with Stud. Its MAKO FG model and runtime are CC BY-NC 4.0 with a
 // "research and educational use" condition and a closed binary, so Stud downloads the
 // official Renderer archive from MAKO's own releases when the user asks (as TinkerGame
-// does), checks it against the sha256 GitHub publishes for it, and unpacks it into Stud's
-// data folder. Roblox then starts through that copy's own mako-launch, which finds its
+// does), checks it against the sha256 GitHub publishes for it when the list came from GitHub
+// rather than jsDelivr, and unpacks it into Stud's data folder. Roblox then starts through that copy's own mako-launch, which finds its
 // layer next to itself. MAKO's installer is NOT run: besides copying files it edits Steam's
 // Remote Play client, Decky and desktop entries, and opens MAKO's own settings window.
 //
@@ -34,6 +34,10 @@ struct Release {
 // The newest release of `tool` in the body of GitHub's releases list; nullopt when none
 // qualifies. A MAKO release counts only with a Linux archive and its sha256.
 std::optional<Release> newest(Tool tool, const QByteArray& releases_json);
+
+// The same from jsDelivr's list of the repository's tags. jsDelivr carries no release files
+// and no checksums, so a MAKO archive is GitHub's plain download link with no sha256.
+std::optional<Release> newest_tag(Tool tool, const QByteArray& jsdelivr_json);
 
 // Whether version `a` is newer than `b`, by their leading numbers: "0.1.0-preview1" is 0.1.0.
 bool newer(const QString& a, const QString& b);

@@ -1770,7 +1770,7 @@ void SettingsWindow::refreshFrameGeneration() {
                                                                            : QStringLiteral("mako");
     frameGenChoice_ = on ? choice : QStringLiteral("off");
     // Off: everything but the switch fades, and keeps the tool chosen for when it is on again.
-    for (QWidget* part : {frameGenBody_}) {
+    for (QWidget* part : {frameGenBody_, static_cast<QWidget*>(frameGenError_)}) {
         part->setEnabled(on);
         auto* fade = qobject_cast<QGraphicsOpacityEffect*>(part->graphicsEffect());
         if (fade == nullptr) part->setGraphicsEffect(fade = new QGraphicsOpacityEffect(part));
