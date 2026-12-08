@@ -108,7 +108,16 @@ LogoLook logo_look(const stud::config::StudSettings& settings) {
     return look;
 }
 
-void set_logo_look(const LogoLook& look) { g_look = look; }
+namespace {
+unsigned g_logo_generation = 0;
+}
+
+void set_logo_look(const LogoLook& look) {
+    g_look = look;
+    ++g_logo_generation;
+}
+
+unsigned logo_generation() { return g_logo_generation; }
 
 LogoLook default_logo_look() {
     LogoLook look;

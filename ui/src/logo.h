@@ -17,6 +17,9 @@ LogoLook logo_look(const stud::config::StudSettings& settings);
 
 void set_logo_look(const LogoLook& look);
 
+// Bumped by each set_logo_look, so a drawn title knows to draw itself again.
+unsigned logo_generation();
+
 // The file's own colours: the text, then the outline gradient's stops left to right.
 LogoLook default_logo_look();
 

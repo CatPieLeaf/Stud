@@ -62,6 +62,9 @@ public:
         // One scale, fixed at creation, so later DPI changes don't resize the images.
         const qreal ratio = devicePixelRatioF();
         logo_ = logo_image(title, ratio);
+        logo_generation_ = logo_generation();
+        title_width_ = title;
+        ratio_ = ratio;
         const QSizeF size = logo_.deviceIndependentSize();
 
         anchor_ = QPointF(-(size.width() / 2.0 + cube / 2.0 - overlap), 0.0);
@@ -107,6 +110,11 @@ protected:
     }
 
     void paintEvent(QPaintEvent*) override {
+        // Same size, new colours, when Settings saves another look for the title.
+        if (logo_generation_ != logo_generation()) {
+            logo_generation_ = logo_generation();
+            logo_ = logo_image(title_width_, ratio_);
+        }
         QImage frame = logo_;
         const double t = seconds() - shine_start_;
         if (shining_ && t >= 0.0 && t <= kShineSeconds) {
@@ -191,6 +199,9 @@ private:
     QTimer frames_;
     std::function<void()> clicked_;
     QImage logo_;
+    unsigned logo_generation_ = 0;
+    int title_width_ = 0;
+    qreal ratio_ = 1;
     int cube_size_;
     QPointF anchor_;
     QPointF pivot_;
