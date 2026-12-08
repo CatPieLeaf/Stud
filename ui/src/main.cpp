@@ -10,6 +10,7 @@
 #include "cpu_cores.h"
 #include "diagnose.h"
 #include "flatpak_permissions.h"
+#include "frame_generation.h"
 #include "game_activity.h"
 #include "gpu_enum.h"
 #include "launch_uri.h"
@@ -481,6 +482,10 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
                              : settings.presentation == "adaptive" ? QStringLiteral("fifo_relaxed")
                                                                    : QString::fromStdString(settings.presentation);
         env.insert(QStringLiteral("ROSEMARY_METAL_PRESENTATION_MODE"), mode);
+        // The layer's own switches, with its defaults (2x). MAKO_ENV builds MAKO's profile from the
+        // environment instead of the user's MAKO config, which has no profile for Roblox.
+        if (settings.frame_generation == "mako") env.insert(QStringLiteral("MAKO_ENV"), QStringLiteral("1"));
+        if (settings.frame_generation == "openfg") env.insert(QStringLiteral("OPENFG_ENABLE"), QStringLiteral("1"));
     }
 
     const QProcessEnvironment without_game_only = env;
@@ -993,6 +998,29 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
             return false;
         }
         wrapper.first() = found;
+    }
+    if (settings.frame_generation != "off" && settings.renderer == "opengl") {
+        std::printf("stud: frame generation is off: it needs the Vulkan renderer\n");
+    } else if (settings.frame_generation == "mako") {
+        // Innermost, so a wrapper such as gamescope runs MAKO's launcher, which runs Roblox.
+        const QString launch = stud::ui::framegen::mako_launch();
+        if (launch.isEmpty()) {
+            open_settings_for_launch_failure(QCoreApplication::translate(
+                "stud::ui::Main", "MAKO FG isn't downloaded. Download it in Graphics, or turn frame generation off."));
+            return false;
+        }
+        std::printf("stud: frame generation by MAKO FG %s\n",
+                    qPrintable(stud::ui::framegen::installed_version(stud::ui::framegen::Tool::Mako)));
+        wrapper << launch;
+    } else if (settings.frame_generation == "openfg") {
+        const QString version = stud::ui::framegen::installed_version(stud::ui::framegen::Tool::OpenFg);
+        if (version.isEmpty()) {
+            open_settings_for_launch_failure(QCoreApplication::translate(
+                "stud::ui::Main", "OpenFG isn't installed. It has no downloadable build: install it from "
+                                  "github.com/sky-is-green/openfg, or turn frame generation off."));
+            return false;
+        }
+        std::printf("stud: frame generation by OpenFG %s\n", qPrintable(version));
     }
 
     stud::ui::GameActivity::Options activity;

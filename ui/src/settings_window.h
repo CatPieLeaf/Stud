@@ -60,11 +60,16 @@ private:
     void loadFromDisk();
     void installResets();
     void setBackgroundFps(int fps);
+    // Shows the chosen frame generation layer's installed and newest versions, and what the button does.
+    void refreshFrameGeneration();
 
     QComboBox* gpuCombo_;
     QComboBox* presentationCombo_;
     QSpinBox* renderScaleSpin_;
     QComboBox* upscalerCombo_;
+    QComboBox* frameGenCombo_;
+    QLabel* frameGenStatus_;
+    QPushButton* frameGenButton_;
     QComboBox* rendererCombo_;
     QComboBox* titleBarCombo_;
     QComboBox* notificationsCombo_;

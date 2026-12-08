@@ -50,6 +50,9 @@ struct StudSettings {
     // (Snapdragon GSR 1, edge-direction variant).
     std::string upscaler = "ravu-ar";
 
+    // "off", "mako" or "openfg": the Vulkan layer that generates frames for Roblox (frame_generation.h).
+    std::string frame_generation = "off";
+
     // "macos" (with menu bar), "macos-no-menu", or "native" (the desktop's).
     std::string title_bar = "native";
 

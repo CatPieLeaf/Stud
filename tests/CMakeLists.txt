@@ -42,6 +42,11 @@ if(STUD_BUILD_UI)
     target_link_libraries(stud_github_mirror_test PRIVATE stud_ui_mac_client)
     add_test(NAME github_mirror_test COMMAND stud_github_mirror_test)
 
+    # Frame generation: picking MAKO's and OpenFG's releases out of GitHub's list, and version order.
+    add_executable(stud_frame_generation_test frame_generation_test.cpp)
+    target_link_libraries(stud_frame_generation_test PRIVATE stud_ui_mac_client)
+    add_test(NAME frame_generation_test COMMAND stud_frame_generation_test)
+
     # Roblox's settings file: one element changed, the rest untouched.
     add_executable(stud_roblox_settings_test roblox_settings_test.cpp)
     target_link_libraries(stud_roblox_settings_test PRIVATE stud_ui_mac_client)

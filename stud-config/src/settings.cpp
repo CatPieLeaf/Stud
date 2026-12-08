@@ -143,6 +143,7 @@ StudSettings load_settings(const std::string& path) {
         if (old == QLatin1String("sgsr")) doc.insert(QStringLiteral("upscaler"), QStringLiteral("sgsr-ed"));
     }
     read_string("upscaler", result.upscaler, {"ravu-ar", "sgsr-ed"});
+    read_string("frameGeneration", result.frame_generation, {"off", "mako", "openfg"});
     read_string("titleBar", result.title_bar, {"macos", "macos-no-menu", "native"});
     read_string("notifications", result.notifications, {"system", "fullscreen", "always"});
     // Older builds wrote "auto", which meant Wayland.
@@ -212,6 +213,7 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("presentation"), text(settings.presentation));
     doc.insert(QStringLiteral("renderResolution"), settings.render_scale);
     doc.insert(QStringLiteral("upscaler"), text(settings.upscaler));
+    doc.insert(QStringLiteral("frameGeneration"), text(settings.frame_generation));
     doc.insert(QStringLiteral("titleBar"), text(settings.title_bar));
     doc.insert(QStringLiteral("notifications"), text(settings.notifications));
     doc.insert(QStringLiteral("displayBackend"), text(settings.display_backend));
