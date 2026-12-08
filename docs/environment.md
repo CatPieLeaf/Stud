@@ -35,7 +35,7 @@ log.
 | variable | from | value |
 |---|---|---|
 | `ROSEMARY_PREFIX` | always | Stud's prefix, `~/.local/share/stud/prefix`. |
-| `ROSEMARY_DECORATIONS` | MacOS title bar | `client` for the macOS title bar, `server` for the desktop's own. |
+| `ROSEMARY_DECORATIONS` | always | `client`: Rosemary draws the macOS title bar. |
 | `ROSEMARY_MENU` | MacOS title bar | `titlebar` with the menu bar, `none` without. |
 | `ROSEMARY_CONTROL_EDIT_KEYS` | the Player | `1`: Ctrl for copy, cut and paste. |
 | `ROSEMARY_PLAIN_CTRL_CLICK` | the Player | `1`: a left click with Ctrl held reaches the game as a left click, not as the right click a Mac makes of it. |

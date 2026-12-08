@@ -206,7 +206,10 @@ StudSettings load_settings(const std::string& path) {
             }
         }
     }
-    read_string("titleBar", result.title_bar, {"macos", "macos-no-menu", "native"});
+    // The desktop's own title bar ("native") is gone: a full-size Roblox window under it got
+    // a second title bar. Those configs move to the macOS one.
+    if (at("titleBar") == QJsonValue(QStringLiteral("native"))) doc.insert(QStringLiteral("titleBar"), QStringLiteral("macos-no-menu"));
+    read_string("titleBar", result.title_bar, {"macos", "macos-no-menu"});
     read_string("notifications", result.notifications, {"system", "fullscreen", "always"});
     // Older builds wrote "auto", which meant Wayland.
     if (at("displayBackend") == QJsonValue(QStringLiteral("auto"))) doc.insert(QStringLiteral("displayBackend"), QStringLiteral("wayland"));

@@ -78,7 +78,7 @@ It's a one-person project, built because I wanted a launcher that stays out of t
  - Downloads and updates the client from Roblox's own servers before each launch, so there is nothing to fetch by hand, and checks its code is still what Roblox shipped. When Roblox puts your account on a test channel, Stud installs that channel's build
  - Two processes: Stud's launcher, and the client on Rosemary
  - Runs on **Wayland and X11**, with Stud's own icon and taskbar entry
- - Your desktop's own title bar, or the macOS one, with or without its menu bar
+ - The macOS title bar, with or without its menu bar
  - FastFlags: an editor with JSON import, profiles, presets (MSAA, texture quality, graphics level, mesh detail, grass, gray sky), and a warning for flags Roblox ignores, with Clean list
  - Customizations: textures, sounds, fonts and cursors over Roblox's own content, put back when removed; generated cursor, shift lock, emote wheel, death sound and font; import from Bloxstrap, Fishstrap or Froststrap. A new set that crashes Roblox's next start is set aside, and the last set that worked comes back
  - Roblox's own settings (volume, sensitivity, camera, fullscreen and more) editable from Stud

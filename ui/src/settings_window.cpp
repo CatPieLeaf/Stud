@@ -360,7 +360,6 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     titleBarCombo_ = new QComboBox(this);
     titleBarCombo_->addItem(tr("MacOS title bar only"), QStringLiteral("macos-no-menu"));
     titleBarCombo_->addItem(tr("MacOS title bar and menu bar"), QStringLiteral("macos"));
-    titleBarCombo_->addItem(tr("Linux native title bar"), QStringLiteral("native"));
     general->addWidget(titleBarCombo_);
 
     general->addWidget(new QLabel(tr("Notifications")));

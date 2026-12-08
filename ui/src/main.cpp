@@ -438,10 +438,8 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
                    xwayland && settings.display_backend == "x11" ? QStringLiteral("x11")
                                                                  : QStringLiteral("wayland"));
     }
-    // "client": Rosemary draws the macOS title bar; "server": the desktop does.
-    const bool native_title_bar = settings.title_bar == "native";
-    env.insert(QStringLiteral("ROSEMARY_DECORATIONS"),
-               native_title_bar ? QStringLiteral("server") : QStringLiteral("client"));
+    // Rosemary draws the macOS title bar.
+    env.insert(QStringLiteral("ROSEMARY_DECORATIONS"), QStringLiteral("client"));
     env.insert(QStringLiteral("ROSEMARY_MENU"), settings.title_bar == "macos"
                                                     ? QStringLiteral("titlebar")
                                                     : QStringLiteral("none"));

@@ -43,7 +43,7 @@ int main(int argc, char** argv) {
     check(defaults.render_scale == 100 && defaults.upscaler == "ravu-ar",
           "the game renders at full size, with RAVU-Zoom ready");
     check(defaults.renderer == "vulkan", "the renderer defaults to Vulkan");
-    check(defaults.title_bar == "native", "the title bar defaults to the desktop's own");
+    check(defaults.title_bar == "macos-no-menu", "the title bar defaults to the macOS one, without the menu bar");
     check(defaults.notifications == "fullscreen", "notifications show in the client while it is fullscreen");
     check(defaults.display_backend == "wayland", "the display backend defaults to Wayland");
     check(defaults.system_tray, "the tray defaults to on");
@@ -123,7 +123,7 @@ int main(int argc, char** argv) {
         check(content.find("someOtherKey") != std::string::npos,
               "save_settings preserves a key that is not Stud's");
         check(content.find("menuBar") == std::string::npos, "menuBar is not written any more");
-        check(content.find("\"titleBar\": \"native\"") != std::string::npos,
+        check(content.find("\"titleBar\": \"macos-no-menu\"") != std::string::npos,
               "save_settings writes its own keys into the same file");
     }
 
@@ -154,6 +154,12 @@ int main(int argc, char** argv) {
     }
 
     check(throws_on(dir + "/bad.json", "not valid json {{{"), "malformed JSON throws");
+    {
+        const std::string old = dir + "/native_title.json";
+        std::ofstream(old) << R"({"titleBar": "native"})";
+        check(stud::config::load_settings(old).title_bar == "macos-no-menu",
+              "the removed desktop title bar loads as the macOS one");
+    }
     check(throws_on(dir + "/bad_title.json", R"({"titleBar": "dock"})"),
           "an unknown title bar value throws");
     check(throws_on(dir + "/bad_notifications.json", R"({"notifications": "popup"})"),

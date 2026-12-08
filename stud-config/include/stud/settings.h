@@ -91,8 +91,8 @@ struct StudSettings {
     // Corner radius of every surface in Stud's windows, in logical pixels; 0 is square.
     int theme_radius = 0;
 
-    // "macos" (with menu bar), "macos-no-menu", or "native" (the desktop's).
-    std::string title_bar = "native";
+    // The macOS title bar Rosemary draws: "macos-no-menu", or "macos" with the menu bar.
+    std::string title_bar = "macos-no-menu";
 
     // Where a notification shows while the client runs: "system" (the
     // desktop's), "fullscreen" (a Mac-style banner in the client while it is
