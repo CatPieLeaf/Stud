@@ -73,6 +73,8 @@ add_subdirectory(stud-config)
 # build tree where stud-ui finds it, and into libexec/stud on install.
 if(STUD_BUILD_ROSEMARY)
     find_program(STUD_CARGO cargo REQUIRED)
+    # Rosemary's upscaler shaders; its build fails without it, so say so before it starts.
+    find_program(STUD_GLSLC glslc REQUIRED)
     find_package(Git REQUIRED)
     include(ExternalProject)
     # Defaults to $STUD_ROSEMARY_TARGET_DIR so build-appimage.sh can share one.

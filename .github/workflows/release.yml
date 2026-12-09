@@ -134,8 +134,8 @@ jobs:
 
       - name: Validate install tree and rpm
         # validate-payload checks the tree is complete, counting Rosemary's embedded
-        # upscaler shaders against their sources (a build without glslc succeeds
-        # with useless upscalers). compare-package-contents checks the package
+        # upscaler shaders against their sources (glslc is required, so a build
+        # without it fails before this). compare-package-contents checks the package
         # matches the tree byte for byte.
         run: |
           python3 tools/validate-payload.py install-tree --label "install tree" \
