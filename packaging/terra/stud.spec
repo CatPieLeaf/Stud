@@ -129,7 +129,7 @@ cp -a usr %{buildroot}/
 - Fixed: Roblox could crash right after leaving a game
 
 * Thu Nov 19 2026 Stud Contributors <studstrap@proton.me> - 2.0.3-1
-- New: classic cursors (2006 and 2013), character sounds and avatar editor background, downloaded from Bloxstrap
+- New: classic cursors (2006 and 2013), character sounds and avatar editor background, downloaded from Corestrap
 - New: a Code font setting, separate from the game font
 - New: your Roblox avatar in Discord Rich Presence, in games and on the home screen
 - New: Close Roblox when leaving a game
@@ -165,7 +165,7 @@ cp -a usr %{buildroot}/
 - No more APKs: Stud downloads Roblox from Roblox's own servers and keeps it up to date before every launch
 - Stud now has a welcome screen, offering to choose between Roblox Studio and Roblox Player
 - .rbxl and .rbxlx place files open straight in Studio
-- Customizations: textures, sounds, fonts and cursors, plus import from Bloxstrap, Fishstrap and Froststrap
+- Customizations: textures, sounds, fonts and cursors, plus import from Corestrap, Fishstrap and Froststrap
 - FastFlags: profiles, presets, and a warning for non whitelisted fflags.
 - Roblox's own settings (volume, sensitivity, camera...) editable from Stud
 - Server history: see where each server was, and rejoin it

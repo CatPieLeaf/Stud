@@ -1,7 +1,7 @@
 #pragma once
 
 // Files that replace the client's content (textures, cursors, sounds, fonts), as
-// Bloxstrap and Froststrap apply them. The folder mirrors the bundle's
+// Corestrap and Froststrap apply them. The folder mirrors the bundle's
 // Contents/Resources; replaced files are kept and restored on removal.
 
 #include "mac_client.h"
@@ -46,7 +46,7 @@ struct Offer {
     QUrl archive;
 };
 
-// What Bloxstrap, Froststrap and Voidstrap offer for `part`, looked up in their
+// What Corestrap, Froststrap and Voidstrap offer for `part`, looked up in their
 // repositories and catalogues; empty, with `error` set, when none could be reached.
 void fetch_offers(Part part, std::function<void(const QList<Offer>& offers, const QString& error)> done);
 
@@ -64,7 +64,7 @@ void set_old_login_screen(bool on, std::function<void(const QString& error)> don
 bool present(Part part);
 
 // What a part has now, as Settings shows it: "Roblox's default", the chosen file's
-// name, a recolour (with `colour` set) or a Bloxstrap classic.
+// name, a recolour (with `colour` set) or a Corestrap classic.
 struct Applied {
     QString text;
     QColor colour;

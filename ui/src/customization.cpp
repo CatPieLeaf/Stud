@@ -399,16 +399,18 @@ Applied applied(Part part) {
                 QColor(source.value(QStringLiteral("colour")).toString())};
     }
     if (source.contains(QStringLiteral("offer"))) {
+        // Corestrap's name until November 2026, kept in what was installed before.
+        QString from = source.value(QStringLiteral("source")).toString();
+        if (from == QLatin1String("Bloxstrap")) from = QStringLiteral("Corestrap");
         return {QCoreApplication::translate("stud::ui::customization", "%1's %2")
-                    .arg(source.value(QStringLiteral("source")).toString(),
-                         source.value(QStringLiteral("offer")).toString()),
+                    .arg(from, source.value(QStringLiteral("offer")).toString()),
                 {}};
     }
     if (source.contains(QStringLiteral("classic"))) {
         const QString variant = source.value(QStringLiteral("classic")).toString();
         return {variant.isEmpty()
-                    ? QCoreApplication::translate("stud::ui::customization", "Bloxstrap's classic")
-                    : QCoreApplication::translate("stud::ui::customization", "Bloxstrap's %1").arg(variant),
+                    ? QCoreApplication::translate("stud::ui::customization", "Corestrap's classic")
+                    : QCoreApplication::translate("stud::ui::customization", "Corestrap's %1").arg(variant),
                 {}};
     }
     return {QCoreApplication::translate("stud::ui::customization", "Custom files"), {}};
@@ -479,7 +481,7 @@ struct Repository {
 
 const QList<Repository>& repositories() {
     static const QList<Repository> all = {
-        {QStringLiteral("Bloxstrap"), QStringLiteral("bloxstraplabs/bloxstrap"), QStringLiteral("Bloxstrap/Resources/Mods/")},
+        {QStringLiteral("Corestrap"), QStringLiteral("selvoxel/corestrap"), QStringLiteral("Bloxstrap/Resources/Mods/")},
         {QStringLiteral("Froststrap"), QStringLiteral("Froststrap/Froststrap"), QStringLiteral("Froststrap/Resources/Mods/")},
         {QStringLiteral("Voidstrap"), QStringLiteral("KloBraticc/Voidstrap"),
          QStringLiteral("src/Voidstrap.App/Resources/Mods/")},
@@ -499,8 +501,8 @@ const QString kFroststrapOldLogin = QStringLiteral("old-login-screen");
 // Community mods Stud leaves out of its menus.
 const QStringList kFroststrapSkipped = {QStringLiteral("catavatareditor")};
 
-// The release Bloxstrap's emoji fonts come from.
-const QUrl kEmojiFonts(QStringLiteral("https://api.github.com/repos/bloxstraplabs/rbxcustom-fontemojis/releases/latest"));
+// The release Corestrap's emoji fonts come from.
+const QUrl kEmojiFonts(QStringLiteral("https://api.github.com/repos/selvoxel/rbxcustom-fontemojis/releases/latest"));
 
 // "BibataModernIce" -> "Bibata Modern Ice"; "From2006" -> "2006".
 QString folder_title(QString name) {
@@ -582,11 +584,11 @@ void fetch_catalogue(std::function<void(const QJsonArray& mods, const QString& e
 }
 
 void fetch_avatar_backgrounds(std::function<void(const QList<Offer>&, const QString&)> done) {
-    const Repository& bloxstrap = repositories().first();
+    const Repository& corestrap = repositories().first();
     const QString target = files_of(Part::AvatarBackground).directory + QLatin1Char('/') +
                            files_of(Part::AvatarBackground).files.first();
-    QList<Offer> offers = {{QStringLiteral("Classic"), bloxstrap.name, {},
-                            {{target, raw(bloxstrap, bloxstrap.mods + QStringLiteral("OldAvatarBackground.rbxl"))}}, {}}};
+    QList<Offer> offers = {{QStringLiteral("Classic"), corestrap.name, {},
+                            {{target, raw(corestrap, corestrap.mods + QStringLiteral("OldAvatarBackground.rbxl"))}}, {}}};
     fetch_catalogue([offers, done](const QJsonArray& mods, const QString& error) mutable {
         for (const QJsonValue value : mods) {
             const QJsonObject mod = value.toObject();
@@ -602,21 +604,21 @@ void fetch_avatar_backgrounds(std::function<void(const QList<Offer>&, const QStr
 }
 
 QList<Offer> character_sounds() {
-    const Repository& bloxstrap = repositories().first();
+    const Repository& corestrap = repositories().first();
     const PartFiles p = files_of(Part::CharacterSounds);
-    // Bloxstrap's sounds for each of the part's files, in order.
+    // Corestrap's sounds for each of the part's files, in order.
     const QStringList sounds = {QStringLiteral("OldWalk"), QStringLiteral("OldJump"), QStringLiteral("OldGetUp"),
                                 QStringLiteral("Empty"),   QStringLiteral("Empty"),   QStringLiteral("Empty"),
                                 QStringLiteral("Empty")};
-    Offer classic{QStringLiteral("Classic"), bloxstrap.name, {}, {}, {}};
+    Offer classic{QStringLiteral("Classic"), corestrap.name, {}, {}, {}};
     for (qsizetype i = 0; i < p.files.size(); ++i) {
         classic.files << qMakePair(p.directory + QLatin1Char('/') + p.files.at(i),
-                                   raw(bloxstrap, bloxstrap.mods + QStringLiteral("Sounds/%1.mp3").arg(sounds.at(i))));
+                                   raw(corestrap, corestrap.mods + QStringLiteral("Sounds/%1.mp3").arg(sounds.at(i))));
     }
     return {classic};
 }
 
-// Bloxstrap's names for the fonts in its emoji release.
+// Corestrap's names for the fonts in its emoji release.
 QString emoji_title(const QString& file) {
     static const QMap<QString, QString> titles = {
         {QStringLiteral("Win1122H2SegoeUIEmoji.ttf"), QStringLiteral("Windows 11")},
@@ -634,7 +636,7 @@ void fetch_emoji(std::function<void(const QList<Offer>&, const QString&)> done) 
             const QJsonObject asset = value.toObject();
             const QString name = asset.value(QStringLiteral("name")).toString();
             if (!name.endsWith(QLatin1String(".ttf"), Qt::CaseInsensitive)) continue;
-            offers << Offer{emoji_title(name), QStringLiteral("Bloxstrap"), {},
+            offers << Offer{emoji_title(name), QStringLiteral("Corestrap"), {},
                             {{target, QUrl(asset.value(QStringLiteral("browser_download_url")).toString())}}, {}};
         }
         done(offers, offers.isEmpty() ? error : QString());
@@ -702,7 +704,7 @@ void install(Part part, const Offer& offer, std::function<void(const QString& er
     get_all(urls, [part, offer, source, dir, done](const QList<QByteArray>& bodies, const QString& error) {
         if (!error.isEmpty()) return done(error);
         remove(part);
-        // Files the installed client doesn't ship (Bloxstrap targets the Windows one) are left out.
+        // Files the installed client doesn't ship (Corestrap targets the Windows one) are left out.
         const auto build = client::installed(client::Product::Player);
         for (qsizetype i = 0; i < offer.files.size(); ++i) {
             const QString relative = offer.files.at(i).first;
