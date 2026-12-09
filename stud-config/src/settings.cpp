@@ -160,6 +160,15 @@ StudSettings load_settings(const std::string& path) {
     if (read_int("themeRadius", result.theme_radius, "an integer") && result.theme_radius < 0) {
         throw SettingsError("stud: config '" + path + "' has a \"themeRadius\" below 0");
     }
+    for (const auto& [key, field] : {std::pair<const char*, int*>{"themeTransparency", &result.theme_transparency},
+                                     std::pair<const char*, int*>{"themeElementOpacity", &result.theme_element_opacity},
+                                     std::pair<const char*, int*>{"studRadius", &result.stud_radius}}) {
+        if (read_int(key, *field, "an integer") && (*field < 0 || *field > 100)) {
+            throw SettingsError("stud: config '" + path + "' has a \"" + key + "\" outside 0 to 100");
+        }
+    }
+    read_bool("themeBlur", result.theme_blur);
+    read_string("loadingLayout", result.loading_layout, {"square", "wide"});
     for (const auto& [key, field] : {std::pair<const char*, std::string*>{"themeTone", &result.theme_tone},
                                      std::pair<const char*, std::string*>{"themeAccent", &result.theme_accent}}) {
         if (!has(key)) continue;
@@ -318,6 +327,11 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeBackground"), text(settings.theme_background));
     doc.insert(QStringLiteral("themeBackgroundFit"), text(settings.theme_background_fit));
     doc.insert(QStringLiteral("themeRadius"), settings.theme_radius);
+    doc.insert(QStringLiteral("themeTransparency"), settings.theme_transparency);
+    doc.insert(QStringLiteral("themeBlur"), settings.theme_blur);
+    doc.insert(QStringLiteral("themeElementOpacity"), settings.theme_element_opacity);
+    doc.insert(QStringLiteral("loadingLayout"), text(settings.loading_layout));
+    doc.insert(QStringLiteral("studRadius"), settings.stud_radius);
     doc.insert(QStringLiteral("titleBar"), text(settings.title_bar));
     doc.insert(QStringLiteral("notifications"), text(settings.notifications));
     doc.insert(QStringLiteral("displayBackend"), text(settings.display_backend));

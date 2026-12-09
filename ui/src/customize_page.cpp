@@ -159,8 +159,7 @@ public:
         text->addWidget(error_);
         row->addLayout(text, 1);
 
-        // One way to change it is a plain button; more than one is a menu, with no text of its
-        // own since the line beside it says what is chosen.
+        // One way to change it is a plain button; more than one is a menu.
         QMenu* choices = menu();
         if (!spec.offers && choices->actions().size() == 1) {
             QAction* only = choices->actions().constFirst();
@@ -169,7 +168,7 @@ public:
             change->setProperty("customizeChange", true);
             row->addWidget(change);
         } else {
-            auto* change = new QToolButton(this);
+            auto* change = choices_ = new QToolButton(this);
             change->setPopupMode(QToolButton::InstantPopup);
             change->setToolButtonStyle(Qt::ToolButtonTextOnly);
             change->setToolTip(QCoreApplication::translate("stud::ui::CustomizePage", "Change"));
@@ -191,6 +190,11 @@ public:
 
     void refresh() {
         const customization::Applied now = customization::applied(spec_.part);
+        if (choices_ != nullptr) {
+            choices_->setText(customization::present(spec_.part)
+                                  ? QCoreApplication::translate("stud::ui::CustomizePage", "Custom")
+                                  : QCoreApplication::translate("stud::ui::CustomizePage", "Default"));
+        }
         if (!busy_) state_->setText(now.text);
         swatch_->setVisible(now.colour.isValid());
         if (now.colour.isValid()) {
@@ -335,6 +339,7 @@ private:
     QLabel* state_;
     QLabel* error_;
     QToolButton* reset_;
+    QToolButton* choices_ = nullptr;
     QAction* looking_ = nullptr;
     bool offers_asked_ = false;
     int font_id_ = -1;
@@ -387,7 +392,7 @@ CustomizePage::CustomizePage(std::function<void()> import, QWidget* parent) : QW
     page->addWidget(login);
 
     auto* actions = new QHBoxLayout();
-    auto* importOther = new QPushButton(tr("Import from Bloxstrap, Fishstrap or Froststrap..."), this);
+    auto* importOther = new QPushButton(tr("Import from Corestrap, Fishstrap or Froststrap..."), this);
     importOther->setIcon(mono_icon("document-import", QStyle::SP_DialogOpenButton));
     connect(importOther, &QPushButton::clicked, this, [this, import] {
         import();
@@ -395,7 +400,7 @@ CustomizePage::CustomizePage(std::function<void()> import, QWidget* parent) : QW
     });
     actions->addWidget(importOther);
 
-    // Mirrors Roblox's content tree, so Bloxstrap and Froststrap folders drop in.
+    // Mirrors Roblox's content tree, so Corestrap and Froststrap folders drop in.
     auto* folders = new QToolButton(this);
     folders->setText(tr("Open folder"));
     folders->setIcon(mono_icon("folder-open", QStyle::SP_DirOpenIcon));
@@ -419,11 +424,20 @@ CustomizePage::CustomizePage(std::function<void()> import, QWidget* parent) : QW
     int widest = 0;
     const QList<QWidget*> changes = findChildren<QWidget*>();
     for (QWidget* w : changes) {
-        if (w->property("customizeChange").toBool()) widest = std::max(widest, w->sizeHint().width());
+        if (!w->property("customizeChange").toBool()) continue;
+        widest = std::max(widest, w->sizeHint().width());
+        // Wide enough for either of a menu's two texts.
+        if (auto* menu = qobject_cast<QToolButton*>(w)) {
+            for (const QString& text : {tr("Custom"), tr("Default")}) {
+                menu->setText(text);
+                widest = std::max(widest, menu->sizeHint().width());
+            }
+        }
     }
     for (QWidget* w : changes) {
         if (w->property("customizeChange").toBool()) w->setFixedWidth(widest);
     }
+    refresh();
 }
 
 void CustomizePage::showEvent(QShowEvent* event) {

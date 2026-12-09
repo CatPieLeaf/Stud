@@ -2,6 +2,21 @@
 <!DOCTYPE TS>
 <TS version="2.1" sourcelanguage="en">
 <context>
+    <name>TitleBar</name>
+    <message>
+        <source>Minimise</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maximise</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>stud::ui::Chooser</name>
     <message>
         <source>Stud %1</source>
@@ -269,11 +284,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Choose file...</source>
+        <source>Custom</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Colour...</source>
+        <source>Default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colour</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -309,15 +332,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The login background and logo Roblox had before.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Import from Bloxstrap, Fishstrap or Froststrap...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Choose that bootstrapper&apos;s folder: its customizations are copied in, and its FastFlags added to the FFlags tab.</source>
+        <source>Import from Corestrap, Fishstrap or Froststrap...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -577,6 +592,14 @@ Close the existing window before starting it again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>MAKO FG isn&apos;t downloaded. Download it in Graphics, or turn frame generation off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OpenFG isn&apos;t installed. It has no downloadable build: install it from github.com/sky-is-green/openfg, or turn frame generation off.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Customizations turned off</source>
         <translation type="unfinished"></translation>
     </message>
@@ -662,10 +685,6 @@ The log for this session has been written and can be exported.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Ask Feral GameMode for its performance settings while Roblox runs.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Game controllers</source>
         <translation type="unfinished"></translation>
     </message>
@@ -706,10 +725,6 @@ The log for this session has been written and can be exported.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Linux native title bar</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Notifications</source>
         <translation type="unfinished"></translation>
     </message>
@@ -723,10 +738,6 @@ The log for this session has been written and can be exported.</source>
     </message>
     <message>
         <source>System notifications</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Where Stud&apos;s notifications show while Roblox or Studio is open. The desktop hides its own over a fullscreen game, so Stud can show a Mac-style one in Roblox instead.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -750,10 +761,6 @@ The log for this session has been written and can be exported.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>A command Roblox starts through, such as gamescope or prime-run. Quotes work as in a shell. Empty for none.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Environment variables</source>
         <translation type="unfinished"></translation>
     </message>
@@ -762,15 +769,7 @@ The log for this session has been written and can be exported.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Set for Roblox when it starts, after Stud&apos;s own, so one here wins over Stud&apos;s value for the same name. Lines starting with # are skipped.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Use jsDelivr mirror instead of GitHub</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Update checks and customization downloads go through jsDelivr&apos;s mirror of GitHub first, for networks where GitHub is slow or blocked.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -798,11 +797,6 @@ The log for this session has been written and can be exported.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Vulkan: Roblox&apos;s Metal renderer, run on Vulkan.
-OpenGL: Roblox&apos;s OpenGL renderer, for hardware Vulkan does not run on.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Presentation</source>
         <translation type="unfinished"></translation>
     </message>
@@ -823,13 +817,6 @@ OpenGL: Roblox&apos;s OpenGL renderer, for hardware Vulkan does not run on.</sou
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>VSync: every frame waits for the display&apos;s refresh. Smooth, and the frame rate follows the display.
-Adaptive VSync: waits, unless a frame is already late; then it tears instead of halving the frame rate.
-No VSync, no tearing: uncapped, and the newest frame is shown at each refresh. On OpenGL, the same as No VSync.
-No VSync: uncapped, and frames are shown at once, so they may tear. The lowest latency.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Render resolution</source>
         <translation type="unfinished"></translation>
     </message>
@@ -838,29 +825,11 @@ No VSync: uncapped, and frames are shown at once, so they may tear. The lowest l
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The game is drawn at this share of the window&apos;s size and scaled back up as it is shown. Lower draws fewer pixels: it helps when the GPU is the limit, and softens the picture and the menus with it.
-Vulkan only.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>RAVU-Zoom AR</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>SGSR1 ED</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>RAVU-Zoom AR: the better picture, and about three times the cost. Trained
-filter weights, clamped so a hard edge cannot grow a bright or dark border.
-
-SGSR1 ED: the lightweight one. Reconstructs edges from the pixels alone.
-The one to pick on a laptop or an integrated GPU.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Frames per second while Roblox is not the window you are using: minimised,
-on another workspace, covered, or alt-tabbed away. All the way right is Unlimited.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -877,10 +846,6 @@ on another workspace, covered, or alt-tabbed away. All the way right is Unlimite
     </message>
     <message>
         <source>Discord Rich Presence</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Shows the game you are playing on your Discord profile, with what the game itself reports.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -998,15 +963,7 @@ on another workspace, covered, or alt-tabbed away. All the way right is Unlimite
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Add the flags of a JSON file to these; a flag both have takes the imported value.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Clean list</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Remove the flags Roblox ignores: those not on its allowlist.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1015,10 +972,6 @@ on another workspace, covered, or alt-tabbed away. All the way right is Unlimite
     </message>
     <message>
         <source>Roblox ignores flags not on its allowlist: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The settings from Roblox&apos;s in-game menu. Close Roblox before changing them, or it will overwrite them when it exits.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1054,10 +1007,6 @@ on another workspace, covered, or alt-tabbed away. All the way right is Unlimite
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Studio&apos;s own, separate from the Player&apos;s: a JSON object, written into Studio&apos;s ClientAppSettings.json each time it starts.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>{
     &quot;FFlagExample&quot;: true
 }</source>
@@ -1080,35 +1029,7 @@ on another workspace, covered, or alt-tabbed away. All the way right is Unlimite
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>&lt;b&gt;Folders&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Open the Plugins folder</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Where Studio loads local plugins from, such as Rojo&apos;s: Documents/Roblox/Plugins inside Stud&apos;s macOS environment.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Open Documents</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Studio&apos;s Documents folder inside Stud&apos;s macOS environment.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Start Roblox or Studio once first: the folder is made then.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>&lt;b&gt;Logs&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>For a bug report: every session&apos;s log and Roblox&apos;s own, or only the newest session&apos;s.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1116,31 +1037,7 @@ on another workspace, covered, or alt-tabbed away. All the way right is Unlimite
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Every session log, and Roblox&apos;s own logs from the same days, as one .tar.gz.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Export the latest log</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Only the newest session&apos;s log, as a .log file.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Open the logs folder</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Copy system info</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Stud&apos;s and Rosemary&apos;s versions, the system, GPU and settings: the top of every session log, ready to paste into a report. Nothing secret is in it.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>&lt;b&gt;Storage&lt;/b&gt;</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1148,19 +1045,7 @@ on another workspace, covered, or alt-tabbed away. All the way right is Unlimite
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The web pages&apos; cache. Nothing in it is needed; it fills up again as pages load.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The Roblox client and Studio, the macOS environment, your Roblox login and your game history. The next launch downloads and sets up everything again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Repair Roblox</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Removes the installed Roblox and Studio, so the next launch downloads them fresh. Your Roblox login and the macOS environment stay.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1168,39 +1053,11 @@ on another workspace, covered, or alt-tabbed away. All the way right is Unlimite
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Removes the macOS environment Roblox runs in, which the next launch sets up again. Roblox itself stays; your Roblox login and Roblox&apos;s own settings go.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Open the data folder</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>&lt;b&gt;Settings&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Reset all settings</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Every setting here back to its default, as right-clicking each one does. Nothing changes until you save.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Clear Stud&apos;s cache</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Clear Stud&apos;s data</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Clear Stud&apos;s cache (%1)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Clear Stud&apos;s data (%1)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1266,16 +1123,247 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Keeps each game you play here, with the time played.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Track servers</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Keeps each server you join in a game, with where it is, so you can rejoin it.
-Finding where a server is asks ipwho.is about the server&apos;s address, never yours.</source>
+        <source>Runs the macOS client on Linux. GPL-3.0</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frame generation, by Eugenio Segala. CC BY-NC 4.0</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frame generation, by sky-is-green. MIT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The RAVU-Zoom upscaler. LGPL-3.0-or-later</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The SGSR upscaler. BSD-3-Clause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sharpening after RAVU. MIT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Classic cursors, character sounds and avatar background. MIT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The Grid theme Stud&apos;s look comes from. GPL-3.0</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unpacks the client. MIT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stud&apos;s windows. LGPL-3.0</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stud&apos;s typeface. OFL-1.1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The title bars&apos; typeface. OFL-1.1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The typeface in Stud&apos;s logo, by ripoof.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The GitHub and Discord logos. CC0-1.0</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Credits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Licence</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stud is free software under the GNU Affero General Public License, version 3 or later, with one additional permission for the Roblox client it runs. It comes with no warranty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Disclaimers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stud is an independent, non-commercial project. It is not affiliated with, endorsed by or supported by Roblox Corporation or Apple Inc.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Roblox is a trademark of Roblox Corporation. Apple and macOS are trademarks of Apple Inc. Other names belong to their owners.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Runs Roblox with Feral GameMode.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where Stud&apos;s notifications show while Roblox or Studio is open.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A command Roblox starts through, such as gamescope or prime-run.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Environment variables for Roblox, one NAME=value per line.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update checks and customization downloads use jsDelivr&apos;s mirror of GitHub first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vulkan: the fast one. OpenGL: for GPUs without Vulkan.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How frames reach the screen. VSync is the smoothest; No VSync has the lowest latency and may tear.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The share of the window&apos;s size the game is drawn at, and the filter that scales it up. Vulkan only.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>RAVU-Zoom AR: sharper. SGSR1 ED: lighter.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frame generation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frame generation on or off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frame rate while Roblox is not the window you are using.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows the game you are playing on your Discord profile.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Themes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changelog</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Roblox&apos;s in-game settings. Close Roblox before changing them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Studio&apos;s own FastFlags, separate from the Player&apos;s.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plugins folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Documents</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logs folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System info</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Storage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stud&apos;s cache</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stud&apos;s data</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Repair</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>macOS environment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Data folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stud&apos;s cache (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stud&apos;s data (%1)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keeps each game you play, with the time played.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keeps each server you join and where it is (from ipwho.is), so you can rejoin it.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1335,7 +1423,7 @@ Finding where a server is asks ipwho.is about the server&apos;s address, never y
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Choose the Bloxstrap, Fishstrap or Froststrap folder</source>
+        <source>Choose the Corestrap, Fishstrap or Froststrap folder</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1408,6 +1496,316 @@ Finding where a server is asks ipwho.is about the server&apos;s address, never y
     </message>
     <message>
         <source>Failed to save settings: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draws extra frames between the game&apos;s own. MAKO FG by Eugenio Segala, CC BY-NC 4.0.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draws extra frames between the game&apos;s own. OpenFG by sky-is-green, MIT.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not downloaded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not installed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version %1, installed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not look for a newer one: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>no release found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version %1, up to date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1, version %2 available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version %1, %2 available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloading %1...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dark</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pick a colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back to the grid&apos;s own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System Accent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rainbow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Background tone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Images (*.png *.jpg *.jpeg *.webp)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back to the grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stretch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> px</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blur</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Background transparency</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Element opacity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Loading screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stud</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Random</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Texture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back to the stud&apos;s own colours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gradient</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Side spin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inverted spin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Up spin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Down spin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diagonal spin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rubik&apos;s cube</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Animation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Overlay</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Multiply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Soft light</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picture blending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Depth</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text colour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back to the title&apos;s own</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colour %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outline colour %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outline gradient</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stud texture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pictures (*.png *.jpg *.jpeg *.webp *.bmp)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not copy %1 into %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a picture.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No PNG in the textures folder yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n PNG(s) in the textures folder.</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No theme brings its own stud yet.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1642,11 +2040,11 @@ Finding where a server is asks ipwho.is about the server&apos;s address, never y
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Bloxstrap&apos;s classic</source>
+        <source>Corestrap&apos;s classic</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Bloxstrap&apos;s %1</source>
+        <source>Corestrap&apos;s %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

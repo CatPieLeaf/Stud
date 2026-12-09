@@ -131,7 +131,9 @@ double logo_aspect() {
     return view.isEmpty() ? 1.0 : view.width() / view.height();
 }
 
-QImage logo_image(int width, qreal ratio) {
+QImage logo_image(int width, qreal ratio) { return logo_image(width, ratio, g_look); }
+
+QImage logo_image(int width, qreal ratio, const LogoLook& look) {
     const Title& t = title();
     if (t.view.isEmpty() || width <= 0) return {};
     const double scale = width / t.view.width();
@@ -142,8 +144,8 @@ QImage logo_image(int width, qreal ratio) {
 
     QLinearGradient gradient(t.axis.p1(), t.axis.p2());
     for (size_t i = 0; i < t.stops.size(); ++i) {
-        const bool own = g_look.outline.size() != t.stops.size() || !g_look.outline[i].isValid();
-        gradient.setColorAt(t.stops[i].first, own ? t.stops[i].second : g_look.outline[i]);
+        const bool own = look.outline.size() != t.stops.size() || !look.outline[i].isValid();
+        gradient.setColorAt(t.stops[i].first, own ? t.stops[i].second : look.outline[i]);
     }
 
     QPainter p(&image);
@@ -154,7 +156,7 @@ QImage logo_image(int width, qreal ratio) {
     p.setBrush(gradient);
     p.drawPath(t.letters);
     p.setPen(Qt::NoPen);
-    p.setBrush(g_look.text.isValid() ? g_look.text : t.text);
+    p.setBrush(look.text.isValid() ? look.text : t.text);
     p.drawPath(t.letters);
     return image;
 }

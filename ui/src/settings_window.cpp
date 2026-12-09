@@ -3,7 +3,9 @@
 #include "settings_window.h"
 #include <QSignalBlocker>
 #include "grid_rows.h"
+#include "chooser.h"
 #include "cube.h"
+#include "glow.h"
 #include "logo.h"
 #include "cube_view.h"
 #include "theme.h"
@@ -65,6 +67,7 @@
 #include <QDirIterator>
 #include <QLocale>
 #include <QSpinBox>
+#include <QTextBrowser>
 #include <QDoubleSpinBox>
 #include <QHBoxLayout>
 #include <functional>
@@ -112,6 +115,56 @@ namespace stud::ui {
 
 namespace {
 
+// The About page's text: who made what Stud is built from, its licences and its disclaimers.
+QString credits_html() {
+    struct Credit {
+        const char* name;
+        const char* url;
+        QString about;
+    };
+    const Credit credits[] = {
+        {"Rosemary", "https://github.com/microlift/rosemary", SettingsWindow::tr("Runs the macOS client on Linux. GPL-3.0")},
+        {"MAKO FG", "https://github.com/eugeniosegala/MAKO", SettingsWindow::tr("Frame generation, by Eugenio Segala. CC BY-NC 4.0")},
+        {"OpenFG", "https://github.com/sky-is-green/openfg", SettingsWindow::tr("Frame generation, by sky-is-green. MIT")},
+        {"mpv-prescalers", "https://github.com/bjin/mpv-prescalers", SettingsWindow::tr("The RAVU-Zoom upscaler. LGPL-3.0-or-later")},
+        {"Snapdragon Game Super Resolution", "https://github.com/SnapdragonStudios/snapdragon-gsr",
+         SettingsWindow::tr("The SGSR upscaler. BSD-3-Clause")},
+        {"AMD FidelityFX Super Resolution 1", "https://github.com/GPUOpen-Effects/FidelityFX-FSR",
+         SettingsWindow::tr("The sharpening after RAVU. MIT")},
+        {"Corestrap", "https://github.com/selvoxel/corestrap",
+         SettingsWindow::tr("Classic cursors, character sounds and avatar background. MIT")},
+        {"Quadra", "https://github.com/QuadraHQ/Quadra", SettingsWindow::tr("The Grid theme Stud's look comes from. GPL-3.0")},
+        {"miniz", "https://github.com/richgel999/miniz", SettingsWindow::tr("Unpacks the client. MIT")},
+        {"Qt", "https://www.qt.io", SettingsWindow::tr("Stud's windows. LGPL-3.0")},
+        {"Archivo", "https://github.com/Omnibus-Type/Archivo", SettingsWindow::tr("Stud's typeface. OFL-1.1")},
+        {"JetBrains Mono", "https://github.com/JetBrains/JetBrainsMono", SettingsWindow::tr("The title bars' typeface. OFL-1.1")},
+        {"Boblox Classic", "https://www.deviantart.com/ripoof/art/Roblox-Classic-FONT-880246616",
+         SettingsWindow::tr("The typeface in Stud's logo, by ripoof.")},
+        {"Simple Icons", "https://simpleicons.org", SettingsWindow::tr("The GitHub and Discord logos. CC0-1.0")},
+    };
+    QString html = QStringLiteral("<h3>%1</h3>").arg(SettingsWindow::tr("Credits"));
+    for (const Credit& credit : credits) {
+        html += QStringLiteral("<p><a href=\"%1\">%2</a><br>%3</p>")
+                    .arg(QLatin1String(credit.url), QLatin1String(credit.name), credit.about.toHtmlEscaped());
+    }
+    html += QStringLiteral("<h3>%1</h3><p>%2</p><p><a href=\"%3\">LICENSE</a> &nbsp; <a href=\"%4\">NOTICE</a></p>")
+                .arg(SettingsWindow::tr("Licence"),
+                     SettingsWindow::tr("Stud is free software under the GNU Affero General Public License, version 3 or later, with "
+                        "one additional permission for the Roblox client it runs. It comes with no warranty.")
+                         .toHtmlEscaped(),
+                     QStringLiteral("https://github.com/CatPieLeaf/Stud/blob/main/LICENSE"),
+                     QStringLiteral("https://github.com/CatPieLeaf/Stud/blob/main/NOTICE.md"));
+    html += QStringLiteral("<h3>%1</h3><p>%2</p><p>%3</p>")
+                .arg(SettingsWindow::tr("Disclaimers"),
+                     SettingsWindow::tr("Stud is an independent, non-commercial project. It is not affiliated with, endorsed by or "
+                        "supported by Roblox Corporation or Apple Inc.")
+                         .toHtmlEscaped(),
+                     SettingsWindow::tr("Roblox is a trademark of Roblox Corporation. Apple and macOS are trademarks of Apple Inc. "
+                        "Other names belong to their owners.")
+                         .toHtmlEscaped());
+    return html;
+}
+
 // The bar under the pages: the buttons' colour, partly see-through, with a line along its top.
 class Footer : public QWidget {
 public:
@@ -121,7 +174,7 @@ protected:
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
         QColor face = theme::kRaised;
-        face.setAlphaF(0.6);
+        face.setAlphaF(0.6f * face.alphaF());
         theme::fill(&p, rect(), face);
         theme::line(&p, 0, 0, width(), theme::kOutline);
     }
@@ -572,17 +625,22 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
 
     // ---- About ---------------------------------------------------------
     auto* about = add_tab(tr("About"));
+    auto* aboutColumns = new QHBoxLayout();
+    auto* aboutColumn = new QVBoxLayout();
+    aboutColumns->addLayout(aboutColumn, 2);
     auto* cube = new CubeView(this);
     cube->setFixedSize(128, 128);
+    cube->set_glow(true);
     // Ten clicks on the cube, with an NVIDIA GPU selected.
     cube->on_tenth_click = [this] {
         if (gpuCombo_->currentData(Qt::UserRole + 1).toUInt() != kVendorNvidia) return;
         send_notification(QStringLiteral("Stud"), QString::fromLatin1(kNvidiaNote));
     };
-    about->addWidget(cube, 0, Qt::AlignHCenter);
+    aboutColumn->addStretch();
+    aboutColumn->addWidget(cube, 0, Qt::AlignHCenter);
     aboutLogo_ = new QLabel(this);
     aboutLogo_->setAlignment(Qt::AlignCenter);
-    about->addWidget(aboutLogo_);
+    aboutColumn->addWidget(aboutLogo_);
     auto* aboutText = new QLabel(
         tr("<div style='text-align:center'>"
            "<p><b>Version %1</b></p>"
@@ -593,14 +651,22 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
         this);
     aboutText->setTextFormat(Qt::RichText);
     aboutText->setAlignment(Qt::AlignCenter);
-    about->addWidget(aboutText);
+    aboutColumn->addWidget(aboutText);
     auto* links = new QHBoxLayout();
     links->addStretch();
     links->addWidget(github_button(this));
     links->addWidget(discord_button(this));
     links->addStretch();
-    about->addLayout(links);
-    about->addStretch();
+    aboutColumn->addLayout(links);
+    auto* changelog = new QPushButton(mono_icon("help-about", QStyle::SP_MessageBoxInformation), tr("Changelog"), this);
+    connect(changelog, &QPushButton::clicked, this, [this] { show_release_notes(this); });
+    aboutColumn->addWidget(changelog, 0, Qt::AlignHCenter);
+    aboutColumn->addStretch();
+    auto* credits = new QTextBrowser(this);
+    credits->setOpenExternalLinks(true);
+    credits->setHtml(credits_html());
+    aboutColumns->addWidget(credits, 3);
+    about->addLayout(aboutColumns, 1);
 
     categoryColumn->addStretch();
     categories->button(0)->setChecked(true);
@@ -1261,8 +1327,10 @@ void SettingsWindow::buildHistoryTab(QVBoxLayout* tab) {
             item->setData(0, Qt::UserRole + 1, e.icon);
             for (const history::Server& s : e.servers) {
                 auto* server = new QTreeWidgetItem(item);
+                const QString flag = history::flag_of_location(s.location);
                 server->setText(0, s.location.isEmpty() ? tr("Server %1").arg(s.job.left(8))
-                                                        : s.location);
+                                   : flag.isEmpty()     ? s.location
+                                                        : flag + QLatin1Char(' ') + s.location);
                 server->setToolTip(0, s.job);
                 server->setText(1, history::duration(s.seconds));
                 server->setText(2, QDateTime::fromSecsSinceEpoch(s.joined).toString(when));
@@ -1395,7 +1463,7 @@ void SettingsWindow::buildHistoryTab(QVBoxLayout* tab) {
 // Imports another bootstrapper's Modifications and FastFlags.
 void SettingsWindow::onImportBootstrapperClicked() {
     const QString dir = QFileDialog::getExistingDirectory(
-        this, tr("Choose the Bloxstrap, Fishstrap or Froststrap folder"));
+        this, tr("Choose the Corestrap, Fishstrap or Froststrap folder"));
     if (dir.isEmpty()) return;
     const QString source = dir + QStringLiteral("/Modifications");
     if (!QDir(source).exists()) {
@@ -1498,7 +1566,13 @@ void SettingsWindow::loadFromDisk() {
     {
         const QSignalBlocker quiet(themeRadiusSpin_);
         themeRadiusSpin_->setValue(settings.theme_radius);
+        const QSignalBlocker quiet_transparency(themeTransparencySpin_), quiet_blur(themeBlurCheck_),
+            quiet_opacity(themeElementOpacitySpin_);
+        themeTransparencySpin_->setValue(settings.theme_transparency);
+        themeBlurCheck_->setChecked(settings.theme_blur);
+        themeElementOpacitySpin_->setValue(settings.theme_element_opacity);
     }
+    select_data(loadingLayoutCombo_, settings.loading_layout);
     previewTheme();
     studTextureFile_ = QString::fromStdString(settings.stud_texture_file);
     {
@@ -1514,6 +1588,7 @@ void SettingsWindow::loadFromDisk() {
     select_data(studAnimationCombo_, settings.stud_animation);
     studSpeedEdit_->setValue(settings.stud_speed);
     studDepthCheck_->setChecked(settings.stud_depth);
+    studRadiusSpin_->setValue(settings.stud_radius);
     previewStud();
     refreshFrameGeneration();
     upscalerCombo_->setEnabled(settings.render_scale < 100);
@@ -1730,7 +1805,12 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_background = themeBackground_.toStdString();
     settings.theme_background_fit = selected_data(themeBackgroundFitCombo_);
     settings.theme_radius = themeRadiusSpin_->value();
+    settings.theme_transparency = themeTransparencySpin_->value();
+    settings.theme_blur = themeBlurCheck_->isChecked();
+    settings.theme_element_opacity = themeElementOpacitySpin_->value();
+    settings.loading_layout = selected_data(loadingLayoutCombo_);
     settings.stud_depth = studDepthCheck_->isChecked();
+    settings.stud_radius = studRadiusSpin_->value();
     settings.renderer = selected_data(rendererCombo_);
     settings.title_bar = selected_data(titleBarCombo_);
     settings.notifications = selected_data(notificationsCombo_);
@@ -1873,7 +1953,11 @@ void SettingsWindow::previewTheme() {
     look.background = themeBackground_;
     look.stretch = themeBackgroundFitCombo_->currentData().toString() == QLatin1String("stretch");
     look.radius = themeRadiusSpin_->value();
+    look.transparency = themeTransparencySpin_->value();
+    look.blur = themeBlurCheck_->isChecked();
+    look.element_opacity = themeElementOpacitySpin_->value();
     theme::apply(look);
+    themeBlurCheck_->setEnabled(look.transparency > 0);
     themeBackgroundFitCombo_->setEnabled(!themeBackground_.isEmpty());
     themeToneButton_->setEnabled(look.tone_source == theme::Source::Chosen);
     themeAccentButton_->setEnabled(look.accent_source == theme::Source::Chosen);
@@ -1971,6 +2055,28 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     themeRadiusSpin_->setSuffix(tr(" px"));
     connect(themeRadiusSpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
     appearanceRows->addRow(tr("Corner radius"), themeRadiusSpin_);
+    auto* transparencyRow = new QHBoxLayout();
+    themeTransparencySpin_ = new QSpinBox(appearance);
+    themeTransparencySpin_->setRange(0, 100);
+    themeTransparencySpin_->setSuffix(tr(" %"));
+    transparencyRow->addWidget(themeTransparencySpin_);
+    transparencyRow->addSpacing(12);
+    themeBlurCheck_ = new QCheckBox(tr("Blur"), appearance);
+    transparencyRow->addWidget(themeBlurCheck_);
+    transparencyRow->addStretch();
+    appearanceRows->addRow(tr("Background transparency"), transparencyRow);
+    themeElementOpacitySpin_ = new QSpinBox(appearance);
+    themeElementOpacitySpin_->setRange(0, 100);
+    themeElementOpacitySpin_->setSuffix(tr(" %"));
+    themeElementOpacitySpin_->setValue(100);
+    appearanceRows->addRow(tr("Element opacity"), themeElementOpacitySpin_);
+    connect(themeTransparencySpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
+    connect(themeBlurCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewTheme);
+    connect(themeElementOpacitySpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
+    loadingLayoutCombo_ = new QComboBox(appearance);
+    loadingLayoutCombo_->addItem(tr("Square"), QStringLiteral("square"));
+    loadingLayoutCombo_->addItem(tr("Wide"), QStringLiteral("wide"));
+    appearanceRows->addRow(tr("Loading screen"), loadingLayoutCombo_);
     tab->addWidget(appearance);
 
     // ---- The spinning stud (cube.h) -------------------------------------
@@ -2063,6 +2169,10 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     studRows->addRow(tr("Picture blending"), studBlendCombo_);
     studDepthCheck_ = new QCheckBox(tr("Depth"), stud);
     studRows->addRow(QString(), studDepthCheck_);
+    studRadiusSpin_ = new QSpinBox(stud);
+    studRadiusSpin_->setRange(0, 100);
+    studRadiusSpin_->setSuffix(tr(" %"));
+    studRows->addRow(tr("Corner radius"), studRadiusSpin_);
     // QFormLayout puts a label at the top of a field that is a layout; as tall as its field and
     // centred in it, each label sits level with its controls.
     for (int row = 0; row < studRows->rowCount(); ++row) {
@@ -2147,6 +2257,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     connect(studAnimationCombo_, &QComboBox::currentIndexChanged, this, &SettingsWindow::previewStud);
     connect(studSpeedEdit_, &QDoubleSpinBox::valueChanged, this, &SettingsWindow::previewStud);
     connect(studDepthCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewStud);
+    connect(studRadiusSpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewStud);
     connect(folder, &QPushButton::clicked, this, [] {
         QDir().mkpath(stud_textures_dir());
         QDesktopServices::openUrl(QUrl::fromLocalFile(stud_textures_dir()));
@@ -2179,7 +2290,7 @@ void SettingsWindow::previewLogo() {
     look.text = logoText_;
     look.outline = logoStops_;
     set_logo_look(look);
-    aboutLogo_->setPixmap(QPixmap::fromImage(logo_image(138, devicePixelRatioF())));
+    aboutLogo_->setPixmap(QPixmap::fromImage(with_glow(logo_image(138, devicePixelRatioF()), kGlowReach)));
     titlePreview_->setPixmap(QPixmap::fromImage(logo_image(kTitlePreviewWidth, devicePixelRatioF())));
 
     const LogoLook own = default_logo_look();
@@ -2202,6 +2313,7 @@ void SettingsWindow::previewStud() {
     look.speed = studSpeedEdit_->value();
     look.blend = studBlendCombo_->currentData().toString();
     look.depth = studDepthCheck_->isChecked();
+    look.radius = studRadiusSpin_->value() / 100.0;
     set_cube_look(look);
 
     const auto own = default_cube_colours();

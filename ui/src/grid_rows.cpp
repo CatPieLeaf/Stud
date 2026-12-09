@@ -26,8 +26,6 @@ namespace stud::ui {
 namespace {
 
 constexpr int kShadow = 5;
-// grid.css list.boxed-list: rgba(24, 33, 44, 0.6) over the page, made opaque so the shadow
-// under it stays hidden.
 
 // Whether `w` was hidden on purpose. A new child counts as hidden until its window is shown,
 // so isHidden() alone would hide every row.
@@ -50,7 +48,7 @@ protected:
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
         const QRect face = rect().adjusted(0, 0, -kShadow, -kShadow);
-        theme::fill(&p, face.translated(kShadow, kShadow), theme::kShadow);
+        theme::shadow(&p, face, kShadow);
         theme::fill(&p, face, theme::kPanel);
         theme::outline(&p, face, theme::kOutline);
         // A divider under every visible row but the last.
@@ -261,6 +259,7 @@ void grid_page(QVBoxLayout* page) {
         // A label styled already (a section's heading) keeps its own look.
         if (auto* note = qobject_cast<QLabel*>(w); note != nullptr && note->objectName().isEmpty()) {
             note->setObjectName(QStringLiteral("gridNote"));
+            note->setContentsMargins(2, 0, 0, 0);  // under its section's title
         }
         page->addItem(item);
     }

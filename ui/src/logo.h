@@ -28,3 +28,4 @@ double logo_aspect();
 
 // The title `width` logical pixels wide, at `ratio` device pixels each, in the current look.
 QImage logo_image(int width, qreal ratio);
+QImage logo_image(int width, qreal ratio, const LogoLook& look);

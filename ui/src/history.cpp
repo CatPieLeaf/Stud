@@ -8,6 +8,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLocale>
 #include <QSaveFile>
 
 #include <algorithm>
@@ -95,6 +96,31 @@ QString duration(int64_t seconds) {
     }
     if (seconds >= 60) return QStringLiteral("%1 min").arg(seconds / 60);
     return QStringLiteral("%1 s").arg(seconds);
+}
+
+QString flag_of(const QString& country_code) {
+    // Regional indicator symbols: U+1F1E6 is 'A'.
+    QString flag;
+    if (country_code.size() != 2) return flag;
+    for (const QChar c : country_code.toUpper()) {
+        if (c < u'A' || c > u'Z') return {};
+        flag.append(QChar::fromUcs4(0x1F1E6 + (c.unicode() - u'A')));
+    }
+    return flag;
+}
+
+QString flag_of_location(const QString& location) {
+    const QString country = location.section(QStringLiteral(", "), -1);
+    if (country.isEmpty()) return {};
+    QString longer;
+    for (int t = QLocale::AnyTerritory + 1; t <= QLocale::LastTerritory; ++t) {
+        const auto territory = QLocale::Territory(t);
+        const QString name = QLocale::territoryToString(territory);
+        if (name == country) return flag_of(QLocale::territoryToCode(territory));
+        // Qt's name can say more: "Hong Kong SAR".
+        if (name.startsWith(country + QLatin1Char(' '))) longer = flag_of(QLocale::territoryToCode(territory));
+    }
+    return longer;
 }
 
 }  // namespace stud::ui::history

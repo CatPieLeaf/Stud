@@ -4,6 +4,7 @@
 #include "command_warning.h"
 
 #include "cube.h"
+#include "glow.h"
 #include "logo.h"
 #include "cube_view.h"
 #include "gpu_enum.h"
@@ -72,10 +73,10 @@ public:
         const double title_w = size.width() * std::cos(tilt) + size.height() * std::sin(tilt);
         const double title_h = size.width() * std::sin(tilt) + size.height() * std::cos(tilt);
         const double travel = std::abs(anchor_.x()) * std::sin(tilt);
-        const int width = int(cube - overlap + title_w) + 2;
-        const int height = int(std::max(cube + 2 * travel, title_h)) + 2;
+        const int width = int(cube - overlap + title_w) + 2 + 2 * kGlowReach;
+        const int height = int(std::max(cube + 2 * travel, title_h)) + 2 + 2 * kGlowReach;
         setFixedSize(width, height);
-        pivot_ = QPointF(width - title_w / 2.0 - 1, height / 2.0);
+        pivot_ = QPointF(width - kGlowReach - title_w / 2.0 - 1, height / 2.0);
 
         clock_.start();
         next_shine_ = next_shine_after(0);
@@ -148,10 +149,15 @@ protected:
         painter.translate(pivot_);
         painter.rotate(angle_);
         const QSizeF size = logo_.deviceIndependentSize();
-        painter.drawImage(QPointF(-size.width() / 2.0, -size.height() / 2.0), frame);
-        draw_cube(painter, QRectF(anchor_.x() - cube_size_ / 2.0, anchor_.y() - cube_size_ / 2.0, cube_size_,
-                                  cube_size_),
-                  seconds());
+        const QRectF title(QPointF(-size.width() / 2.0, -size.height() / 2.0), size);
+        const QRectF cube(anchor_.x() - cube_size_ / 2.0, anchor_.y() - cube_size_ / 2.0, cube_size_, cube_size_);
+        const double now = seconds();
+        draw_glow(painter, title.united(cube), kGlowReach, [&](QPainter& p) {
+            p.drawImage(title, frame);
+            draw_cube(p, cube, now);
+        });
+        painter.drawImage(title.topLeft(), frame);
+        draw_cube(painter, cube, now);
     }
 
 private:
@@ -254,6 +260,8 @@ private:
     QSet<QUrl> requested_;
 };
 
+}  // namespace
+
 void show_release_notes(QWidget* parent) {
     auto* dialog = new QDialog(parent);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
@@ -292,6 +300,8 @@ void show_release_notes(QWidget* parent) {
                          body);
     });
 }
+
+namespace {
 
 // Stud installed from an rpm that went without WPE WebKit: the rpm only
 // recommends it, since it comes from Terra, which plain Fedora lacks.
@@ -357,7 +367,7 @@ std::optional<client::Product> choose_product() {
     constexpr int kCube = 96;
     constexpr int kTitle = 138;
     constexpr int kOverlap = 8;
-    constexpr int kGap = 40;
+    constexpr int kGap = 40 - kGlowReach;
     auto* header = new Emblem(kCube, kTitle, kOverlap, &dialog);
 
     auto* about = new QVBoxLayout();

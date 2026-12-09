@@ -4,6 +4,7 @@
 #include <QPainter>
 
 #include "cube.h"
+#include "glow.h"
 
 CubeView::CubeView(QWidget* parent) : QWidget(parent) {
     setAttribute(Qt::WA_TranslucentBackground);
@@ -33,5 +34,10 @@ void CubeView::mousePressEvent(QMouseEvent* event) {
 
 void CubeView::paintEvent(QPaintEvent*) {
     QPainter painter(this);
-    draw_cube(painter, rect(), clock_.elapsed() / 1000.0);
+    const double seconds = clock_.elapsed() / 1000.0;
+    // The stud leaves room round itself in the view, which the glow fills.
+    if (glow_) {
+        draw_glow(painter, rect(), kGlowReach, [&](QPainter& p) { draw_cube(p, rect(), seconds); });
+    }
+    draw_cube(painter, rect(), seconds);
 }

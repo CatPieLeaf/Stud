@@ -15,6 +15,7 @@
 #include <vector>
 
 #ifdef STUD_HAS_KWINDOWSYSTEM
+#include <KWindowEffects>
 #include <KWindowShadow>
 #endif
 
@@ -99,6 +100,14 @@ void set_shadow(QWidget* window, bool shown) {
     }
     if (shown && !shadow->isCreated()) shadow->create();
     if (!shown && shadow->isCreated()) shadow->destroy();
+}
+
+void set_blur(QWidget* window) {
+    const char* const kBlurred = "stud-title-bar-blur";
+    const bool blur = theme::blur_behind();
+    if (window->windowHandle() == nullptr || window->property(kBlurred).toBool() == blur) return;
+    window->setProperty(kBlurred, blur);
+    KWindowEffects::enableBlurBehind(window->windowHandle(), blur);
 }
 #endif
 
@@ -241,8 +250,13 @@ protected:
                 adopt(window);
                 break;
 #ifdef STUD_HAS_KWINDOWSYSTEM
+            // Sent to every window when the look changes.
+            case QEvent::ApplicationPaletteChange:
+                if (window->property(kInstalled).toBool()) set_blur(window);
+                break;
             case QEvent::Show:
                 if (window->property(kInstalled).toBool()) {
+                    set_blur(window);
                     set_shadow(window, !(window->windowState() & (Qt::WindowMaximized | Qt::WindowFullScreen)));
                 }
                 break;
@@ -317,6 +331,8 @@ private:
         const Qt::WindowFlags flags = window->windowFlags() | Qt::FramelessWindowHint;
         window->overrideWindowFlags(flags);
         if (window->windowHandle() != nullptr) window->windowHandle()->setFlags(flags);
+        // Its background is drawn here (QEvent::Paint).
+        theme::make_see_through(window);
         const QMargins m = window->contentsMargins();
         if (window->property(kBarless).toBool()) {
             window->setContentsMargins(m.left() + 1, m.top() + 1, m.right() + 1, m.bottom() + 1);

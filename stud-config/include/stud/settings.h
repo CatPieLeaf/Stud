@@ -73,6 +73,8 @@ struct StudSettings {
     double stud_speed = 1.0;
     // Whether the stud is drawn with the close camera's perspective; off, it is nearly flat.
     bool stud_depth = true;
+    // How round the stud is, in percent: 0 is the cube, 100 a ball.
+    int stud_radius = 0;
 
     // How a custom or random picture meets the gradient on the stud.
     std::string stud_blend = "overlay";
@@ -90,6 +92,14 @@ struct StudSettings {
     std::string theme_background_fit = "fit";
     // Corner radius of every surface in Stud's windows, in logical pixels; 0 is square.
     int theme_radius = 0;
+    // Percent of the desktop seen through the background of Stud's windows, and whether what is
+    // seen is blurred (where the compositor can).
+    int theme_transparency = 0;
+    bool theme_blur = false;
+    // Percent opacity of the surfaces on that background: cards, buttons, fields, menus.
+    int theme_element_opacity = 100;
+    // "square" (the stud over its text) or "wide" (a horizontal window).
+    std::string loading_layout = "square";
 
     // The macOS title bar Rosemary draws: "macos-no-menu", or "macos" with the menu bar.
     std::string title_bar = "macos-no-menu";

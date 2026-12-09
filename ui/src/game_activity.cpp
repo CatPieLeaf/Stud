@@ -26,17 +26,6 @@ namespace {
 
 int64_t now_seconds() { return QDateTime::currentSecsSinceEpoch(); }
 
-QString flag_of(const QString& country_code) {
-    // Regional indicator symbols: U+1F1E6 is 'A'.
-    QString flag;
-    if (country_code.size() != 2) return flag;
-    for (const QChar c : country_code.toUpper()) {
-        if (c < u'A' || c > u'Z') return {};
-        flag.append(QChar::fromUcs4(0x1F1E6 + (c.unicode() - u'A')));
-    }
-    return flag;
-}
-
 // The first image of a thumbnails reply.
 QString first_image_url(const QJsonObject& reply) {
     return reply.value(QStringLiteral("data")).toArray().at(0).toObject().value(QStringLiteral("imageUrl")).toString();
@@ -271,7 +260,7 @@ void GameActivity::server(const QString& address) {
               const QString where = city.isEmpty() ? country : city + QStringLiteral(", ") + country;
               if (generation == generation_) location_ = where;
               if (!options_.region) return;
-              const QString flag = flag_of(json.value(QStringLiteral("country_code")).toString());
+              const QString flag = history::flag_of(json.value(QStringLiteral("country_code")).toString());
               send_notification(QCoreApplication::translate("stud::ui::GameActivity", "Server region"),
                                 flag.isEmpty() ? where : flag + QStringLiteral(" ") + where,
                                 QString(), {/*transient=*/true, /*suppress_sound=*/true});

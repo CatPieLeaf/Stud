@@ -22,6 +22,14 @@ if(STUD_BUILD_UI)
     add_test(NAME mono_icon_test COMMAND stud_mono_icon_test)
     set_tests_properties(mono_icon_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
+    # The rounded stud, the glow behind Stud's drawings, and the flags of the server list.
+    add_executable(stud_drawing_test drawing_test.cpp ${CMAKE_SOURCE_DIR}/ui/src/cube.cpp
+                   ${CMAKE_SOURCE_DIR}/ui/src/glow.cpp ${CMAKE_SOURCE_DIR}/ui/src/history.cpp)
+    target_include_directories(stud_drawing_test PRIVATE ${CMAKE_SOURCE_DIR}/ui/src)
+    target_link_libraries(stud_drawing_test PRIVATE stud_ui_mac_client)
+    add_test(NAME drawing_test COMMAND stud_drawing_test)
+    set_tests_properties(drawing_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
     # Which launch arguments are Roblox links.
     add_executable(stud_launch_uri_test launch_uri_test.cpp)
     target_link_libraries(stud_launch_uri_test PRIVATE stud_ui_launch_uri)

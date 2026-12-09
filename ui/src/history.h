@@ -39,4 +39,10 @@ void clear();
 // "3 h 12 min", "12 min", "40 s".
 QString duration(int64_t seconds);
 
+// A country's flag as an emoji, from its two-letter code; empty for anything else.
+QString flag_of(const QString& country_code);
+
+// The flag of a server's `location`, "City, Country" or the country alone.
+QString flag_of_location(const QString& location);
+
 }  // namespace stud::ui::history

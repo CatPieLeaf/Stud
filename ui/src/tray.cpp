@@ -215,7 +215,7 @@ void Tray::showAbout() {
         auto* header = new QHBoxLayout();
         auto* title = new QLabel(about);
         title->setPixmap(QPixmap::fromImage(
-            logo_image(qRound(kIcon * 42 / 100 * logo_aspect()), about->devicePixelRatioF())));
+            logo_image(qRound(kIcon * 42 / 100 * logo_aspect()), about->devicePixelRatioF(), default_logo_look())));
         auto* lead = new QVBoxLayout();
         lead->addWidget(title, 0, Qt::AlignLeft | Qt::AlignTop);
         lead->addSpacing(about->style()->pixelMetric(QStyle::PM_LayoutVerticalSpacing));

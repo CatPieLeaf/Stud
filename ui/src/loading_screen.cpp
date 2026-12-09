@@ -2,6 +2,7 @@
 
 #include "cube_view.h"
 #include "title_bar.h"
+#include "stud/settings.h"
 
 #include <QCoreApplication>
 #include <QLabel>
@@ -27,6 +28,7 @@ struct Screen {
     QTimer* timer = nullptr;
     QStringList lines;
     qsizetype last = -1;
+    bool wide = false;
     bool lines_on = false;
     bool text_on = false;
     bool cancelled = false;
@@ -41,11 +43,13 @@ Screen& screen() {
 // The window's width, as it always was; its height is what the contents need
 // at that width, so lines wrap rather than widen it, and it cannot be resized.
 constexpr int kWidth = 360;
+constexpr int kWideWidth = 560;  // the wide layout's
 
 void fit() {
     Screen& s = screen();
     if (s.window == nullptr) return;
-    s.window->setFixedSize(kWidth, s.window->layout()->totalHeightForWidth(kWidth));
+    const int width = s.wide ? kWideWidth : kWidth;
+    s.window->setFixedSize(width, s.window->layout()->totalHeightForWidth(width));
 }
 
 void next_line() {
@@ -66,26 +70,27 @@ void raise() {
         s.window = std::make_unique<QWidget>(nullptr, Qt::Dialog);
         s.window->setWindowTitle(QStringLiteral("Stud"));
         s.window->setProperty(title_bar::kBarlessProperty, true);
+        try {
+            s.wide = stud::config::load_settings(stud::config::default_config_path()).loading_layout == "wide";
+        } catch (const stud::config::SettingsError&) {
+            s.wide = false;
+        }
         auto* layout = new QVBoxLayout(s.window.get());
         const int gap = s.window->fontMetrics().height();
         layout->setContentsMargins(gap, gap, gap, gap);
         layout->setSpacing(gap / 2);
         auto* stud = new CubeView(s.window.get());
-        stud->setFixedSize(128, 128);
-        layout->addWidget(stud, 0, Qt::AlignHCenter);
+        const int side = s.wide ? 96 : 128;
+        stud->setFixedSize(side, side);
         s.label = new QLabel(s.window.get());
-        s.label->setAlignment(Qt::AlignCenter);
+        s.label->setAlignment(s.wide ? Qt::AlignLeft | Qt::AlignVCenter : Qt::AlignCenter);
         s.label->setWordWrap(true);
-        layout->addWidget(s.label);
-        layout->addSpacing(gap / 2);
         // A moving bar while nobody knows how far along it is; a progress bar
         // while something says (a download, the unpacking).
         s.bar = new QProgressBar(s.window.get());
         s.bar->setRange(0, 0);
         s.bar->setTextVisible(false);
         s.bar->setFixedHeight(gap / 2);
-        layout->addWidget(s.bar);
-        layout->addSpacing(gap / 2);
         s.cancel = new QPushButton(QCoreApplication::translate("stud::ui::LoadingScreen", "Cancel"), s.window.get());
         s.cancel->hide();
         QObject::connect(s.cancel, &QPushButton::clicked, s.window.get(), []() {
@@ -98,7 +103,24 @@ void raise() {
                 if (on_cancel) on_cancel();
             });
         });
-        layout->addWidget(s.cancel, 0, Qt::AlignHCenter);
+        if (s.wide) {
+            auto* row = new QHBoxLayout();
+            auto* left = new QVBoxLayout();
+            left->addWidget(stud, 0, Qt::AlignLeft);
+            left->addWidget(s.label);
+            row->addLayout(left, 1);
+            row->addWidget(s.cancel, 0, Qt::AlignVCenter);
+            layout->addLayout(row);
+            layout->addSpacing(gap / 2);
+            layout->addWidget(s.bar);
+        } else {
+            layout->addWidget(stud, 0, Qt::AlignHCenter);
+            layout->addWidget(s.label);
+            layout->addSpacing(gap / 2);
+            layout->addWidget(s.bar);
+            layout->addSpacing(gap / 2);
+            layout->addWidget(s.cancel, 0, Qt::AlignHCenter);
+        }
         fit();
         s.timer = new QTimer(s.window.get());
         s.timer->setInterval(kQuoteIntervalMs);

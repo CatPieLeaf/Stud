@@ -6,6 +6,7 @@
 
 class QPainter;
 class QRect;
+class QWidget;
 
 // Stud's own look, in place of Qt's or the desktop's: Quadra's Grid theme
 // (github.com/QuadraHQ/Quadra, src/styles/grid.css and grid_backdrop.rs), as a style sheet plus
@@ -33,7 +34,7 @@ inline QColor kShadow{0x00, 0x00, 0x00};
 inline QColor kPanel{0x15, 0x1c, 0x25};
 
 // Where the background tone or the accent comes from: the chosen colour (invalid keeps the grid's
-// own), the desktop's accent, or a hue that slowly goes round the colour wheel.
+// own), the desktop's accent, or a hue that goes round the colour wheel.
 enum class Source { Chosen, System, Rainbow };
 
 // Stud's own look. A background is a picture shown in place of the grid.
@@ -46,6 +47,9 @@ struct Look {
     QString background;
     bool stretch = false;  // the background picture is squashed to the window instead of cropped to it
     int radius = 0;        // corner radius of every surface, in logical pixels
+    int transparency = 0;       // percent of the desktop seen through a window's background
+    bool blur = false;          // whether that is blurred, where the compositor can
+    int element_opacity = 100;  // percent, of the surfaces: cards, buttons, fields, menus
 };
 
 // Applies the look to the whole application. Call once QApplication exists.
@@ -60,10 +64,20 @@ Look look_of(const stud::config::StudSettings& settings);
 // a dropdown's list) stay square, since a window itself has square corners.
 void fill(QPainter* p, const QRect& r, const QColor& colour, bool round = true);
 
+// The hard shadow of `face`, `drop` pixels down and to the right. Only what sticks out of the
+// face is drawn, so none of it shows through a see-through one.
+void shadow(QPainter* p, const QRect& face, int drop);
+
+// Gives `window` an alpha channel. Call before it is first on screen.
+void make_see_through(QWidget* window);
+
+// Whether the windows ask the compositor to blur what is behind them.
+bool blur_behind();
+
 // A border inside `r`, one device-pixel thickness on every side at any display scale.
 void outline(QPainter* p, const QRect& r, const QColor& colour, bool round = true);
 
-// The background picture, if one is chosen, over a window's whole `r`.
+// A window's background over its whole `r`: the chosen picture or the grid, as see-through as set.
 void paint_background(QPainter* p, const QRect& r);
 
 // A horizontal rule one device pixel thick, starting at logical (x, y), `width` long.

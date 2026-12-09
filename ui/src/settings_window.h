@@ -92,6 +92,10 @@ private:
     QLabel* themeBackgroundState_ = nullptr;
     QComboBox* themeBackgroundFitCombo_ = nullptr;
     QSpinBox* themeRadiusSpin_ = nullptr;
+    QSpinBox* themeTransparencySpin_ = nullptr;
+    QCheckBox* themeBlurCheck_ = nullptr;
+    QSpinBox* themeElementOpacitySpin_ = nullptr;
+    QComboBox* loadingLayoutCombo_ = nullptr;
     QColor themeTone_;
     QColor themeAccent_;
     QString themeBackground_;
@@ -102,6 +106,7 @@ private:
     QComboBox* studAnimationCombo_;
     QDoubleSpinBox* studSpeedEdit_;
     QCheckBox* studDepthCheck_;
+    QSpinBox* studRadiusSpin_ = nullptr;
     // The frame generation card: "off", "mako" or "openfg", and what shows it.
     QString frameGenChoice_;      // off, or the tool when on
     QString frameGenToolChoice_;  // the tool, kept while off

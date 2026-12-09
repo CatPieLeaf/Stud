@@ -13,7 +13,9 @@
 #include <QComboBox>
 #include <QFontDatabase>
 #include <QLineEdit>
+#include <QMenu>
 #include <QPainter>
+#include <QPainterPath>
 #include <QPixmap>
 #include <QPointer>
 #include <QProxyStyle>
@@ -23,6 +25,7 @@
 #include <QTabBar>
 #include <QToolButton>
 #include <QVariantAnimation>
+#include <QWindow>
 
 #include <QScreen>
 #include <QGuiApplication>
@@ -54,6 +57,8 @@ QColor kAccentHot{0xc1, 0xd8, 0xfa};
 QString g_background;
 bool g_stretch = false;
 int g_radius = 0;
+int g_transparency = 0;
+bool g_blur = false;
 
 // The chosen background picture, read once per file; null for the grid or a picture that can't be read.
 const QImage& background_picture() {
@@ -180,6 +185,33 @@ void fill(QPainter* p, const QRect& r, const QColor& colour, bool round) {
     p->restore();
 }
 
+void shadow(QPainter* p, const QRect& face, int drop) {
+    QPainterPath all, covered;
+    all.addRect(QRectF(face).adjusted(0, 0, drop, drop));
+    covered.addRoundedRect(QRectF(face), radius_for(face), radius_for(face));
+    p->save();
+    p->setClipPath(all - covered, Qt::IntersectClip);
+    fill(p, face.translated(drop, drop), kShadow);
+    p->restore();
+}
+
+void make_see_through(QWidget* window) {
+    if (window->testAttribute(Qt::WA_TranslucentBackground)) return;
+    window->setAttribute(Qt::WA_TranslucentBackground);
+    // Qt can have the platform window by now, made opaque: Wayland was told so once, and X11
+    // fixes a window's format when it is created. Made again, it has the new format.
+    if (QWindow* handle = window->windowHandle(); handle != nullptr && handle->handle() != nullptr) {
+        handle->destroy();
+        // The attribute alone reaches an existing window's format too late.
+        QSurfaceFormat format = handle->requestedFormat();
+        format.setAlphaBufferSize(8);
+        handle->setFormat(format);
+        handle->create();
+    }
+}
+
+bool blur_behind() { return g_blur && g_transparency > 0; }
+
 void outline(QPainter* p, const QRect& r, const QColor& colour, bool round) {
     if (round && g_radius > 0) {
         p->save();
@@ -302,6 +334,11 @@ public:
             widget->setAttribute(Qt::WA_Hover);
         }
         tint(widget);
+        // Windows of their own, whose panels can be see-through.
+        if (qobject_cast<QMenu*>(widget) || widget->inherits("QComboBoxPrivateContainer") ||
+            widget->inherits("QTipLabel")) {
+            make_see_through(widget);
+        }
         // Scroll areas show the page through them. Done here, not in the style sheet: a style
         // sheet background pins a copy of the whole palette on the widget and everything in
         // it, which then never follows a theme change.
@@ -480,7 +517,7 @@ public:
         if (control == CC_ComboBox) {
             const bool open = option->state & State_On;
             const QRect face = face_of(option->rect);
-            if (enabled) theme::fill(painter, face.translated(kButtonShadow, kButtonShadow), kShadow);
+            if (enabled) theme::shadow(painter, face, kButtonShadow);
             theme::fill(painter, face, open ? kPressed : mix(kField, kHot, hover));
             outline(painter, face, !enabled ? kLine : open ? kAccent : mix(kOutline, kAccent, hover));
             chevron(painter, subControlRect(control, option, SC_ComboBoxArrow, widget), true,
@@ -737,7 +774,7 @@ public:
                 }
                 // A face with its hard shadow down and to the right. Pressed, it darkens in place.
                 const QRect face = r.adjusted(0, 0, -kButtonShadow, -kButtonShadow);
-                if (enabled) theme::fill(painter, face.translated(kButtonShadow, kButtonShadow), kShadow);
+                if (enabled) theme::shadow(painter, face, kButtonShadow);
                 QColor fill = down ? kPressed : mix(kRaised, kHot, hover);
                 QColor border = mix(kOutline, kAccent, down ? 1.0 : hover);
                 if (!enabled) fill = kClear, border = kLine;
@@ -748,7 +785,7 @@ public:
             case PE_PanelButtonTool: {
                 const bool on = option->state & State_On;
                 const QRect face = face_of(r);
-                if (enabled) theme::fill(painter, face.translated(kButtonShadow, kButtonShadow), kShadow);
+                if (enabled) theme::shadow(painter, face, kButtonShadow);
                 theme::fill(painter, face, on || down ? kPressed : mix(kRaised, kHot, hover));
                 outline(painter, face, !enabled ? kLine : on ? kAccent : mix(kOutline, kAccent, hover));
                 return;
@@ -926,7 +963,7 @@ QColor repainted(const QColor& base, const QColor& towards, const QColor& refere
 namespace {
 
 // One turn of the colour wheel for a rainbow tone or accent, moved in steps too small to see.
-constexpr int kRainbowSeconds = 120;
+constexpr int kRainbowSeconds = 12;
 constexpr int kRainbowStepMs = 100;
 
 Look g_look;
@@ -982,6 +1019,11 @@ void compute(double hue) {
     g_background = g_look.background;
     g_stretch = g_look.stretch;
     g_radius = g_look.radius;
+    g_transparency = g_look.transparency;
+    g_blur = g_look.blur;
+    for (QColor* surface : {&kView, &kCard, &kRaised, &kBar, &kPanel, &kField, &kPressed, &kHot}) {
+        surface->setAlphaF(float(g_look.element_opacity) / 100.0f);
+    }
 }
 
 // Puts the current colours on screen: a palette change and a repaint, cheap enough for every
@@ -1064,23 +1106,40 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.background = QString::fromStdString(settings.theme_background);
     look.stretch = settings.theme_background_fit == "stretch";
     look.radius = settings.theme_radius;
+    look.transparency = settings.theme_transparency;
+    look.blur = settings.theme_blur;
+    look.element_opacity = settings.theme_element_opacity;
     return look;
 }
 
 void paint_background(QPainter* p, const QRect& r) {
     const QImage& picture = background_picture();
-    if (picture.isNull() || r.isEmpty()) return;
+    if (r.isEmpty()) return;
+    p->save();
+    p->setOpacity(1.0 - g_transparency / 100.0);
+    if (picture.isNull()) {
+        p->fillRect(r, QApplication::palette().brush(QPalette::Window));
+        p->restore();
+        return;
+    }
     // One scaled copy, redone when the window's size, the picture or the fit changes.
     // ponytail: a single cached size; two open windows of different sizes rescale in turn.
     static QPixmap scaled;
     static QSize scaled_for;
     static qint64 picture_key = 0;
     static bool scaled_stretch = false;
+    static QColor scaled_page;
     const qreal ratio = p->device()->devicePixelRatioF();
     const QSize device = (QSizeF(r.size()) * ratio).toSize();
-    if (scaled.isNull() || scaled_for != device || picture_key != picture.cacheKey() || scaled_stretch != g_stretch) {
-        scaled = QPixmap::fromImage(picture.scaled(device, g_stretch ? Qt::IgnoreAspectRatio : Qt::KeepAspectRatioByExpanding,
-                                                   Qt::SmoothTransformation));
+    if (scaled.isNull() || scaled_for != device || picture_key != picture.cacheKey() || scaled_stretch != g_stretch ||
+        (picture.hasAlphaChannel() && scaled_page != kWindow)) {
+        const QImage fitted = picture.scaled(device, g_stretch ? Qt::IgnoreAspectRatio : Qt::KeepAspectRatioByExpanding,
+                                             Qt::SmoothTransformation);
+        // Over the page's colour, for a picture with holes in it.
+        scaled = QPixmap(fitted.size());
+        scaled.fill(kWindow);
+        QPainter(&scaled).drawImage(0, 0, fitted);
+        scaled_page = kWindow;
         scaled.setDevicePixelRatio(ratio);
         scaled_for = device;
         picture_key = picture.cacheKey();
@@ -1088,6 +1147,7 @@ void paint_background(QPainter* p, const QRect& r) {
     }
     const QSizeF size = scaled.deviceIndependentSize();
     p->drawPixmap(QPointF(r.x() + (r.width() - size.width()) / 2.0, r.y() + (r.height() - size.height()) / 2.0), scaled);
+    p->restore();
 }
 
 QFont mono_font(double pixel_size) {

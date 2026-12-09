@@ -268,6 +268,106 @@ struct Camera {
 };
 
 // Facing the camera: corners in kFaces order wind clockwise on screen.
+// The texel of `image` at (u, v), both 0 to 1, between its four neighbours.
+QRgb sample(const QImage& image, double u, double v) {
+    const int last = image.width() - 1;
+    const double x = std::clamp(u * image.width() - 0.5, 0.0, double(last));
+    const double y = std::clamp(v * image.height() - 0.5, 0.0, double(last));
+    const int x0 = int(x), y0 = int(y), x1 = std::min(x0 + 1, last), y1 = std::min(y0 + 1, last);
+    const int fx = int((x - x0) * 256), fy = int((y - y0) * 256);
+    const auto* top = reinterpret_cast<const QRgb*>(image.constScanLine(y0));
+    const auto* bottom = reinterpret_cast<const QRgb*>(image.constScanLine(y1));
+    const auto channel = [&](int shift) {
+        const auto of = [shift](QRgb c) { return int((c >> shift) & 0xff); };
+        const int a = of(top[x0]) * (256 - fx) + of(top[x1]) * fx;
+        const int b = of(bottom[x0]) * (256 - fx) + of(bottom[x1]) * fx;
+        return QRgb((a * (256 - fy) + b * fy) >> 16) << shift;
+    };
+    return 0xff000000u | channel(16) | channel(8) | channel(0);
+}
+
+// The cube with its edges and corners rounded by `radius` of half its side, a ball at 1. Each
+// face is a net of small triangles, filled here: thousands of them are too many for QPainter,
+// which would also leave seams between them. The shape is convex, so the triangles facing
+// the camera never cover one another.
+void paint_rounded(QPainter& painter, const Camera& camera, const Mat3& model, const std::array<QImage, 6>& faces,
+                   double radius) {
+    constexpr int kArc = 8;   // steps across a rounded edge
+    constexpr int kFlat = 8;  // and across what stays flat
+    constexpr int kOver = 2;  // samples each way per pixel, for smooth edges
+    std::vector<double> steps;  // -1 to 1 across a face, at even angles round its edges
+    const double flat = 1.0 - radius;
+    for (int i = kArc; i > 0; --i) steps.push_back(-flat - radius * std::tan(i * std::numbers::pi / 4 / kArc));
+    for (int i = 0; i <= kFlat; ++i) steps.push_back(flat * (2.0 * i / kFlat - 1));
+    for (int i = 1; i <= kArc; ++i) steps.push_back(flat + radius * std::tan(i * std::numbers::pi / 4 / kArc));
+
+    const double scale = kOver * std::sqrt(std::abs(painter.deviceTransform().determinant()));
+    const QRectF& area = camera.area;
+    QImage image((area.size() * scale).toSize().expandedTo({1, 1}), QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    const double sx = image.width() / area.width(), sy = image.height() / area.height();
+
+    struct Vertex {
+        double x, y, u, v;
+    };
+    const auto triangle = [&image](const QImage& texture, const Vertex& a, const Vertex& b, const Vertex& c) {
+        const double whole = (b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y);
+        if (whole >= 0) return;  // turned away
+        const int top = std::max(0, int(std::floor(std::min({a.y, b.y, c.y}))));
+        const int bottom = std::min(image.height() - 1, int(std::ceil(std::max({a.y, b.y, c.y}))));
+        const int left = std::max(0, int(std::floor(std::min({a.x, b.x, c.x}))));
+        const int right = std::min(image.width() - 1, int(std::ceil(std::max({a.x, b.x, c.x}))));
+        for (int y = top; y <= bottom; ++y) {
+            auto* line = reinterpret_cast<QRgb*>(image.scanLine(y));
+            for (int x = left; x <= right; ++x) {
+                const double px = x + 0.5, py = y + 0.5;
+                const double wb = ((px - a.x) * (c.y - a.y) - (c.x - a.x) * (py - a.y)) / whole;
+                const double wc = ((b.x - a.x) * (py - a.y) - (px - a.x) * (b.y - a.y)) / whole;
+                const double wa = 1 - wb - wc;
+                constexpr double kEdge = -1e-9;
+                if (wa < kEdge || wb < kEdge || wc < kEdge) continue;
+                line[x] = sample(texture, wa * a.u + wb * b.u + wc * c.u, wa * a.v + wb * b.v + wc * c.v);
+            }
+        }
+    };
+
+    const size_t n = steps.size();
+    std::vector<Vertex> net(n * n);
+    for (int f = 0; f < 6; ++f) {
+        for (size_t j = 0; j < n; ++j) {
+            for (size_t i = 0; i < n; ++i) {
+                const double u = (steps[i] + 1) / 2, v = (steps[j] + 1) / 2;
+                Vec3 p{0, 0, 0};
+                for (int c = 0; c < 4; ++c) {
+                    const double w = (kUv[c][0] ? u : 1 - u) * (kUv[c][1] ? v : 1 - v);
+                    const Vec3& corner = kCorners[kFaces[f][c]];
+                    p = {p.x + w * corner.x, p.y + w * corner.y, p.z + w * corner.z};
+                }
+                // Out from the nearest point of the cube left inside the rounding.
+                const double inner = flat / 2;
+                const Vec3 core{std::clamp(p.x, -inner, inner), std::clamp(p.y, -inner, inner), std::clamp(p.z, -inner, inner)};
+                const Vec3 out{p.x - core.x, p.y - core.y, p.z - core.z};
+                const double k = radius / 2 / std::sqrt(out.x * out.x + out.y * out.y + out.z * out.z);
+                double depth = 0;
+                const QPointF at = camera.project(model * Vec3{core.x + out.x * k, core.y + out.y * k, core.z + out.z * k}, depth);
+                net[j * n + i] = {(at.x() - area.left()) * sx, (at.y() - area.top()) * sy, u, v};
+            }
+        }
+        for (size_t j = 0; j + 1 < n; ++j) {
+            for (size_t i = 0; i + 1 < n; ++i) {
+                const Vertex &a = net[j * n + i], &b = net[j * n + i + 1], &c = net[(j + 1) * n + i + 1], &d = net[(j + 1) * n + i];
+                // The winding of kUv, as facing() expects it.
+                triangle(faces[f], b, a, d);
+                triangle(faces[f], b, d, c);
+            }
+        }
+    }
+    painter.save();
+    painter.setRenderHint(QPainter::SmoothPixmapTransform);
+    painter.drawImage(area, image);
+    painter.restore();
+}
+
 bool facing(const std::array<QPointF, 4>& q) {
     double area = 0;
     for (int i = 0; i < 4; ++i) area += q[i].x() * q[(i + 1) % 4].y() - q[(i + 1) % 4].x() * q[i].y();
@@ -369,6 +469,7 @@ CubeLook cube_look(const stud::config::StudSettings& settings) {
     look.animation = QString::fromStdString(settings.stud_animation);
     look.speed = settings.stud_speed;
     look.depth = settings.stud_depth;
+    look.radius = settings.stud_radius / 100.0;
     look.blend = QString::fromStdString(settings.stud_blend);
     return look;
 }
@@ -411,6 +512,7 @@ void draw_cube(QPainter& painter, const QRectF& area, double seconds) {
                        ? rubiks_model(cube_clock().elapsed() / 1000.0 * g_look.speed)
                        : model(g_look.animation, seconds * g_look.speed / 4.0);
     const auto& faces = face_images();
+    if (g_look.radius > 0) return paint_rounded(painter, camera, m, faces, std::min(1.0, g_look.radius));
     std::array<QPointF, 8> screen{};
     std::array<double, 8> depth{};
     for (size_t i = 0; i < kCorners.size(); ++i) screen[i] = camera.project(m * kCorners[i], depth[i]);
