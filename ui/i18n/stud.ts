@@ -31,6 +31,10 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Roblox&apos;s sign-in and web pages need WPE WebKit, from Gentoo&apos;s GURU repository. It compiles for an hour or more. Install it, then restart Stud:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Also known as &quot;Roblox opener&quot;!</source>
         <translation type="unfinished"></translation>
     </message>
@@ -191,6 +195,10 @@
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which Fedora doesn&apos;t package. Add the Terra repository and install it, then restart Stud:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which nixpkgs doesn&apos;t have yet. Install stud-wpe in place of stud, then start Stud again:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -1,0 +1,49 @@
+# Builds Stud's Nix packages as main's flake.lock has them, and puts them in the Cachix cache
+# the flake names, so nobody compiles WPE WebKit or Rosemary. A release runs it last, once
+# main has the release's lock. Run it by hand to fill the cache in between.
+
+name: Nix cache
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      CACHIX_AUTH_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nix-cache
+  # A WPE build takes hours; a newer run waits for it instead of throwing it away.
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and cache the Nix packages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make room
+        # WebKit's build needs more than the runner's free space.
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - uses: cachix/install-nix-action@v32
+
+      - uses: cachix/cachix-action@v18
+        with:
+          name: stud
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+
+      # Uploaded as each one is built, so a run that ends early still leaves what it finished.
+      - name: Stud and Rosemary
+        run: nix build --accept-flake-config --no-link -L .#stud
+
+      - name: WPE WebKit, and Stud with it
+        run: nix build --accept-flake-config --no-link -L .#stud-wpe

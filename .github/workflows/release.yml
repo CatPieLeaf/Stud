@@ -790,3 +790,13 @@ jobs:
           git commit -m "chore: $VERSION release checksums"
           git push origin HEAD:main ||
             { git pull --rebase origin main && git push origin HEAD:main; }
+
+  # Last, as it can take hours and nothing waits for it.
+  nix-cache:
+    name: Nix cache
+    needs: bump
+    permissions:
+      contents: read
+    uses: ./.github/workflows/nix-cache.yml
+    secrets:
+      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}

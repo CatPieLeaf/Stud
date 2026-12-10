@@ -371,6 +371,17 @@ hardware.graphics.enable = true;
 
 Use your own host name in place of `nixos`. On Nix outside NixOS, run it through [nixGL](https://github.com/nix-community/nixGL) so it can find your graphics driver.
 
+Roblox's sign-in and web pages need WPE WebKit, which nixpkgs does not have yet ([NixOS/nixpkgs#449108](https://github.com/NixOS/nixpkgs/pull/449108)). The `stud-wpe` package brings it: use `github:CatPieLeaf/Stud#stud-wpe` in the commands above, or `pkgs.stud-wpe` on NixOS.
+
+Both packages are in Stud's [binary cache](https://app.cachix.org/cache/stud), so nothing has to compile. Answer yes when `nix` asks about it, or on NixOS add it and rebuild before you install Stud:
+
+```nix
+nix.settings.extra-substituters = [ "https://stud.cachix.org" ];
+nix.settings.extra-trusted-public-keys = [ "stud.cachix.org-1:fWwb+mbCTLo6pVPp+wzlU+HHe75O0Of8tRJvQvPKUug=" ];
+```
+
+Without the cache, `stud-wpe` compiles WPE WebKit on your machine, which takes an hour or more.
+
 ## 🟠 A P P I M A G E  ( A N Y _ D I S T R O )
 
 ```bash

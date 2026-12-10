@@ -13,6 +13,9 @@
 #include "stud/settings.h"
 
 #include <QDialog>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QDialogButtonBox>
 #include <QElapsedTimer>
 #include <QCoreApplication>
@@ -303,17 +306,64 @@ void show_release_notes(QWidget* parent) {
 
 namespace {
 
-// Stud installed from an rpm that went without WPE WebKit: the rpm only
-// recommends it, since it comes from Terra, which plain Fedora lacks.
-bool rpm_without_wpe() {
-    const auto succeeds = [](const QStringList& arguments) {
-        QProcess rpm;
-        rpm.start(QStringLiteral("rpm"), arguments);
-        return rpm.waitForFinished() && rpm.exitStatus() == QProcess::NormalExit && rpm.exitCode() == 0;
+// How to get WPE WebKit where Stud's package came without it, as the distribution has none of
+// its own: what to say, and the command. Empty when it is there or Stud's package includes it.
+struct MissingWpe {
+    QString text, command;
+};
+
+std::optional<MissingWpe> missing_wpe() {
+    const QString stud = QCoreApplication::applicationFilePath();
+    const auto succeeds = [](const QString& program, const QStringList& arguments) {
+        QProcess process;
+        process.start(program, arguments);
+        return process.waitForFinished() && process.exitStatus() == QProcess::NormalExit && process.exitCode() == 0;
     };
-    return succeeds({QStringLiteral("-qf"), QCoreApplication::applicationFilePath()}) &&
-           !succeeds({QStringLiteral("-q"), QStringLiteral("--whatprovides"),
-                      QStringLiteral("libWPEWebKit-2.0.so.1()(64bit)")});
+    // Nix: wired to Rosemary when it is built, so the package is the answer.
+    if (stud.startsWith(QStringLiteral("/nix/store/"))) {
+        const QDir bin(QFileInfo(QFileInfo(stud).absolutePath() + QStringLiteral("/../libexec/stud/rosemary"))
+                           .canonicalPath());
+        for (const QString& name : {QStringLiteral(".rosemary-wrapped"), QStringLiteral("rosemary")}) {
+            QFile binary(bin.filePath(name));
+            if (!binary.open(QIODevice::ReadOnly)) continue;
+            // Its library path names every package it was given.
+            const uchar* bytes = binary.map(0, binary.size());
+            if (bytes != nullptr && QByteArray::fromRawData(reinterpret_cast<const char*>(bytes), binary.size())
+                                        .contains("-wpewebkit-")) {
+                return std::nullopt;
+            }
+        }
+        return MissingWpe{QCoreApplication::translate("stud::ui::Chooser",
+                                                      "Roblox's sign-in and web pages need WPE WebKit, which nixpkgs "
+                                                      "doesn't have yet. Install stud-wpe in place of stud, "
+                                                      "then start Stud again:"),
+                          QStringLiteral("nix profile remove stud && nix profile add github:CatPieLeaf/Stud#stud-wpe")};
+    }
+    // The AppImage and the Flatpak bring their own.
+    if (!stud.startsWith(QStringLiteral("/usr/")) ||
+        QFileInfo::exists(QStringLiteral("/usr/lib64/libWPEWebKit-2.0.so.1"))) {
+        return std::nullopt;
+    }
+    if (QFileInfo::exists(QStringLiteral("/etc/gentoo-release"))) {
+        return MissingWpe{QCoreApplication::translate("stud::ui::Chooser",
+                                                      "Roblox's sign-in and web pages need WPE WebKit, from Gentoo's "
+                                                      "GURU repository. It compiles for an hour or more. Install it, "
+                                                      "then restart Stud:"),
+                          QStringLiteral("sudo eselect repository enable guru && sudo emaint sync -r guru && "
+                                         "echo 'net-libs/wpewebkit::guru ~amd64' | "
+                                         "sudo tee -a /etc/portage/package.accept_keywords/stud && "
+                                         "sudo emerge --ask net-libs/wpewebkit")};
+    }
+    // The rpm only recommends it, since it comes from Terra, which plain Fedora lacks.
+    if (succeeds(QStringLiteral("rpm"), {QStringLiteral("-qf"), stud})) {
+        return MissingWpe{QCoreApplication::translate("stud::ui::Chooser",
+                                                      "Roblox's sign-in and web pages need WPE WebKit, which Fedora doesn't "
+                                                      "package. Add the Terra repository and install it, then restart Stud:"),
+                          QStringLiteral("sudo dnf install --nogpgcheck --repofrompath "
+                                         "'terra,https://repos.fyralabs.com/terra$releasever' terra-release && "
+                                         "sudo dnf install wpewebkit")};
+    }
+    return std::nullopt;
 }
 
 // Shown in rotation on the welcome page, translated like any other string.
@@ -455,15 +505,8 @@ std::optional<client::Product> choose_product() {
         show_quote();
         header->on_click(show_quote);
     }
-    if (rpm_without_wpe()) {
-        QFrame* warning = command_warning(
-            &dialog,
-            QCoreApplication::translate("stud::ui::Chooser",
-                                        "Roblox's sign-in and web pages need WPE WebKit, which Fedora doesn't "
-                                        "package. Add the Terra repository and install it, then restart Stud:"),
-            QStringLiteral("sudo dnf install --nogpgcheck --repofrompath "
-                           "'terra,https://repos.fyralabs.com/terra$releasever' terra-release && "
-                           "sudo dnf install wpewebkit"));
+    if (const auto missing = missing_wpe()) {
+        QFrame* warning = command_warning(&dialog, missing->text, missing->command);
         // As wide as the header, so only the page's height grows.
         warning->setFixedWidth(top->sizeHint().width());
         layout->addWidget(warning, 0, Qt::AlignHCenter);
