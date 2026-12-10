@@ -13,6 +13,7 @@
 #include "config/config.hpp"
 #include "display.hpp"
 #include "openfg_backend.hpp"
+#include "overlay.hpp"
 #include "status.hpp"
 
 #include <vulkan/vulkan.h>
@@ -326,6 +327,7 @@ namespace {
         bool ready{};
         bool failed{};
         std::string error;
+        openfg_layer::Overlay overlay;
         AdaptiveState adaptive;
     };
 
@@ -376,6 +378,7 @@ namespace {
             if (state.sync)
                 fns.destroySemaphore(fns.device, state.sync, nullptr);
         }
+        state.overlay.destroy(fns);
         if (fns.destroyFence && state.fence)
             fns.destroyFence(fns.device, state.fence, nullptr);
         if (fns.destroyCommandPool && state.pool)
@@ -988,7 +991,8 @@ namespace {
         uint32_t dstLayer,
         VkExtent2D extent,
         bool sourceFromPresent,
-        bool destinationToPresent
+        bool destinationToPresent,
+        const openfg_layer::Overlay& overlay
     ) {
         VkCommandBufferBeginInfo begin{};
         begin.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
@@ -1033,12 +1037,27 @@ namespace {
             dst, destinationToPresent ? VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL : VK_IMAGE_LAYOUT_GENERAL,
             1, &blit, VK_FILTER_NEAREST);
 
-        if (sourceFromPresent) {
+        // Only now, so the text is never interpolated.
+        if (sourceFromPresent && overlay.visible()) {
+            imageBarrier(fns, cmd, src,
+                VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                VK_ACCESS_TRANSFER_READ_BIT, VK_ACCESS_TRANSFER_WRITE_BIT, srcLayer, 1);
+            overlay.record(cmd, src);
+            imageBarrier(fns, cmd, src,
+                VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+                VK_ACCESS_TRANSFER_WRITE_BIT, 0, srcLayer, 1);
+        } else if (sourceFromPresent) {
             imageBarrier(fns, cmd, src,
                 VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
                 VK_ACCESS_TRANSFER_READ_BIT, 0, srcLayer, 1);
         }
         if (destinationToPresent) {
+            if (overlay.visible()) {
+                imageBarrier(fns, cmd, dst,
+                    VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                    VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_TRANSFER_WRITE_BIT, dstLayer, 1);
+                overlay.record(cmd, dst);
+            }
             imageBarrier(fns, cmd, dst,
                 VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
                 VK_ACCESS_TRANSFER_WRITE_BIT, 0, dstLayer, 1);
@@ -1496,6 +1515,8 @@ VkResult present(
         }
     }
 
+    state->overlay.frame(fns, generatedCount, swapInfo.format, swapInfo.extent);
+
     const uint32_t layer = state->iteration % 2;
     if (activeConfig().debug && trace())
         std::fprintf(stderr, "%s frame %u: real=%u first-generated=%u (%u/%u frames), layer=%u\n",
@@ -1505,7 +1526,7 @@ VkResult present(
     recordCopy(fns, state->sourceCmd,
         swapInfo.images[presentInfo->pImageIndices[0]], 0,
         state->source, layer,
-        swapInfo.extent, true, false);
+        swapInfo.extent, true, false, state->overlay);
 
     const uint64_t sourceSync = state->syncValue + 1;
 
@@ -1552,7 +1573,7 @@ VkResult present(
             recordCopy(fns, state->destinationCmds[i],
                 state->destination, i,
                 swapInfo.images[generatedIndices[i]], 0,
-                swapInfo.extent, false, true);
+                swapInfo.extent, false, true, state->overlay);
 
             VkSemaphore copyWaits[2]{ imageSync.acquire[i], state->sync };
             uint64_t copyWaitValues[2]{ 0, generatedSync };

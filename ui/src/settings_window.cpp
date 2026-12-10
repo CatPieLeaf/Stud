@@ -1939,7 +1939,6 @@ void SettingsWindow::refreshFrameGeneration() {
     const QString choice = frameGenToolChoice_ == QLatin1String("openfg") ? QStringLiteral("openfg")
                                                                            : QStringLiteral("mako");
     frameGenChoice_ = on ? choice : QStringLiteral("off");
-    frameGenStats_->setVisible(choice == QLatin1String("mako"));
     lockPresentation();
     // Off: everything but the switch fades, and keeps the tool chosen for when it is on again.
     for (QWidget* part : {frameGenBody_, static_cast<QWidget*>(frameGenAbout_), static_cast<QWidget*>(frameGenStats_), static_cast<QWidget*>(frameGenError_)}) {

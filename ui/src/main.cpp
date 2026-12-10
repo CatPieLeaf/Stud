@@ -536,6 +536,9 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
             env.insert(QStringLiteral("OPENFG_ENABLE"), QStringLiteral("1"));
             // One installed on the system would generate frames a second time.
             env.insert(QStringLiteral("DISABLE_OPENFG"), QStringLiteral("1"));
+            if (settings.frame_generation_stats) {
+                env.insert(QStringLiteral("OPENFG_OVERLAY"), QStringLiteral("1"));
+            }
             if (!env.contains(QStringLiteral("OPENFG_FILL_FPS"))) {
                 env.insert(QStringLiteral("OPENFG_FILL_FPS"), target);
             }

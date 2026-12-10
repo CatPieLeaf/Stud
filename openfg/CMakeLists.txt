@@ -63,7 +63,8 @@ std::span<const uint32_t> openfg::embeddedShader(std::string_view name) {
 set_source_files_properties("${compiled}/shaders.cpp" PROPERTIES OBJECT_DEPENDS "${outputs}")
 
 add_library(stud-openfg MODULE
-    src/layer/layer.cpp src/layer/fg.cpp src/layer/display.cpp src/layer/status.cpp
+    src/layer/layer.cpp src/layer/fg.cpp src/layer/display.cpp src/layer/overlay.cpp
+    src/layer/status.cpp
     src/openfg/openfg.cpp src/openfg/openfg_backend.cpp src/vkutil/vkutil.cpp src/config/config.cpp
     "${compiled}/shaders.cpp" ${outputs})
 set_source_files_properties(${outputs} PROPERTIES HEADER_FILE_ONLY ON)
