@@ -227,14 +227,29 @@ for path in elves:
 PY
 }
 
-# Unused here: Qt's translations (only of Qt's own dialogs; Stud is in English),
-# the QML modules (with Quick Controls, Kirigami and Qt Labs) and PDF support a
-# widget application never loads, Qt's Wayland compositor (Stud is only a client),
-# GStreamer's developer tools, WPE WebKit's demo MiniBrowser, and the WebRTC
-# plugins with what only they link:
+# Unused here: the QML modules (with Quick Controls, Kirigami and Qt Labs) and
+# PDF support a widget application never loads, Qt's Wayland compositor (Stud is
+# only a client), GStreamer's developer tools, WPE WebKit's demo MiniBrowser, and
+# the WebRTC plugins with what only they link:
 # Roblox's pages make no calls, and voice chat runs in the client.
+#
+# Qt's own translations stay for the languages Stud ships a catalogue for
+# (ui/i18n/stud_<lang>.ts), which the selector translates too: only qtbase's,
+# the module whose dialogs a widget application shows. The rest are unused.
 before="$(unmet | sort)"
-find "$appdir" -name '*.qm' -delete
+shipped_languages=" $(cd "$repo_root/ui/i18n" && printf '%s ' stud_*.ts | sed -e 's/stud_//g' -e 's/\.ts//g')"
+while IFS= read -r qm; do
+    name="${qm##*/}"
+    language="${name#qtbase_}"
+    language="${language%.qm}"
+    if [ "$name" != "$language" ]; then
+        # A language's variant catalogue serves it too (pt_BR for pt), as when picked.
+        case " ${shipped_languages} " in
+            *" ${language} "*|*" ${language%%_*} "*) continue ;;
+        esac
+    fi
+    rm -f "$qm"
+done < <(find "$appdir" -name '*.qm')
 find "$appdir" -type d \( -path '*/qt6/qml' -o -path '*/plugins/wayland-graphics-integration-server' \) \
     -prune -exec rm -rf {} +
 find "$appdir" \( -name 'libQt6QuickControls2*' -o -name 'libQt6QuickDialogs2*' -o -name 'libQt6QuickTemplates2*' \

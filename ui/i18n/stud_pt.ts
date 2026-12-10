@@ -31,20 +31,24 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which nixpkgs doesn&apos;t have yet. Install stud-wpe in place of stud, then start Stud again:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, from Gentoo&apos;s GURU repository. It compiles for an hour or more. Install it, then restart Stud:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Also known as &quot;Roblox opener&quot;!</source>
-        <translation type="unfinished"></translation>
+        <translation>Também conhecido como &quot;Abridor de Roblox&quot;!</translation>
     </message>
     <message>
         <source>Not a virus, I swear!</source>
-        <translation type="unfinished"></translation>
+        <translation>Não é um virus, Eu juro!</translation>
     </message>
     <message>
         <source>Press Alt+F4 for free Robux! (Just kidding!)</source>
-        <translation type="unfinished"></translation>
+        <translation>Aperte Alt+F4 para Robux gratis! (é zueira)</translation>
     </message>
     <message>
         <source>Oof!</source>
@@ -52,11 +56,11 @@
     </message>
     <message>
         <source>Powered by Studs. Obviously ;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Feito de Studs. Obviamente ;)</translation>
     </message>
     <message>
         <source>It works on my machine!</source>
-        <translation type="unfinished"></translation>
+        <translation>Funciona no meu pc!</translation>
     </message>
     <message>
         <source>## ##### ## ## #######!</source>
@@ -69,7 +73,7 @@
     </message>
     <message>
         <source>Hello World!</source>
-        <translation type="unfinished"></translation>
+        <translation>Olá Mundo!</translation>
     </message>
     <message>
         <source>Built stud by stud!</source>
@@ -81,39 +85,39 @@
     </message>
     <message>
         <source>Error 404: Roblox not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Erro 404: Roblox não encontrado.</translation>
     </message>
     <message>
         <source>Wayland compatible!</source>
-        <translation type="unfinished"></translation>
+        <translation>Compatível com Wayland!</translation>
     </message>
     <message>
         <source>Linux is better than Windows ;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Linux é melhor que Windows ;)</translation>
     </message>
     <message>
         <source>&quot;I use Arch btw!&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;Eu uso Arch btw!&quot;</translation>
     </message>
     <message>
         <source>Did you know Xenia?</source>
-        <translation type="unfinished"></translation>
+        <translation>Você conhece a Xenia?</translation>
     </message>
     <message>
         <source>No telemetry included!</source>
-        <translation type="unfinished"></translation>
+        <translation>Sem rastreadores inclusos!</translation>
     </message>
     <message>
         <source>Tux approved!</source>
-        <translation type="unfinished"></translation>
+        <translation>Aprovado pelo Tux!</translation>
     </message>
     <message>
         <source>I&apos;m root, I know what I&apos;m doing!</source>
-        <translation type="unfinished"></translation>
+        <translation>Eu sou admin, Eu sei o que tô fazendo!</translation>
     </message>
     <message>
         <source>No Penguins were Harmed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Nenhum pinguim foi machucado!</translation>
     </message>
     <message>
         <source>IT&apos;S FREE!</source>
@@ -138,19 +142,19 @@
     </message>
     <message>
         <source>You have been kicked from this experience!</source>
-        <translation type="unfinished"></translation>
+        <translation>Você foi expulso desta experiência!</translation>
     </message>
     <message>
         <source>Click here for free Tix!</source>
-        <translation type="unfinished"></translation>
+        <translation>Clique aqui para ganhar Tix gratis!</translation>
     </message>
     <message>
         <source>Pizza!</source>
-        <translation type="unfinished"></translation>
+        <translation>Pizza!</translation>
     </message>
     <message>
         <source>Can I have free Robux?</source>
-        <translation type="unfinished"></translation>
+        <translation>Me dá Robux?</translation>
     </message>
     <message>
         <source>1x1x1x1 is watching!</source>
@@ -166,7 +170,7 @@
     </message>
     <message>
         <source>Do not play at 3 AM!</source>
-        <translation type="unfinished"></translation>
+        <translation>Não jogue as 3 da manhã!</translation>
     </message>
     <message>
         <source>:btools me</source>
@@ -179,15 +183,15 @@
     </message>
     <message>
         <source>Version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Versão %1</translation>
     </message>
     <message>
         <source>&lt;a href=&quot;%1&quot; style=&quot;color:#d62f2f; text-decoration:underline;&quot;&gt;Version %2&lt;/a&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;a href=&quot;%1&quot; style=&quot;color:#d62f2f; text-decoration:underline;&quot;&gt;Versão %2&lt;/a&gt;</translation>
     </message>
     <message>
         <source>Stud %1 is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud %1 está disponível</translation>
     </message>
     <message>
         <source>Release notes</source>
@@ -198,19 +202,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which nixpkgs doesn&apos;t have yet. Install stud-wpe in place of stud, then start Stud again:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Opções</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::CommandWarning</name>
     <message>
         <source>Copy command</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar comando</translation>
     </message>
 </context>
 <context>
@@ -575,7 +575,7 @@ then sign out and back in, and start Stud again.</source>
     </message>
     <message>
         <source>Copy command</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Copiar comando</translation>
     </message>
     <message>
         <source>Stud is already running.
@@ -730,6 +730,10 @@ The log for this session has been written and can be exported.</source>
     </message>
     <message>
         <source>MacOS title bar and menu bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Linux native title bar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1163,6 +1167,10 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>The theme Stud&apos;s look comes from, by aubree.wtf, made for Quadra. GPL-3.0</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Unpacks the client. MIT</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1212,10 +1220,6 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Runs Roblox with Feral GameMode.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Linux native title bar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1368,7 +1372,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Opções</translation>
     </message>
     <message>
         <source>Stud&apos;s cache (%1)</source>
@@ -1567,7 +1571,11 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Grid</source>
+        <source>Background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Images (*.png *.jpg *.jpeg *.webp)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1611,6 +1619,10 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>None</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1620,18 +1632,6 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Choose picture</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Background</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The theme Stud&apos;s look comes from, by aubree.wtf, made for Quadra. GPL-3.0</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Images (*.png *.jpg *.jpeg *.webp)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1720,10 +1720,6 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Back to the stud&apos;s own colours</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Animate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1819,6 +1815,10 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Animate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Stud texture</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1894,7 +1894,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Version %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Versão %1</translation>
     </message>
     <message>
         <source>By %1</source>

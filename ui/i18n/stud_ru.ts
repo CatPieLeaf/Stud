@@ -20,14 +20,18 @@
     <name>stud::ui::Chooser</name>
     <message>
         <source>Stud %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud %1</translation>
     </message>
     <message>
         <source>Loading the release notes...</source>
-        <translation type="unfinished"></translation>
+        <translation>Загружаем список изменений...</translation>
     </message>
     <message>
         <source>There are no release notes for Stud %1 on GitHub.</source>
+        <translation>На GitHub список изменений для Stud %1 не найден.</translation>
+    </message>
+    <message>
+        <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which nixpkgs doesn&apos;t have yet. Install stud-wpe in place of stud, then start Stud again:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -36,260 +40,256 @@
     </message>
     <message>
         <source>Also known as &quot;Roblox opener&quot;!</source>
-        <translation type="unfinished"></translation>
+        <translation>Также известен как &quot;Roblox открыватель&quot;!</translation>
     </message>
     <message>
         <source>Not a virus, I swear!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вирус, я клянусь!</translation>
     </message>
     <message>
         <source>Press Alt+F4 for free Robux! (Just kidding!)</source>
-        <translation type="unfinished"></translation>
+        <translation>Нажми Alt+F4 чтобы получить бесплатные Робуксы! (Шучу!)</translation>
     </message>
     <message>
         <source>Oof!</source>
-        <translation type="unfinished"></translation>
+        <translation>Уфф!</translation>
     </message>
     <message>
         <source>Powered by Studs. Obviously ;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Работает на стадах. Очевидно ;)</translation>
     </message>
     <message>
         <source>It works on my machine!</source>
-        <translation type="unfinished"></translation>
+        <translation>У меня все работает!</translation>
     </message>
     <message>
         <source>## ##### ## ## #######!</source>
         <extracomment>A censored swear; keep the hashes.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>## ##### ## ## #######!</translation>
     </message>
     <message>
         <source>This message has been rephrased.</source>
-        <translation type="unfinished"></translation>
+        <translation>Это сообщение было перефразировано.</translation>
     </message>
     <message>
         <source>Hello World!</source>
-        <translation type="unfinished"></translation>
+        <translation>Привет, мир!</translation>
     </message>
     <message>
         <source>Built stud by stud!</source>
-        <translation type="unfinished"></translation>
+        <translation>Собрано стад за стадом!</translation>
     </message>
     <message>
         <source>Now with 50% more studs!</source>
-        <translation type="unfinished"></translation>
+        <translation>Теперь на 50% больше стадов!</translation>
     </message>
     <message>
         <source>Error 404: Roblox not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ошибка 404: Roblox не был найден.</translation>
     </message>
     <message>
         <source>Wayland compatible!</source>
-        <translation type="unfinished"></translation>
+        <translation>Совместим с Wayland!</translation>
     </message>
     <message>
         <source>Linux is better than Windows ;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Linux лучше Windows ;)</translation>
     </message>
     <message>
         <source>&quot;I use Arch btw!&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;Я использую Arch кстати!&quot;</translation>
     </message>
     <message>
         <source>Did you know Xenia?</source>
-        <translation type="unfinished"></translation>
+        <translation>Знаете Xenia?</translation>
     </message>
     <message>
         <source>No telemetry included!</source>
-        <translation type="unfinished"></translation>
+        <translation>Телеметрия в комплект не входит!</translation>
     </message>
     <message>
         <source>Tux approved!</source>
-        <translation type="unfinished"></translation>
+        <translation>Одобрено Таксом!</translation>
     </message>
     <message>
         <source>I&apos;m root, I know what I&apos;m doing!</source>
-        <translation type="unfinished"></translation>
+        <translation>Я root, я знаю, что я делаю!</translation>
     </message>
     <message>
         <source>No Penguins were Harmed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ни один пингвин не пострадал!</translation>
     </message>
     <message>
         <source>IT&apos;S FREE!</source>
-        <translation type="unfinished"></translation>
+        <translation>ЭТО БЕСПЛАТНО!</translation>
     </message>
     <message>
         <source>Mmm, cheeseburger!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ммм, чизбургер!</translation>
     </message>
     <message>
         <source>Do not step on the red bricks!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не наступай на красные кирпичики!</translation>
     </message>
     <message>
         <source>Yum!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ням!</translation>
     </message>
     <message>
         <source>/e dance2</source>
         <extracomment>A Roblox chat emote; leave it as it is.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>/e dance2</translation>
     </message>
     <message>
         <source>You have been kicked from this experience!</source>
-        <translation type="unfinished"></translation>
+        <translation>Вы были кикнуты с этого плейса!</translation>
     </message>
     <message>
         <source>Click here for free Tix!</source>
-        <translation type="unfinished"></translation>
+        <translation>Нажми сюда для бесплатных Тиксов!</translation>
     </message>
     <message>
         <source>Pizza!</source>
-        <translation type="unfinished"></translation>
+        <translation>Пицца!</translation>
     </message>
     <message>
         <source>Can I have free Robux?</source>
-        <translation type="unfinished"></translation>
+        <translation>Могу я получить бесплатные Робуксы?</translation>
     </message>
     <message>
         <source>1x1x1x1 is watching!</source>
-        <translation type="unfinished"></translation>
+        <translation>1x1x1x1 наблюдает!</translation>
     </message>
     <message>
         <source>Nom nom nom!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ном ном ном!</translation>
     </message>
     <message>
         <source>It&apos;s raining tacos!</source>
-        <translation type="unfinished"></translation>
+        <translation>Дождь из тако!</translation>
     </message>
     <message>
         <source>Do not play at 3 AM!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не играй в 3 часа ночи!</translation>
     </message>
     <message>
         <source>:btools me</source>
         <extracomment>A Roblox chat command; leave it as it is.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>:btools me</translation>
     </message>
     <message>
         <source>By %1</source>
-        <translation type="unfinished"></translation>
+        <translation>От %1</translation>
     </message>
     <message>
         <source>Version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Версия %1</translation>
     </message>
     <message>
         <source>&lt;a href=&quot;%1&quot; style=&quot;color:#d62f2f; text-decoration:underline;&quot;&gt;Version %2&lt;/a&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;a href=&quot;%1&quot; style=&quot;color:#d62f2f; text-decoration:underline;&quot;&gt;Версия%2&lt;/a&gt;</translation>
     </message>
     <message>
         <source>Stud %1 is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud %1 доступен</translation>
     </message>
     <message>
         <source>Release notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Список изменений</translation>
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which Fedora doesn&apos;t package. Add the Terra repository and install it, then restart Stud:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which nixpkgs doesn&apos;t have yet. Install stud-wpe in place of stud, then start Stud again:</source>
-        <translation type="unfinished"></translation>
+        <translation>Для входа в Roblox и отображения веб-страниц требуется WPE WebKit, которого нет в стандартных репозиториях Fedora. Подключите репозиторий Terra, установите пакет и перезапустите Stud:</translation>
     </message>
     <message>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Настройки</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::CommandWarning</name>
     <message>
         <source>Copy command</source>
-        <translation type="unfinished"></translation>
+        <translation>Скопировать комманду</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::CustomizePage</name>
     <message>
         <source>Pointer</source>
-        <translation type="unfinished"></translation>
+        <translation>Указатель</translation>
     </message>
     <message>
         <source>Cursor</source>
-        <translation type="unfinished"></translation>
+        <translation>Курсор</translation>
     </message>
     <message>
         <source>Images (*.png)</source>
-        <translation type="unfinished"></translation>
+        <translation>Изображения (*.png)</translation>
     </message>
     <message>
         <source>Shift lock</source>
-        <translation type="unfinished"></translation>
+        <translation>Shift lock</translation>
     </message>
     <message>
         <source>Interface</source>
-        <translation type="unfinished"></translation>
+        <translation>Интерфейс</translation>
     </message>
     <message>
         <source>Emote wheel</source>
-        <translation type="unfinished"></translation>
+        <translation>Колесо эмоций</translation>
     </message>
     <message>
         <source>Game font</source>
-        <translation type="unfinished"></translation>
+        <translation>Игровой шрифт</translation>
     </message>
     <message>
         <source>Fonts (*.ttf *.otf)</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифты (*.ttf *.otf)</translation>
     </message>
     <message>
         <source>Code font</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифт кода</translation>
     </message>
     <message>
         <source>Emoji</source>
-        <translation type="unfinished"></translation>
+        <translation>Эмодзи</translation>
     </message>
     <message>
         <source>Fonts (*.ttf)</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифты (*.ttf)</translation>
     </message>
     <message>
         <source>Sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>Звуки</translation>
     </message>
     <message>
         <source>Death sound</source>
-        <translation type="unfinished"></translation>
+        <translation>Звук смерти</translation>
     </message>
     <message>
         <source>Sounds (*.ogg)</source>
-        <translation type="unfinished"></translation>
+        <translation>Звуки (*.ogg)</translation>
     </message>
     <message>
         <source>Character sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>Звуки персонажа</translation>
     </message>
     <message>
         <source>Avatar</source>
-        <translation type="unfinished"></translation>
+        <translation>Аватар</translation>
     </message>
     <message>
         <source>Avatar background</source>
-        <translation type="unfinished"></translation>
+        <translation>Фон аватара</translation>
     </message>
     <message>
         <source>Change</source>
-        <translation type="unfinished"></translation>
+        <translation>Изменить</translation>
     </message>
     <message>
         <source>Back to Roblox&apos;s default</source>
-        <translation type="unfinished"></translation>
+        <translation>Вернуться с стандарту Roblox</translation>
     </message>
     <message>
         <source>Custom</source>
@@ -309,227 +309,227 @@
     </message>
     <message>
         <source>Looking for more in other bootstrappers...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ищем больше в других загрузчиках...</translation>
     </message>
     <message>
         <source>Nothing more from other bootstrappers</source>
-        <translation type="unfinished"></translation>
+        <translation>Ничего больше от других загрузчиков</translation>
     </message>
     <message>
         <source>Couldn&apos;t reach them: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось получить доступ: %1</translation>
     </message>
     <message>
         <source>From %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Из %1</translation>
     </message>
     <message>
         <source>Downloading from %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Скачиваем из %1...</translation>
     </message>
     <message>
         <source>These change Roblox Player, and take effect the next time it starts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Эти параметры изменяют Roblox Player, и применятся при следующем запуске.</translation>
     </message>
     <message>
         <source>Login screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Экран входа</translation>
     </message>
     <message>
         <source>Old login screen, from Froststrap</source>
-        <translation type="unfinished"></translation>
+        <translation>Старый экран входа из Froststrap</translation>
     </message>
     <message>
         <source>Import from Corestrap, Fishstrap or Froststrap...</source>
-        <translation type="unfinished"></translation>
+        <translation>Импортировать из Corestrap, Fishstrap или Froststrap...</translation>
     </message>
     <message>
         <source>Open folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Открыть папку</translation>
     </message>
     <message>
         <source>Studio customizations</source>
-        <translation type="unfinished"></translation>
+        <translation>Кастомизация Studio</translation>
     </message>
     <message>
         <source>Player customizations</source>
-        <translation type="unfinished"></translation>
+        <translation>Кастомизация Player</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::GameActivity</name>
     <message>
         <source>Server region</source>
-        <translation type="unfinished"></translation>
+        <translation>Регион сервера</translation>
     </message>
     <message>
         <source>Developing a place</source>
-        <translation type="unfinished"></translation>
+        <translation>Разрабатывает игру</translation>
     </message>
     <message>
         <source>In Roblox Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>В Roblox Studio</translation>
     </message>
     <message>
         <source>Idling</source>
-        <translation type="unfinished"></translation>
+        <translation>Бездействует</translation>
     </message>
     <message>
         <source>Developing %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Разрабатывает %1</translation>
     </message>
     <message>
         <source>Editing a script</source>
-        <translation type="unfinished"></translation>
+        <translation>Редактирует скрипт</translation>
     </message>
     <message>
         <source>Roblox Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox Studio</translation>
     </message>
     <message>
         <source>In the Roblox app</source>
-        <translation type="unfinished"></translation>
+        <translation>В приложении Roblox</translation>
     </message>
     <message>
         <source>In a game</source>
-        <translation type="unfinished"></translation>
+        <translation>В игре</translation>
     </message>
     <message>
         <source>by %1</source>
-        <translation type="unfinished"></translation>
+        <translation>От %1</translation>
     </message>
     <message>
         <source>Join server</source>
-        <translation type="unfinished"></translation>
+        <translation>Присоединиться к серверу</translation>
     </message>
     <message>
         <source>See game page</source>
-        <translation type="unfinished"></translation>
+        <translation>Открыть страницу игры</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::LoadingScreen</name>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Отмена</translation>
     </message>
     <message>
         <source>Preparing Roblox...</source>
-        <translation type="unfinished"></translation>
+        <translation>Готовим Roblox...</translation>
     </message>
     <message>
         <source>Spawning noobs...</source>
-        <translation type="unfinished"></translation>
+        <translation>Спавним нубов...</translation>
     </message>
     <message>
         <source>Invoking guests...</source>
-        <translation type="unfinished"></translation>
+        <translation>Призываем гостей...</translation>
     </message>
     <message>
         <source>Measuring studs...</source>
-        <translation type="unfinished"></translation>
+        <translation>Измеряем стады...</translation>
     </message>
     <message>
         <source>Harvesting Tix...</source>
-        <translation type="unfinished"></translation>
+        <translation>Собираем Тиксы...</translation>
     </message>
     <message>
         <source>Anchoring parts...</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрепляем детали...</translation>
     </message>
     <message>
         <source>Warming up the baseplate...</source>
-        <translation type="unfinished"></translation>
+        <translation>Прогреваем бейсплейт...</translation>
     </message>
     <message>
         <source>Teaching noobs to jump...</source>
-        <translation type="unfinished"></translation>
+        <translation>Учим нубов прыгать...</translation>
     </message>
     <message>
         <source>Waking the server up...</source>
-        <translation type="unfinished"></translation>
+        <translation>Будим сервер...</translation>
     </message>
     <message>
         <source>Spinning the stud...</source>
-        <translation type="unfinished"></translation>
+        <translation>Крутим стад...</translation>
     </message>
     <message>
         <source>Finding the last checkpoint...</source>
-        <translation type="unfinished"></translation>
+        <translation>Ищем последний чекпоинт...</translation>
     </message>
     <message>
         <source>Checking under the map...</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверяем под картой...</translation>
     </message>
     <message>
         <source>Taming the zombies...</source>
-        <translation type="unfinished"></translation>
+        <translation>Приручаем зомби...</translation>
     </message>
     <message>
         <source>Gluing the decals...</source>
-        <translation type="unfinished"></translation>
+        <translation>Приклеиваем декали...</translation>
     </message>
     <message>
         <source>Saying hello to the server...</source>
-        <translation type="unfinished"></translation>
+        <translation>Говорим серверу привет...</translation>
     </message>
     <message>
         <source>Almost there...</source>
-        <translation type="unfinished"></translation>
+        <translation>Почти готово...</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::LogExport</name>
     <message>
         <source>There are no logs to export yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Пока нет логов для экспорта.</translation>
     </message>
     <message>
         <source>Export Stud&apos;s logs</source>
-        <translation type="unfinished"></translation>
+        <translation>Экспорт логов Stud</translation>
     </message>
     <message>
         <source>Archives (*.tar.gz);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Архивы (*.tar.gz);;Все файлы (*)</translation>
     </message>
     <message>
         <source>Could not export the logs: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось экспортировать логи: %1</translation>
     </message>
     <message>
         <source>Export the latest log</source>
-        <translation type="unfinished"></translation>
+        <translation>Экспортировать последний лог</translation>
     </message>
     <message>
         <source>Log files (*.log);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Файлы логов (*.log);;Все файлы (*)</translation>
     </message>
     <message>
         <source>Could not write %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось записать %1.</translation>
     </message>
     <message>
         <source>The latest log saved to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Последний лог сохранён в %1</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::Main</name>
     <message>
         <source>GameMode can&apos;t speed up the CPU</source>
-        <translation type="unfinished"></translation>
+        <translation>GameMode не может ускорить работу процессора</translation>
     </message>
     <message>
         <source>You&apos;re not in the gamemode group, so the CPU stays in power-saving mode and Roblox runs slower. Run &quot;sudo usermod -aG gamemode $USER&quot;, then log out and back in.</source>
-        <translation type="unfinished"></translation>
+        <translation>Вы не входите в группу gamemode, поэтому процессор остаётся в режиме энергосбережения, и Roblox работает медленнее. Выполните команду &quot;sudo usermod -aG gamemode $USER&quot;, затем выйдите из системы и войдите снова.</translation>
     </message>
     <message>
         <source>Roblox needs the graphics card at %1, and your account cannot open it. Without it, Roblox only shows an empty window. On a Chromebook, restart Linux: right-click the Terminal app and choose Shut down Linux.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox нужен доступ к видеокарте (%1), но ваша учётная запись не может её открыть. Без этого Roblox показывает только пустое окно. На Chromebook перезапустите Linux: щёлкните правой кнопкой мыши по приложению &quot;Терминал&quot; и выберите &quot;Завершить работу Linux&quot;.</translation>
     </message>
     <message>
         <source>Roblox needs the graphics card at %1, and your account cannot open it. Without it, Roblox only shows an empty window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox нужен доступ к видеокарте (%1), но ваша учётная запись не может её открыть. Без этого Roblox показывает только пустое окно.</translation>
     </message>
     <message>
         <source>Roblox needs the graphics card at %1, and your account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
@@ -539,7 +539,13 @@ Join the group with
     sudo usermod -aG %2 $USER
 
 then sign out and back in (on a Chromebook, restart Linux: right-click the Terminal app and choose Shut down Linux), and start Stud again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox нужен доступ к видеокарте (%1), но ваша учётная запись не может её открыть: она принадлежит к группе &quot;%2&quot;, в которую вы не входите. Без этого Roblox показывает только пустое окно.
+
+Добавьте себя в группу командой
+
+    sudo usermod -aG %2 $USER
+
+затем выйдите из системы и войдите снова (на Chromebook перезапустите Linux: щёлкните правой кнопкой мыши по приложению &quot;&quot;Терминал&quot;&quot; и выберите &quot;&quot;Завершить работу Linux&quot;&quot;), а после этого снова запустите Stud.</translation>
     </message>
     <message>
         <source>Roblox needs the graphics card at %1, and your account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
@@ -549,55 +555,65 @@ Join the group with
     sudo usermod -aG %2 $USER
 
 then sign out and back in, and start Stud again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox нужен доступ к видеокарте (%1), но ваша учётная запись не может её открыть: она принадлежит к группе &quot;%2&quot;, в которую вы не входите. Без этого Roblox показывает только пустое окно.
+
+Добавьте себя в группу командой
+
+    sudo usermod -aG %2 $USER
+
+затем выйдите из системы и войдите снова, а после этого снова запустите Stud.</translation>
     </message>
     <message>
         <source>Roblox needs a graphics card, and this Linux system has none it can use: Vulkan finds no device, and there is nothing in /dev/dri. Without one, Roblox only shows an empty window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox нужна видеокарта, а в этой системе Linux подходящей нет: Vulkan не находит ни одного устройства, и в /dev/dri ничего нет. Без неё Roblox показывает только пустое окно.</translation>
     </message>
     <message>
         <source>The launch wrapper %1 isn&apos;t installed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Обёртка запуска %1 не установлена.</translation>
     </message>
     <message>
         <source>In the Flatpak it has to come from Flathub as a Vulkan layer extension, when there is one: flatpak install flathub org.freedesktop.Platform.VulkanLayer.%1%2</source>
-        <translation type="unfinished"></translation>
+        <translation>Во Flatpak её нужно устанавливать из Flathub как расширение слоя Vulkan, если оно есть: flatpak install flathub org.freedesktop.Platform.VulkanLayer.%1%2</translation>
     </message>
     <message>
         <source>Stud&apos;s Flatpak is missing permissions Roblox needs: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>В Flatpak-версии Stud не хватает разрешений, необходимых Roblox: %1.</translation>
     </message>
     <message>
         <source>Run this in a terminal, then start Stud again:
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Выполните это в терминале, затем снова запустите Stud:
+
+</translation>
     </message>
     <message>
         <source>Copy command</source>
-        <translation type="unfinished"></translation>
+        <translation>Скопировать команду</translation>
     </message>
     <message>
         <source>Stud is already running.
 
 Close the existing window before starting it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud уже запущен.
+
+Закройте существующее окно, прежде чем снова запускать Stud.</translation>
     </message>
     <message>
         <source>Rosemary, which runs Roblox&apos;s macOS client, was not found. Install it, or set STUD_ROSEMARY to its path.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не найдена Rosemary - программа, которая запускает клиент Roblox для macOS. Установите её или укажите путь к ней в STUD_ROSEMARY.</translation>
     </message>
     <message>
         <source>NVIDIA&apos;s Vulkan driver is missing</source>
-        <translation type="unfinished"></translation>
+        <translation>Отсутствует драйвер Vulkan от NVIDIA</translation>
     </message>
     <message>
         <source>Roblox runs on another GPU until NVIDIA&apos;s Vulkan driver is installed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox работает на другом графическом процессоре, пока не будет установлен драйвер Vulkan от NVIDIA.</translation>
     </message>
     <message>
         <source>The Roblox client in %1 has no executable.</source>
-        <translation type="unfinished"></translation>
+        <translation>У клиента Roblox в %1 нет исполняемого файла.</translation>
     </message>
     <message>
         <source>MAKO FG isn&apos;t downloaded. Download it in Graphics, or turn frame generation off.</source>
@@ -609,530 +625,542 @@ Close the existing window before starting it again.</source>
     </message>
     <message>
         <source>Customizations turned off</source>
-        <translation type="unfinished"></translation>
+        <translation>Кастомизация отключена</translation>
     </message>
     <message>
         <source>Roblox crashed the first time it ran with your new customizations, so Stud put back the last set that worked. The new ones are in %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox аварийно завершил работу при первом запуске с вашей новой кастомизацией, поэтому Stud вернул старый набор. Новый сохранен в %1.</translation>
     </message>
     <message>
         <source>Roblox didn&apos;t start: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox не запустился: %1</translation>
     </message>
     <message>
         <source>Oops, Stud has crashed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ой, в Stud произошёл сбой!</translation>
     </message>
     <message>
         <source>%1 stopped unexpectedly.</source>
-        <translation type="unfinished"></translation>
+        <translation>Работа %1 неожиданно завершена.</translation>
     </message>
     <message>
         <source>%1 stopped unexpectedly.
 
 The log for this session has been written and can be exported.</source>
-        <translation type="unfinished"></translation>
+        <translation>Работа %1 неожиданно завершена.
+
+Лог этого сеанса записан, его можно экспортировать.</translation>
     </message>
     <message>
         <source>Export logs</source>
-        <translation type="unfinished"></translation>
+        <translation>Экспортировать логи</translation>
     </message>
     <message>
         <source>Export Stud log</source>
-        <translation type="unfinished"></translation>
+        <translation>Экспорт лога Stud</translation>
     </message>
     <message>
         <source>Log files (*.log);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Файлы логов (*.log);;Все файлы (*)</translation>
     </message>
     <message>
         <source>Could not write %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось записать %1.</translation>
     </message>
     <message>
         <source>Welcome to Stud 2.0</source>
-        <translation type="unfinished"></translation>
+        <translation>Добро пожаловать в Stud 2.0</translation>
     </message>
     <message>
         <source>Stud 1.x&apos;s Android files are gone (%1 freed). Your settings, FFlags and customizations were kept. Log in to Roblox again in the new client.</source>
-        <translation type="unfinished"></translation>
+        <translation>Файлы Android от Stud 1.x удалены (освобождено %1). Ваши настройки, FFlags и кастомизация сохранены. Снова войдите в Roblox в новом клиенте.</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::SettingsWindow</name>
     <message>
         <source>%1 need a permission the Flatpak doesn&apos;t have. Run this in a terminal, then restart Stud:</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 требуют разрешения, которого нет у Flatpak. Выполните это в терминале, затем перезапустите Stud:</translation>
     </message>
     <message>
         <source>Stud Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Настройки Stud</translation>
     </message>
     <message>
         <source>General</source>
-        <translation type="unfinished"></translation>
+        <translation>Общие</translation>
     </message>
     <message>
         <source>Language</source>
-        <translation type="unfinished"></translation>
+        <translation>Язык</translation>
     </message>
     <message>
         <source>System language</source>
-        <translation type="unfinished"></translation>
+        <translation>Язык системы</translation>
     </message>
     <message>
         <source>Show in system tray</source>
-        <translation type="unfinished"></translation>
+        <translation>Показывать в системном трее</translation>
     </message>
     <message>
         <source>Open Roblox Player directly, without the welcome page</source>
-        <translation type="unfinished"></translation>
+        <translation>Открывать Roblox Player сразу, без страницы приветствия</translation>
     </message>
     <message>
         <source>GameMode</source>
-        <translation type="unfinished"></translation>
+        <translation>GameMode</translation>
     </message>
     <message>
         <source>Game controllers</source>
-        <translation type="unfinished"></translation>
+        <translation>Игровые контроллеры</translation>
     </message>
     <message>
         <source>Delete logs and caches older than</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалять логи и кеши старше чем</translation>
     </message>
     <message>
         <source>Never</source>
-        <translation type="unfinished"></translation>
+        <translation>Никогда</translation>
     </message>
     <message>
         <source> days</source>
-        <translation type="unfinished"></translation>
+        <translation> дн.</translation>
     </message>
     <message>
         <source>Close Roblox when leaving a game</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрывать Roblox при выходе из игры</translation>
     </message>
     <message>
         <source>Notify the server region on join</source>
-        <translation type="unfinished"></translation>
+        <translation>Сообщать о регионе сервера при присоединении</translation>
     </message>
     <message>
         <source>Names the country of the game server each time you join one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Называет страну игрового сервера при каждом присоединении к нему.</translation>
     </message>
     <message>
         <source>MacOS title bar</source>
-        <translation type="unfinished"></translation>
+        <translation>Строка заголовка macOS</translation>
     </message>
     <message>
         <source>MacOS title bar only</source>
-        <translation type="unfinished"></translation>
+        <translation>Только строка заголовка macOS</translation>
     </message>
     <message>
         <source>MacOS title bar and menu bar</source>
-        <translation type="unfinished"></translation>
+        <translation>Строка заголовка и строка меню macOS</translation>
+    </message>
+    <message>
+        <source>Linux native title bar</source>
+        <translation>Стандартная строка заголовка Linux</translation>
     </message>
     <message>
         <source>Notifications</source>
-        <translation type="unfinished"></translation>
+        <translation>Уведомления</translation>
     </message>
     <message>
         <source>In Roblox when it is fullscreen</source>
-        <translation type="unfinished"></translation>
+        <translation>В Roblox, когда он в полноэкранном режиме</translation>
     </message>
     <message>
         <source>Always in Roblox</source>
-        <translation type="unfinished"></translation>
+        <translation>Всегда в Roblox</translation>
     </message>
     <message>
         <source>System notifications</source>
-        <translation type="unfinished"></translation>
+        <translation>Системные уведомления</translation>
     </message>
     <message>
         <source>Display server</source>
-        <translation type="unfinished"></translation>
+        <translation>Дисплейный сервер</translation>
     </message>
     <message>
         <source>Wayland</source>
-        <translation type="unfinished"></translation>
+        <translation>Wayland</translation>
     </message>
     <message>
         <source>X11 (XWayland)</source>
-        <translation type="unfinished"></translation>
+        <translation>X11 (XWayland)</translation>
     </message>
     <message>
         <source>Launch Roblox through</source>
-        <translation type="unfinished"></translation>
+        <translation>Запускать Roblox через</translation>
     </message>
     <message>
         <source>gamescope -f --</source>
-        <translation type="unfinished"></translation>
+        <translation>gamescope -f --</translation>
     </message>
     <message>
         <source>Environment variables</source>
-        <translation type="unfinished"></translation>
+        <translation>Переменные окружения</translation>
     </message>
     <message>
         <source>NAME=value, one a line</source>
-        <translation type="unfinished"></translation>
+        <translation>NAME=значение, по одной в строке</translation>
     </message>
     <message>
         <source>Use jsDelivr mirror instead of GitHub</source>
-        <translation type="unfinished"></translation>
+        <translation>Использовать зеркало jsDelivr вместо GitHub</translation>
     </message>
     <message>
         <source>Graphics</source>
-        <translation type="unfinished"></translation>
+        <translation>Графика</translation>
     </message>
     <message>
         <source>GPU</source>
-        <translation type="unfinished"></translation>
+        <translation>Графический процессор (GPU)</translation>
     </message>
     <message>
         <source>No GPUs found</source>
-        <translation type="unfinished"></translation>
+        <translation>Графические процессоры (GPU) не найдены</translation>
     </message>
     <message>
         <source>Renderer</source>
-        <translation type="unfinished"></translation>
+        <translation>Рендерер</translation>
     </message>
     <message>
         <source>Vulkan</source>
-        <translation type="unfinished"></translation>
+        <translation>Vulkan</translation>
     </message>
     <message>
         <source>OpenGL</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenGL</translation>
     </message>
     <message>
         <source>Presentation</source>
-        <translation type="unfinished"></translation>
+        <translation>Вывод кадров</translation>
     </message>
     <message>
         <source>VSync</source>
-        <translation type="unfinished"></translation>
+        <translation>VSync</translation>
     </message>
     <message>
         <source>Adaptive VSync</source>
-        <translation type="unfinished"></translation>
+        <translation>Адаптивный VSync</translation>
     </message>
     <message>
         <source>No VSync, no tearing</source>
-        <translation type="unfinished"></translation>
+        <translation>Без VSync, без разрывов изображения</translation>
     </message>
     <message>
         <source>No VSync</source>
-        <translation type="unfinished"></translation>
+        <translation>Без VSync</translation>
     </message>
     <message>
         <source>Render resolution</source>
-        <translation type="unfinished"></translation>
+        <translation>Разрешение рендеринга</translation>
     </message>
     <message>
         <source>%</source>
-        <translation type="unfinished"></translation>
+        <translation>%</translation>
     </message>
     <message>
         <source>RAVU-Zoom AR</source>
-        <translation type="unfinished"></translation>
+        <translation>RAVU-Zoom AR</translation>
     </message>
     <message>
         <source>SGSR1 ED</source>
-        <translation type="unfinished"></translation>
+        <translation>SGSR1 ED</translation>
     </message>
     <message>
         <source>MangoHud overlay</source>
-        <translation type="unfinished"></translation>
+        <translation>Оверлей MangoHud</translation>
     </message>
     <message>
         <source>Shows MangoHud&apos;s performance overlay over Roblox.</source>
-        <translation type="unfinished"></translation>
+        <translation>Показывает оверлей производительности MangoHud поверх Roblox.</translation>
     </message>
     <message>
         <source>Discord RPC</source>
-        <translation type="unfinished"></translation>
+        <translation>Discord RPC</translation>
     </message>
     <message>
         <source>Discord Rich Presence</source>
-        <translation type="unfinished"></translation>
+        <translation>Discord Rich Presence</translation>
     </message>
     <message>
         <source>Show a Join server button</source>
-        <translation type="unfinished"></translation>
+        <translation>Показывать кнопку &quot;Присоединиться к серверу&quot;</translation>
     </message>
     <message>
         <source>Customize</source>
-        <translation type="unfinished"></translation>
+        <translation>Кастомизация</translation>
     </message>
     <message>
         <source>Roblox</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox</translation>
     </message>
     <message>
         <source>History</source>
-        <translation type="unfinished"></translation>
+        <translation>История</translation>
     </message>
     <message>
         <source>FFlags</source>
-        <translation type="unfinished"></translation>
+        <translation>FFlags</translation>
     </message>
     <message>
         <source>Presets</source>
-        <translation type="unfinished"></translation>
+        <translation>Пресеты</translation>
     </message>
     <message>
         <source>FFlag editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Редактор FFlags</translation>
     </message>
     <message>
         <source>Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Studio</translation>
     </message>
     <message>
         <source>Debug</source>
-        <translation type="unfinished"></translation>
+        <translation>Отладка</translation>
     </message>
     <message>
         <source>About</source>
-        <translation type="unfinished"></translation>
+        <translation>О программе</translation>
     </message>
     <message>
         <source>&lt;div style=&apos;text-align:center&apos;&gt;&lt;p&gt;&lt;b&gt;Version %1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Runs Roblox&apos;s real, unmodified macOS client&lt;br&gt;on Linux.&lt;/p&gt;&lt;/div&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;div style=&apos;text-align:center&apos;&gt;&lt;p&gt;&lt;b&gt;Версия %1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Запускает настоящий, немодифицированный клиент Roblox для macOS&lt;br&gt;в Linux.&lt;/p&gt;&lt;/div&gt;</translation>
     </message>
     <message>
         <source>Save and restart Stud</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранить и перезапустить Stud</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранить</translation>
     </message>
     <message>
         <source>Reset to default. Save to keep it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сброшено до значения по умолчанию. Сохраните, чтобы сохранить изменение.</translation>
     </message>
     <message>
         <source>%1 (at character %2)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 (в символе %2)</translation>
     </message>
     <message>
         <source>it is not a JSON object</source>
-        <translation type="unfinished"></translation>
+        <translation>это не объект JSON</translation>
     </message>
     <message>
         <source>Background frame rate: Unlimited</source>
-        <translation type="unfinished"></translation>
+        <translation>Частота кадров в фоновом режиме: Не ограничена</translation>
     </message>
     <message>
         <source>Background frame rate: %1 FPS</source>
-        <translation type="unfinished"></translation>
+        <translation>Частота кадров в фоновом режиме: %1 FPS</translation>
     </message>
     <message>
         <source>{
     &quot;FIntDebugForceMSAASamples&quot;: &quot;4&quot;
 }</source>
-        <translation type="unfinished"></translation>
+        <translation>{
+    &quot;FIntDebugForceMSAASamples&quot;: &quot;4&quot;
+}</translation>
     </message>
     <message>
         <source>Fix the flags first: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Сначала исправьте FFlags: %1</translation>
     </message>
     <message>
         <source>Load</source>
-        <translation type="unfinished"></translation>
+        <translation>Загрузить</translation>
     </message>
     <message>
         <source>Save as...</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранить как...</translation>
     </message>
     <message>
         <source>Delete</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить</translation>
     </message>
     <message>
         <source>Profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Профиль</translation>
     </message>
     <message>
         <source>Profile loaded. Save to use it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Профиль загружен. Сохраните, чтобы использовать его.</translation>
     </message>
     <message>
         <source>Save FFlag profile</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранить профиль FFlag</translation>
     </message>
     <message>
         <source>Name</source>
-        <translation type="unfinished"></translation>
+        <translation>Название</translation>
     </message>
     <message>
         <source>Import JSON...</source>
-        <translation type="unfinished"></translation>
+        <translation>Импортировать JSON...</translation>
     </message>
     <message>
         <source>Clean list</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистить список</translation>
     </message>
     <message>
         <source>Not valid JSON: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Некорректный JSON: %1</translation>
     </message>
     <message>
         <source>Roblox ignores flags not on its allowlist: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox игнорирует FFlags, которых нет в его списке разрешённых: %1</translation>
     </message>
     <message>
         <source>%1%</source>
-        <translation type="unfinished"></translation>
+        <translation>%1%</translation>
     </message>
     <message>
         <source>Save to Roblox</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранить в Roblox</translation>
     </message>
     <message>
         <source>Reload</source>
-        <translation type="unfinished"></translation>
+        <translation>Перезагрузить</translation>
     </message>
     <message>
         <source>Roblox has not saved its settings yet: start it once.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox ещё не сохранил свои настройки: запустите его один раз.</translation>
     </message>
     <message>
         <source>Roblox&apos;s settings file is gone.</source>
-        <translation type="unfinished"></translation>
+        <translation>Файл настроек Roblox исчез.</translation>
     </message>
     <message>
         <source>Saved. Roblox uses them the next time it starts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранено. Roblox применит их при следующем запуске.</translation>
     </message>
     <message>
         <source>%1 could not be written.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось записать %1.</translation>
     </message>
     <message>
         <source>&lt;b&gt;FastFlags&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;FastFlags&lt;/b&gt;</translation>
     </message>
     <message>
         <source>{
     &quot;FFlagExample&quot;: true
 }</source>
-        <translation type="unfinished"></translation>
+        <translation>{
+    &quot;FFlagExample&quot;: true
+}</translation>
     </message>
     <message>
         <source>Save Studio&apos;s flags</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранить FFlags Studio</translation>
     </message>
     <message>
         <source>Not saved: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не сохранено: %1.</translation>
     </message>
     <message>
         <source>Not saved: %1 could not be written.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не сохранено: не удалось записать %1.</translation>
     </message>
     <message>
         <source>Saved. Studio uses them the next time it starts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сохранено. Studio применит их при следующем запуске.</translation>
     </message>
     <message>
         <source>Start Roblox or Studio once first: the folder is made then.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сначала запустите Roblox или Studio: папка создаётся при этом.</translation>
     </message>
     <message>
         <source>Export logs</source>
-        <translation type="unfinished"></translation>
+        <translation>Экспортировать логи</translation>
     </message>
     <message>
         <source>Export the latest log</source>
-        <translation type="unfinished"></translation>
+        <translation>Экспортировать последний лог</translation>
     </message>
     <message>
         <source>Settings, FastFlags, customizations and logs will not be erased.</source>
-        <translation type="unfinished"></translation>
+        <translation>Настройки, FastFlags, кастомизация и логи не будут удалены.</translation>
     </message>
     <message>
         <source>Repair Roblox</source>
-        <translation type="unfinished"></translation>
+        <translation>Восстановить Roblox</translation>
     </message>
     <message>
         <source>Reset the macOS environment</source>
-        <translation type="unfinished"></translation>
+        <translation>Сбросить среду macOS</translation>
     </message>
     <message>
         <source>Reset all settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Сбросить все настройки</translation>
     </message>
     <message>
         <source>Clear Stud&apos;s data</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистить данные Stud</translation>
     </message>
     <message>
         <source>System info copied.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сведения о системе скопированы.</translation>
     </message>
     <message>
         <source>Every setting is back to its default. Save to keep them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Все настройки возвращены к значениям по умолчанию. Сохраните, чтобы сохранить изменения.</translation>
     </message>
     <message>
         <source>Close Roblox first: Stud is using these files while it runs.</source>
-        <translation type="unfinished"></translation>
+        <translation>Сначала закройте Roblox: Stud использует эти файлы, пока он работает.</translation>
     </message>
     <message>
         <source>Stud&apos;s cache is cleared.</source>
-        <translation type="unfinished"></translation>
+        <translation>Кеш Stud очищен.</translation>
     </message>
     <message>
         <source>Some of Stud&apos;s cache could not be removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось удалить часть кеша Stud.</translation>
     </message>
     <message>
         <source>Remove the Roblox client and Studio, the macOS environment, your Roblox login and your game history?
 
 The next launch downloads and sets up everything again, and you sign in to Roblox again. Settings, FastFlags, customizations and logs are kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить клиент Roblox и Studio, среду macOS, вашу сессию в Roblox и историю ваших игр?
+
+При следующем запуске всё будет загружено и настроено заново, а вам придётся снова войти в Roblox. Настройки, FastFlags, кастомизация и логи сохраняются.</translation>
     </message>
     <message>
         <source>Stud&apos;s data is cleared.</source>
-        <translation type="unfinished"></translation>
+        <translation>Данные Stud очищены.</translation>
     </message>
     <message>
         <source>Some of Stud&apos;s data could not be removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось удалить часть данных Stud.</translation>
     </message>
     <message>
         <source>Remove the installed Roblox and Studio? The next launch downloads them again. Your Roblox login stays.</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить установленные Roblox и Studio? При следующем запуске они будут загружены снова. Ваш вход в Roblox сохраняется.</translation>
     </message>
     <message>
         <source>Roblox will be downloaded again at the next launch.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox будет загружен снова при следующем запуске.</translation>
     </message>
     <message>
         <source>Some of Roblox could not be removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось удалить часть Roblox.</translation>
     </message>
     <message>
         <source>Remove the macOS environment Roblox runs in? The next launch sets it up again. You sign in to Roblox again, and Roblox&apos;s own settings (volume, sensitivity and the like) go back to its defaults.</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить среду macOS, в которой работает Roblox? При следующем запуске она будет настроена заново. Вам придётся снова войти в Roblox, а собственные настройки Roblox (громкость, чувствительность и т. п.) вернутся к значениям по умолчанию.</translation>
     </message>
     <message>
         <source>The macOS environment will be set up again at the next launch.</source>
-        <translation type="unfinished"></translation>
+        <translation>Среда macOS будет настроена заново при следующем запуске.</translation>
     </message>
     <message>
         <source>Some of the macOS environment could not be removed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось удалить часть среды macOS.</translation>
     </message>
     <message>
         <source>Track games</source>
-        <translation type="unfinished"></translation>
+        <translation>Отслеживать игры</translation>
     </message>
     <message>
         <source>Track servers</source>
-        <translation type="unfinished"></translation>
+        <translation>Отслеживать серверы</translation>
     </message>
     <message>
         <source>Runs the macOS client on Linux. GPL-3.0</source>
@@ -1160,6 +1188,10 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Classic cursors, character sounds and avatar background. MIT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The theme Stud&apos;s look comes from, by aubree.wtf, made for Quadra. GPL-3.0</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1212,10 +1244,6 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Runs Roblox with Feral GameMode.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Linux native title bar</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1368,7 +1396,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Настройки</translation>
     </message>
     <message>
         <source>Stud&apos;s cache (%1)</source>
@@ -1388,135 +1416,135 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Place %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Плейс %1</translation>
     </message>
     <message>
         <source>Server %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Сервер %1</translation>
     </message>
     <message>
         <source>Time played in all: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Общее время игры: %1</translation>
     </message>
     <message>
         <source>Join</source>
-        <translation type="unfinished"></translation>
+        <translation>Присоединиться</translation>
     </message>
     <message>
         <source>Create shortcut</source>
-        <translation type="unfinished"></translation>
+        <translation>Создать ярлык</translation>
     </message>
     <message>
         <source>Adds the game to the application menu; it opens straight into the game.</source>
-        <translation type="unfinished"></translation>
+        <translation>Добавляет игру в меню приложений. Ярлык сразу запускает именно эту игру.</translation>
     </message>
     <message>
         <source>Refresh</source>
-        <translation type="unfinished"></translation>
+        <translation>Обновить</translation>
     </message>
     <message>
         <source>Clear history</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистить историю</translation>
     </message>
     <message>
         <source>Forgets every game and server here, and the time played.</source>
-        <translation type="unfinished"></translation>
+        <translation>Удаляет все сохранённые игры и серверы вместе со временем игры.</translation>
     </message>
     <message>
         <source>Forget every game and server, and the time played?</source>
-        <translation type="unfinished"></translation>
+        <translation>Удалить все игры и серверы вместе со временем игры?</translation>
     </message>
     <message>
         <source>Rejoin server</source>
-        <translation type="unfinished"></translation>
+        <translation>Повторно присоединиться к серверу</translation>
     </message>
     <message>
         <source>Added %1 to the application menu.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 добавлено в меню приложений.</translation>
     </message>
     <message>
         <source>Could not add the shortcut: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось добавить ярлык: %1</translation>
     </message>
     <message>
         <source>Could not write %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось записать %1.</translation>
     </message>
     <message>
         <source>Choose the Corestrap, Fishstrap or Froststrap folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Выберите папку Corestrap, Fishstrap или Froststrap</translation>
     </message>
     <message>
         <source>That folder has no Modifications folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>В этой папке нет папки Modifications.</translation>
     </message>
     <message>
         <source>Imported %1 customization file(s) and %2 flag(s). Save to keep the flags.</source>
-        <translation type="unfinished"></translation>
+        <translation>Импортировано файлов кастомизации: %1, FFlags: %2. Сохраните, чтобы сохранить FFlags.</translation>
     </message>
     <message>
         <source>Import FFlags</source>
-        <translation type="unfinished"></translation>
+        <translation>Импортировать FFlags</translation>
     </message>
     <message>
         <source>JSON files (*.json);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Файлы JSON (*.json);;Все файлы (*)</translation>
     </message>
     <message>
         <source>Could not read %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось прочитать %1.</translation>
     </message>
     <message>
         <source>%1 is not usable: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 не удалось использовать: %2</translation>
     </message>
     <message>
         <source>Fix the flags above before importing: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Сначала исправьте FFlags выше, а затем импортируйте: %1</translation>
     </message>
     <message>
         <source>Imported %1 flag(s). Save to keep them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Импортировано FFlags: %1. Сохраните, чтобы оставить их.</translation>
     </message>
     <message>
         <source>Failed to load settings: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось загрузить настройки: %1</translation>
     </message>
     <message>
         <source>Your Stud version is outdated!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ваша версия Stud устарела!</translation>
     </message>
     <message>
         <source>Restart</source>
-        <translation type="unfinished"></translation>
+        <translation>Перезапустить</translation>
     </message>
     <message>
         <source>Settings saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Настройки сохранены.</translation>
     </message>
     <message>
         <source>Restarting Stud...</source>
-        <translation type="unfinished"></translation>
+        <translation>Перезапускаем Stud...</translation>
     </message>
     <message>
         <source>Nothing was saved. The FFlags are not valid JSON: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ничего не сохранено. FFlags не являются корректным JSON: %1</translation>
     </message>
     <message>
         <source>Nothing was saved. Fix or delete the settings file first: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Ничего не сохранено. Сначала исправьте или удалите файл настроек: %1</translation>
     </message>
     <message>
         <source>Language saved. Restart Stud to apply it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Язык сохранён. Перезапустите Stud, чтобы применить его.</translation>
     </message>
     <message>
         <source>Settings saved. They apply the next time Roblox starts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Настройки сохранены. Они применятся при следующем запуске Roblox.</translation>
     </message>
     <message>
         <source>Failed to save settings: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось сохранить настройки: %1</translation>
     </message>
     <message>
         <source>Draws extra frames between the game&apos;s own. MAKO FG by Eugenio Segala, CC BY-NC 4.0.</source>
@@ -1567,7 +1595,11 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Grid</source>
+        <source>Background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Images (*.png *.jpg *.jpeg *.webp)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1611,6 +1643,10 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Grid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>None</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1620,18 +1656,6 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Choose picture</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Background</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The theme Stud&apos;s look comes from, by aubree.wtf, made for Quadra. GPL-3.0</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Images (*.png *.jpg *.jpeg *.webp)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1708,7 +1732,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Open folder</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Открыть папку</translation>
     </message>
     <message>
         <source>Texture</source>
@@ -1720,10 +1744,6 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Back to the stud&apos;s own colours</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Animate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1819,6 +1839,10 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Animate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Stud texture</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1855,251 +1879,251 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     <name>stud::ui::Tray</name>
     <message>
         <source>Stud settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Настройки Stud</translation>
     </message>
     <message>
         <source>Copy server link</source>
-        <translation type="unfinished"></translation>
+        <translation>Скопировать ссылку на сервер</translation>
     </message>
     <message>
         <source>Export logs</source>
-        <translation type="unfinished"></translation>
+        <translation>Экспортировать логи</translation>
     </message>
     <message>
         <source>About Stud</source>
-        <translation type="unfinished"></translation>
+        <translation>Про Stud</translation>
     </message>
     <message>
         <source>Exit Stud</source>
-        <translation type="unfinished"></translation>
+        <translation>Выйти из Stud</translation>
     </message>
     <message>
         <source>⚠️ Update Stud</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠️ Обновить Stud</translation>
     </message>
     <message>
         <source>Stud: version %1 is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud: доступна версия %1</translation>
     </message>
     <message>
         <source>Could not copy: this desktop needs wl-clipboard installed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось скопировать: на этом рабочем столе нужно установить wl-clipboard.</translation>
     </message>
     <message>
         <source>Server link copied.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ссылка на сервер скопирована.</translation>
     </message>
     <message>
         <source>Runs Roblox&apos;s real, unmodified macOS client on Linux.</source>
-        <translation type="unfinished"></translation>
+        <translation>Запускает настоящий, немодифицированный клиент Roblox для macOS в Linux.</translation>
     </message>
     <message>
         <source>Version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Версия %1</translation>
     </message>
     <message>
         <source>By %1</source>
-        <translation type="unfinished"></translation>
+        <translation>От %1</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::UpdateCheck</name>
     <message>
         <source>Stud could not update</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось обновить Stud</translation>
     </message>
     <message>
         <source>The release&apos;s checksum could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось прочитать контрольную сумму релиза.</translation>
     </message>
     <message>
         <source>%1 is not writable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Нет доступа на запись в %1.</translation>
     </message>
     <message>
         <source>Updating Stud</source>
-        <translation type="unfinished"></translation>
+        <translation>Обновляем Stud</translation>
     </message>
     <message>
         <source>Downloading Stud %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Загружаем Stud %1.</translation>
     </message>
     <message>
         <source>The download did not match the release.</source>
-        <translation type="unfinished"></translation>
+        <translation>Загруженный файл не совпадает с релизом.</translation>
     </message>
     <message>
         <source>The download did not finish.</source>
-        <translation type="unfinished"></translation>
+        <translation>Загрузка не завершилась.</translation>
     </message>
     <message>
         <source>The new AppImage could not replace %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось заменить %1 новым AppImage.</translation>
     </message>
     <message>
         <source>Stud updated</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud обновлён</translation>
     </message>
     <message>
         <source>Restart Stud to use version %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перезапустите Stud, чтобы использовать версию %1.</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::client</name>
     <message>
         <source>the download is not a readable zip</source>
-        <translation type="unfinished"></translation>
+        <translation>загруженный файл не является читаемым ZIP-архивом</translation>
     </message>
     <message>
         <source>cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>отменено</translation>
     </message>
     <message>
         <source>the download names a path outside its folder</source>
-        <translation type="unfinished"></translation>
+        <translation>загруженный архив содержит путь за пределами своей папки</translation>
     </message>
     <message>
         <source>the download links to a path outside its folder</source>
-        <translation type="unfinished"></translation>
+        <translation>загруженный архив содержит ссылку на путь за пределами своей папки</translation>
     </message>
     <message>
         <source>the download could not be unpacked</source>
-        <translation type="unfinished"></translation>
+        <translation>загруженный архив не удалось распаковать</translation>
     </message>
     <message>
         <source>Checking for %1 updates</source>
-        <translation type="unfinished"></translation>
+        <translation>Проверяем обновления %1</translation>
     </message>
     <message>
         <source>Cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Отменено.</translation>
     </message>
     <message>
         <source>%1 was changed since it was installed, and Roblox could not be reached to download it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 было изменено после установки, а связаться с Roblox для повторной загрузки не удалось.</translation>
     </message>
     <message>
         <source>Could not reach Roblox to download %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось связаться с Roblox, чтобы загрузить %1.</translation>
     </message>
     <message>
         <source>Updating %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Обновляем %1 до %2</translation>
     </message>
     <message>
         <source>Downloading %1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Загружаем %1 %2</translation>
     </message>
     <message>
         <source>Could not download %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось загрузить %1.</translation>
     </message>
     <message>
         <source>Unpacking %1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Распаковываем %1 %2</translation>
     </message>
     <message>
         <source>Could not unpack %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось распаковать %1: %2</translation>
     </message>
     <message>
         <source>unexpected layout</source>
-        <translation type="unfinished"></translation>
+        <translation>неожиданная структура</translation>
     </message>
     <message>
         <source>Could not record the installed %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось сохранить сведения об установке %1.</translation>
     </message>
     <message>
         <source>Setting up the macOS environment</source>
-        <translation type="unfinished"></translation>
+        <translation>Настраиваем среду macOS</translation>
     </message>
     <message>
         <source>Could not set up the macOS environment (rosemary prefix create failed; the log has its output).</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось настроить среду macOS (команда rosemary prefix create завершилась с ошибкой; её вывод есть в логе).</translation>
     </message>
     <message>
         <source>Could not write ClientAppSettings.json.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось записать ClientAppSettings.json.</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::codesign</name>
     <message>
         <source>Apple&apos;s root did not load</source>
-        <translation type="unfinished"></translation>
+        <translation>Root Apple не загрузился</translation>
     </message>
     <message>
         <source>Info.plist was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Info.plist был изменён</translation>
     </message>
     <message>
         <source>its seal was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>его печать была изменена</translation>
     </message>
     <message>
         <source>its seal cannot be read</source>
-        <translation type="unfinished"></translation>
+        <translation>его печать не удаётся прочитать</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::customization</name>
     <message>
         <source>could not apply the customization file %1</source>
-        <translation type="unfinished"></translation>
+        <translation>не удалось применить файл кастомизации %1</translation>
     </message>
     <message>
         <source>could not point %1 at the custom font</source>
-        <translation type="unfinished"></translation>
+        <translation>Не удалось указать %1 на пользовательский шрифт</translation>
     </message>
     <message>
         <source>could not record the applied customizations</source>
-        <translation type="unfinished"></translation>
+        <translation>не удалось сохранить сведения о применённой кастомизации</translation>
     </message>
     <message>
         <source>could not copy %1 into the customizations folder</source>
-        <translation type="unfinished"></translation>
+        <translation>не удалось скопировать %1 в папку кастомизации</translation>
     </message>
     <message>
         <source>Roblox is not installed yet; open it once first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox ещё не установлен; сначала запустите его один раз.</translation>
     </message>
     <message>
         <source>could not write %1</source>
-        <translation type="unfinished"></translation>
+        <translation>не удалось записать %1</translation>
     </message>
     <message>
         <source>Roblox&apos;s default</source>
-        <translation type="unfinished"></translation>
+        <translation>Значение Roblox по умолчанию</translation>
     </message>
     <message>
         <source>Recoloured</source>
-        <translation type="unfinished"></translation>
+        <translation>Перекрашено</translation>
     </message>
     <message>
         <source>%1&apos;s %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <source>Corestrap&apos;s classic</source>
-        <translation type="unfinished"></translation>
+        <translation>Классический вариант Corestrap</translation>
     </message>
     <message>
         <source>Corestrap&apos;s %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 из Corestrap</translation>
     </message>
     <message>
         <source>Custom files</source>
-        <translation type="unfinished"></translation>
+        <translation>Собственные файлы</translation>
     </message>
     <message>
         <source>could not keep the download</source>
-        <translation type="unfinished"></translation>
+        <translation>не удалось сохранить загруженный файл</translation>
     </message>
     <message>
         <source>Froststrap no longer offers it</source>
-        <translation type="unfinished"></translation>
+        <translation>Froststrap больше этого не предлагает</translation>
     </message>
 </context>
 </TS>
