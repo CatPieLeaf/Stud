@@ -1,0 +1,5 @@
+// Downsample the colour frame for FidelityFX Optical Flow's half-resolution
+// performance mode. See ffx_color_half_body.glsl.
+#version 460
+#define OPENFG_HDR 0
+#include "ffx_color_half_body.glsl"

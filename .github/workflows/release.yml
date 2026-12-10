@@ -88,7 +88,7 @@ jobs:
           dnf install -y --setopt=install_weak_deps=False --setopt=max_parallel_downloads=10 \
             gcc-c++ cmake ninja-build git pkgconf-pkg-config rpm-build gzip \
             qt6-qtbase-devel qt6-qttools-devel \
-            rust cargo glslc libcurl-devel openssl-devel libsecret-devel zlib-devel systemd-devel libxkbcommon-devel SDL3-devel \
+            rust cargo glslc vulkan-headers libcurl-devel openssl-devel libsecret-devel zlib-devel systemd-devel libxkbcommon-devel SDL3-devel \
             kf6-kwindowsystem-devel curl tar xz zstd python3 findutils cpio
 
       - uses: actions/checkout@v7
@@ -124,7 +124,7 @@ jobs:
         run: |
           DESTDIR="$PWD/install-tree" cmake --install build
           # Fails here, with the reason, instead of later in namcap or the Flatpak build.
-          for required in usr/bin/stud usr/libexec/stud/rosemary usr/share/metainfo; do
+          for required in usr/bin/stud usr/libexec/stud/rosemary usr/libexec/stud/openfg/layer.json usr/share/metainfo; do
             if [ ! -e "install-tree/$required" ]; then
               echo "::error::the install tree has no $required, check CMAKE_INSTALL_PREFIX" >&2
               find install-tree -maxdepth 3 -type d | head -20 >&2
@@ -471,7 +471,7 @@ jobs:
             build-essential cmake ninja-build pkg-config git curl ca-certificates \
             file dpkg-dev tar xz-utils zstd python3 \
             qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-l10n-tools libgles-dev \
-            glslc libcurl4-openssl-dev libssl-dev libsecret-1-dev zlib1g-dev libudev-dev libxkbcommon-dev libsdl3-dev libkf6windowsystem-dev
+            glslc libvulkan-dev libcurl4-openssl-dev libssl-dev libsecret-1-dev zlib1g-dev libudev-dev libxkbcommon-dev libsdl3-dev libkf6windowsystem-dev
 
       - uses: actions/checkout@v7
         with:

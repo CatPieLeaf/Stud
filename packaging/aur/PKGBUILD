@@ -36,6 +36,7 @@ makedepends=(
   'git'
   'rust'
   'shaderc'
+  'vulkan-headers'
   'qt6-tools'
 )
 optdepends=(

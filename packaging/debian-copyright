@@ -22,6 +22,18 @@ License: MIT
 Comment:
  Compiled into the launcher: miniz.
 
+Files: openfg/*
+Copyright: 2026 openfg contributors
+License: MIT
+Comment:
+ OpenFG's frame generation Vulkan layer (https://github.com/sky-is-green/openfg).
+
+Files: openfg/src/openfg/shaders/ffx/*
+Copyright: Advanced Micro Devices, Inc.
+License: MIT
+Comment:
+ FidelityFX Optical Flow, from the FidelityFX SDK.
+
 Files: ui/resources/fonts/Archivo.ttf
 Copyright: 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
 License: OFL-1.1

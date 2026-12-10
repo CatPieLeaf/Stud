@@ -1,0 +1,5 @@
+// RGBA16F variant of the FidelityFX half-resolution colour downsample.
+// See ffx_color_half_body.glsl.
+#version 460
+#define OPENFG_HDR 1
+#include "ffx_color_half_body.glsl"

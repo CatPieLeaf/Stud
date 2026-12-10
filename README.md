@@ -143,7 +143,7 @@ The launcher stays for the whole session as the client's parent, so there is alw
 ### 1 - Install the system packages
 
 ```bash
-sudo dnf install cmake ninja-build gcc-c++ git cargo glslc \
+sudo dnf install cmake ninja-build gcc-c++ git cargo glslc vulkan-headers \
   qt6-qtbase-devel \
   libcurl-devel openssl-devel libsecret-devel zlib-devel systemd-devel \
   libxkbcommon-devel SDL3-devel wpewebkit
@@ -155,7 +155,7 @@ sudo dnf install cmake ninja-build gcc-c++ git cargo glslc \
 <summary>Debian / Ubuntu</summary>
 
 ```bash
-sudo apt install cmake ninja-build build-essential git glslc \
+sudo apt install cmake ninja-build build-essential git glslc libvulkan-dev \
   qt6-base-dev \
   libgles-dev libcurl4-openssl-dev libssl-dev libsecret-1-dev zlib1g-dev libudev-dev libxkbcommon-dev libsdl3-dev \
   libwpewebkit-2.0-1
@@ -426,6 +426,7 @@ Roblox is a trademark of Roblox Corporation. Stud is an independent, non-commerc
  - [Snapdragon Game Super Resolution](https://github.com/SnapdragonStudios/snapdragon-gsr): the SGSR upscaler, compiled into Rosemary (BSD-3-Clause)
  - [AMD FidelityFX Super Resolution 1](https://github.com/GPUOpen-Effects/FidelityFX-FSR): RCAS, the sharpening pass after RAVU, compiled into Rosemary (MIT)
  - [miniz](https://github.com/richgel999/miniz) (MIT)
+ - [OpenFG](https://github.com/sky-is-green/openfg) (MIT), with AMD's FidelityFX Optical Flow (MIT)
  - [Grid](https://github.com/QuadraHQ/Quadra-Legacy): the theme Stud's look comes from, by [aubree.wtf](https://aubree.wtf), made for Quadra (GPL-3.0)
  - [Corestrap](https://github.com/selvoxel/corestrap): the classic cursors, character sounds and avatar background, downloaded from its repository when you choose them (MIT)
  - Qt, and on the AppImage the Breeze widget style (LGPL)

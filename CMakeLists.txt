@@ -118,6 +118,8 @@ if(STUD_BUILD_ROSEMARY)
             RENAME "LICENSE-Rosemary.txt")
 endif()
 
+add_subdirectory(openfg)
+
 if(STUD_BUILD_UI)
     add_subdirectory(ui)
 endif()
@@ -133,6 +135,7 @@ endif()
 #
 #   <prefix>/bin/stud                      the launcher
 #   <prefix>/libexec/stud/rosemary         Rosemary
+#   <prefix>/libexec/stud/openfg           OpenFG's Vulkan layer
 #   <prefix>/share/...                     desktop entry, icon, AppStream
 # Hidden .player and .studio entries give the Roblox windows their own taskbar icons. Lower case,
 # so a package's file list has Stud's own entry first: Discover launches the first one it finds.

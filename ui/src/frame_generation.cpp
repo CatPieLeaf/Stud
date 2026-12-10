@@ -3,6 +3,7 @@
 #include "github_mirror.h"
 #include "stud/stud_paths.h"
 
+#include <QCoreApplication>
 #include <QCryptographicHash>
 #include <QDir>
 #include <QFile>
@@ -18,9 +19,7 @@ namespace stud::ui::framegen {
 namespace {
 
 const QUrl kMakoReleases(QStringLiteral("https://api.github.com/repos/eugeniosegala/MAKO/releases?per_page=30"));
-const QUrl kOpenFgReleases(QStringLiteral("https://api.github.com/repos/sky-is-green/openfg/releases?per_page=30"));
 const QUrl kMakoTags(QStringLiteral("https://data.jsdelivr.com/v1/packages/gh/eugeniosegala/MAKO"));
-const QUrl kOpenFgTags(QStringLiteral("https://data.jsdelivr.com/v1/packages/gh/sky-is-green/openfg"));
 
 QString root() { return QString::fromStdString(stud::paths::data_dir()) + QStringLiteral("/frame-generation"); }
 QString mako_dir() { return root() + QStringLiteral("/mako"); }
@@ -34,7 +33,7 @@ QList<int> numbers(const QString& version) {
 
 }
 
-std::optional<Release> newest(Tool tool, const QByteArray& releases_json) {
+std::optional<Release> newest(const QByteArray& releases_json) {
     // GitHub lists releases newest first. MAKO's Renderer and its Decky plugin share the
     // repository, so the first release is not necessarily a Renderer one.
     static const QRegularExpression kMakoArchive(QStringLiteral("^MAKO-Renderer-v(\\d[\\d.]*)-linux\\.tar\\.xz$"));
@@ -43,10 +42,6 @@ std::optional<Release> newest(Tool tool, const QByteArray& releases_json) {
         if (release.value(QStringLiteral("draft")).toBool()) continue;
         const QString tag = release.value(QStringLiteral("tag_name")).toString();
         const QUrl page(release.value(QStringLiteral("html_url")).toString());
-        if (tool == Tool::OpenFg) {
-            if (numbers(tag).isEmpty()) continue;
-            return Release{tag.startsWith(QLatin1Char('v')) ? tag.mid(1) : tag, page, {}, {}};
-        }
         if (release.value(QStringLiteral("prerelease")).toBool() || !tag.startsWith(QLatin1String("render-v"))) continue;
         for (const QJsonValue& asset_value : release.value(QStringLiteral("assets")).toArray()) {
             const QJsonObject asset = asset_value.toObject();
@@ -61,17 +56,13 @@ std::optional<Release> newest(Tool tool, const QByteArray& releases_json) {
     return std::nullopt;
 }
 
-std::optional<Release> newest_tag(Tool tool, const QByteArray& jsdelivr_json) {
+std::optional<Release> newest_tag(const QByteArray& jsdelivr_json) {
     // Newest first, like GitHub's list.
     static const QRegularExpression kMakoTag(QStringLiteral("^render-v(\\d+(?:\\.\\d+)*)$"));
-    const QString repository = tool == Tool::Mako ? QStringLiteral("eugeniosegala/MAKO") : QStringLiteral("sky-is-green/openfg");
+    const QString repository = QStringLiteral("eugeniosegala/MAKO");
     for (const QJsonValue& value : QJsonDocument::fromJson(jsdelivr_json).object().value(QStringLiteral("versions")).toArray()) {
         const QString tag = value.toObject().value(QStringLiteral("version")).toString();
         const QUrl page(QStringLiteral("https://github.com/%1/releases/tag/%2").arg(repository, tag));
-        if (tool == Tool::OpenFg) {
-            if (numbers(tag).isEmpty()) continue;
-            return Release{tag.startsWith(QLatin1Char('v')) ? tag.mid(1) : tag, page, {}, {}};
-        }
         const auto match = kMakoTag.match(tag);
         if (!match.hasMatch()) continue;
         const QString version = match.captured(1);
@@ -100,37 +91,31 @@ QString mako_icon() {
     return QFileInfo::exists(icon) ? icon : QString();
 }
 
-QString installed_version(Tool tool) {
-    if (tool == Tool::Mako) {
-        if (mako_launch().isEmpty()) return {};
-        QFile file(mako_dir() + QStringLiteral("/MAKO-Renderer-version.txt"));
-        return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()).trimmed() : QString();
-    }
-    // Where the Vulkan loader looks for implicit layers: the XDG data folders, then /etc.
-    QStringList dirs;
-    for (const QString& data : QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation)) {
-        dirs << data + QStringLiteral("/vulkan/implicit_layer.d");
-    }
-    dirs << QStringLiteral("/etc/vulkan/implicit_layer.d");
-    for (const QString& dir : dirs) {
-        QFile manifest(dir + QStringLiteral("/VkLayer_OPENFG_frame_generation.json"));
-        if (!manifest.open(QIODevice::ReadOnly)) continue;
-        return QJsonDocument::fromJson(manifest.readAll())
-            .object()
-            .value(QStringLiteral("layer"))
-            .toObject()
-            .value(QStringLiteral("implementation_version"))
-            .toString();
+QString mako_version() {
+    if (mako_launch().isEmpty()) return {};
+    QFile file(mako_dir() + QStringLiteral("/MAKO-Renderer-version.txt"));
+    return file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll()).trimmed() : QString();
+}
+
+QString openfg_layer() {
+    const QString here = QCoreApplication::applicationDirPath();
+    for (const QString& dir : {qEnvironmentVariable("APPDIR") + QStringLiteral("/libexec/stud/openfg"),
+                               here + QStringLiteral("/../libexec/stud/openfg"),
+                               here + QStringLiteral("/../lib/stud/openfg"),
+                               // A build tree.
+                               here + QStringLiteral("/../openfg/layer")}) {
+        if (QFileInfo::exists(dir + QStringLiteral("/layer.json"))) return QDir(dir).absolutePath();
     }
     return {};
 }
 
-void fetch_newest(Tool tool, std::function<void(const std::optional<Release>& release, const QString& error)> done) {
-    github::get_either(tool == Tool::Mako ? kMakoReleases : kOpenFgReleases,
-                       tool == Tool::Mako ? kMakoTags : kOpenFgTags,
-                       [tool, done](const QByteArray& body, bool from_jsdelivr, const QString& error) {
+int target_fps(double refresh) { return qRound(refresh - refresh * refresh / 3600.0); }
+
+void fetch_newest(std::function<void(const std::optional<Release>& release, const QString& error)> done) {
+    github::get_either(kMakoReleases, kMakoTags,
+                       [done](const QByteArray& body, bool from_jsdelivr, const QString& error) {
                            if (!error.isEmpty()) return done(std::nullopt, error);
-                           done(from_jsdelivr ? newest_tag(tool, body) : newest(tool, body), QString());
+                           done(from_jsdelivr ? newest_tag(body) : newest(body), QString());
                        });
 }
 

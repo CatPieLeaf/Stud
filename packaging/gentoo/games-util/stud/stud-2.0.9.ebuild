@@ -43,6 +43,7 @@ DEPEND="${RDEPEND}"
 BDEPEND="
 	dev-qt/qttools:6[linguist]
 	dev-vcs/git
+	dev-util/vulkan-headers
 	media-libs/shaderc
 	virtual/pkgconfig
 "

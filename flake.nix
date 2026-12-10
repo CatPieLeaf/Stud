@@ -46,6 +46,7 @@
           pkg-config
           qt6.wrapQtAppsHook
           qt6.qttools
+          shaderc
         ];
 
         buildInputs = with pkgs; [
@@ -54,6 +55,7 @@
           openssl
           libsecret
           kdePackages.kwindowsystem
+          vulkan-headers
         ];
 
         cmakeFlags = [

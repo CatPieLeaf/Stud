@@ -169,6 +169,8 @@ done
 # stud-ui finds Rosemary in libexec/stud; a hardlink to sharun there runs it.
 mkdir -p "$appdir/libexec/stud"
 ln -f "$appdir/sharun" "$appdir/libexec/stud/rosemary"
+# OpenFG's Vulkan layer, which Rosemary's Vulkan loader opens by path.
+cp -a /usr/libexec/stud/openfg "$appdir/libexec/stud/"
 # The desktop entry and icons Stud installs, and redistributed licences.
 (cd /usr/share && cp -a --parents \
     "applications/$app_id.desktop" "applications/$app_id.player.desktop" \

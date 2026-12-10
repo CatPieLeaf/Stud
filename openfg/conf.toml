@@ -1,0 +1,5 @@
+# Stud sets the rest through OPENFG_* variables. The multiplier bounds how many frames
+# OPENFG_FILL_FPS may put between two of the game's.
+[openfg]
+enabled = true
+multiplier = 4

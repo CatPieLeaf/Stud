@@ -1920,7 +1920,7 @@ bool SettingsWindow::onSaveClicked() {
 // MAKO presents every mode as VSync, so that is the only one offered while it is on. The player's
 // own choice is kept for when it goes off.
 void SettingsWindow::lockPresentation() {
-    const bool lock = frameGenChoice_ == QLatin1String("mako") && selected_data(rendererCombo_) != "opengl";
+    const bool lock = frameGenChoice_ != QLatin1String("off") && selected_data(rendererCombo_) != "opengl";
     if (lock && presentationChoice_.isEmpty()) {
         presentationChoice_ = QString::fromStdString(selected_data(presentationCombo_));
         select_data(presentationCombo_, "vsync");
@@ -1930,12 +1930,11 @@ void SettingsWindow::lockPresentation() {
     }
     presentationCombo_->setEnabled(!lock);
     presentationCombo_->setToolTip(
-        lock ? tr("MAKO FG always uses VSync.")
+        lock ? tr("Frame generation always uses VSync.")
              : tr("How frames reach the screen. VSync is the smoothest; No VSync has the lowest latency and may tear."));
 }
 
 void SettingsWindow::refreshFrameGeneration() {
-    using stud::ui::framegen::Tool;
     const bool on = frameGenSwitch_->isChecked();
     const QString choice = frameGenToolChoice_ == QLatin1String("openfg") ? QStringLiteral("openfg")
                                                                            : QStringLiteral("mako");
@@ -1955,26 +1954,31 @@ void SettingsWindow::refreshFrameGeneration() {
     frameGenUpdate_->setText(tr("Update"));
     frameGenError_->hide();
 
-    const Tool tool = choice == QLatin1String("mako") ? Tool::Mako : Tool::OpenFg;
-    const QString name = tool == Tool::Mako ? QStringLiteral("MAKO FG") : QStringLiteral("OpenFG");
+    const bool mako = choice == QLatin1String("mako");
+    const QString name = mako ? QStringLiteral("MAKO FG") : QStringLiteral("OpenFG");
     frameGenName_->setText(name);
     frameGenTool_->setText(name);
-    frameGenAbout_->setText(tool == Tool::Mako
+    frameGenAbout_->setText(mako
                                 ? tr("Draws extra frames between the game's own. MAKO FG by Eugenio Segala, CC BY-NC 4.0.")
                                 : tr("Draws extra frames between the game's own. OpenFG by sky-is-green, MIT."));
     const int side = frameGenPreview_->width();
-    const QPixmap mako(stud::ui::framegen::mako_icon());
-    frameGenPreview_->setPixmap(tool == Tool::Mako && !mako.isNull()
-                                    ? mako.scaled(side, side, Qt::KeepAspectRatio, Qt::SmoothTransformation)
+    const QPixmap icon(stud::ui::framegen::mako_icon());
+    frameGenPreview_->setPixmap(mako && !icon.isNull()
+                                    ? icon.scaled(side, side, Qt::KeepAspectRatio, Qt::SmoothTransformation)
                                     : mono_icon("media-playback-start", QStyle::SP_MediaPlay).pixmap(side, side));
-    const QString installed = stud::ui::framegen::installed_version(tool);
-    const QString state = installed.isEmpty() ? (tool == Tool::Mako ? tr("Not downloaded") : tr("Not installed"))
-                                              : tr("Version %1, installed").arg(installed);
+    frameGenUpdate_->setVisible(mako);
+    if (!mako) {
+        frameGenVersion_->setText(stud::ui::framegen::openfg_layer().isEmpty() ? tr("Not installed")
+                                                                             : tr("Included with Stud"));
+        return;
+    }
+    const QString installed = stud::ui::framegen::mako_version();
+    const QString state = installed.isEmpty() ? tr("Not downloaded") : tr("Version %1, installed").arg(installed);
     frameGenVersion_->setText(state);
     if (installed.isEmpty()) frameGenUpdate_->setText(tr("Download"));
 
     QPointer<SettingsWindow> self = this;
-    stud::ui::framegen::fetch_newest(tool, [self, tool, choice, installed, state](
+    stud::ui::framegen::fetch_newest([self, choice, installed, state](
                                                const std::optional<stud::ui::framegen::Release>& release,
                                                const QString& error) {
         // Gone, or the choice moved on while GitHub answered.
@@ -1992,8 +1996,6 @@ void SettingsWindow::refreshFrameGeneration() {
         }
         self->frameGenVersion_->setText(installed.isEmpty() ? tr("%1, version %2 available").arg(state, release->version)
                                                             : tr("Version %1, %2 available").arg(installed, release->version));
-        // OpenFG has no build to download yet; its page has it.
-        if (tool == Tool::OpenFg) return;
         self->frameGenUpdate_->setEnabled(true);
         connect(self->frameGenUpdate_, &QPushButton::clicked, self, [self, release = *release] {
             self->frameGenUpdate_->setEnabled(false);

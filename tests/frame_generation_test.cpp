@@ -4,7 +4,6 @@
 
 using stud::ui::framegen::newer;
 using stud::ui::framegen::newest;
-using stud::ui::framegen::Tool;
 
 // The shape of GitHub's releases list for MAKO, trimmed: its Decky plugin shares the
 // repository, and a Renderer prerelease must not count.
@@ -27,14 +26,8 @@ static const char* kMako = R"([
                "browser_download_url": "https://github.com/eugeniosegala/MAKO/releases/download/render-v5.5.0/MAKO-Renderer-v5.5.0-linux.tar.xz"}]}
 ])";
 
-static const char* kOpenFg = R"([
-  {"draft": true, "prerelease": false, "tag_name": "v0.2.0", "html_url": "https://example.invalid/draft"},
-  {"draft": false, "prerelease": true, "tag_name": "v0.1.0-preview1",
-   "html_url": "https://github.com/sky-is-green/openfg/releases/tag/v0.1.0-preview1"}
-])";
-
 int main() {
-    const auto mako = newest(Tool::Mako, kMako);
+    const auto mako = newest(kMako);
     check(mako.has_value(), "a MAKO Renderer release is found past the Decky plugin and a prerelease");
     check_eq(mako->version.toStdString(), "5.5.0", "its version comes from the archive's name");
     check_eq(mako->archive.toString().toStdString(),
@@ -43,13 +36,8 @@ int main() {
     check_eq(mako->sha256.toStdString(), "4f6d8a17", "the checksum, lowercased, without its prefix");
 
     const QByteArray unsigned_release = QByteArray(kMako).replace("sha256:4F6D8A17", "");
-    check(!newest(Tool::Mako, unsigned_release).has_value(), "a MAKO archive without a checksum is refused");
-    check(!newest(Tool::Mako, "not json").has_value(), "a broken answer is no release");
-
-    const auto openfg = newest(Tool::OpenFg, kOpenFg);
-    check(openfg.has_value(), "OpenFG's preview release counts, and its draft doesn't");
-    check_eq(openfg->version.toStdString(), "0.1.0-preview1", "OpenFG's version is its tag without the v");
-    check(openfg->archive.isEmpty(), "OpenFG has nothing to download");
+    check(!newest(unsigned_release).has_value(), "a MAKO archive without a checksum is refused");
+    check(!newest("not json").has_value(), "a broken answer is no release");
 
     check(newer("5.6.0", "5.5.0"), "5.6.0 is newer than 5.5.0");
     check(newer("5.10.0", "5.9.1"), "versions compare by number, not text");
@@ -58,14 +46,15 @@ int main() {
     check(newer("0.2.0", "0.1.0"), "0.2.0 is newer than 0.1.0");
     check(newer("1.0", ""), "anything is newer than nothing installed");
 
-    const auto listed = stud::ui::framegen::newest_tag(Tool::Mako, R"({"versions": [
+    const auto listed = stud::ui::framegen::newest_tag(R"({"versions": [
         {"version": "decky-v1.2.0"}, {"version": "render-v5.6.0-rc1"}, {"version": "render-v5.5.0"}]})");
     check(listed.has_value(), "jsDelivr's tag list gives a MAKO Renderer release past the Decky plugin and an rc");
     check_eq(listed->version.toStdString(), "5.5.0", "its version comes from the tag");
     check_eq(listed->archive.toString().toStdString(),
              "https://github.com/eugeniosegala/MAKO/releases/download/render-v5.5.0/MAKO-Renderer-v5.5.0-linux.tar.xz",
              "the archive is GitHub's own download link for that tag");
-    const auto listed_openfg = stud::ui::framegen::newest_tag(Tool::OpenFg, R"({"versions": [{"version": "0.1.0-preview1"}]})");
-    check(listed_openfg && listed_openfg->version == QStringLiteral("0.1.0-preview1"), "OpenFG's tag is its version");
+
+    check(stud::ui::framegen::target_fps(144.0) == 138, "a 144 Hz screen is filled to 138 fps");
+    check(stud::ui::framegen::target_fps(60.0) == 59, "a 60 Hz screen is filled to 59 fps");
     return 0;
 }

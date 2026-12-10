@@ -483,9 +483,11 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
     // VSync off means uncapped: the client paces itself to the refresh rate it
     // is told, so it gets one no display has. OpenGL has no mailbox mode. Under MAKO
     // too: it decides what reaches the screen, and Roblox gives it all it can draw.
-    const bool mako = settings.frame_generation == "mako" && settings.renderer != "opengl" &&
-                      product == stud::ui::client::Product::Player;
-    const bool uncapped = mako || !stud::config::waits_for_refresh(settings);
+    const bool generating = settings.frame_generation != "off" && settings.renderer != "opengl" &&
+                            product == stud::ui::client::Product::Player;
+    const bool mako = generating && settings.frame_generation == "mako";
+    const bool openfg = generating && settings.frame_generation == "openfg";
+    const bool uncapped = generating || !stud::config::waits_for_refresh(settings);
     if (uncapped && !env.contains(QStringLiteral("ROSEMARY_SCREEN_REFRESH_RATE"))) {
         env.insert(QStringLiteral("ROSEMARY_SCREEN_REFRESH_RATE"), QStringLiteral("9999"));
     }
@@ -497,7 +499,7 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
         }
     } else {
         // MAKO presents every mode as VSync.
-        const QString mode = mako || settings.presentation == "vsync" ? QStringLiteral("fifo")
+        const QString mode = generating || settings.presentation == "vsync" ? QStringLiteral("fifo")
                              : settings.presentation == "adaptive"    ? QStringLiteral("fifo_relaxed")
                                                                    : QString::fromStdString(settings.presentation);
         env.insert(QStringLiteral("ROSEMARY_METAL_PRESENTATION_MODE"), mode);
@@ -507,10 +509,10 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
         // display's refresh rate, which MAKO only finds by itself inside Gamescope. Just under it, by
         // NVIDIA Reflex's formula: filling it exactly keeps the present queue full, and Roblox then
         // waits behind it. Smooth cadence would hold Roblox at an even share of the target instead.
+        const QScreen* screen = QGuiApplication::primaryScreen();
+        const QString target =
+            QString::number(stud::ui::framegen::target_fps(screen != nullptr ? screen->refreshRate() : 60.0));
         if (mako) {
-            const QScreen* screen = QGuiApplication::primaryScreen();
-            const double refresh = screen != nullptr ? screen->refreshRate() : 60.0;
-            const QString target = QString::number(qRound(refresh - refresh * refresh / 3600.0));
             for (const auto& [name, value] : {std::pair{"MAKO_ENV", QStringLiteral("1")},
                                               std::pair{"MAKO_ADAPTIVE", QStringLiteral("1")},
                                               std::pair{"MAKO_ADAPTIVE_AUTO_BASE_FPS_CAP", QStringLiteral("0")},
@@ -523,8 +525,20 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
                 env.insert(QStringLiteral("MAKO_OVERLAY_SIZE"), QStringLiteral("large"));
             }
         }
-        if (settings.frame_generation == "openfg" && product == stud::ui::client::Product::Player) {
+        if (const QString layer = openfg ? stud::ui::framegen::openfg_layer() : QString(); !layer.isEmpty()) {
+            const auto append = [&env](const QString& name, const QString& value) {
+                const QString had = env.value(name);
+                env.insert(name, had.isEmpty() ? value : had + QLatin1Char(':') + value);
+            };
+            append(QStringLiteral("VK_ADD_LAYER_PATH"), layer);
+            append(QStringLiteral("VK_INSTANCE_LAYERS"), QStringLiteral("VK_LAYER_STUD_openfg"));
+            env.insert(QStringLiteral("OPENFG_CONFIG"), layer + QStringLiteral("/conf.toml"));
             env.insert(QStringLiteral("OPENFG_ENABLE"), QStringLiteral("1"));
+            // One installed on the system would generate frames a second time.
+            env.insert(QStringLiteral("DISABLE_OPENFG"), QStringLiteral("1"));
+            if (!env.contains(QStringLiteral("OPENFG_FILL_FPS"))) {
+                env.insert(QStringLiteral("OPENFG_FILL_FPS"), target);
+            }
         }
     }
 
@@ -1010,8 +1024,8 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
              stud::ui::client::prefix_dir() + QStringLiteral("/root"))) {
         std::printf("stud: removed what Roblox's own installer left: %s\n", qPrintable(leftover));
     }
-    const bool mako = settings.frame_generation == "mako" && settings.renderer != "opengl";
-    if (player && (mako || !stud::config::waits_for_refresh(settings))) lift_roblox_frame_cap();
+    const bool generating = settings.frame_generation != "off" && settings.renderer != "opengl";
+    if (player && (generating || !stud::config::waits_for_refresh(settings))) lift_roblox_frame_cap();
     if (has_nvidia_card() && nvidia_vulkan_driver().isEmpty()) {
         std::printf("stud: an NVIDIA card without NVIDIA's Vulkan driver\n");
         stud::ui::send_notification(
@@ -1074,20 +1088,18 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
             return false;
         }
         std::printf("stud: frame generation by MAKO FG %s\n",
-                    qPrintable(stud::ui::framegen::installed_version(stud::ui::framegen::Tool::Mako)));
+                    qPrintable(stud::ui::framegen::mako_version()));
         // MAKO's launcher shuts MangoHud out unless it is asked for it, and that variable is kept from
         // wrappers.
         if (settings.mangohud) wrapper << QStringLiteral("env") << QStringLiteral("MANGOHUD=1");
         wrapper << launch;
     } else if (settings.frame_generation == "openfg") {
-        const QString version = stud::ui::framegen::installed_version(stud::ui::framegen::Tool::OpenFg);
-        if (version.isEmpty()) {
+        if (stud::ui::framegen::openfg_layer().isEmpty()) {
             open_settings_for_launch_failure(QCoreApplication::translate(
-                "stud::ui::Main", "OpenFG isn't installed. It has no downloadable build: install it from "
-                                  "github.com/sky-is-green/openfg, or turn frame generation off."));
+                "stud::ui::Main", "This Stud came without OpenFG. Pick MAKO FG in Graphics, or turn frame generation off."));
             return false;
         }
-        std::printf("stud: frame generation by OpenFG %s\n", qPrintable(version));
+        std::printf("stud: frame generation by OpenFG\n");
     }
 
     stud::ui::GameActivity::Options activity;
