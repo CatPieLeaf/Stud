@@ -93,6 +93,27 @@
   </content_rating>
 
   <releases>
+    <release version="2.1.0" date="2026-12-10">
+      <description>
+        <ul>
+          <li>New: Stud is completely redesigned, inspired by Quadra's Grid and Komi Store's Manga themes.</li>
+          <li>New: a Themes page: light mode, your own colours or rainbow, a background picture, and blurred, see-through windows</li>
+          <li>New: frame generation with MAKO FG or OpenFG, which adds the frames missing between your frame rate and your screen's</li>
+          <li>New: you can change the spinning stud's texture, colours, animation, speed and corners</li>
+          <li>New: Brazilian Portuguese translation</li>
+          <li>New: Gentoo packages, and Nix's on Cachix.</li>
+          <li>Changed: less work per frame, mostly on dedicated GPUs</li>
+          <li>Changed: the game keeps showing while you resize its window, where the picture used to freeze</li>
+          <li>Fixed: the camera stuttered and the mouse lagged behind</li>
+          <li>Fixed: mouse and keyboard could stop working for seconds at a time with VSync on</li>
+          <li>Fixed: the camera slid when turning with VSync off</li>
+          <li>Fixed: the cursor flickered over menus</li>
+          <li>Fixed: login, Robux and group pages could lock up on some GPUs</li>
+          <li>Fixed: Roblox could quit by itself right after starting</li>
+          <li>Fixed: on the Flatpak, signing in to Studio from the browser opened a second Studio instead</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.0.9" date="2026-12-01">
       <description>
         <ul>

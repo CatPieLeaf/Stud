@@ -3,7 +3,7 @@
   "manifest_version": "3.0",
   "name": "Stud",
   "description": "Play and create games on Roblox",
-  "version": "2.0.9",
+  "version": "2.1.0",
   "image": "ghcr.io/studstrap/stud@sha256:bb18535e61fd4bed1daa4ab54f17983ab5111eaf2d4ef0b3fb427693f267951f",
   "binaries": [
     "/usr/bin/stud"

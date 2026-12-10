@@ -3,7 +3,7 @@
 %global debug_package %{nil}
 
 Name:           stud
-Version:        2.0.9
+Version:        2.1.0
 Release:        1%{?dist}
 Summary:        Play and create games on Roblox
 
@@ -73,6 +73,23 @@ cp -a usr %{buildroot}/
 %{_mandir}/man1/%{name}.1*
 
 %changelog
+* Thu Dec 10 2026 Stud Contributors <studstrap@proton.me> - 2.1.0-1
+- New: Stud is completely redesigned, inspired by Quadra's Grid and Komi Store's Manga themes.
+- New: a Themes page: light mode, your own colours or rainbow, a background picture, and blurred, see-through windows
+- New: frame generation with MAKO FG or OpenFG, which adds the frames missing between your frame rate and your screen's
+- New: you can change the spinning stud's texture, colours, animation, speed and corners
+- New: Brazilian Portuguese translation
+- New: Gentoo packages, and Nix's on Cachix.
+- Changed: less work per frame, mostly on dedicated GPUs
+- Changed: the game keeps showing while you resize its window, where the picture used to freeze
+- Fixed: the camera stuttered and the mouse lagged behind
+- Fixed: mouse and keyboard could stop working for seconds at a time with VSync on
+- Fixed: the camera slid when turning with VSync off
+- Fixed: the cursor flickered over menus
+- Fixed: login, Robux and group pages could lock up on some GPUs
+- Fixed: Roblox could quit by itself right after starting
+- Fixed: on the Flatpak, signing in to Studio from the browser opened a second Studio instead
+
 * Tue Dec 01 2026 Stud Contributors <studstrap@proton.me> - 2.0.9-1
 - Fixed: the slash key on ABNT2 and other layouts, the numpad slash and AltGr+Q didn't open Roblox's chat, and the numpad didn't type into it (#8)
 - Fixed: keys could arrive late or go missing while the mouse moved during slow frames (#42, #43)

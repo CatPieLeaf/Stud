@@ -1,6 +1,6 @@
 pkgbase = stud
 	pkgdesc = Play and create games on Roblox
-	pkgver = 2.0.9
+	pkgver = 2.1.0
 	pkgrel = 1
 	url = https://github.com/CatPieLeaf/Stud
 	arch = x86_64
@@ -28,7 +28,7 @@ pkgbase = stud
 	depends = hicolor-icon-theme
 	depends = ffmpeg
 	optdepends = mangohud: the performance overlay Stud can switch on in Settings
-	source = stud-2.0.9.tar.gz::https://github.com/CatPieLeaf/Stud/archive/refs/tags/2.0.9.tar.gz
+	source = stud-2.1.0.tar.gz::https://github.com/CatPieLeaf/Stud/archive/refs/tags/2.1.0.tar.gz
 	sha256sums = d66b654f554dcf7fcd3a353118b285d1655a8fdeb4b7cc5be05630546a44adf6
 
 pkgname = stud

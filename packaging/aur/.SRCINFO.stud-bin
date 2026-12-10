@@ -1,6 +1,6 @@
 pkgbase = stud-bin
 	pkgdesc = Play and create games on Roblox
-	pkgver = 2.0.9
+	pkgver = 2.1.0
 	pkgrel = 1
 	url = https://github.com/CatPieLeaf/Stud
 	arch = x86_64
@@ -26,13 +26,13 @@ pkgbase = stud-bin
 	depends = hicolor-icon-theme
 	depends = ffmpeg
 	optdepends = mangohud: the performance overlay Stud can switch on in Settings
-	provides = stud=2.0.9
+	provides = stud=2.1.0
 	conflicts = stud
 	options = !strip
 	options = !debug
 	options = emptydirs
-	source = stud-bin-2.0.9.tar.zst::https://github.com/CatPieLeaf/Stud/releases/download/2.0.9/stud-2.0.9-x86_64.tar.zst
-	source = stud-2.0.9.tar.gz::https://github.com/CatPieLeaf/Stud/archive/refs/tags/2.0.9.tar.gz
+	source = stud-bin-2.1.0.tar.zst::https://github.com/CatPieLeaf/Stud/releases/download/2.1.0/stud-2.1.0-x86_64.tar.zst
+	source = stud-2.1.0.tar.gz::https://github.com/CatPieLeaf/Stud/archive/refs/tags/2.1.0.tar.gz
 	sha256sums = 43655a68582491d7b0a8aa3ea767db4e9d6366117f870c9d34f502f56df27d9e
 	sha256sums = d66b654f554dcf7fcd3a353118b285d1655a8fdeb4b7cc5be05630546a44adf6
 
