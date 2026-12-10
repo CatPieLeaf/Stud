@@ -52,11 +52,8 @@ Files: ui/src/theme.cpp ui/src/title_bar.cpp
 Copyright: 2026 Stud Contributors <studstrap@proton.me>
 License: AGPL-3.0-or-later with Roblox-Engine exception
 Comment:
- The launcher's look follows Quadra's Grid theme
- (https://github.com/QuadraHQ/Quadra, GPL-3.0): its colours, grid backdrop,
- fonts and title bar. Square hard shadows and outlines follow Komi Store's
- Manga (https://github.com/komi-store/komi-store, Apache-2.0). No code from
- either is included; the Qt code is Stud's own.
+ Inspired by Komi's Manga (https://github.com/komi-store/komi-store) and
+ Quadra's Grid (https://github.com/QuadraHQ/Quadra-Legacy).
 
 Files: (fetched at build time, not in this source tree: Rosemary)
 Copyright: The Rosemary contributors

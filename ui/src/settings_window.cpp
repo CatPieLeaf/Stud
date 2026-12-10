@@ -125,7 +125,7 @@ QString credits_html() {
     };
     const Credit credits[] = {
         {"Rosemary", "https://github.com/microlift/rosemary", SettingsWindow::tr("Runs the macOS client on Linux. GPL-3.0")},
-        {"MAKO FG", "https://github.com/eugeniosegala/MAKO", SettingsWindow::tr("Frame generation, by Eugenio Segala. CC BY-NC 4.0")},
+        {"MAKO FG", "https://github.com/eugeniosegala/MAKO", SettingsWindow::tr("Frame generation, by Eugenio Segala. GPL-3.0-or-later, its model CC BY-NC 4.0")},
         {"OpenFG", "https://github.com/sky-is-green/openfg", SettingsWindow::tr("Frame generation, by sky-is-green. MIT")},
         {"mpv-prescalers", "https://github.com/bjin/mpv-prescalers", SettingsWindow::tr("The RAVU-Zoom upscaler. LGPL-3.0-or-later")},
         {"Snapdragon Game Super Resolution", "https://github.com/SnapdragonStudios/snapdragon-gsr",
@@ -134,8 +134,8 @@ QString credits_html() {
          SettingsWindow::tr("The sharpening after RAVU. MIT")},
         {"Corestrap", "https://github.com/selvoxel/corestrap",
          SettingsWindow::tr("Classic cursors, character sounds and avatar background. MIT")},
-        {"Grid", "https://github.com/QuadraHQ/Quadra-Legacy",
-         SettingsWindow::tr("The theme Stud's look comes from, by aubree.wtf, made for Quadra. GPL-3.0")},
+        {"Komi's Manga", "https://github.com/komi-store/komi-store", SettingsWindow::tr("Inspiration for Stud's theme.")},
+        {"Quadra's Grid", "https://github.com/QuadraHQ/Quadra-Legacy", SettingsWindow::tr("Inspiration for Stud's theme.")},
         {"miniz", "https://github.com/richgel999/miniz", SettingsWindow::tr("Unpacks the client. MIT")},
         {"Qt", "https://www.qt.io", SettingsWindow::tr("Stud's windows. LGPL-3.0")},
         {"Archivo", "https://github.com/Omnibus-Type/Archivo", SettingsWindow::tr("Stud's typeface. OFL-1.1")},
@@ -1958,7 +1958,7 @@ void SettingsWindow::refreshFrameGeneration() {
     frameGenName_->setText(name);
     frameGenTool_->setText(name);
     frameGenAbout_->setText(mako
-                                ? tr("Draws extra frames between the game's own. MAKO FG by Eugenio Segala, CC BY-NC 4.0.")
+                                ? tr("Draws extra frames between the game's own. MAKO FG by Eugenio Segala, GPL-3.0-or-later.")
                                 : tr("Draws extra frames between the game's own. OpenFG by sky-is-green, MIT."));
     const int side = frameGenPreview_->width();
     const QPixmap icon(stud::ui::framegen::mako_icon());
