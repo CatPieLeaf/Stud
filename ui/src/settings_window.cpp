@@ -634,6 +634,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     auto* about = add_tab(tr("About"));
     auto* aboutColumns = new QHBoxLayout();
     auto* aboutColumn = new QVBoxLayout();
+    aboutColumn->setSpacing(0);  // else it takes the columns' wide one
     // As wide as its text needs, so the credits never run into it.
     aboutColumns->addLayout(aboutColumn);
     aboutColumns->setSpacing(fontMetrics().height() * 2);
@@ -656,14 +657,15 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
            "<p>Runs Roblox's real, unmodified macOS client<br>"
            "on Linux.</p>"
            "</div>")
-            .arg(QString::fromLatin1(STUD_VERSION)),
+            .arg(QString::fromLatin1(STUD_VERSION))
+            .replace(QStringLiteral("<p><b>"), QStringLiteral("<p style='margin-top:0'><b>")),
         this);
     aboutText->setTextFormat(Qt::RichText);
     aboutText->setAlignment(Qt::AlignCenter);
     // Rich text would let itself be squeezed, and then clips.
     aboutText->setMinimumWidth(aboutText->sizeHint().width());
     aboutColumn->addWidget(aboutText);
-    const int buttonGap = fontMetrics().height();
+    const int buttonGap = fontMetrics().height() * 2 / 3;
     aboutColumn->addSpacing(buttonGap);
     auto* links = new QHBoxLayout();
     links->setSpacing(buttonGap);
@@ -672,7 +674,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     links->addWidget(discord_button(this));
     links->addStretch();
     aboutColumn->addLayout(links);
-    aboutColumn->addSpacing(buttonGap / 2);
+    aboutColumn->addSpacing(buttonGap);
     auto* changelog = new QPushButton(mono_icon("help-about", QStyle::SP_MessageBoxInformation), tr("Changelog"), this);
     connect(changelog, &QPushButton::clicked, this, [this] { show_release_notes(this); });
     aboutColumn->addWidget(changelog, 0, Qt::AlignHCenter);
@@ -2009,6 +2011,16 @@ void SettingsWindow::previewTheme() {
     themeBackgroundState_->setText(themeBackground_.isEmpty() ? QString() : QFileInfo(themeBackground_).fileName());
 }
 
+// A card's dropdowns and number boxes, all as wide as the widest of them.
+static void same_width(const QList<QWidget*>& fields) {
+    int widest = 0;
+    for (const QWidget* field : fields) widest = std::max(widest, std::min(field->sizeHint().width(), field->maximumWidth()));
+    for (QWidget* field : fields) {
+        field->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+        field->setFixedWidth(widest);
+    }
+}
+
 void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     // ---- Stud's own look (theme.h) --------------------------------------
     auto* appearance = new QGroupBox(tr("Appearance"), this);
@@ -2122,6 +2134,8 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     loadingLayoutCombo_->addItem(tr("Square"), QStringLiteral("square"));
     loadingLayoutCombo_->addItem(tr("Wide"), QStringLiteral("wide"));
     appearanceRows->addRow(tr("Loading screen"), loadingLayoutCombo_);
+    same_width({themeModeCombo_, themeBackgroundCombo_, themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_,
+                themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_});
     tab->addWidget(appearance);
 
     // ---- The spinning stud (cube.h) -------------------------------------
@@ -2191,7 +2205,6 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     studAnimationCombo_->addItem(tr("Down spin"), QStringLiteral("down-spin"));
     studAnimationCombo_->addItem(tr("Diagonal spin"), QStringLiteral("diagonal-spin"));
     studAnimationCombo_->addItem(tr("Rubik's cube"), QStringLiteral("rubiks-cube"));
-    studAnimationCombo_->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
     studRows->addRow(tr("Animation"), studAnimationCombo_);
 
     // No maximum: a spin box needs one, a validator doesn't.
@@ -2212,7 +2225,6 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     studBlendCombo_->addItem(tr("Multiply"), QStringLiteral("multiply"));
     studBlendCombo_->addItem(tr("Screen"), QStringLiteral("screen"));
     studBlendCombo_->addItem(tr("Soft light"), QStringLiteral("soft-light"));
-    studBlendCombo_->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
     connect(studBlendCombo_, &QComboBox::activated, this, &SettingsWindow::previewStud);
     studRows->addRow(tr("Picture blending"), studBlendCombo_);
     studDepthCheck_ = new QCheckBox(tr("Depth"), stud);
@@ -2221,6 +2233,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     studRadiusSpin_->setRange(0, 100);
     studRadiusSpin_->setSuffix(tr(" %"));
     studRows->addRow(tr("Corner radius"), studRadiusSpin_);
+    same_width({studTextureCombo_, studAnimationCombo_, studSpeedEdit_, studBlendCombo_, studRadiusSpin_});
     // QFormLayout puts a label at the top of a field that is a layout; as tall as its field and
     // centred in it, each label sits level with its controls.
     for (int row = 0; row < studRows->rowCount(); ++row) {

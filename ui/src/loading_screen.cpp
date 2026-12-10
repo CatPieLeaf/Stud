@@ -49,7 +49,9 @@ void fit() {
     Screen& s = screen();
     if (s.window == nullptr) return;
     const int width = s.wide ? kWideWidth : kWidth;
-    s.window->setFixedSize(width, s.window->layout()->totalHeightForWidth(width));
+    const QSize size(width, s.window->layout()->totalHeightForWidth(width));
+    s.window->setFixedSize(size);
+    s.window->resize(size);  // also when only the window's own size is off
 }
 
 void next_line() {
@@ -63,7 +65,9 @@ void next_line() {
     fit();
 }
 
-void raise() {
+// Makes the window, not yet on screen: it is first shown with its contents and size final, since
+// a size changed before the compositor's first answer is lost.
+void build() {
     Screen& s = screen();
     if (s.window == nullptr) {
         // A dialog of a fixed size: tiling window managers float both.
@@ -121,11 +125,19 @@ void raise() {
             layout->addSpacing(gap / 2);
             layout->addWidget(s.cancel, 0, Qt::AlignHCenter);
         }
-        fit();
+        // Counted in the window's height before it is shown.
+        for (QWidget* part : {static_cast<QWidget*>(stud), static_cast<QWidget*>(s.label), static_cast<QWidget*>(s.bar)}) {
+            part->show();
+        }
         s.timer = new QTimer(s.window.get());
         s.timer->setInterval(kQuoteIntervalMs);
         QObject::connect(s.timer, &QTimer::timeout, s.window.get(), next_line);
     }
+}
+
+void raise() {
+    Screen& s = screen();
+    fit();
     s.window->show();
     s.window->raise();
     // Painted now: what follows may not return to an event loop for a
@@ -163,10 +175,10 @@ void show_loading_lines(std::function<void()> on_cancel) {
         }
     }
     s.lines_on = true;
-    raise();
+    build();
     s.cancel->setVisible(s.on_cancel != nullptr);
-    fit();
     next_line();
+    raise();
     s.timer->start();
 }
 
@@ -175,10 +187,9 @@ bool loading_cancelled() { return screen().cancelled; }
 void show_loading_text(const QString& text) {
     Screen& s = screen();
     s.text_on = true;
-    raise();
+    build();
     s.label->setText(text);
-    fit();
-    QCoreApplication::processEvents();
+    raise();
 }
 
 void set_loading_progress(int percent) {
