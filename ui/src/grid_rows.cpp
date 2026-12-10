@@ -190,7 +190,18 @@ void same_widths(Card* card) {
 
 void grid_page(QVBoxLayout* page) {
     std::vector<QLayoutItem*> items;
-    while (page->count() > 0) items.push_back(page->takeAt(0));
+    while (page->count() > 0) {
+        QLayoutItem* item = page->takeAt(0);
+        // A widget still held by its old layout's item never tells the card it moves into that
+        // its height changed, so the card would stay the height it was first given.
+        if (QWidget* w = item->widget()) {
+            auto* loose = new QWidgetItem(w);
+            loose->setAlignment(item->alignment());
+            delete item;
+            item = loose;
+        }
+        items.push_back(item);
+    }
 
     Card* card = nullptr;
     std::vector<Card*> cards;
