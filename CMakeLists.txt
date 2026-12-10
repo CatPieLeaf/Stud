@@ -118,7 +118,15 @@ if(STUD_BUILD_ROSEMARY)
             RENAME "LICENSE-Rosemary.txt")
 endif()
 
-add_subdirectory(openfg)
+# OpenFG's layer. A build of the launcher alone, for a package whose other files are ready-made,
+# goes without it where its tools are missing.
+find_program(STUD_GLSLC glslc)
+find_path(STUD_VULKAN_HPP vulkan/vulkan.hpp DOC "Where the Vulkan headers are")
+if(STUD_BUILD_ROSEMARY OR (STUD_GLSLC AND STUD_VULKAN_HPP))
+    add_subdirectory(openfg)
+else()
+    message(WARNING "Building without OpenFG: it needs glslc and the Vulkan headers")
+endif()
 
 if(STUD_BUILD_UI)
     add_subdirectory(ui)
