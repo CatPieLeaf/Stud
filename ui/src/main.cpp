@@ -54,6 +54,7 @@
 #include <QMessageBox>
 #include <QPixmap>
 #include <QProcess>
+#include <QScreen>
 #include <QSaveFile>
 #include <QRegularExpression>
 #include <QProcessEnvironment>
@@ -496,10 +497,22 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
                                                                    : QString::fromStdString(settings.presentation);
         env.insert(QStringLiteral("ROSEMARY_METAL_PRESENTATION_MODE"), mode);
         if (settings.fast_mix) env.insert(QStringLiteral("ROSEMARY_METAL_MAP_MIX_TO_FMIX"), QStringLiteral("1"));
-        // The layer's own switches, with its defaults (2x). MAKO_ENV builds MAKO's profile from the
-        // environment instead of the user's MAKO config, which has no profile for Roblox.
-        if (settings.frame_generation == "mako") env.insert(QStringLiteral("MAKO_ENV"), QStringLiteral("1"));
-        if (settings.frame_generation == "openfg") env.insert(QStringLiteral("OPENFG_ENABLE"), QStringLiteral("1"));
+        // MAKO_ENV builds MAKO's profile from the environment instead of the user's MAKO config, which
+        // has no profile for Roblox. Every real frame is kept, and the generated ones fill up to the
+        // display's refresh rate, which MAKO only finds by itself inside Gamescope.
+        if (settings.frame_generation == "mako" && product == stud::ui::client::Product::Player) {
+            const QScreen* screen = QGuiApplication::primaryScreen();
+            const QString target = QString::number(qRound(screen != nullptr ? screen->refreshRate() : 60.0));
+            for (const auto& [name, value] : {std::pair{"MAKO_ENV", QStringLiteral("1")},
+                                              std::pair{"MAKO_ADAPTIVE", QStringLiteral("1")},
+                                              std::pair{"MAKO_ADAPTIVE_AUTO_BASE_FPS_CAP", QStringLiteral("0")},
+                                              std::pair{"MAKO_TARGET_FPS", target}}) {
+                if (!env.contains(QLatin1String(name))) env.insert(QLatin1String(name), value);
+            }
+        }
+        if (settings.frame_generation == "openfg" && product == stud::ui::client::Product::Player) {
+            env.insert(QStringLiteral("OPENFG_ENABLE"), QStringLiteral("1"));
+        }
     }
 
     const QProcessEnvironment without_game_only = env;
@@ -1032,7 +1045,9 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
         }
         wrapper.first() = found;
     }
-    if (settings.frame_generation != "off" && settings.renderer == "opengl") {
+    if (!player) {
+        // Frame generation is for the game; Studio's windows and popups go without.
+    } else if (settings.frame_generation != "off" && settings.renderer == "opengl") {
         std::printf("stud: frame generation is off: it needs the Vulkan renderer\n");
     } else if (settings.frame_generation == "mako") {
         // Innermost, so a wrapper such as gamescope runs MAKO's launcher, which runs Roblox.
