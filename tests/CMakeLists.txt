@@ -37,6 +37,13 @@ if(STUD_BUILD_UI)
     target_link_libraries(stud_launch_uri_test PRIVATE stud_ui_launch_uri)
     add_test(NAME launch_uri_test COMMAND stud_launch_uri_test)
 
+    # A folder opened in cpak goes through its xdg-open as a plain path; elsewhere
+    # the desktop's handler gets it.
+    add_executable(stud_open_location_test open_location_test.cpp)
+    target_link_libraries(stud_open_location_test PRIVATE stud_ui_open_location)
+    add_test(NAME open_location_test COMMAND stud_open_location_test)
+    set_tests_properties(open_location_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
     # The hand-written gzipped tar, checked against the format and a real tar.
     add_executable(stud_log_archive_test log_archive_test.cpp)
     target_link_libraries(stud_log_archive_test PRIVATE stud_ui_log_archive)
