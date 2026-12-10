@@ -10,6 +10,8 @@
 #include <QRegularExpression>
 #include <QXmlStreamReader>
 
+#include <deque>
+
 namespace {
 
 // What tools/make-logo.py writes: the letters as one path, a gradient for the outline,
@@ -149,15 +151,61 @@ double logo_aspect() {
 
 QImage logo_image(int width, qreal ratio) { return logo_image(width, ratio, g_look); }
 
+namespace {
+
+// The title's two shapes at one size, opaque where they are: the letters with their outline, and
+// the letters alone. Stroking the outline is most of the work of drawing the title, and the
+// shapes stay while the colours move.
+struct Shapes {
+    int width;
+    qreal ratio;
+    QImage outlined, letters;
+};
+
+const Shapes& shapes(int width, qreal ratio) {
+    static std::deque<Shapes> kept;  // a few sizes are ever shown
+    for (const Shapes& s : kept) {
+        if (s.width == width && s.ratio == ratio) return s;
+    }
+    const Title& t = title();
+    const double scale = width / t.view.width();
+    const auto draw = [&](const QPen& pen) {
+        QImage image(QSize(qRound(width * ratio), qRound(t.view.height() * scale * ratio)),
+                     QImage::Format_ARGB32_Premultiplied);
+        image.fill(Qt::transparent);
+        image.setDevicePixelRatio(ratio);
+        QPainter p(&image);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.scale(scale, scale);  // the image's own pixel ratio already scales to device pixels
+        p.translate(-t.view.topLeft());
+        p.setPen(pen);
+        p.setBrush(Qt::black);
+        p.drawPath(t.letters);
+        return image;
+    };
+    if (kept.size() == 8) kept.pop_front();
+    kept.push_back({width, ratio, draw(QPen(Qt::black, t.outline, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin)),
+                    draw(Qt::NoPen)});
+    return kept.back();
+}
+
+// `shape` in `colours`, given in the title's own coordinates.
+QImage filled(const QImage& shape, double scale, QPointF origin, const QBrush& colours) {
+    QImage image = shape;
+    QPainter p(&image);
+    p.setCompositionMode(QPainter::CompositionMode_SourceIn);
+    p.scale(scale, scale);
+    p.translate(-origin);
+    p.fillRect(QRectF(origin, image.deviceIndependentSize() / scale).adjusted(-1, -1, 1, 1), colours);
+    return image;
+}
+
+}  // namespace
+
 QImage logo_image(int width, qreal ratio, const LogoLook& look) {
     const Title& t = title();
     if (t.view.isEmpty() || width <= 0) return {};
     const double scale = width / t.view.width();
-    QImage image(QSize(qRound(width * ratio), qRound(t.view.height() * scale * ratio)),
-                 QImage::Format_ARGB32_Premultiplied);
-    image.fill(Qt::transparent);
-    image.setDevicePixelRatio(ratio);
-
     QLinearGradient gradient(t.axis.p1(), t.axis.p2());
     const size_t n = t.stops.size();
     const auto colour = [&](size_t i) {
@@ -175,15 +223,9 @@ QImage logo_image(int width, qreal ratio, const LogoLook& look) {
                                                                a.blueF() + (b.blueF() - a.blueF()) * part));
     }
 
-    QPainter p(&image);
-    p.setRenderHint(QPainter::Antialiasing);
-    p.scale(scale, scale);  // the image's own pixel ratio already scales to device pixels
-    p.translate(-t.view.topLeft());
-    p.setPen(QPen(QBrush(gradient), t.outline, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
-    p.setBrush(gradient);
-    p.drawPath(t.letters);
-    p.setPen(Qt::NoPen);
-    p.setBrush(look.text.isValid() ? look.text : t.text);
-    p.drawPath(t.letters);
+    const Shapes& shape = shapes(width, ratio);
+    QImage image = filled(shape.outlined, scale, t.view.topLeft(), gradient);
+    const QImage letters = filled(shape.letters, scale, t.view.topLeft(), look.text.isValid() ? look.text : t.text);
+    QPainter(&image).drawImage(QPointF(0, 0), letters);
     return image;
 }

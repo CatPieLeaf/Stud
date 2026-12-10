@@ -7,6 +7,7 @@
 #include "cube.h"
 #include "glow.h"
 #include "logo.h"
+#include "logo_view.h"
 #include "cube_view.h"
 #include "theme.h"
 #include "frame_generation.h"
@@ -648,9 +649,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     };
     aboutColumn->addStretch();
     aboutColumn->addWidget(cube, 0, Qt::AlignHCenter);
-    aboutLogo_ = new QLabel(this);
-    aboutLogo_->setAlignment(Qt::AlignCenter);
-    aboutColumn->addWidget(aboutLogo_);
+    aboutColumn->addWidget(new LogoView(138, true, this), 0, Qt::AlignHCenter);
     auto* aboutText = new QLabel(
         tr("<div style='text-align:center'>"
            "<p><b>Version %1</b></p>"
@@ -2251,10 +2250,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     // ---- The title (logo.h) ----------------------------------------------
     auto* titleBox = new QGroupBox(tr("Title"), this);
     auto* titleRow = new QHBoxLayout(titleBox);
-    titlePreview_ = new QLabel(titleBox);
-    titlePreview_->setAlignment(Qt::AlignCenter);
-    titlePreview_->setFixedWidth(kTitlePreviewWidth);
-    titleRow->addWidget(titlePreview_, 0, Qt::AlignVCenter);
+    titleRow->addWidget(new LogoView(220, false, titleBox), 0, Qt::AlignVCenter);
     auto* titleRows = new QFormLayout();
     titleRows->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
     titleRow->addLayout(titleRows, 1);
@@ -2349,12 +2345,6 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     });
 }
 
-// The title wherever Settings shows it.
-void SettingsWindow::drawLogo() {
-    aboutLogo_->setPixmap(QPixmap::fromImage(with_glow(logo_image(138, devicePixelRatioF()), kGlowReach)));
-    titlePreview_->setPixmap(QPixmap::fromImage(logo_image(kTitlePreviewWidth, devicePixelRatioF())));
-}
-
 // The chosen colours on the About page's title and on the buttons that pick them.
 void SettingsWindow::previewLogo() {
     LogoLook look;
@@ -2362,15 +2352,6 @@ void SettingsWindow::previewLogo() {
     look.outline = logoStops_;
     look.wave = logoWaveCheck_->isChecked();
     set_logo_look(look);
-    drawLogo();
-    if (logoWaveTimer_ == nullptr) {
-        logoWaveTimer_ = new QTimer(this);
-        logoWaveTimer_->setInterval(33);
-        connect(logoWaveTimer_, &QTimer::timeout, this, [this] {
-            if (aboutLogo_->isVisible() || titlePreview_->isVisible()) drawLogo();
-        });
-    }
-    look.wave ? logoWaveTimer_->start() : logoWaveTimer_->stop();
 
     const LogoLook own = default_logo_look();
     const int side = fontMetrics().height();
