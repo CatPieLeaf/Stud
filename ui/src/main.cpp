@@ -939,7 +939,9 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
     settings.gpu.device_index = stud::ui::chosen_gpu_index(settings.gpu);
 
     if (!take_instance_lock()) {
-        if (deep_link && hand_link_to_client(product, *deep_link, settings)) {
+        // The running Stud delivers it: another Flatpak sandbox can't reach its Roblox.
+        if (deep_link && (stud::ui::SettingsWindow::handOffToRunningInstance(*deep_link) ||
+                          hand_link_to_client(product, *deep_link, settings))) {
             QMetaObject::invokeMethod(qApp, &QApplication::quit, Qt::QueuedConnection);
             return false;
         }
@@ -1321,6 +1323,19 @@ bool stud_session_is_running() {
     return another_instance_is_running();
 }
 
+void deliver_link(const QString& link) {
+    stud::config::StudSettings settings;
+    try {
+        settings = stud::config::load_settings(stud::config::default_config_path());
+    } catch (const stud::config::SettingsError&) {
+    }
+    const bool studio = link.startsWith(QLatin1String("roblox-studio")) || link.startsWith(QLatin1Char('/'));
+    std::printf("stud: passing Roblox a link of %lld bytes\n", static_cast<long long>(link.size()));
+    if (!hand_link_to_client(studio ? client::Product::Studio : client::Product::Player, link, settings)) {
+        std::fprintf(stderr, "stud: the link could not be passed to Roblox\n");
+    }
+}
+
 void relaunch_stud() {
     g_relaunch_pending = true;
     QProcessEnvironment env = environment_before_settings();
@@ -1408,6 +1423,8 @@ void show_crash_dialog(const QString& which_process) {
 }  // namespace stud::ui
 
 int main(int argc, char** argv) {
+    // The launcher may close the output it gave us; a write to it must not end Stud.
+    std::signal(SIGPIPE, SIG_IGN);
     keep_mangohud_out_of_this_process();
 
     QApplication app(argc, argv);

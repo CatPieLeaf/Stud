@@ -109,6 +109,7 @@ namespace stud::ui {
 void terminate_stud_session();
 bool stud_session_is_running();
 void relaunch_stud();
+void deliver_link(const QString& link);
 }  // namespace stud::ui
 
 namespace stud::ui {
@@ -1654,7 +1655,9 @@ void SettingsWindow::loadFromDisk() {
 namespace {
 
 QString settings_socket_name() {
-    return QStringLiteral("stud-settings-%1").arg(::getuid());
+    const QString dir = QString::fromStdString(stud::paths::runtime_dir());
+    QDir().mkpath(dir);
+    return dir + QStringLiteral("/settings.sock");
 }
 
 QPointer<SettingsWindow> g_open_window;
@@ -1706,12 +1709,12 @@ SettingsWindow* SettingsWindow::showSingleton(const QString& status) {
     return g_open_window;
 }
 
-bool SettingsWindow::handOffToRunningInstance() {
+bool SettingsWindow::handOffToRunningInstance(const QString& link) {
     QLocalSocket socket;
     socket.connectToServer(settings_socket_name());
     if (!socket.waitForConnected(500)) return false;
-    socket.write("show\n");
-    socket.waitForBytesWritten(500);
+    socket.write(link.isEmpty() ? QByteArray("show\n") : "link " + link.toUtf8() + '\n');
+    if (!socket.waitForBytesWritten(500)) return false;
     socket.disconnectFromServer();
     return true;
 }
@@ -1721,6 +1724,7 @@ void SettingsWindow::listenForOpenRequests() {
     g_open_server = new QLocalServer(qApp);
     // A killed process leaves its socket behind and QLocalServer won't bind over it.
     // Anything still listening would have answered the hand-off attempt above.
+    g_open_server->setSocketOptions(QLocalServer::UserAccessOption);
     QLocalServer::removeServer(settings_socket_name());
     if (!g_open_server->listen(settings_socket_name())) {
         std::fprintf(stderr, "stud: could not listen for settings requests: %s\n",
@@ -1730,7 +1734,18 @@ void SettingsWindow::listenForOpenRequests() {
     QObject::connect(g_open_server, &QLocalServer::newConnection, g_open_server, []() {
         while (QLocalSocket* client = g_open_server->nextPendingConnection()) {
             QObject::connect(client, &QLocalSocket::disconnected, client, &QObject::deleteLater);
-            showSingleton();
+            const auto read = [client] {
+                while (client->canReadLine()) {
+                    const QByteArray line = client->readLine().trimmed();
+                    if (line.startsWith("link ")) {
+                        deliver_link(QString::fromUtf8(line.mid(5)));
+                    } else {
+                        showSingleton();
+                    }
+                }
+            };
+            QObject::connect(client, &QLocalSocket::readyRead, client, read);
+            read();
         }
     });
 }

@@ -38,7 +38,7 @@ public:
 
     // The desktop entry's Settings action starts a new stud-ui; this hands the
     // request to the running one. True when handed off and this process should exit.
-    static bool handOffToRunningInstance();
+    static bool handOffToRunningInstance(const QString& link = QString());
 
     static void listenForOpenRequests();
 
