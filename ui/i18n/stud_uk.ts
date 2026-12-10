@@ -5,15 +5,15 @@
     <name>TitleBar</name>
     <message>
         <source>Minimise</source>
-        <translation type="unfinished"></translation>
+        <translation>Згорнути</translation>
     </message>
     <message>
         <source>Maximise</source>
-        <translation type="unfinished"></translation>
+        <translation>Розгорнути</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Закрити</translation>
     </message>
 </context>
 <context>
@@ -32,11 +32,11 @@
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which nixpkgs doesn&apos;t have yet. Install stud-wpe in place of stud, then start Stud again:</source>
-        <translation type="unfinished"></translation>
+        <translation>Вхід у Roblox і його веб-сторінки потребують WPE WebKit, якого поки немає в nixpkgs. Встановіть stud-wpe замість stud, а потім знову запустіть Stud:</translation>
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, from Gentoo&apos;s GURU repository. It compiles for an hour or more. Install it, then restart Stud:</source>
-        <translation type="unfinished"></translation>
+        <translation>Вхід у Roblox і його веб-сторінки потребують WPE WebKit із репозиторію GURU для Gentoo. Збирання триває годину або довше. Встановіть його, а потім перезапустіть Stud:</translation>
     </message>
     <message>
         <source>Also known as &quot;Roblox opener&quot;!</source>
@@ -293,19 +293,19 @@
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>Власний варіант</translation>
     </message>
     <message>
         <source>Default</source>
-        <translation type="unfinished"></translation>
+        <translation>За замовчуванням</translation>
     </message>
     <message>
         <source>Choose file</source>
-        <translation type="unfinished"></translation>
+        <translation>Оберіть файл</translation>
     </message>
     <message>
         <source>Colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір</translation>
     </message>
     <message>
         <source>Looking for more in other bootstrappers...</source>
@@ -617,11 +617,11 @@ Close the existing window before starting it again.</source>
     </message>
     <message>
         <source>MAKO FG isn&apos;t downloaded. Download it in Graphics, or turn frame generation off.</source>
-        <translation type="unfinished"></translation>
+        <translation>MAKO FG не завантажено. Завантажте його в розділі &quot;Графіка&quot; або вимкніть генерацію кадрів.</translation>
     </message>
     <message>
         <source>OpenFG isn&apos;t installed. It has no downloadable build: install it from github.com/sky-is-green/openfg, or turn frame generation off.</source>
-        <translation type="unfinished"></translation>
+        <translation>OpenFG не встановлено. Готової збірки для завантаження немає: встановіть його з github.com/sky-is-green/openfg або вимкніть генерацію кадрів.</translation>
     </message>
     <message>
         <source>Customizations turned off</source>
@@ -1164,255 +1164,255 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Runs the macOS client on Linux. GPL-3.0</source>
-        <translation type="unfinished"></translation>
+        <translation>Запускає клієнт macOS на Linux. GPL-3.0</translation>
     </message>
     <message>
         <source>Frame generation, by Eugenio Segala. CC BY-NC 4.0</source>
-        <translation type="unfinished"></translation>
+        <translation>Генерація кадрів, автор: Eugenio Segala. CC BY-NC 4.0</translation>
     </message>
     <message>
         <source>Frame generation, by sky-is-green. MIT</source>
-        <translation type="unfinished"></translation>
+        <translation>Генерація кадрів, автор: sky-is-green. MIT</translation>
     </message>
     <message>
         <source>The RAVU-Zoom upscaler. LGPL-3.0-or-later</source>
-        <translation type="unfinished"></translation>
+        <translation>Апскейлер RAVU-Zoom. LGPL-3.0-or-later</translation>
     </message>
     <message>
         <source>The SGSR upscaler. BSD-3-Clause</source>
-        <translation type="unfinished"></translation>
+        <translation>Апскейлер SGSR. BSD-3-Clause</translation>
     </message>
     <message>
         <source>The sharpening after RAVU. MIT</source>
-        <translation type="unfinished"></translation>
+        <translation>Підвищення різкості після RAVU. MIT</translation>
     </message>
     <message>
         <source>Classic cursors, character sounds and avatar background. MIT</source>
-        <translation type="unfinished"></translation>
+        <translation>Класичні курсори, звуки персонажів та фон аватара. MIT</translation>
     </message>
     <message>
         <source>The theme Stud&apos;s look comes from, by aubree.wtf, made for Quadra. GPL-3.0</source>
-        <translation type="unfinished"></translation>
+        <translation>Тема, від якої походить вигляд Stud, автор: aubree.wtf, створена для Quadra. GPL-3.0</translation>
     </message>
     <message>
         <source>Unpacks the client. MIT</source>
-        <translation type="unfinished"></translation>
+        <translation>Розпаковує клієнт. MIT</translation>
     </message>
     <message>
         <source>Stud&apos;s windows. LGPL-3.0</source>
-        <translation type="unfinished"></translation>
+        <translation>Вікна Stud. LGPL-3.0</translation>
     </message>
     <message>
         <source>Stud&apos;s typeface. OFL-1.1</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифт Stud. OFL-1.1</translation>
     </message>
     <message>
         <source>The title bars&apos; typeface. OFL-1.1</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифт рядків заголовка. OFL-1.1</translation>
     </message>
     <message>
         <source>The typeface in Stud&apos;s logo, by ripoof.</source>
-        <translation type="unfinished"></translation>
+        <translation>Шрифт у логотипі Stud, автор: ripoof.</translation>
     </message>
     <message>
         <source>The GitHub and Discord logos. CC0-1.0</source>
-        <translation type="unfinished"></translation>
+        <translation>Логотипи GitHub і Discord. CC0-1.0</translation>
     </message>
     <message>
         <source>Credits</source>
-        <translation type="unfinished"></translation>
+        <translation>Подяки</translation>
     </message>
     <message>
         <source>Licence</source>
-        <translation type="unfinished"></translation>
+        <translation>Ліцензія</translation>
     </message>
     <message>
         <source>Stud is free software under the GNU Affero General Public License, version 3 or later, with one additional permission for the Roblox client it runs. It comes with no warranty.</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud - це відкрите програмне забезпечення за ліцензією GNU Affero General Public License версії 3 або новішої, з одним додатковим дозволом для клієнта Roblox, який він запускає. Гарантій не надається.</translation>
     </message>
     <message>
         <source>Disclaimers</source>
-        <translation type="unfinished"></translation>
+        <translation>Застереження</translation>
     </message>
     <message>
         <source>Stud is an independent, non-commercial project. It is not affiliated with, endorsed by or supported by Roblox Corporation or Apple Inc.</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud - незалежний некомерційний проєкт. Він не пов’язаний із Roblox Corporation чи Apple Inc., не схвалений і не підтримується ними.</translation>
     </message>
     <message>
         <source>Roblox is a trademark of Roblox Corporation. Apple and macOS are trademarks of Apple Inc. Other names belong to their owners.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox - торговельна марка Roblox Corporation. Apple і macOS - торговельні марки Apple Inc. Інші назви належать їхнім власникам.</translation>
     </message>
     <message>
         <source>Runs Roblox with Feral GameMode.</source>
-        <translation type="unfinished"></translation>
+        <translation>Запускає Roblox із Feral GameMode.</translation>
     </message>
     <message>
         <source>Where Stud&apos;s notifications show while Roblox or Studio is open.</source>
-        <translation type="unfinished"></translation>
+        <translation>Де відображаються сповіщення Stud, поки відкрито Roblox або Studio.</translation>
     </message>
     <message>
         <source>A command Roblox starts through, such as gamescope or prime-run.</source>
-        <translation type="unfinished"></translation>
+        <translation>Команда, через яку запускається Roblox, наприклад gamescope або prime-run.</translation>
     </message>
     <message>
         <source>Environment variables for Roblox, one NAME=value per line.</source>
-        <translation type="unfinished"></translation>
+        <translation>Змінні середовища для Roblox, по одному NAME=значення в рядку.</translation>
     </message>
     <message>
         <source>Update checks and customization downloads use jsDelivr&apos;s mirror of GitHub first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевірка оновлень та завантаження кастомізації спочатку використовують дзеркало GitHub від jsDelivr.</translation>
     </message>
     <message>
         <source>Vulkan: the fast one. OpenGL: for GPUs without Vulkan.</source>
-        <translation type="unfinished"></translation>
+        <translation>Vulkan: швидший варіант. OpenGL: для графічних процесорів без Vulkan.</translation>
     </message>
     <message>
         <source>How frames reach the screen. VSync is the smoothest; No VSync has the lowest latency and may tear.</source>
-        <translation type="unfinished"></translation>
+        <translation>Як кадри потрапляють на екран. VSync - найплавніший; &quot;Без VSync&quot; має найменшу затримку, але можливі розриви зображення.</translation>
     </message>
     <message>
         <source>The share of the window&apos;s size the game is drawn at, and the filter that scales it up. Vulkan only.</source>
-        <translation type="unfinished"></translation>
+        <translation>Частка розміру вікна, в якій малюється гра, і фільтр, що масштабує її назад. Лише для Vulkan.</translation>
     </message>
     <message>
         <source>RAVU-Zoom AR: sharper. SGSR1 ED: lighter.</source>
-        <translation type="unfinished"></translation>
+        <translation>RAVU-Zoom AR: чіткіший. SGSR1 ED: легший.</translation>
     </message>
     <message>
         <source>Frame generation</source>
-        <translation type="unfinished"></translation>
+        <translation>Генерація кадрів</translation>
     </message>
     <message>
         <source>Update</source>
-        <translation type="unfinished"></translation>
+        <translation>Оновити</translation>
     </message>
     <message>
         <source>Frame generation on or off</source>
-        <translation type="unfinished"></translation>
+        <translation>Увімкнути або вимкнути генерацію кадрів</translation>
     </message>
     <message>
         <source>Frame rate while Roblox is not the window you are using.</source>
-        <translation type="unfinished"></translation>
+        <translation>Частота кадрів, коли вікно Roblox неактивне.</translation>
     </message>
     <message>
         <source>Experimental</source>
-        <translation type="unfinished"></translation>
+        <translation>Експериментальні функції</translation>
     </message>
     <message>
         <source>Fast shader blending</source>
-        <translation type="unfinished"></translation>
+        <translation>Швидке змішування шейдерів</translation>
     </message>
     <message>
         <source>Slightly cheaper shaders. Fog can have the wrong colour in some games. Vulkan only.</source>
-        <translation type="unfinished"></translation>
+        <translation>Трохи легші шейдери. У деяких іграх туман може мати неправильний колір. Лише для Vulkan.</translation>
     </message>
     <message>
         <source>Shows the game you are playing on your Discord profile.</source>
-        <translation type="unfinished"></translation>
+        <translation>Показує у вашому профілі Discord гру, у яку ви граєте.</translation>
     </message>
     <message>
         <source>Themes</source>
-        <translation type="unfinished"></translation>
+        <translation>Теми</translation>
     </message>
     <message>
         <source>Changelog</source>
-        <translation type="unfinished"></translation>
+        <translation>Список змін</translation>
     </message>
     <message>
         <source>Roblox&apos;s in-game settings. Close Roblox before changing them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Налаштування Roblox з ігрового меню. Закрийте Roblox, перш ніж їх змінювати.</translation>
     </message>
     <message>
         <source>Studio&apos;s own FastFlags, separate from the Player&apos;s.</source>
-        <translation type="unfinished"></translation>
+        <translation>Власні FastFlags Studio, окремі від FastFlags Player.</translation>
     </message>
     <message>
         <source>Folders</source>
-        <translation type="unfinished"></translation>
+        <translation>Теки</translation>
     </message>
     <message>
         <source>Plugins folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Тека &quot;Plugins&quot;</translation>
     </message>
     <message>
         <source>Open</source>
-        <translation type="unfinished"></translation>
+        <translation>Відкрити</translation>
     </message>
     <message>
         <source>Documents</source>
-        <translation type="unfinished"></translation>
+        <translation>Documents</translation>
     </message>
     <message>
         <source>Logs</source>
-        <translation type="unfinished"></translation>
+        <translation>Логи</translation>
     </message>
     <message>
         <source>Export</source>
-        <translation type="unfinished"></translation>
+        <translation>Експортувати</translation>
     </message>
     <message>
         <source>Logs folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Тека логів</translation>
     </message>
     <message>
         <source>System info</source>
-        <translation type="unfinished"></translation>
+        <translation>Відомості про систему</translation>
     </message>
     <message>
         <source>Copy</source>
-        <translation type="unfinished"></translation>
+        <translation>Скопіювати</translation>
     </message>
     <message>
         <source>Storage</source>
-        <translation type="unfinished"></translation>
+        <translation>Сховище</translation>
     </message>
     <message>
         <source>Stud&apos;s cache</source>
-        <translation type="unfinished"></translation>
+        <translation>Кеш Stud</translation>
     </message>
     <message>
         <source>Clear</source>
-        <translation type="unfinished"></translation>
+        <translation>Очистити</translation>
     </message>
     <message>
         <source>Stud&apos;s data</source>
-        <translation type="unfinished"></translation>
+        <translation>Дані Stud</translation>
     </message>
     <message>
         <source>Repair</source>
-        <translation type="unfinished"></translation>
+        <translation>Відновити</translation>
     </message>
     <message>
         <source>macOS environment</source>
-        <translation type="unfinished"></translation>
+        <translation>Середовище macOS</translation>
     </message>
     <message>
         <source>Reset</source>
-        <translation type="unfinished"></translation>
+        <translation>Скинути</translation>
     </message>
     <message>
         <source>Data folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Тека даних</translation>
     </message>
     <message>
         <source>Settings</source>
-        <translation type="unfinished">Налаштування</translation>
+        <translation>Налаштування</translation>
     </message>
     <message>
         <source>Stud&apos;s cache (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Кеш Stud (%1)</translation>
     </message>
     <message>
         <source>Stud&apos;s data (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Дані Stud (%1)</translation>
     </message>
     <message>
         <source>Keeps each game you play, with the time played.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберігає кожну гру, у яку ви граєте, разом із часом гри.</translation>
     </message>
     <message>
         <source>Keeps each server you join and where it is (from ipwho.is), so you can rejoin it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Зберігає кожен сервер, до якого ви приєднуєтеся, та його розташування (з ipwho.is), щоб ви могли знову до нього приєднатися.</translation>
     </message>
     <message>
         <source>Place %1</source>
@@ -1548,331 +1548,331 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Draws extra frames between the game&apos;s own. MAKO FG by Eugenio Segala, CC BY-NC 4.0.</source>
-        <translation type="unfinished"></translation>
+        <translation>Малює додаткові кадри між кадрами самої гри. MAKO FG, автор: Eugenio Segala, CC BY-NC 4.0.</translation>
     </message>
     <message>
         <source>Draws extra frames between the game&apos;s own. OpenFG by sky-is-green, MIT.</source>
-        <translation type="unfinished"></translation>
+        <translation>Малює додаткові кадри між кадрами самої гри. OpenFG, автор: sky-is-green, MIT.</translation>
     </message>
     <message>
         <source>Not downloaded</source>
-        <translation type="unfinished"></translation>
+        <translation>Не завантажено</translation>
     </message>
     <message>
         <source>Not installed</source>
-        <translation type="unfinished"></translation>
+        <translation>Не встановлено</translation>
     </message>
     <message>
         <source>Version %1, installed</source>
-        <translation type="unfinished"></translation>
+        <translation>Версія %1, встановлено</translation>
     </message>
     <message>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажити</translation>
     </message>
     <message>
         <source>Could not look for a newer one: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося знайти новішу версію: %1</translation>
     </message>
     <message>
         <source>no release found</source>
-        <translation type="unfinished"></translation>
+        <translation>реліз не знайдено</translation>
     </message>
     <message>
         <source>Version %1, up to date</source>
-        <translation type="unfinished"></translation>
+        <translation>Версія %1, актуальна</translation>
     </message>
     <message>
         <source>%1, version %2 available</source>
-        <translation type="unfinished"></translation>
+        <translation>%1, доступна версія %2</translation>
     </message>
     <message>
         <source>Version %1, %2 available</source>
-        <translation type="unfinished"></translation>
+        <translation>Версія %1, доступна %2</translation>
     </message>
     <message>
         <source>Downloading %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Завантажуємо %1...</translation>
     </message>
     <message>
         <source>Background</source>
-        <translation type="unfinished"></translation>
+        <translation>Фон</translation>
     </message>
     <message>
         <source>Images (*.png *.jpg *.jpeg *.webp)</source>
-        <translation type="unfinished"></translation>
+        <translation>Зображення (*.png *.jpg *.jpeg *.webp)</translation>
     </message>
     <message>
         <source>Appearance</source>
-        <translation type="unfinished"></translation>
+        <translation>Вигляд</translation>
     </message>
     <message>
         <source>Dark</source>
-        <translation type="unfinished"></translation>
+        <translation>Темний</translation>
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Світлий</translation>
     </message>
     <message>
         <source>Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Режим</translation>
     </message>
     <message>
         <source>Pick a colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Оберіть колір</translation>
     </message>
     <message>
         <source>Back to the grid&apos;s own</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернути власний колір сітки</translation>
     </message>
     <message>
         <source>System Accent</source>
-        <translation type="unfinished"></translation>
+        <translation>Акцентний колір системи</translation>
     </message>
     <message>
         <source>Rainbow</source>
-        <translation type="unfinished"></translation>
+        <translation>Веселка</translation>
     </message>
     <message>
         <source>Background tone</source>
-        <translation type="unfinished"></translation>
+        <translation>Тон фону</translation>
     </message>
     <message>
         <source>Accent</source>
-        <translation type="unfinished"></translation>
+        <translation>Акцент</translation>
     </message>
     <message>
         <source>Grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Сітка</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>Немає</translation>
     </message>
     <message>
         <source>Picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Зображення</translation>
     </message>
     <message>
         <source>Choose picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Обрати зображення</translation>
     </message>
     <message>
         <source>Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Вписати</translation>
     </message>
     <message>
         <source>Stretch</source>
-        <translation type="unfinished"></translation>
+        <translation>Розтягнути</translation>
     </message>
     <message>
         <source> px</source>
-        <translation type="unfinished"></translation>
+        <translation> px</translation>
     </message>
     <message>
         <source>Corner radius</source>
-        <translation type="unfinished"></translation>
+        <translation>Радіус кутів</translation>
     </message>
     <message>
         <source> %</source>
-        <translation type="unfinished"></translation>
+        <translation> %</translation>
     </message>
     <message>
         <source>Blur</source>
-        <translation type="unfinished"></translation>
+        <translation>Розмиття</translation>
     </message>
     <message>
         <source>Background transparency</source>
-        <translation type="unfinished"></translation>
+        <translation>Прозорість фону</translation>
     </message>
     <message>
         <source>Element opacity</source>
-        <translation type="unfinished"></translation>
+        <translation>Непрозорість елементів</translation>
     </message>
     <message>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимкнено</translation>
     </message>
     <message>
         <source>Logo glow</source>
-        <translation type="unfinished"></translation>
+        <translation>Сяйво логотипа</translation>
     </message>
     <message>
         <source>Square</source>
-        <translation type="unfinished"></translation>
+        <translation>Квадратний</translation>
     </message>
     <message>
         <source>Wide</source>
-        <translation type="unfinished"></translation>
+        <translation>Широкий</translation>
     </message>
     <message>
         <source>Loading screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Екран завантаження</translation>
     </message>
     <message>
         <source>Stud</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud</translation>
     </message>
     <message>
         <source>Default</source>
-        <translation type="unfinished"></translation>
+        <translation>За замовчуванням</translation>
     </message>
     <message>
         <source>Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Тема</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>Власний варіант</translation>
     </message>
     <message>
         <source>Random</source>
-        <translation type="unfinished"></translation>
+        <translation>Рандомно</translation>
     </message>
     <message>
         <source>Open folder</source>
-        <translation type="unfinished">Відкрити теку</translation>
+        <translation>Відкрити теку</translation>
     </message>
     <message>
         <source>Texture</source>
-        <translation type="unfinished"></translation>
+        <translation>Текстура</translation>
     </message>
     <message>
         <source>Corner %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Кут %1</translation>
     </message>
     <message>
         <source>Back to the stud&apos;s own colours</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернути кольори stud за замовчуванням</translation>
     </message>
     <message>
         <source>Gradient</source>
-        <translation type="unfinished"></translation>
+        <translation>Градієнт</translation>
     </message>
     <message>
         <source>Spin</source>
-        <translation type="unfinished"></translation>
+        <translation>Обертання</translation>
     </message>
     <message>
         <source>Side spin</source>
-        <translation type="unfinished"></translation>
+        <translation>Обертання вбік</translation>
     </message>
     <message>
         <source>Inverted spin</source>
-        <translation type="unfinished"></translation>
+        <translation>Зворотне обертання</translation>
     </message>
     <message>
         <source>Up spin</source>
-        <translation type="unfinished"></translation>
+        <translation>Обертання вгору</translation>
     </message>
     <message>
         <source>Down spin</source>
-        <translation type="unfinished"></translation>
+        <translation>Обертання вниз</translation>
     </message>
     <message>
         <source>Diagonal spin</source>
-        <translation type="unfinished"></translation>
+        <translation>Діагональне обертання</translation>
     </message>
     <message>
         <source>Rubik&apos;s cube</source>
-        <translation type="unfinished"></translation>
+        <translation>Кубик Рубіка</translation>
     </message>
     <message>
         <source>Animation</source>
-        <translation type="unfinished"></translation>
+        <translation>Анімація</translation>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Швидкість</translation>
     </message>
     <message>
         <source>Overlay</source>
-        <translation type="unfinished"></translation>
+        <translation>Оверлей</translation>
     </message>
     <message>
         <source>Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>Звичайний</translation>
     </message>
     <message>
         <source>Multiply</source>
-        <translation type="unfinished"></translation>
+        <translation>Множення</translation>
     </message>
     <message>
         <source>Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Екран</translation>
     </message>
     <message>
         <source>Soft light</source>
-        <translation type="unfinished"></translation>
+        <translation>М’яке світло</translation>
     </message>
     <message>
         <source>Picture blending</source>
-        <translation type="unfinished"></translation>
+        <translation>Змішування зображення</translation>
     </message>
     <message>
         <source>Depth</source>
-        <translation type="unfinished"></translation>
+        <translation>Глибина</translation>
     </message>
     <message>
         <source>Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Заголовок</translation>
     </message>
     <message>
         <source>Text colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір тексту</translation>
     </message>
     <message>
         <source>Back to the title&apos;s own</source>
-        <translation type="unfinished"></translation>
+        <translation>Повернути оригінальний колір заголовка</translation>
     </message>
     <message>
         <source>Colour %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір %1</translation>
     </message>
     <message>
         <source>Outline colour %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Колір контуру %1</translation>
     </message>
     <message>
         <source>Outline gradient</source>
-        <translation type="unfinished"></translation>
+        <translation>Градієнт контуру</translation>
     </message>
     <message>
         <source>Animate</source>
-        <translation type="unfinished"></translation>
+        <translation>Анімувати</translation>
     </message>
     <message>
         <source>Stud texture</source>
-        <translation type="unfinished"></translation>
+        <translation>Текстура stud</translation>
     </message>
     <message>
         <source>Pictures (*.png *.jpg *.jpeg *.webp *.bmp)</source>
-        <translation type="unfinished"></translation>
+        <translation>Зображення (*.png *.jpg *.jpeg *.webp *.bmp)</translation>
     </message>
     <message>
         <source>Could not copy %1 into %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>Не вдалося скопіювати %1 до %2.</translation>
     </message>
     <message>
         <source>Choose a picture.</source>
-        <translation type="unfinished"></translation>
+        <translation>Оберіть зображення.</translation>
     </message>
     <message>
         <source>No PNG in the textures folder yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>У теці текстур ще немає PNG.</translation>
     </message>
     <message numerus="yes">
         <source>%n PNG(s) in the textures folder.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>PNG текстур у теці: %n.</numerusform>
+            <numerusform>PNG текстур у теці: %n.</numerusform>
+            <numerusform>PNG текстур у теці: %n.</numerusform>
         </translation>
     </message>
     <message>
         <source>No theme brings its own stud yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Жодна тема ще не має власного stud.</translation>
     </message>
 </context>
 <context>
