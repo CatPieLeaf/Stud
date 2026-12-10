@@ -285,6 +285,8 @@ void tint(QWidget* w) {
         p.setColor(QPalette::Base, popup ? kBar : kView);
         p.setColor(QPalette::Text, popup ? kSecondary : kText);
         view->setPalette(p);
+        // What the list is seen through keeps the colours it was first given, unless told too.
+        view->viewport()->setPalette(p);
     } else if (w->objectName() == QLatin1String("gridRowSubtitle") || w->objectName() == QLatin1String("gridNote")) {
         QPalette p = w->palette();
         p.setColor(QPalette::WindowText, kSecondary);
