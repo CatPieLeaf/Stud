@@ -1155,10 +1155,6 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The Grid theme Stud&apos;s look comes from. GPL-3.0</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Unpacks the client. MIT</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1620,6 +1616,10 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The theme Stud&apos;s look comes from, by aubree.wtf, made for Quadra. GPL-3.0</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

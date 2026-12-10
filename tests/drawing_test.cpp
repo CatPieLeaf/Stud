@@ -56,11 +56,11 @@ int main(int argc, char** argv) {
             check(solid, "the ball has no holes");
             check(clear, "the ball is round");
 
-            // Barely rounded, the cube; then smaller and smaller as it rounds.
+            // Barely rounded, the cube; and about as large as it however round.
             const int cube = covered(drawn(0.0, depth, seconds)), barely = covered(drawn(0.01, depth, seconds)),
                       half = covered(drawn(0.5, depth, seconds)), full = covered(ball);
             check(std::abs(cube - barely) < cube / 50, "a barely rounded stud covers what the cube does");
-            check(barely > half && half > full, "more radius takes more of the corners");
+            check(std::abs(half - cube) < cube / 4 && std::abs(full - cube) < cube / 4, "a rounder stud stays as large as the cube");
 
             // The same picture on both: the middle of the front face is where it was.
             const QColor flat = drawn(0.0, depth, seconds).pixelColor(kSide / 2, kSide / 2);

@@ -8,8 +8,9 @@ class QPainter;
 class QRect;
 class QWidget;
 
-// Stud's own look, in place of Qt's or the desktop's: Quadra's Grid theme
-// (github.com/QuadraHQ/Quadra, src/styles/grid.css and grid_backdrop.rs), as a style sheet plus
+// Stud's own look, in place of Qt's or the desktop's: the Grid theme
+// aubree.wtf made for the older Quadra (github.com/QuadraHQ/Quadra-Legacy, launcher/quadra/theme.py),
+// as today's has it (github.com/QuadraHQ/Quadra, src/styles/grid.css and grid_backdrop.rs), as a style sheet plus
 // the few pieces a style sheet cannot draw. Its pages are built from grid_rows.h's rows and cards,
 // which carry Komi Store's Manga hard square shadow. Fixed colours: Grid has one palette.
 namespace stud::config {

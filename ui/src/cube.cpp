@@ -349,6 +349,13 @@ void paint_rounded(QPainter& painter, const Camera& camera, const Mat3& model, c
     for (int i = 0; i <= kFlat; ++i) steps.push_back(flat * (2.0 * i / kFlat - 1));
     for (int i = 1; i <= kArc; ++i) steps.push_back(flat + radius * std::tan(i * std::numbers::pi / 4 / kArc));
 
+    // Rounding takes the corners away, so a ball would look much smaller than the cube. A convex
+    // shape covers a quarter of its surface on average over every side it is seen from: the shape
+    // grows until that is the cube's again.
+    const double r = radius / 2;
+    const double surface = 6 * flat * flat + 6 * std::numbers::pi * r * flat + 4 * std::numbers::pi * r * r;
+    const double grown = std::sqrt(6 / surface);
+
     const double scale = kOver * std::sqrt(std::abs(painter.deviceTransform().determinant()));
     const QRectF& area = camera.area;
     QImage image((area.size() * scale).toSize().expandedTo({1, 1}), QImage::Format_ARGB32_Premultiplied);
@@ -391,13 +398,13 @@ void paint_rounded(QPainter& painter, const Camera& camera, const Mat3& model, c
                     const Vec3& corner = kCorners[kFaces[f][c]];
                     p = {p.x + w * corner.x, p.y + w * corner.y, p.z + w * corner.z};
                 }
-                // Out from the nearest point of the cube left inside the rounding.
+                // Out from the nearest point of the cube left inside the rounding, then as large as the cube.
                 const double inner = flat / 2;
                 const Vec3 core{std::clamp(p.x, -inner, inner), std::clamp(p.y, -inner, inner), std::clamp(p.z, -inner, inner)};
                 const Vec3 out{p.x - core.x, p.y - core.y, p.z - core.z};
                 const double k = radius / 2 / std::sqrt(out.x * out.x + out.y * out.y + out.z * out.z);
                 double depth = 0;
-                const QPointF at = camera.project(model * Vec3{core.x + out.x * k, core.y + out.y * k, core.z + out.z * k}, depth);
+                const QPointF at = camera.project(model * Vec3{(core.x + out.x * k) * grown, (core.y + out.y * k) * grown, (core.z + out.z * k) * grown}, depth);
                 net[j * n + i] = {(at.x() - area.left()) * sx, (at.y() - area.top()) * sy, u, v};
             }
         }
