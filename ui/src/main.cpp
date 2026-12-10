@@ -481,8 +481,12 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
     }
 
     // VSync off means uncapped: the client paces itself to the refresh rate it
-    // is told, so it gets one no display has. OpenGL has no mailbox mode.
-    if (!stud::config::waits_for_refresh(settings) && !env.contains(QStringLiteral("ROSEMARY_SCREEN_REFRESH_RATE"))) {
+    // is told, so it gets one no display has. OpenGL has no mailbox mode. Under MAKO
+    // too: it decides what reaches the screen, and Roblox gives it all it can draw.
+    const bool mako = settings.frame_generation == "mako" && settings.renderer != "opengl" &&
+                      product == stud::ui::client::Product::Player;
+    const bool uncapped = mako || !stud::config::waits_for_refresh(settings);
+    if (uncapped && !env.contains(QStringLiteral("ROSEMARY_SCREEN_REFRESH_RATE"))) {
         env.insert(QStringLiteral("ROSEMARY_SCREEN_REFRESH_RATE"), QStringLiteral("9999"));
     }
     if (settings.renderer == "opengl") {
@@ -493,7 +497,6 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
         }
     } else {
         // MAKO presents every mode as VSync.
-        const bool mako = settings.frame_generation == "mako" && product == stud::ui::client::Product::Player;
         const QString mode = mako || settings.presentation == "vsync" ? QStringLiteral("fifo")
                              : settings.presentation == "adaptive"    ? QStringLiteral("fifo_relaxed")
                                                                    : QString::fromStdString(settings.presentation);
@@ -501,17 +504,24 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
         if (settings.fast_mix) env.insert(QStringLiteral("ROSEMARY_METAL_MAP_MIX_TO_FMIX"), QStringLiteral("1"));
         // MAKO_ENV builds MAKO's profile from the environment instead of the user's MAKO config, which
         // has no profile for Roblox. Every real frame is kept, and the generated ones fill up to the
-        // display's refresh rate, which MAKO only finds by itself inside Gamescope.
+        // display's refresh rate, which MAKO only finds by itself inside Gamescope. Just under it, by
+        // NVIDIA Reflex's formula: filling it exactly keeps the present queue full, and Roblox then
+        // waits behind it. Smooth cadence would hold Roblox at an even share of the target instead.
         if (mako) {
             const QScreen* screen = QGuiApplication::primaryScreen();
-            const QString target = QString::number(qRound(screen != nullptr ? screen->refreshRate() : 60.0));
+            const double refresh = screen != nullptr ? screen->refreshRate() : 60.0;
+            const QString target = QString::number(qRound(refresh - refresh * refresh / 3600.0));
             for (const auto& [name, value] : {std::pair{"MAKO_ENV", QStringLiteral("1")},
                                               std::pair{"MAKO_ADAPTIVE", QStringLiteral("1")},
                                               std::pair{"MAKO_ADAPTIVE_AUTO_BASE_FPS_CAP", QStringLiteral("0")},
+                                              std::pair{"MAKO_ADAPTIVE_STABLE_CADENCE", QStringLiteral("0")},
                                               std::pair{"MAKO_TARGET_FPS", target}}) {
                 if (!env.contains(QLatin1String(name))) env.insert(QLatin1String(name), value);
             }
-            if (settings.frame_generation_stats) env.insert(QStringLiteral("MAKO_OVERLAY"), QStringLiteral("1"));
+            if (settings.frame_generation_stats) {
+                env.insert(QStringLiteral("MAKO_OVERLAY"), QStringLiteral("1"));
+                env.insert(QStringLiteral("MAKO_OVERLAY_SIZE"), QStringLiteral("large"));
+            }
         }
         if (settings.frame_generation == "openfg" && product == stud::ui::client::Product::Player) {
             env.insert(QStringLiteral("OPENFG_ENABLE"), QStringLiteral("1"));
@@ -998,7 +1008,8 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
              stud::ui::client::prefix_dir() + QStringLiteral("/root"))) {
         std::printf("stud: removed what Roblox's own installer left: %s\n", qPrintable(leftover));
     }
-    if (player && !stud::config::waits_for_refresh(settings)) lift_roblox_frame_cap();
+    const bool mako = settings.frame_generation == "mako" && settings.renderer != "opengl";
+    if (player && (mako || !stud::config::waits_for_refresh(settings))) lift_roblox_frame_cap();
     if (has_nvidia_card() && nvidia_vulkan_driver().isEmpty()) {
         std::printf("stud: an NVIDIA card without NVIDIA's Vulkan driver\n");
         stud::ui::send_notification(
