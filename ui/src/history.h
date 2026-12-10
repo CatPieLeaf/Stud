@@ -19,6 +19,7 @@ struct Server {
 struct Entry {
     QString place;
     QString name;
+    QString subplace;  // this place's own name, when it is not the game's start place
     QString icon;  // URL
     QString last_job;
     int64_t last_played = 0;   // Unix seconds
@@ -31,7 +32,7 @@ std::vector<Entry> load();
 
 // Adds a session of `place` from `start` to `end` (Unix seconds), and its
 // server, at `location`, when `keep_server`.
-void record(const QString& place, const QString& name, const QString& icon, const QString& job,
+void record(const QString& place, const QString& name, const QString& subplace, const QString& icon, const QString& job,
             int64_t start, int64_t end, const QString& location, bool keep_server);
 
 void clear();

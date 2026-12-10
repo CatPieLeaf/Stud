@@ -3,6 +3,7 @@
 #include "cube.h"
 #include "glow.h"
 #include "history.h"
+#include "logo.h"
 
 #include <QGuiApplication>
 #include <QImage>
@@ -71,24 +72,19 @@ int main(int argc, char** argv) {
         }
     }
 
-    // The gradient's wave: the colours move with time, and only with it on.
+    // The outline's wave: the title changes with time, and only with it on.
     {
-        const auto at = [](bool wave) {
-            CubeLook look;
-            look.wave = wave;
-            look.animation = QStringLiteral("still");
-            look.speed = 0;
-            set_cube_look(look);
-            QImage image(kSide, kSide, QImage::Format_ARGB32_Premultiplied);
-            image.fill(Qt::transparent);
-            QPainter painter(&image);
-            draw_cube(painter, image.rect(), 0);
-            return image;
-        };
-        const QImage still = at(false), before = at(true);
+        LogoLook look = default_logo_look();
+        const QImage still = logo_image(138, 1, look);
+        look.wave = true;
+        set_logo_look(look);
+        const unsigned generation = logo_generation();
+        const QImage before = logo_image(138, 1, look);
         QThread::msleep(400);
-        check(at(false) == still, "the gradient stands still with the wave off");
-        check(at(true) != before, "the gradient moves with the wave on");
+        check(!still.isNull() && logo_image(138, 1, default_logo_look()) == still,
+              "the outline stands still with the wave off");
+        check(logo_image(138, 1, look) != before, "the outline moves with the wave on");
+        check(logo_generation() != generation, "a moving outline asks to be drawn again");
     }
 
     QImage square(40, 40, QImage::Format_ARGB32_Premultiplied);

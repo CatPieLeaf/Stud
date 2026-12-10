@@ -43,7 +43,7 @@ Screen& screen() {
 // The window's width, as it always was; its height is what the contents need
 // at that width, so lines wrap rather than widen it, and it cannot be resized.
 constexpr int kWidth = 360;
-constexpr int kWideWidth = 560;  // the wide layout's
+constexpr int kWideWidth = 440;  // the wide layout's
 
 void fit() {
     Screen& s = screen();
@@ -108,15 +108,11 @@ void build() {
             });
         });
         if (s.wide) {
-            auto* row = new QHBoxLayout();
-            auto* left = new QVBoxLayout();
-            left->addWidget(stud, 0, Qt::AlignLeft);
-            left->addWidget(s.label);
-            row->addLayout(left, 1);
-            row->addWidget(s.cancel, 0, Qt::AlignVCenter);
-            layout->addLayout(row);
-            layout->addSpacing(gap / 2);
+            layout->addWidget(stud, 0, Qt::AlignLeft);
+            layout->addWidget(s.label);
             layout->addWidget(s.bar);
+            layout->addSpacing(gap / 2);
+            layout->addWidget(s.cancel, 0, Qt::AlignRight);
         } else {
             layout->addWidget(stud, 0, Qt::AlignHCenter);
             layout->addWidget(s.label);

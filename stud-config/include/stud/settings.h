@@ -69,6 +69,8 @@ struct StudSettings {
     // The title's colours, #rrggbb; empty is the title's own.
     std::string logo_text;
     std::vector<std::string> logo_gradient;
+    // The outline's colours travel along it.
+    bool logo_gradient_wave = false;
     // "spin", "side-spin", "inverted-spin", "up-spin", "down-spin", "diagonal-spin" or "rubiks-cube".
     std::string stud_animation = "spin";
     // Times the default speed; no upper limit.
@@ -77,8 +79,6 @@ struct StudSettings {
     bool stud_depth = true;
     // How round the stud is, in percent: 0 is the cube, 100 a ball.
     int stud_radius = 0;
-    // Its gradient's colours travel round it.
-    bool stud_gradient_wave = false;
 
     // How a custom or random picture meets the gradient on the stud.
     std::string stud_blend = "overlay";

@@ -91,6 +91,7 @@ private:
     QString place_;
     QString job_;
     QString name_;
+    QString subplace_;
     QString creator_;
     QString icon_;
     int64_t joined_at_ = 0;

@@ -183,14 +183,14 @@ int main(int argc, char** argv) {
         look.stud_radius = 100;
         look.loading_layout = "wide";
         look.theme_grid = false;
-        look.stud_gradient_wave = true;
+        look.logo_gradient_wave = true;
         look.fast_mix = true;
         look.glow = 0;
         stud::config::save_settings(dir + "/look.json", look);
         const auto back = stud::config::load_settings(dir + "/look.json");
         check(back.theme_transparency == 35 && back.theme_blur && back.theme_element_opacity == 70 &&
                   back.stud_radius == 100 && back.loading_layout == "wide" && !back.theme_grid &&
-                  back.stud_gradient_wave && back.fast_mix && back.glow == 0,
+                  back.logo_gradient_wave && back.fast_mix && back.glow == 0,
               "the appearance, stud and experimental settings survive a save");
     }
     check(throws_on(dir + "/bad_opacity.json", R"({"themeElementOpacity": 101})"), "an opacity over 100 throws");

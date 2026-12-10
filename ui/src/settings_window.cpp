@@ -1338,7 +1338,8 @@ void SettingsWindow::buildHistoryTab(QVBoxLayout* tab) {
         for (const history::Entry& e : history::load()) {
             played += e.seconds_played;
             auto* item = new QTreeWidgetItem(list);
-            item->setText(0, e.name.isEmpty() ? tr("Place %1").arg(e.place) : e.name);
+            const QString game = e.name.isEmpty() ? tr("Place %1").arg(e.place) : e.name;
+            item->setText(0, e.subplace.isEmpty() ? game : QStringLiteral("%1 (%2)").arg(game, e.subplace));
             item->setText(1, history::duration(e.seconds_played));
             item->setText(2, QDateTime::fromSecsSinceEpoch(e.last_played).toString(when));
             item->setData(0, Qt::UserRole, e.place);
@@ -1600,6 +1601,10 @@ void SettingsWindow::loadFromDisk() {
         studCorners_ = look.corners;
         const LogoLook logo = logo_look(settings);
         logoText_ = logo.text;
+        {
+            const QSignalBlocker quiet(logoWaveCheck_);
+            logoWaveCheck_->setChecked(logo.wave);
+        }
         for (size_t i = 0; i < logoStops_.size(); ++i) {
             logoStops_[i] = logo.outline.size() == logoStops_.size() ? logo.outline[i] : QColor();
         }
@@ -1609,7 +1614,6 @@ void SettingsWindow::loadFromDisk() {
     studSpeedEdit_->setValue(settings.stud_speed);
     studDepthCheck_->setChecked(settings.stud_depth);
     studRadiusSpin_->setValue(settings.stud_radius);
-    studWaveCheck_->setChecked(settings.stud_gradient_wave);
     glowSpin_->setValue(settings.glow);
     fastMixCheck_->setChecked(settings.fast_mix);
     previewStud();
@@ -1837,7 +1841,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.loading_layout = selected_data(loadingLayoutCombo_);
     settings.stud_depth = studDepthCheck_->isChecked();
     settings.stud_radius = studRadiusSpin_->value();
-    settings.stud_gradient_wave = studWaveCheck_->isChecked();
+    settings.logo_gradient_wave = logoWaveCheck_->isChecked();
     settings.renderer = selected_data(rendererCombo_);
     settings.title_bar = selected_data(titleBarCombo_);
     settings.notifications = selected_data(notificationsCombo_);
@@ -2191,9 +2195,6 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
         previewStud();
     });
     corners->addWidget(ownColours);
-    corners->addSpacing(12);
-    studWaveCheck_ = new QCheckBox(tr("Animate"), stud);
-    corners->addWidget(studWaveCheck_);
     corners->addStretch();
     studRows->addRow(tr("Gradient"), corners);
 
@@ -2302,6 +2303,10 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     }
     outlineRow->addWidget(reset_button(tr("Back to the title's own"),
                                        [this] { std::fill(logoStops_.begin(), logoStops_.end(), QColor()); }));
+    outlineRow->addSpacing(12);
+    logoWaveCheck_ = new QCheckBox(tr("Animate"), titleBox);
+    connect(logoWaveCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewLogo);
+    outlineRow->addWidget(logoWaveCheck_);
     outlineRow->addStretch();
     titleRows->addRow(tr("Outline gradient"), outlineRow);
     for (int row = 0; row < titleRows->rowCount(); ++row) {
@@ -2319,7 +2324,6 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     connect(studSpeedEdit_, &QDoubleSpinBox::valueChanged, this, &SettingsWindow::previewStud);
     connect(studDepthCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewStud);
     connect(studRadiusSpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewStud);
-    connect(studWaveCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewStud);
     connect(folder, &QPushButton::clicked, this, [] {
         QDir().mkpath(stud_textures_dir());
         QDesktopServices::openUrl(QUrl::fromLocalFile(stud_textures_dir()));
@@ -2346,14 +2350,28 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     });
 }
 
+// The title wherever Settings shows it.
+void SettingsWindow::drawLogo() {
+    aboutLogo_->setPixmap(QPixmap::fromImage(with_glow(logo_image(138, devicePixelRatioF()), kGlowReach)));
+    titlePreview_->setPixmap(QPixmap::fromImage(logo_image(kTitlePreviewWidth, devicePixelRatioF())));
+}
+
 // The chosen colours on the About page's title and on the buttons that pick them.
 void SettingsWindow::previewLogo() {
     LogoLook look;
     look.text = logoText_;
     look.outline = logoStops_;
+    look.wave = logoWaveCheck_->isChecked();
     set_logo_look(look);
-    aboutLogo_->setPixmap(QPixmap::fromImage(with_glow(logo_image(138, devicePixelRatioF()), kGlowReach)));
-    titlePreview_->setPixmap(QPixmap::fromImage(logo_image(kTitlePreviewWidth, devicePixelRatioF())));
+    drawLogo();
+    if (logoWaveTimer_ == nullptr) {
+        logoWaveTimer_ = new QTimer(this);
+        logoWaveTimer_->setInterval(33);
+        connect(logoWaveTimer_, &QTimer::timeout, this, [this] {
+            if (aboutLogo_->isVisible() || titlePreview_->isVisible()) drawLogo();
+        });
+    }
+    look.wave ? logoWaveTimer_->start() : logoWaveTimer_->stop();
 
     const LogoLook own = default_logo_look();
     const int side = fontMetrics().height();
@@ -2376,7 +2394,6 @@ void SettingsWindow::previewStud() {
     look.blend = studBlendCombo_->currentData().toString();
     look.depth = studDepthCheck_->isChecked();
     look.radius = studRadiusSpin_->value() / 100.0;
-    look.wave = studWaveCheck_->isChecked();
     set_cube_look(look);
 
     const auto own = default_cube_colours();

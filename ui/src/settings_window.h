@@ -82,6 +82,8 @@ private:
     QLabel* titlePreview_ = nullptr;
     static constexpr int kTitlePreviewWidth = 220;
     QToolButton* logoTextButton_ = nullptr;
+    QCheckBox* logoWaveCheck_ = nullptr;
+    QTimer* logoWaveTimer_ = nullptr;
     QComboBox* themeModeCombo_ = nullptr;
     QToolButton* themeToneButton_ = nullptr;
     QToolButton* themeAccentButton_ = nullptr;
@@ -110,7 +112,6 @@ private:
     QDoubleSpinBox* studSpeedEdit_;
     QCheckBox* studDepthCheck_;
     QSpinBox* studRadiusSpin_ = nullptr;
-    QCheckBox* studWaveCheck_ = nullptr;
     QCheckBox* fastMixCheck_ = nullptr;
     // The frame generation card: "off", "mako" or "openfg", and what shows it.
     QString frameGenChoice_;      // off, or the tool when on
@@ -152,6 +153,7 @@ private:
     // Shows the Stud card's choices on its preview, and says what the texture is.
     void previewStud();
     void previewLogo();
+    void drawLogo();
     void previewTheme();
     void chooseBackground();
     void buildRobloxTab(QVBoxLayout* tab);

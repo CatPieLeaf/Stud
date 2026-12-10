@@ -183,7 +183,7 @@ void GameActivity::signed_in(const QString& user) {
 // The game being left goes into history, and what showed about it is cleared.
 void GameActivity::close_game() {
     if (!place_.isEmpty() && options_.history_games) {
-        history::record(place_, name_, icon_, job_, joined_at_, now_seconds(), location_,
+        history::record(place_, name_, subplace_, icon_, job_, joined_at_, now_seconds(), location_,
                         options_.history_servers);
     }
     location_.clear();
@@ -191,6 +191,7 @@ void GameActivity::close_game() {
     place_.clear();
     job_.clear();
     name_.clear();
+    subplace_.clear();
     creator_.clear();
     icon_.clear();
     launch_data_.clear();
@@ -217,11 +218,11 @@ void GameActivity::look_up(const QString& place) {
     if (!options_.discord && !options_.history_games) return;
     const quint64 generation = generation_;
     fetch(QStringLiteral("https://apis.roblox.com/universes/v1/places/%1/universe").arg(place),
-          [this, generation](const QJsonObject& json) {
+          [this, generation, place](const QJsonObject& json) {
               const qint64 universe = json.value(QStringLiteral("universeId")).toInteger();
               if (generation != generation_ || universe <= 0) return;
               fetch(QStringLiteral("https://games.roblox.com/v1/games?universeIds=%1").arg(universe),
-                    [this, generation](const QJsonObject& games) {
+                    [this, generation, place](const QJsonObject& games) {
                         if (generation != generation_) return;
                         const QJsonObject game =
                             games.value(QStringLiteral("data")).toArray().at(0).toObject();
@@ -231,6 +232,14 @@ void GameActivity::look_up(const QString& place) {
                                        .value(QStringLiteral("name"))
                                        .toString();
                         publish();
+                        // Another place of the game: named in the history, or the two look the same.
+                        const qint64 start = game.value(QStringLiteral("rootPlaceId")).toInteger();
+                        if (!options_.history_games || start <= 0 || QString::number(start) == place) return;
+                        fetch(QStringLiteral("https://economy.roblox.com/v2/assets/%1/details").arg(place),
+                              [this, generation](const QJsonObject& details) {
+                                  if (generation != generation_) return;
+                                  subplace_ = details.value(QStringLiteral("Name")).toString();
+                              });
                     });
               fetch(QStringLiteral("https://thumbnails.roblox.com/v1/games/icons?universeIds=%1"
                                    "&size=512x512&format=Png&isCircular=false")

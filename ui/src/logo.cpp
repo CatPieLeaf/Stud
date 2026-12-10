@@ -1,5 +1,8 @@
 #include "logo.h"
 
+#include "theme.h"
+
+#include <QDateTime>
 #include <QFile>
 #include <QLinearGradient>
 #include <QPainter>
@@ -104,12 +107,19 @@ LogoLook g_look;
 LogoLook logo_look(const stud::config::StudSettings& settings) {
     LogoLook look;
     if (!settings.logo_text.empty()) look.text = QColor(QString::fromStdString(settings.logo_text));
+    look.wave = settings.logo_gradient_wave;
     for (const std::string& colour : settings.logo_gradient) look.outline.emplace_back(QString::fromStdString(colour));
     return look;
 }
 
 namespace {
 unsigned g_logo_generation = 0;
+
+// The wave's place in its turn, in steps too small to see.
+constexpr int kWaveStepsPerSecond = 30;
+constexpr int kWaveSteps = stud::ui::theme::kRainbowSeconds * kWaveStepsPerSecond;
+int wave_step() { return int(QDateTime::currentMSecsSinceEpoch() * kWaveStepsPerSecond / 1000 % kWaveSteps); }
+int g_wave_drawn = -1;
 }
 
 void set_logo_look(const LogoLook& look) {
@@ -117,7 +127,13 @@ void set_logo_look(const LogoLook& look) {
     ++g_logo_generation;
 }
 
-unsigned logo_generation() { return g_logo_generation; }
+unsigned logo_generation() {
+    if (const int step = g_look.wave ? wave_step() : -1; step != g_wave_drawn) {
+        g_wave_drawn = step;
+        ++g_logo_generation;
+    }
+    return g_logo_generation;
+}
 
 LogoLook default_logo_look() {
     LogoLook look;
@@ -143,9 +159,20 @@ QImage logo_image(int width, qreal ratio, const LogoLook& look) {
     image.setDevicePixelRatio(ratio);
 
     QLinearGradient gradient(t.axis.p1(), t.axis.p2());
-    for (size_t i = 0; i < t.stops.size(); ++i) {
-        const bool own = look.outline.size() != t.stops.size() || !look.outline[i].isValid();
-        gradient.setColorAt(t.stops[i].first, own ? t.stops[i].second : look.outline[i]);
+    const size_t n = t.stops.size();
+    const auto colour = [&](size_t i) {
+        const bool own = look.outline.size() != n || !look.outline[i].isValid();
+        return own ? t.stops[i].second : look.outline[i];
+    };
+    // With the wave on each stop fades into the next one's colour, and on, back to its own.
+    const double at = look.wave ? double(wave_step()) / kWaveSteps * double(n) : 0.0;
+    const size_t whole = size_t(at);
+    const float part = float(at - double(whole));
+    for (size_t i = 0; i < n; ++i) {
+        const QColor a = colour((i + whole) % n), b = colour((i + whole + 1) % n);
+        gradient.setColorAt(t.stops[i].first, QColor::fromRgbF(a.redF() + (b.redF() - a.redF()) * part,
+                                                               a.greenF() + (b.greenF() - a.greenF()) * part,
+                                                               a.blueF() + (b.blueF() - a.blueF()) * part));
     }
 
     QPainter p(&image);

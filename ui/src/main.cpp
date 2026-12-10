@@ -59,6 +59,8 @@
 #include <QProcessEnvironment>
 #include <QPushButton>
 #include <QStandardPaths>
+#include <QElapsedTimer>
+#include <QThread>
 #include <QTimer>
 
 #include <algorithm>
@@ -884,6 +886,24 @@ void check_flatpak_permissions() {
     if (box.clickedButton() == copy) QGuiApplication::clipboard()->setText(command);
 }
 
+std::vector<pid_t> client_process_ids();
+
+// Rosemary's services stay a while after Roblox closes, then stop one by one. Started in that
+// time, Roblox would wait for them, many seconds at worst. This is the only session (the
+// instance lock is held), so whatever is left of the last one can go at once.
+void end_leftover_session() {
+    const std::vector<pid_t> left = client_process_ids();
+    if (left.empty()) return;
+    for (const pid_t pid : left) ::kill(pid, SIGKILL);
+    QElapsedTimer waited;
+    waited.start();
+    while (waited.elapsed() < 2000 &&
+           std::any_of(left.begin(), left.end(), [](pid_t pid) { return ::kill(pid, 0) == 0; })) {
+        QThread::msleep(5);
+    }
+    std::printf("stud: ended %zu process(es) the last session left running\n", left.size());
+}
+
 // False when the client couldn't start; the reason has been shown.
 bool launch_game(stud::ui::client::Product product, const std::optional<QString>& deep_link,
                  stud::config::StudSettings settings) {
@@ -1002,6 +1022,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
         args << *deep_link;
     }
 
+    end_leftover_session();
     QStringList wrapper = QProcess::splitCommand(QString::fromStdString(settings.launch_wrapper));
     if (!wrapper.isEmpty()) {
         const QString found = wrapper_program(wrapper.first());

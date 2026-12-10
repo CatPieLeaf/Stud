@@ -32,6 +32,7 @@ void save(const std::vector<Entry>& entries) {
         array.append(QJsonObject{{"servers", servers},
                                  {"place", e.place},
                                  {"name", e.name},
+                                 {"subplace", e.subplace},
                                  {"icon", e.icon},
                                  {"lastJob", e.last_job},
                                  {"lastPlayed", qint64(e.last_played)},
@@ -53,7 +54,7 @@ std::vector<Entry> load() {
     if (!in.open(QIODevice::ReadOnly)) return entries;
     for (const QJsonValue& v : QJsonDocument::fromJson(in.readAll()).array()) {
         const QJsonObject o = v.toObject();
-        Entry e{o["place"].toString(), o["name"].toString(), o["icon"].toString(),
+        Entry e{o["place"].toString(), o["name"].toString(), o["subplace"].toString(), o["icon"].toString(),
                 o["lastJob"].toString(), o["lastPlayed"].toInteger(),
                 o["secondsPlayed"].toInteger(), {}};
         for (const QJsonValue& s : o["servers"].toArray()) {
@@ -68,16 +69,17 @@ std::vector<Entry> load() {
     return entries;
 }
 
-void record(const QString& place, const QString& name, const QString& icon, const QString& job,
+void record(const QString& place, const QString& name, const QString& subplace, const QString& icon, const QString& job,
             int64_t start, int64_t end, const QString& location, bool keep_server) {
     if (place.isEmpty() || end <= start) return;
     std::vector<Entry> entries = load();
     auto it = std::find_if(entries.begin(), entries.end(), [&](const Entry& e) { return e.place == place; });
     if (it == entries.end()) {
-        entries.push_back({place, {}, {}, {}, 0, 0, {}});
+        entries.push_back({place, {}, {}, {}, {}, 0, 0, {}});
         it = entries.end() - 1;
     }
     if (!name.isEmpty()) it->name = name;
+    if (!subplace.isEmpty()) it->subplace = subplace;
     if (!icon.isEmpty()) it->icon = icon;
     it->last_job = job;
     it->last_played = end;
