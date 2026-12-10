@@ -44,7 +44,11 @@ constexpr int kWidth = 360;
 void fit() {
     Screen& s = screen();
     if (s.window == nullptr) return;
-    s.window->setFixedSize(kWidth, s.window->layout()->totalHeightForWidth(kWidth));
+    // A wrapped label with no text yet has no height for a width (-1), which
+    // setFixedSize refuses; the layout's own minimum height is what it needs then.
+    QLayout* layout = s.window->layout();
+    const int height = layout->totalHeightForWidth(kWidth);
+    s.window->setFixedSize(kWidth, height >= 0 ? height : layout->minimumSize().height());
 }
 
 void next_line() {
