@@ -56,7 +56,9 @@ jobs:
         # Nothing to commit on a re-run. Edits with this token start no new run.
         if: github.event_name == 'release'
         run: |
+          # The ebuilds carry the version in their names: new files, which -u leaves out.
           git add -u
+          git add packaging/gentoo
           if git diff --cached --quiet; then
             echo "$TAG already carries this release's files"
             exit 0
@@ -621,11 +623,58 @@ jobs:
           path: "*.flatpak"
           if-no-files-found: error
 
+  # In Gentoo's own stage3 image, from the ebuild users build with, so the binary package
+  # links Gentoo's libraries and the ebuild is proven to build.
+  gentoo:
+    name: Gentoo package
+    permissions:
+      contents: read
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG || github.sha }}
+
+      - name: Version
+        uses: ./.github/actions/setup
+        with:
+          rosemary: "false"
+
+      - name: Build the Gentoo package
+        run: |
+          mkdir -p "$RUNNER_TEMP/gentoo"
+          for attempt in 1 2 3; do
+            podman pull -q docker.io/gentoo/stage3:latest && break
+            [ "$attempt" = 3 ] && { echo "::error::could not pull gentoo/stage3"; exit 1; }
+            sleep $(( attempt * 10 ))
+          done
+          podman run --rm -v "$PWD":/work:ro,z -v "$RUNNER_TEMP/gentoo":/out:z \
+            docker.io/gentoo/stage3:latest \
+            /work/packaging/gentoo/build-package.sh "$VERSION" /out
+          ls -la "$RUNNER_TEMP/gentoo"
+
+      - name: Validate Gentoo package contents
+        # A gpkg is a tar holding the files as image.tar.*.
+        run: |
+          package="$(find "$RUNNER_TEMP/gentoo" -name '*.gpkg.tar' | head -1)"
+          [ -n "$package" ] || { echo "::error::no Gentoo package was built"; exit 1; }
+          mkdir -p /tmp/gpkg /tmp/gentoo-payload
+          tar -C /tmp/gpkg --strip-components=1 -xf "$package"
+          tar -C /tmp/gentoo-payload --strip-components=1 -xf /tmp/gpkg/image.tar.*[!g]
+          python3 tools/validate-payload.py /tmp/gentoo-payload --label "Gentoo package"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: gentoo
+          path: ${{ runner.temp }}/gentoo/*.gpkg.tar
+          if-no-files-found: error
+
   publish:
     name: Publish
     permissions:
       contents: write
-    needs: [packages, containers, appimage, deb, flatpak]
+    needs: [packages, containers, appimage, deb, flatpak, gentoo]
     if: github.event_name == 'release'
     runs-on: ubuntu-latest
     # The GitHub CLI lives on the runner.
@@ -643,10 +692,10 @@ jobs:
           # Found, not assumed: artifact actions have changed where they unpack.
           mapfile -t packages < <(find artifacts -type f \
             \( -name '*.rpm' -o -name '*.deb' -o -name '*.AppImage' \
-               -o -name '*.pkg.tar.zst' -o -name 'stud-*-x86_64.tar.zst' \
+               -o -name '*.gpkg.tar' -o -name '*.pkg.tar.zst' -o -name 'stud-*-x86_64.tar.zst' \
                -o -name '*.flatpak' -o -name '*.AppImage.zsync' \))
           # Every format must be attached.
-          for required in '\.rpm$' '\.deb$' '\.AppImage$' '\.AppImage\.zsync$' '\.flatpak$' '\.pkg\.tar\.zst$'; do
+          for required in '\.rpm$' '\.deb$' '\.AppImage$' '\.AppImage\.zsync$' '\.flatpak$' '\.pkg\.tar\.zst$' '\.gpkg\.tar$'; do
             printf '%s\n' "${packages[@]}" | grep -qE "$required" ||
               { echo "no package matching $required" >&2; exit 1; }
           done
@@ -730,6 +779,7 @@ jobs:
       - name: Commit to main
         run: |
           git add -u
+          git add packaging/gentoo
           if git diff --cached --quiet; then
             echo "main already carries this release's version and checksums"
             exit 0

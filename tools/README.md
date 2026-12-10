@@ -14,7 +14,7 @@ the build shares.
   runs both.
 
 - **`fill-release-checksums.py`**: after a release is published, writes
-  its digests into the two AUR PKGBUILDs and the Flatpak manifest, pins
+  its digests into the two AUR PKGBUILDs, the Gentoo Manifests and the Flatpak manifest, pins
   the cpak image, regenerates `cpak.lock.json` and both `.SRCINFO` files.
   `--check` reports what is still a placeholder.
 

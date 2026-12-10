@@ -1,7 +1,7 @@
 # Packaging
 
-One install tree, six formats: the rpm, the deb, the Arch package, the
-AppImage, the Flatpak and the cpak image. `cmake --install` lays down a
+One install tree, seven formats: the rpm, the deb, the Arch package, the Gentoo
+package, the AppImage, the Flatpak and the cpak image. `cmake --install` lays down a
 relocatable layout. The deb and the rpm are that tree packaged. The AppImage
 is that tree plus its dependencies.
 

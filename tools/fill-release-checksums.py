@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Put a release's real checksums into the AUR and Flatpak recipes.
+"""Put a release's real checksums into the AUR, Gentoo and Flatpak recipes.
 
-Five files name something by URL and carry a digest for it: the two AUR
-PKGBUILDs, the Flathub manifest, the flake, and the cpak manifest (whose image must
+Seven files name something by URL and carry a digest for it: the two AUR
+PKGBUILDs, the two Gentoo Manifests, the Flathub manifest, the flake, and the cpak manifest (whose image must
 be pinned to a digest, not a tag, before `cpak lock` will accept it). The checksums cannot live in the
 tree, because they belong to one specific release, re-cutting a tag
 changes both, so they sit as placeholders until a release exists, and
@@ -39,6 +39,7 @@ FLAKE = ROOT / "flake.nix"
 CPAK = ROOT / "cpak.json"
 PKGBUILD = ROOT / "packaging/aur/PKGBUILD"
 PKGBUILD_BIN = ROOT / "packaging/aur/PKGBUILD.stud-bin"
+GENTOO = ROOT / "packaging/gentoo/games-util"
 
 HEX = re.compile(r"^[0-9a-f]{64}$")
 
@@ -133,6 +134,39 @@ def regenerate_srcinfo() -> bool:
     print("  makepkg --printsrcinfo > packaging/aur/.SRCINFO", file=sys.stderr)
     print("  makepkg --printsrcinfo > packaging/aur/.SRCINFO.stud-bin", file=sys.stderr)
     return False
+
+
+def write_gentoo_manifests(tag: str) -> bool:
+    """Write both ebuilds' Manifest: what they download, with its size and two digests."""
+    source = f"https://github.com/{REPO}/archive/refs/tags/{tag}.tar.gz"
+    archive = f"https://github.com/{REPO}/releases/download/{tag}/stud-{tag}-x86_64.tar.zst"
+    lines: dict[str, str] = {}
+
+    def line(name: str, url: str) -> str:
+        if name not in lines:
+            blake, sha, size = hashlib.blake2b(), hashlib.sha512(), 0
+            with urllib.request.urlopen(url) as response:
+                for chunk in iter(lambda: response.read(1 << 20), b""):
+                    blake.update(chunk)
+                    sha.update(chunk)
+                    size += len(chunk)
+            lines[name] = f"DIST {name} {size} BLAKE2B {blake.hexdigest()} SHA512 {sha.hexdigest()}"
+        return lines[name]
+
+    for package in ("stud", "stud-bin"):
+        ebuild = GENTOO / package / f"{package}-{tag}.ebuild"
+        if not ebuild.exists():
+            print(f"{package}: no ebuild for {tag}", file=sys.stderr)
+            return False
+        miniz = re.search(r'^MINIZ_PV="(.+)"$', ebuild.read_text(), re.M).group(1)
+        files = [line(f"miniz-{miniz}.tar.gz",
+                      f"https://github.com/richgel999/miniz/archive/refs/tags/{miniz}.tar.gz"),
+                 line(f"stud-{tag}.tar.gz", source)]
+        if package == "stud-bin":
+            files.append(line(f"stud-{tag}-x86_64.tar.zst", archive))
+        (GENTOO / package / "Manifest").write_text("\n".join(sorted(files)) + "\n")
+        print(f"Gentoo:          {package} Manifest written")
+    return True
 
 
 def main() -> int:
@@ -265,6 +299,8 @@ def main() -> int:
                   "`cpak lock cpak.json`", file=sys.stderr)
 
     if not regenerate_srcinfo():
+        return 1
+    if not write_gentoo_manifests(args.tag):
         return 1
     print("\nDone. Commit these, then copy them to the AUR and Flathub repositories.")
     return 0

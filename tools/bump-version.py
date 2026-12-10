@@ -50,6 +50,7 @@ FILES = (
     "tools/fill-release-checksums.py",
 )
 SPEC = ROOT / "packaging/terra/stud.spec"
+GENTOO = ROOT / "packaging/gentoo/games-util"
 METAINFO = ROOT / "packaging/io.github.catpieleaf.Stud.metainfo.xml"
 
 
@@ -74,6 +75,14 @@ def bump(old: str, new: str) -> bool:
         return False
     SPEC.write_text(text)
     print(f"{SPEC.name}: Version")
+    # An ebuild's version is in its file's name.
+    for package in ("stud", "stud-bin"):
+        ebuild = GENTOO / package / f"{package}-{old}.ebuild"
+        if not ebuild.exists():
+            print(f"{package}: no ebuild for {old}", file=sys.stderr)
+            return False
+        ebuild.rename(GENTOO / package / f"{package}-{new}.ebuild")
+        print(f"{package}-{new}.ebuild: renamed")
     return True
 
 

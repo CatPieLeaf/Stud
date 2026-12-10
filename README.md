@@ -265,6 +265,36 @@ sudo pacman -U stud-*-x86_64.pkg.tar.zst
 
 To build from source instead, use the PKGBUILD at `packaging/aur/`.
 
+## 🟪 G E N T O O  ( P O R T A G E )
+
+The ebuilds are an overlay in `packaging/gentoo`: `games-util/stud` builds everything from source, `games-util/stud-bin` uses the release's Rosemary. Add it, then install either one:
+
+```bash
+sudo git clone https://github.com/CatPieLeaf/Stud.git /var/db/repos/stud-git
+printf '[stud]\nlocation = /var/db/repos/stud-git/packaging/gentoo\nauto-sync = no\n' | sudo tee /etc/portage/repos.conf/stud.conf
+echo '*/*::stud ~amd64' | sudo tee /etc/portage/package.accept_keywords/stud
+sudo emerge --ask games-util/stud
+```
+
+`sudo git -C /var/db/repos/stud-git pull` brings new versions. A ready-made binary package is on the [Releases](https://github.com/CatPieLeaf/Stud/releases) page; with the overlay added:
+
+```bash
+sudo install -Dm644 stud-*.gpkg.tar -t /var/cache/binpkgs/games-util/stud/
+sudo emaint --fix binhost
+sudo emerge --ask --usepkgonly games-util/stud
+```
+
+Roblox's sign-in and web pages also need WPE WebKit, which is in Gentoo's community repository, [GURU](https://wiki.gentoo.org/wiki/Project:GURU). It compiles for an hour or more and needs 18 GB of free disk space. Restart Stud once it is installed:
+
+```bash
+sudo eselect repository enable guru
+sudo emaint sync -r guru
+echo 'net-libs/wpewebkit::guru ~amd64' | sudo tee -a /etc/portage/package.accept_keywords/stud
+sudo emerge --ask net-libs/wpewebkit
+```
+
+`eselect repository` comes with `app-eselect/eselect-repository`.
+
 ## 🔶 F L A T P A K
 
 Stud is on [Flathub](https://flathub.org/en/apps/io.github.catpieleaf.Stud), so it installs and updates like any other Flatpak:
