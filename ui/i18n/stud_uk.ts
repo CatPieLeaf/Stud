@@ -5,154 +5,154 @@
     <name>stud::ui::Chooser</name>
     <message>
         <source>Stud %1</source>
-        <translation>Stud%1</translation>
+        <translation>Stud %1</translation>
     </message>
     <message>
         <source>Loading the release notes...</source>
-        <translation>Завантажуємо нотатки до випуску...</translation>
+        <translation>Завантажуємо нотатки до релізу...</translation>
     </message>
     <message>
         <source>There are no release notes for Stud %1 on GitHub.</source>
-        <translation>На GitHub немає нотаток до випуску Stud %1.</translation>
+        <translation>На GitHub немає нотаток до релізу Stud %1.</translation>
     </message>
     <message>
         <source>Also known as &quot;Roblox opener&quot;!</source>
-        <translation type="unfinished"></translation>
+        <translation>Також відомий як &quot;Відкривач Roblox&quot;!</translation>
     </message>
     <message>
         <source>Not a virus, I swear!</source>
-        <translation type="unfinished"></translation>
+        <translation>Це не вірус, клянуся!</translation>
     </message>
     <message>
         <source>Press Alt+F4 for free Robux! (Just kidding!)</source>
-        <translation type="unfinished"></translation>
+        <translation>Натисніть Alt+F4, щоб отримати безкоштовні Robux! (Жартую!)</translation>
     </message>
     <message>
         <source>Oof!</source>
-        <translation type="unfinished"></translation>
+        <translation>Уфф!</translation>
     </message>
     <message>
         <source>Powered by Studs. Obviously ;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Працює на Studs. Звісно ;)</translation>
     </message>
     <message>
         <source>It works on my machine!</source>
-        <translation type="unfinished"></translation>
+        <translation>У мене запускається!</translation>
     </message>
     <message>
         <source>## ##### ## ## #######!</source>
         <extracomment>A censored swear; keep the hashes.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>## ##### ## ## #######!</translation>
     </message>
     <message>
         <source>This message has been rephrased.</source>
-        <translation type="unfinished"></translation>
+        <translation>Це повідомлення було перефразовано.</translation>
     </message>
     <message>
         <source>Hello World!</source>
-        <translation type="unfinished"></translation>
+        <translation>Привіт, світе!</translation>
     </message>
     <message>
         <source>Built stud by stud!</source>
-        <translation type="unfinished"></translation>
+        <translation>Збудовано stud за stud!</translation>
     </message>
     <message>
         <source>Now with 50% more studs!</source>
-        <translation type="unfinished"></translation>
+        <translation>Тепер на 50% studs більше!</translation>
     </message>
     <message>
         <source>Error 404: Roblox not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Помилка 404: Roblox не знайдено.</translation>
     </message>
     <message>
         <source>Wayland compatible!</source>
-        <translation type="unfinished"></translation>
+        <translation>Сумісно з Wayland!</translation>
     </message>
     <message>
         <source>Linux is better than Windows ;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Linux кращий за Windows ;)</translation>
     </message>
     <message>
         <source>&quot;I use Arch btw!&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;У мене кстаті Арч!&quot;</translation>
     </message>
     <message>
         <source>Did you know Xenia?</source>
-        <translation type="unfinished"></translation>
+        <translation>Ви знаєте Xenia?</translation>
     </message>
     <message>
         <source>No telemetry included!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ніякої телеметрії!</translation>
     </message>
     <message>
         <source>Tux approved!</source>
-        <translation type="unfinished"></translation>
+        <translation>Схвалено Туксом!</translation>
     </message>
     <message>
         <source>I&apos;m root, I know what I&apos;m doing!</source>
-        <translation type="unfinished"></translation>
+        <translation>Я root, я знаю, що роблю!</translation>
     </message>
     <message>
         <source>No Penguins were Harmed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Жоден пінгвін не постраждав!</translation>
     </message>
     <message>
         <source>IT&apos;S FREE!</source>
-        <translation type="unfinished"></translation>
+        <translation>ЦЕ БЕЗКОШТОВНО!</translation>
     </message>
     <message>
         <source>Mmm, cheeseburger!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ммм, чизбургер!</translation>
     </message>
     <message>
         <source>Do not step on the red bricks!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не наступайте на червоні цеглинки!</translation>
     </message>
     <message>
         <source>Yum!</source>
-        <translation type="unfinished"></translation>
+        <translation>Смакота!</translation>
     </message>
     <message>
         <source>/e dance2</source>
         <extracomment>A Roblox chat emote; leave it as it is.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>/e dance2</translation>
     </message>
     <message>
         <source>You have been kicked from this experience!</source>
-        <translation type="unfinished"></translation>
+        <translation>Вас вигнали з цієї гри!</translation>
     </message>
     <message>
         <source>Click here for free Tix!</source>
-        <translation type="unfinished"></translation>
+        <translation>Натисніть тут, щоб отримати безкоштовні Tix!</translation>
     </message>
     <message>
         <source>Pizza!</source>
-        <translation type="unfinished"></translation>
+        <translation>Піца!</translation>
     </message>
     <message>
         <source>Can I have free Robux?</source>
-        <translation type="unfinished"></translation>
+        <translation>Можна мені безкоштовні Robux?</translation>
     </message>
     <message>
         <source>1x1x1x1 is watching!</source>
-        <translation type="unfinished"></translation>
+        <translation>1x1x1x1 підглядає!</translation>
     </message>
     <message>
         <source>Nom nom nom!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ням-ням-ням!</translation>
     </message>
     <message>
         <source>It&apos;s raining tacos!</source>
-        <translation type="unfinished"></translation>
+        <translation>Іде дощ із тако!</translation>
     </message>
     <message>
         <source>Do not play at 3 AM!</source>
-        <translation type="unfinished"></translation>
+        <translation>Не грайте о 3-й ночі!</translation>
     </message>
     <message>
         <source>:btools me</source>
         <extracomment>A Roblox chat command; leave it as it is.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>:btools me</translation>
     </message>
     <message>
         <source>By %1</source>
@@ -172,7 +172,7 @@
     </message>
     <message>
         <source>Release notes</source>
-        <translation>Нотатки до випуску</translation>
+        <translation>Нотатки до релізу</translation>
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which Fedora doesn&apos;t package. Add the Terra repository and install it, then restart Stud:</source>
@@ -254,7 +254,7 @@
     </message>
     <message>
         <source>Avatar</source>
-        <translation>Персонаж</translation>
+        <translation>Аватар</translation>
     </message>
     <message>
         <source>Avatar background</source>
@@ -278,11 +278,11 @@
     </message>
     <message>
         <source>Looking for more in other bootstrappers...</source>
-        <translation>Шукаємо більше серед інших бутстреперів...</translation>
+        <translation>Шукаємо більше серед інших бутстраперів...</translation>
     </message>
     <message>
         <source>Nothing more from other bootstrappers</source>
-        <translation>Нічого більше від інших бутстреперів</translation>
+        <translation>Нічого більше від інших бутстраперів</translation>
     </message>
     <message>
         <source>Couldn&apos;t reach them: %1</source>
@@ -294,7 +294,7 @@
     </message>
     <message>
         <source>Downloading from %1...</source>
-        <translation>Завантаження з %1...</translation>
+        <translation>Завантажуємо з %1...</translation>
     </message>
     <message>
         <source>These change Roblox Player, and take effect the next time it starts.</source>
@@ -314,15 +314,15 @@
     </message>
     <message>
         <source>Import from Bloxstrap, Fishstrap or Froststrap...</source>
-        <translation>Імпорт з Bloxstrap, Fishstrap або Froststrap...</translation>
+        <translation>Імпортувати з Bloxstrap, Fishstrap або Froststrap...</translation>
     </message>
     <message>
         <source>Choose that bootstrapper&apos;s folder: its customizations are copied in, and its FastFlags added to the FFlags tab.</source>
-        <translation>Оберіть папку цього бутстрепера: його налаштування копіюються, а його FastFlags додаються до вкладки FFlags.</translation>
+        <translation>Оберіть теку цього бутстрапера: його кастомізація копіюється, а його FastFlags додаються до вкладки FFlags.</translation>
     </message>
     <message>
         <source>Open folder</source>
-        <translation>Відкрити папку</translation>
+        <translation>Відкрити теку</translation>
     </message>
     <message>
         <source>Studio customizations</source>
@@ -341,7 +341,7 @@
     </message>
     <message>
         <source>Developing a place</source>
-        <translation>Розробляє місце</translation>
+        <translation>Розробляє гру</translation>
     </message>
     <message>
         <source>In Roblox Studio</source>
@@ -373,7 +373,7 @@
     </message>
     <message>
         <source>by %1</source>
-        <translation>від %1</translation>
+        <translation>Автор: %1</translation>
     </message>
     <message>
         <source>Join server</source>
@@ -392,67 +392,67 @@
     </message>
     <message>
         <source>Preparing Roblox...</source>
-        <translation type="unfinished"></translation>
+        <translation>Готуємо Roblox...</translation>
     </message>
     <message>
         <source>Spawning noobs...</source>
-        <translation type="unfinished"></translation>
+        <translation>Спавнимо нубів...</translation>
     </message>
     <message>
         <source>Invoking guests...</source>
-        <translation type="unfinished"></translation>
+        <translation>Закликаємо гостей...</translation>
     </message>
     <message>
         <source>Measuring studs...</source>
-        <translation type="unfinished"></translation>
+        <translation>Вимірюємо studs...</translation>
     </message>
     <message>
         <source>Harvesting Tix...</source>
-        <translation type="unfinished"></translation>
+        <translation>Збираємо Tix...</translation>
     </message>
     <message>
         <source>Anchoring parts...</source>
-        <translation type="unfinished"></translation>
+        <translation>Закріплюємо деталі...</translation>
     </message>
     <message>
         <source>Warming up the baseplate...</source>
-        <translation type="unfinished"></translation>
+        <translation>Розігріваємо бейсплейт...</translation>
     </message>
     <message>
         <source>Teaching noobs to jump...</source>
-        <translation type="unfinished"></translation>
+        <translation>Навчаємо нубів стрибати...</translation>
     </message>
     <message>
         <source>Waking the server up...</source>
-        <translation type="unfinished"></translation>
+        <translation>Пробуджуємо сервер...</translation>
     </message>
     <message>
         <source>Spinning the stud...</source>
-        <translation type="unfinished"></translation>
+        <translation>Крутимо stud...</translation>
     </message>
     <message>
         <source>Finding the last checkpoint...</source>
-        <translation type="unfinished"></translation>
+        <translation>Шукаємо останній чекпоінт...</translation>
     </message>
     <message>
         <source>Checking under the map...</source>
-        <translation type="unfinished"></translation>
+        <translation>Перевіряємо під картою...</translation>
     </message>
     <message>
         <source>Taming the zombies...</source>
-        <translation type="unfinished"></translation>
+        <translation>Приборкуємо зомбі...</translation>
     </message>
     <message>
         <source>Gluing the decals...</source>
-        <translation type="unfinished"></translation>
+        <translation>Приклеюємо decals...</translation>
     </message>
     <message>
         <source>Saying hello to the server...</source>
-        <translation type="unfinished"></translation>
+        <translation>Кажемо серверу привіт...</translation>
     </message>
     <message>
         <source>Almost there...</source>
-        <translation type="unfinished"></translation>
+        <translation>Майже готово...</translation>
     </message>
 </context>
 <context>
@@ -502,11 +502,11 @@
     </message>
     <message>
         <source>Roblox needs the graphics card at %1, and your account cannot open it. Without it, Roblox only shows an empty window. On a Chromebook, restart Linux: right-click the Terminal app and choose Shut down Linux.</source>
-        <translation>Roblox потребує доступу до відеокарти (%1), але ваш аккаунт не може її відкрити. Без цього Roblox показує лише порожнє вікно. На Chromebook перезапустіть Linux: клацніть правою кнопкою миші на застосунку &quot;Термінал&quot; і оберіть &quot;Завершити роботу Linux&quot;.</translation>
+        <translation>Roblox потребує доступу до відеокарти (%1), але ваш обліковий запис не може її відкрити. Без цього Roblox показує лише порожнє вікно. На Chromebook перезапустіть Linux: клацніть правою кнопкою миші по застосунку &quot;Термінал&quot; та оберіть &quot;Завершити роботу Linux&quot;.</translation>
     </message>
     <message>
         <source>Roblox needs the graphics card at %1, and your account cannot open it. Without it, Roblox only shows an empty window.</source>
-        <translation>Roblox потребує доступу до відеокарти (%1), але ваш аккаунт не може її відкрити. Без цього Roblox показує лише порожнє вікно.</translation>
+        <translation>Roblox потребує доступу до відеокарти (%1), але ваш обліковий запис не може її відкрити. Без цього Roblox показує лише порожнє вікно.</translation>
     </message>
     <message>
         <source>Roblox needs the graphics card at %1, and your account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
@@ -516,13 +516,13 @@ Join the group with
     sudo usermod -aG %2 $USER
 
 then sign out and back in (on a Chromebook, restart Linux: right-click the Terminal app and choose Shut down Linux), and start Stud again.</source>
-        <translation>Roblox потребує доступу до відеокарти (%1), але ваш аккаунт не може її відкрити: вона належить до групи &quot;%2&quot;, до якої ви не входите. Без цього Roblox показує лише порожнє вікно.
+        <translation>Roblox потребує доступу до відеокарти (%1), але ваш обліковий запис не може її відкрити: вона належить до групи &quot;%2&quot;, до якої ви не входите. Без цього Roblox показує лише порожнє вікно.
 
 Приєднайтеся до групи командою
 
     sudo usermod -aG %2 $USER
 
-потім вийдіть із системи й увійдіть знову (на Chromebook перезапустіть Linux: клацніть правою кнопкою миші на застосунку &quot;Термінал&quot; і оберіть &quot;Завершити роботу Linux&quot;), а тоді знову запустіть Stud.</translation>
+потім вийдіть із системи й увійдіть знову (на Chromebook перезапустіть Linux: клацніть правою кнопкою миші по застосунку &quot;Термінал&quot; та оберіть &quot;Завершити роботу Linux&quot;), а тоді знову запустіть Stud.</translation>
     </message>
     <message>
         <source>Roblox needs the graphics card at %1, and your account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
@@ -532,13 +532,13 @@ Join the group with
     sudo usermod -aG %2 $USER
 
 then sign out and back in, and start Stud again.</source>
-        <translation>Roblox потребує відеокарти з налаштуванням %1, і ваш обліковий запис не може його відкрити: воно належить до групи &quot;%2&quot;, до якої ви не входите. Без нього Roblox показує лише порожнє вікно.
+        <translation>Roblox потребує доступу до відеокарти (%1), але ваш обліковий запис не може її відкрити: вона належить до групи &quot;%2&quot;, до якої ви не входите. Без цього Roblox показує лише порожнє вікно.
 
-Приєднайтеся до групи за допомогою
+Приєднайтеся до групи командою
 
-sudo usermod -aG %2 $USER
+    sudo usermod -aG %2 $USER
 
-потім вийдіть і знову увійдіть, і знову запустіть Stud.</translation>
+потім вийдіть із системи й увійдіть знову, а тоді знову запустіть Stud.</translation>
     </message>
     <message>
         <source>Roblox needs a graphics card, and this Linux system has none it can use: Vulkan finds no device, and there is nothing in /dev/dri. Without one, Roblox only shows an empty window.</source>
@@ -560,7 +560,7 @@ sudo usermod -aG %2 $USER
         <source>Run this in a terminal, then start Stud again:
 
 </source>
-        <translation>Запустіть це в терміналі, а потім знову запустіть Stud:
+        <translation>Виконайте це в терміналі, а потім знову запустіть Stud:
 
 </translation>
     </message>
@@ -574,7 +574,7 @@ sudo usermod -aG %2 $USER
 Close the existing window before starting it again.</source>
         <translation>Stud вже запущено.
 
-Закрийте існуюче вікно, перш ніж запускати його знову.</translation>
+Закрийте існуюче вікно, перш ніж запускати stud знову.</translation>
     </message>
     <message>
         <source>Rosemary, which runs Roblox&apos;s macOS client, was not found. Install it, or set STUD_ROSEMARY to its path.</source>
@@ -649,7 +649,7 @@ The log for this session has been written and can be exported.</source>
     <name>stud::ui::SettingsWindow</name>
     <message>
         <source>%1 need a permission the Flatpak doesn&apos;t have. Run this in a terminal, then restart Stud:</source>
-        <translation>%1 потребує дозволу, якого немає у Flatpak. Виконайте це в терміналі, а потім знову запустіть Stud:</translation>
+        <translation>%1 потребують дозволу, якого немає у Flatpak. Виконайте це в терміналі, а потім знову запустіть Stud:</translation>
     </message>
     <message>
         <source>Stud Settings</source>
@@ -661,11 +661,11 @@ The log for this session has been written and can be exported.</source>
     </message>
     <message>
         <source>Language</source>
-        <translation type="unfinished"></translation>
+        <translation>Мова</translation>
     </message>
     <message>
         <source>System language</source>
-        <translation type="unfinished"></translation>
+        <translation>Мова системи</translation>
     </message>
     <message>
         <source>Show in system tray</source>
@@ -749,7 +749,7 @@ The log for this session has been written and can be exported.</source>
     </message>
     <message>
         <source>Display server</source>
-        <translation>Показати сервер</translation>
+        <translation>Дисплейний сервер</translation>
     </message>
     <message>
         <source>Wayland</source>
@@ -789,7 +789,7 @@ The log for this session has been written and can be exported.</source>
     </message>
     <message>
         <source>Update checks and customization downloads go through jsDelivr&apos;s mirror of GitHub first, for networks where GitHub is slow or blocked.</source>
-        <translation>Перевірка оновлень і завантаження персоналізації спочатку йдуть через дзеркало GitHub від jsDelivr. Це для мереж, де GitHub працює повільно або заблокований.</translation>
+        <translation>Перевірка оновлень і завантаження кастомізації спочатку йдуть через дзеркало GitHub від jsDelivr. Це для мереж, де GitHub працює повільно або заблокований.</translation>
     </message>
     <message>
         <source>Graphics</source>
@@ -917,7 +917,7 @@ on another workspace, covered, or alt-tabbed away. All the way right is Unlimite
     </message>
     <message>
         <source>Customize</source>
-        <translation>Кастомізувати</translation>
+        <translation>Кастомізація</translation>
     </message>
     <message>
         <source>Roblox</source>
@@ -957,7 +957,7 @@ on another workspace, covered, or alt-tabbed away. All the way right is Unlimite
     </message>
     <message>
         <source>Save and restart Stud</source>
-        <translation>Зберегти та перезапустити Stud</translation>
+        <translation>Зберегти та перезавантажити Stud</translation>
     </message>
     <message>
         <source>Save</source>
@@ -965,7 +965,7 @@ on another workspace, covered, or alt-tabbed away. All the way right is Unlimite
     </message>
     <message>
         <source>Reset to default. Save to keep it.</source>
-        <translation>Скинути до значення за замовчуванням. Збережіть, щоб зберегти зміну.</translation>
+        <translation>Скинуто до значення за замовчуванням. Збережіть, щоб зберегти зміну.</translation>
     </message>
     <message>
         <source>%1 (at character %2)</source>
@@ -1177,7 +1177,7 @@ on another workspace, covered, or alt-tabbed away. All the way right is Unlimite
     </message>
     <message>
         <source>Settings, FastFlags, customizations and logs will not be erased.</source>
-        <translation>Налаштування, FastFlags, персоналізація та логи не буде видалено.</translation>
+        <translation>Налаштування, FastFlags, кастомізація та логи не буде видалено.</translation>
     </message>
     <message>
         <source>The web pages&apos; cache. Nothing in it is needed; it fills up again as pages load.</source>
@@ -1261,7 +1261,7 @@ on another workspace, covered, or alt-tabbed away. All the way right is Unlimite
 The next launch downloads and sets up everything again, and you sign in to Roblox again. Settings, FastFlags, customizations and logs are kept.</source>
         <translation>Видалити клієнт Roblox і Studio, середовище macOS, вашу сесію Roblox та історію ваших ігор?
 
-Під час наступного запуску все буде завантажено й налаштовано знову, а вам доведеться знову увійти в Roblox. Налаштування, FastFlags, персоналізація та логи залишаються.</translation>
+Під час наступного запуску все буде завантажено й налаштовано знову, а вам доведеться знову увійти в Roblox. Налаштування, FastFlags, кастомізація та логи залишаються.</translation>
     </message>
     <message>
         <source>Stud&apos;s data is cleared.</source>
@@ -1315,7 +1315,7 @@ Finding where a server is asks ipwho.is about the server&apos;s address, never y
     </message>
     <message>
         <source>Place %1</source>
-        <translation>Місце %1</translation>
+        <translation>Гра %1</translation>
     </message>
     <message>
         <source>Server %1</source>
@@ -1395,7 +1395,7 @@ Finding where a server is asks ipwho.is about the server&apos;s address, never y
     </message>
     <message>
         <source>%1 is not usable: %2</source>
-        <translation>%1 непридатний до використання: %2</translation>
+        <translation>%1 не вдалося використати: %2</translation>
     </message>
     <message>
         <source>Fix the flags above before importing: %1</source>
@@ -1403,7 +1403,7 @@ Finding where a server is asks ipwho.is about the server&apos;s address, never y
     </message>
     <message>
         <source>Imported %1 flag(s). Save to keep them.</source>
-        <translation>Імпортовано FFlags: %1. Збережіть, щоб зберегти їх.</translation>
+        <translation>Імпортовано FFlags: %1. Збережіть, щоб вони залишилися.</translation>
     </message>
     <message>
         <source>Failed to load settings: %1</source>
@@ -1435,11 +1435,11 @@ Finding where a server is asks ipwho.is about the server&apos;s address, never y
     </message>
     <message>
         <source>Language saved. Restart Stud to apply it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Мову збережено. Перезапустіть Stud, щоб її застосувати.</translation>
     </message>
     <message>
         <source>Settings saved. They apply the next time Roblox starts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Налаштування збережено. Вони застосуються під час наступного запуску Roblox.</translation>
     </message>
     <message>
         <source>Failed to save settings: %1</source>
@@ -1505,7 +1505,7 @@ Finding where a server is asks ipwho.is about the server&apos;s address, never y
     </message>
     <message>
         <source>The release&apos;s checksum could not be read.</source>
-        <translation>Не вдалося прочитати контрольну суму випуску.</translation>
+        <translation>Не вдалося прочитати контрольну суму релізу.</translation>
     </message>
     <message>
         <source>%1 is not writable.</source>
@@ -1521,7 +1521,7 @@ Finding where a server is asks ipwho.is about the server&apos;s address, never y
     </message>
     <message>
         <source>The download did not match the release.</source>
-        <translation>Завантажений файл не збігається з випуском.</translation>
+        <translation>Завантажений файл не збігається з релізом.</translation>
     </message>
     <message>
         <source>The download did not finish.</source>
@@ -1544,7 +1544,7 @@ Finding where a server is asks ipwho.is about the server&apos;s address, never y
     <name>stud::ui::client</name>
     <message>
         <source>the download is not a readable zip</source>
-        <translation>Завантажений файл не є придатним для читання ZIP-архівом</translation>
+        <translation>завантажений файл не є придатним для читання ZIP-архівом</translation>
     </message>
     <message>
         <source>cancelled</source>
@@ -1564,7 +1564,7 @@ Finding where a server is asks ipwho.is about the server&apos;s address, never y
     </message>
     <message>
         <source>Checking for %1 updates</source>
-        <translation>Перевірка оновлень %1</translation>
+        <translation>Перевіряємо оновлення %1</translation>
     </message>
     <message>
         <source>Cancelled.</source>
@@ -1592,7 +1592,7 @@ Finding where a server is asks ipwho.is about the server&apos;s address, never y
     </message>
     <message>
         <source>Unpacking %1 %2</source>
-        <translation>Розпакувуємо %1 %2</translation>
+        <translation>Розпаковуємо %1 %2</translation>
     </message>
     <message>
         <source>Could not unpack %1: %2</source>
@@ -1612,7 +1612,7 @@ Finding where a server is asks ipwho.is about the server&apos;s address, never y
     </message>
     <message>
         <source>Could not set up the macOS environment (rosemary prefix create failed; the log has its output).</source>
-        <translation>Не вдалося налаштувати середовище macOS (rosemary prefix create завершилася помилкою; лог є в журналі).</translation>
+        <translation>Не вдалося налаштувати середовище macOS (rosemary prefix create завершилася помилкою; вивід є в лозі).</translation>
     </message>
     <message>
         <source>Could not write ClientAppSettings.json.</source>
