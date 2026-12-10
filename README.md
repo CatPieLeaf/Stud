@@ -146,7 +146,7 @@ The launcher stays for the whole session as the client's parent, so there is alw
 sudo dnf install cmake ninja-build gcc-c++ git cargo glslc \
   qt6-qtbase-devel \
   libcurl-devel openssl-devel libsecret-devel zlib-devel systemd-devel \
-  libxkbcommon-devel SDL3 wpewebkit
+  libxkbcommon-devel SDL3-devel wpewebkit
 ```
 
 `wpewebkit` comes from [Terra](https://terra.fyralabs.com); Fedora itself does not package WPE WebKit.
@@ -157,7 +157,7 @@ sudo dnf install cmake ninja-build gcc-c++ git cargo glslc \
 ```bash
 sudo apt install cmake ninja-build build-essential git glslc \
   qt6-base-dev \
-  libgles-dev libcurl4-openssl-dev libssl-dev libsecret-1-dev zlib1g-dev libudev-dev libxkbcommon-dev libsdl3-0 \
+  libgles-dev libcurl4-openssl-dev libssl-dev libsecret-1-dev zlib1g-dev libudev-dev libxkbcommon-dev libsdl3-dev \
   libwpewebkit-2.0-1
 ```
 
