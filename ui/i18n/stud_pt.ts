@@ -575,7 +575,7 @@ then sign out and back in, and start Stud again.</source>
     </message>
     <message>
         <source>Copy command</source>
-        <translation type="unfinished">Copiar comando</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Stud is already running.
@@ -1894,7 +1894,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Version %1</source>
-        <translation type="unfinished">Versão %1</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>By %1</source>
