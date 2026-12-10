@@ -2303,12 +2303,11 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     }
     outlineRow->addWidget(reset_button(tr("Back to the title's own"),
                                        [this] { std::fill(logoStops_.begin(), logoStops_.end(), QColor()); }));
-    outlineRow->addSpacing(12);
-    logoWaveCheck_ = new QCheckBox(tr("Animate"), titleBox);
-    connect(logoWaveCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewLogo);
-    outlineRow->addWidget(logoWaveCheck_);
     outlineRow->addStretch();
     titleRows->addRow(tr("Outline gradient"), outlineRow);
+    logoWaveCheck_ = new QCheckBox(tr("Animate"), titleBox);
+    connect(logoWaveCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewLogo);
+    titleRows->addRow(QString(), logoWaveCheck_);
     for (int row = 0; row < titleRows->rowCount(); ++row) {
         QLayoutItem* label = titleRows->itemAt(row, QFormLayout::LabelRole);
         QLayoutItem* field = titleRows->itemAt(row, QFormLayout::FieldRole);
