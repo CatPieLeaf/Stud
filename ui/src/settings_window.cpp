@@ -43,7 +43,6 @@
 #include <QUrl>
 #include <QLocalServer>
 #include <QLocalSocket>
-#include <QDesktopServices>
 #include <QGroupBox>
 #include <QMenu>
 #include <QToolButton>
@@ -2321,7 +2320,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     connect(studRadiusSpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewStud);
     connect(folder, &QPushButton::clicked, this, [] {
         QDir().mkpath(stud_textures_dir());
-        QDesktopServices::openUrl(QUrl::fromLocalFile(stud_textures_dir()));
+        open_location(QUrl::fromLocalFile(stud_textures_dir()));
     });
     connect(choose, &QPushButton::clicked, this, [this] {
         const QString file = QFileDialog::getOpenFileName(this, tr("Stud texture"), QString(),
