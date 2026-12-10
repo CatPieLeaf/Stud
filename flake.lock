@@ -2,11 +2,11 @@
   "nodes": {
     "crane": {
       "locked": {
-        "lastModified": 1794962885,
-        "narHash": "sha256-zrweT2tXbcWiJMACOhOr2eYFJKVa6g59ouRaZ3BS5Do=",
+        "lastModified": 1796168165,
+        "narHash": "sha256-YWX0RjFUUEPLpV0YAtHc9YNWkcR8Y7RDJ97E5Dmo5gE=",
         "owner": "ipetkov",
         "repo": "crane",
-        "rev": "95e62def851e9d650f0eab63cb4f59a3306e20bd",
+        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
         "type": "github"
       },
       "original": {
@@ -46,15 +46,15 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1796165202,
-        "narHash": "sha256-D0jivuvNwCzBgEKUREjExQSkrfAeUwTKD/Pa9TYzyec=",
-        "owner": "Studstrap",
+        "lastModified": 1796913435,
+        "narHash": "sha256-K1zPWOkYsVP2fT32tXFUWvfaft470Sx5jELnb5djs6E=",
+        "owner": "CatPieLeaf",
         "repo": "rosemary-stud",
-        "rev": "7af8f9d846c58ac699bf4189c98574dff6d2e9dd",
+        "rev": "667185bda0a197ebcfa97060c3cd0b7159594295",
         "type": "github"
       },
       "original": {
-        "owner": "Studstrap",
+        "owner": "CatPieLeaf",
         "ref": "stud",
         "repo": "rosemary-stud",
         "type": "github"
@@ -68,11 +68,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795522582,
-        "narHash": "sha256-2UgrrjTeYt4UMmsjdcUjhxSnCGYOlzMuGuk7dRB5Kq4=",
+        "lastModified": 1796734815,
+        "narHash": "sha256-16u9PWMkrOfMsOO8p2urejRYNYy7N71Dotu7C5t1x08=",
         "owner": "oxalica",
         "repo": "rust-overlay",
-        "rev": "639e209cc8eecd0c307fd95c8aabc011bf047c41",
+        "rev": "00937cecb042acd8f76a06824f4af5c2fad1b043",
         "type": "github"
       },
       "original": {
