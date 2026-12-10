@@ -33,6 +33,12 @@ add_library(stud_ui_launch_uri STATIC
 )
 target_include_directories(stud_ui_launch_uri PUBLIC src)
 
+add_library(stud_ui_open_location STATIC
+    src/open_location.cpp
+)
+target_include_directories(stud_ui_open_location PUBLIC src)
+target_link_libraries(stud_ui_open_location PUBLIC Qt6::Gui)
+
 add_library(stud_ui_gpu_enum STATIC
     src/gpu_enum.cpp
 )
@@ -82,7 +88,6 @@ add_executable(stud-ui
     src/chooser.cpp
     src/settings_window.cpp
     src/command_warning.cpp
-    src/open_location.cpp
     src/project_links.cpp
     src/cube_view.cpp
     src/cube.cpp
@@ -102,8 +107,8 @@ add_executable(stud-ui
 )
 target_link_libraries(stud-ui PRIVATE Qt6::Widgets Qt6::Network Qt6::DBus
                                        stud_ui_gpu_enum stud_ui_notifications stud_ui_mono_icon
-                                       stud_ui_launch_uri stud_ui_log_archive stud_ui_mac_client
-                                       stud_ui_stud1_cleanup PkgConfig::LIBSECRET)
+                                       stud_ui_launch_uri stud_ui_open_location stud_ui_log_archive
+                                       stud_ui_mac_client stud_ui_stud1_cleanup PkgConfig::LIBSECRET)
 # mimalloc is compiled into the launcher and replaces malloc for all of it, Qt
 # included. Only its one amalgamated source is built, so none of it is installed
 # and no package needs it at run time.
