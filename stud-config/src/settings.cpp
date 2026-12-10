@@ -171,6 +171,7 @@ StudSettings load_settings(const std::string& path) {
     read_bool("themeGrid", result.theme_grid);
     read_bool("logoGradientWave", result.logo_gradient_wave);
     read_bool("fastMix", result.fast_mix);
+    read_bool("frameGenerationStats", result.frame_generation_stats);
     if (read_int("glow", result.glow, "an integer") && (result.glow < 0 || result.glow > 200)) {
         throw SettingsError("stud: config '" + path + "' has a \"glow\" outside 0 to 200");
     }
@@ -338,6 +339,7 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeGrid"), settings.theme_grid);
     doc.insert(QStringLiteral("logoGradientWave"), settings.logo_gradient_wave);
     doc.insert(QStringLiteral("fastMix"), settings.fast_mix);
+    doc.insert(QStringLiteral("frameGenerationStats"), settings.frame_generation_stats);
     doc.insert(QStringLiteral("glow"), settings.glow);
     doc.insert(QStringLiteral("titleBar"), text(settings.title_bar));
     doc.insert(QStringLiteral("notifications"), text(settings.notifications));

@@ -67,6 +67,7 @@ private:
     void setBackgroundFps(int fps);
     // Shows the chosen frame generation layer's installed and newest versions, and what the button does.
     void refreshFrameGeneration();
+    void lockPresentation();
 
     QComboBox* gpuCombo_;
     QComboBox* presentationCombo_;
@@ -122,6 +123,9 @@ private:
     QPushButton* frameGenUpdate_;
     QPushButton* frameGenPage_;
     QCheckBox* frameGenSwitch_;
+    QCheckBox* frameGenStats_ = nullptr;
+    // The presentation chosen before MAKO FG held it at VSync; empty while it does not.
+    QString presentationChoice_;
     QComboBox* rendererCombo_;
     QComboBox* titleBarCombo_;
     QComboBox* notificationsCombo_;

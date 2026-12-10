@@ -561,6 +561,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     frameGenSwitch_ = new QCheckBox(frameGenBox);
     frameGenSwitch_->setToolTip(tr("Frame generation on or off"));
     connect(frameGenSwitch_, &QCheckBox::toggled, this, [this] { refreshFrameGeneration(); });
+    connect(rendererCombo_, &QComboBox::currentIndexChanged, this, [this] { lockPresentation(); });
     frameGenTop->addWidget(frameGenSwitch_, 0, Qt::AlignVCenter);
     frameGenColumn->addLayout(frameGenTop);
 
@@ -569,6 +570,9 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     frameGenAbout_->setWordWrap(true);
     frameGenAbout_->setTextFormat(Qt::PlainText);
     frameGenColumn->addWidget(frameGenAbout_);
+    frameGenStats_ = new QCheckBox(tr("Show statistics"), frameGenBox);
+    frameGenStats_->setToolTip(tr("Real and generated frames per second, over Roblox."));
+    frameGenColumn->addWidget(frameGenStats_);
     frameGenError_ = new QLabel(frameGenBox);
     frameGenError_->setWordWrap(true);
     frameGenError_->setTextFormat(Qt::PlainText);
@@ -752,7 +756,10 @@ void SettingsWindow::installResets() {
         gpuCombo_->setCurrentIndex(index >= 0 ? index : 0);
     });
     add(fastMixCheck_, [this, d] { fastMixCheck_->setChecked(d.fast_mix); });
-    add(presentationCombo_, [this, d] { select_data(presentationCombo_, d.presentation); });
+    add(presentationCombo_, [this, d] {
+        if (presentationChoice_.isEmpty()) select_data(presentationCombo_, d.presentation);
+    });
+    add(frameGenStats_, [this, d] { frameGenStats_->setChecked(d.frame_generation_stats); });
     add(renderScaleSpin_, [this, d] { renderScaleSpin_->setValue(d.render_scale); });
     add(upscalerCombo_, [this, d] { select_data(upscalerCombo_, d.upscaler); });
     add(rendererCombo_, [this, d] { select_data(rendererCombo_, d.renderer); });
@@ -1558,10 +1565,12 @@ void SettingsWindow::loadFromDisk() {
     if (index >= 0) {
         gpuCombo_->setCurrentIndex(index);
     }
+    presentationChoice_.clear();
     select_data(presentationCombo_, settings.presentation);
     renderScaleSpin_->setValue(settings.render_scale);
     select_data(upscalerCombo_, settings.upscaler);
     frameGenToolChoice_ = QString::fromStdString(settings.frame_generation_tool);
+    frameGenStats_->setChecked(settings.frame_generation_stats);
     {
         const QSignalBlocker quiet(frameGenSwitch_);
         frameGenSwitch_->setChecked(settings.frame_generation != "off");
@@ -1792,11 +1801,13 @@ bool SettingsWindow::onSaveClicked() {
         settings.gpu.device_name = gpuCombo_->currentText().toStdString();
         settings.gpu.device_uuid = gpuCombo_->currentData(Qt::UserRole + 2).toString().toStdString();
     }
-    settings.presentation = selected_data(presentationCombo_);
+    settings.presentation =
+        presentationChoice_.isEmpty() ? selected_data(presentationCombo_) : presentationChoice_.toStdString();
     settings.render_scale = renderScaleSpin_->value();
     settings.upscaler = selected_data(upscalerCombo_);
     settings.frame_generation = frameGenChoice_.toStdString();
     settings.frame_generation_tool = frameGenToolChoice_.toStdString();
+    settings.frame_generation_stats = frameGenStats_->isChecked();
     settings.stud_texture = selected_data(studTextureCombo_);
     settings.stud_texture_file = studTextureFile_.toStdString();
     settings.stud_gradient.clear();
@@ -1890,14 +1901,33 @@ bool SettingsWindow::onSaveClicked() {
     }
 }
 
+// MAKO presents every mode as VSync, so that is the only one offered while it is on. The player's
+// own choice is kept for when it goes off.
+void SettingsWindow::lockPresentation() {
+    const bool lock = frameGenChoice_ == QLatin1String("mako") && selected_data(rendererCombo_) != "opengl";
+    if (lock && presentationChoice_.isEmpty()) {
+        presentationChoice_ = QString::fromStdString(selected_data(presentationCombo_));
+        select_data(presentationCombo_, "vsync");
+    } else if (!lock && !presentationChoice_.isEmpty()) {
+        select_data(presentationCombo_, presentationChoice_.toStdString());
+        presentationChoice_.clear();
+    }
+    presentationCombo_->setEnabled(!lock);
+    presentationCombo_->setToolTip(
+        lock ? tr("MAKO FG always uses VSync.")
+             : tr("How frames reach the screen. VSync is the smoothest; No VSync has the lowest latency and may tear."));
+}
+
 void SettingsWindow::refreshFrameGeneration() {
     using stud::ui::framegen::Tool;
     const bool on = frameGenSwitch_->isChecked();
     const QString choice = frameGenToolChoice_ == QLatin1String("openfg") ? QStringLiteral("openfg")
                                                                            : QStringLiteral("mako");
     frameGenChoice_ = on ? choice : QStringLiteral("off");
+    frameGenStats_->setVisible(choice == QLatin1String("mako"));
+    lockPresentation();
     // Off: everything but the switch fades, and keeps the tool chosen for when it is on again.
-    for (QWidget* part : {frameGenBody_, static_cast<QWidget*>(frameGenAbout_), static_cast<QWidget*>(frameGenError_)}) {
+    for (QWidget* part : {frameGenBody_, static_cast<QWidget*>(frameGenAbout_), static_cast<QWidget*>(frameGenStats_), static_cast<QWidget*>(frameGenError_)}) {
         part->setEnabled(on);
         auto* fade = qobject_cast<QGraphicsOpacityEffect*>(part->graphicsEffect());
         if (fade == nullptr) part->setGraphicsEffect(fade = new QGraphicsOpacityEffect(part));
