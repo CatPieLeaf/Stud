@@ -7,6 +7,7 @@
 #include "desktop_entry.h"
 #include "chooser.h"
 #include "cube.h"
+#include "glow.h"
 #include "logo.h"
 #include "cpu_cores.h"
 #include "diagnose.h"
@@ -438,8 +439,9 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
                    xwayland && settings.display_backend == "x11" ? QStringLiteral("x11")
                                                                  : QStringLiteral("wayland"));
     }
-    // Rosemary draws the macOS title bar.
-    env.insert(QStringLiteral("ROSEMARY_DECORATIONS"), QStringLiteral("client"));
+    // "client": Rosemary draws the macOS title bar; "server": the desktop does.
+    env.insert(QStringLiteral("ROSEMARY_DECORATIONS"),
+               settings.title_bar == "native" ? QStringLiteral("server") : QStringLiteral("client"));
     env.insert(QStringLiteral("ROSEMARY_MENU"), settings.title_bar == "macos"
                                                     ? QStringLiteral("titlebar")
                                                     : QStringLiteral("none"));
@@ -491,6 +493,7 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
                              : settings.presentation == "adaptive" ? QStringLiteral("fifo_relaxed")
                                                                    : QString::fromStdString(settings.presentation);
         env.insert(QStringLiteral("ROSEMARY_METAL_PRESENTATION_MODE"), mode);
+        if (settings.fast_mix) env.insert(QStringLiteral("ROSEMARY_METAL_MAP_MIX_TO_FMIX"), QStringLiteral("1"));
         // The layer's own switches, with its defaults (2x). MAKO_ENV builds MAKO's profile from the
         // environment instead of the user's MAKO config, which has no profile for Roblox.
         if (settings.frame_generation == "mako") env.insert(QStringLiteral("MAKO_ENV"), QStringLiteral("1"));
@@ -1378,6 +1381,7 @@ int main(int argc, char** argv) {
         stud::ui::title_bar::install();
         set_cube_look(cube_look(look));
         set_logo_look(logo_look(look));
+        set_glow_strength(look.glow / 100.0);
     }
 
     // Remove Stud 1.x's Android engine, APK and caches; its settings, flags,

@@ -7,6 +7,8 @@
 
 namespace {
 
+double g_strength = 1.0;
+
 // A box blur of premultiplied pixels along one axis: `count` lines, `step` bytes from pixel to pixel.
 void blur_lines(uchar* bits, int count, qsizetype line_step, int length, qsizetype step, int radius) {
     std::vector<uchar> line(size_t(length) * 4);
@@ -28,7 +30,10 @@ void blur_lines(uchar* bits, int count, qsizetype line_step, int length, qsizety
 
 }
 
+void set_glow_strength(double strength) { g_strength = strength; }
+
 void draw_glow(QPainter& painter, const QRectF& content, double reach, const std::function<void(QPainter&)>& draw) {
+    if (g_strength <= 0) return;
     // Small, as a blur has no detail to lose: cheap enough for every frame.
     constexpr int kRadius = 2, kPasses = 3;
     const double scale = kRadius * kPasses / reach;
@@ -48,7 +53,11 @@ void draw_glow(QPainter& painter, const QRectF& content, double reach, const std
     }
     painter.save();
     painter.setRenderHint(QPainter::SmoothPixmapTransform);
-    painter.drawImage(area, image);
+    // Past the usual strength, what is missing of it is painted over again.
+    for (double left = g_strength; left > 0; left -= 1) {
+        painter.setOpacity(std::min(1.0, left));
+        painter.drawImage(area, image);
+    }
     painter.restore();
 }
 

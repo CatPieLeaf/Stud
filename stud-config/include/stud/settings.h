@@ -49,6 +49,8 @@ struct StudSettings {
     int render_scale = 100;
     // "ravu-ar" (RAVU-Zoom r2 with anti-ringing, then RCAS) or "sgsr-ed"
     // (Snapdragon GSR 1, edge-direction variant).
+    // Rosemary's inexact but cheaper Metal mix() (ROSEMARY_METAL_MAP_MIX_TO_FMIX).
+    bool fast_mix = false;
     std::string upscaler = "ravu-ar";
 
     // "off", "mako" or "openfg": the Vulkan layer that generates frames for Roblox (frame_generation.h).
@@ -75,6 +77,8 @@ struct StudSettings {
     bool stud_depth = true;
     // How round the stud is, in percent: 0 is the cube, 100 a ball.
     int stud_radius = 0;
+    // Its gradient's colours travel round it.
+    bool stud_gradient_wave = false;
 
     // How a custom or random picture meets the gradient on the stud.
     std::string stud_blend = "overlay";
@@ -98,11 +102,15 @@ struct StudSettings {
     bool theme_blur = false;
     // Percent opacity of the surfaces on that background: cards, buttons, fields, menus.
     int theme_element_opacity = 100;
+    // Without a background picture: the grid, or the plain colour.
+    bool theme_grid = true;
+    // Percent strength of the glow behind Stud's logo and stud; 0 is none.
+    int glow = 100;
     // "square" (the stud over its text) or "wide" (a horizontal window).
     std::string loading_layout = "square";
 
-    // The macOS title bar Rosemary draws: "macos-no-menu", or "macos" with the menu bar.
-    std::string title_bar = "macos-no-menu";
+    // "macos" (with menu bar), "macos-no-menu", or "native" (the desktop's).
+    std::string title_bar = "native";
 
     // Where a notification shows while the client runs: "system" (the
     // desktop's), "fullscreen" (a Mac-style banner in the client while it is

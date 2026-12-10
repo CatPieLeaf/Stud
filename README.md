@@ -78,7 +78,7 @@ It's a one-person project, built because I wanted a launcher that stays out of t
  - Downloads and updates the client from Roblox's own servers before each launch, so there is nothing to fetch by hand, and checks its code is still what Roblox shipped. When Roblox puts your account on a test channel, Stud installs that channel's build
  - Two processes: Stud's launcher, and the client on Rosemary
  - Runs on **Wayland and X11**, with Stud's own icon and taskbar entry
- - The macOS title bar, with or without its menu bar
+ - Your desktop's own title bar, or the macOS one, with or without its menu bar
  - FastFlags: an editor with JSON import, profiles, presets (MSAA, texture quality, graphics level, mesh detail, grass, gray sky), and a warning for flags Roblox ignores, with Clean list
  - Customizations: textures, sounds, fonts and cursors over Roblox's own content, put back when removed; generated cursor, shift lock, emote wheel, death sound and font; import from Corestrap, Fishstrap or Froststrap. A new set that crashes Roblox's next start is set aside, and the last set that worked comes back
  - Roblox's own settings (volume, sensitivity, camera, fullscreen and more) editable from Stud
@@ -87,7 +87,7 @@ It's a one-person project, built because I wanted a launcher that stays out of t
  - Game history with time played, the servers you joined and where they are, rejoining a server, and game shortcuts in the application menu; either kind of history can be turned off
  - Roblox and **Roblox Studio**: opened on its own, Stud asks which, and keeps each up to date. Studio gets its own FastFlags, Ctrl in place of Command in every shortcut, and its Plugins folder one click away
  - `roblox://` links from a browser open straight into the experience, Studio's links reach Studio, and `.rbxl`/`.rbxlx` place files open in Studio
- - Discord Rich Presence as Roblox itself, with the game's name as your status and what the game reports through BloxstrapRPC, an optional Join button, and Studio presence with the place you are developing and whether you are in a script
+ - Discord Rich Presence as Roblox itself, with the game's name as your status and what the game reports through BloxstrapRPC or CorestrapRPC, an optional Join button, and Studio presence with the place you are developing and whether you are in a script
  - Optional notification of which country the game server is in
  - A frame rate limit for while Roblox is in the background
  - MangoHud and [GameMode](https://github.com/FeralInteractive/gamemode) switches, GPU picker, system tray

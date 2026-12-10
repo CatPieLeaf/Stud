@@ -33,6 +33,9 @@ inline QColor kOnAccent{0x0c, 0x18, 0x29};
 inline QColor kShadow{0x00, 0x00, 0x00};
 inline QColor kPanel{0x15, 0x1c, 0x25};
 
+// How long the rainbow, and the stud's gradient wave, take to go round once.
+inline constexpr int kRainbowSeconds = 12;
+
 // Where the background tone or the accent comes from: the chosen colour (invalid keeps the grid's
 // own), the desktop's accent, or a hue that goes round the colour wheel.
 enum class Source { Chosen, System, Rainbow };
@@ -46,6 +49,7 @@ struct Look {
     Source accent_source = Source::Chosen;
     QString background;
     bool stretch = false;  // the background picture is squashed to the window instead of cropped to it
+    bool grid = true;      // the grid, or the plain page, without a picture
     int radius = 0;        // corner radius of every surface, in logical pixels
     int transparency = 0;       // percent of the desktop seen through a window's background
     bool blur = false;          // whether that is blurred, where the compositor can

@@ -43,7 +43,7 @@ int main(int argc, char** argv) {
     check(defaults.render_scale == 100 && defaults.upscaler == "ravu-ar",
           "the game renders at full size, with RAVU-Zoom ready");
     check(defaults.renderer == "vulkan", "the renderer defaults to Vulkan");
-    check(defaults.title_bar == "macos-no-menu", "the title bar defaults to the macOS one, without the menu bar");
+    check(defaults.title_bar == "native", "the title bar defaults to the desktop's own");
     check(defaults.notifications == "fullscreen", "notifications show in the client while it is fullscreen");
     check(defaults.display_backend == "wayland", "the display backend defaults to Wayland");
     check(defaults.system_tray, "the tray defaults to on");
@@ -123,7 +123,7 @@ int main(int argc, char** argv) {
         check(content.find("someOtherKey") != std::string::npos,
               "save_settings preserves a key that is not Stud's");
         check(content.find("menuBar") == std::string::npos, "menuBar is not written any more");
-        check(content.find("\"titleBar\": \"macos-no-menu\"") != std::string::npos,
+        check(content.find("\"titleBar\": \"native\"") != std::string::npos,
               "save_settings writes its own keys into the same file");
     }
 
@@ -154,12 +154,6 @@ int main(int argc, char** argv) {
     }
 
     check(throws_on(dir + "/bad.json", "not valid json {{{"), "malformed JSON throws");
-    {
-        const std::string old = dir + "/native_title.json";
-        std::ofstream(old) << R"({"titleBar": "native"})";
-        check(stud::config::load_settings(old).title_bar == "macos-no-menu",
-              "the removed desktop title bar loads as the macOS one");
-    }
     check(throws_on(dir + "/bad_title.json", R"({"titleBar": "dock"})"),
           "an unknown title bar value throws");
     check(throws_on(dir + "/bad_notifications.json", R"({"notifications": "popup"})"),
@@ -188,11 +182,16 @@ int main(int argc, char** argv) {
         look.theme_element_opacity = 70;
         look.stud_radius = 100;
         look.loading_layout = "wide";
+        look.theme_grid = false;
+        look.stud_gradient_wave = true;
+        look.fast_mix = true;
+        look.glow = 0;
         stud::config::save_settings(dir + "/look.json", look);
         const auto back = stud::config::load_settings(dir + "/look.json");
         check(back.theme_transparency == 35 && back.theme_blur && back.theme_element_opacity == 70 &&
-                  back.stud_radius == 100 && back.loading_layout == "wide",
-              "transparency, blur, opacity, the stud's radius and the loading layout survive a save");
+                  back.stud_radius == 100 && back.loading_layout == "wide" && !back.theme_grid &&
+                  back.stud_gradient_wave && back.fast_mix && back.glow == 0,
+              "the appearance, stud and experimental settings survive a save");
     }
     check(throws_on(dir + "/bad_opacity.json", R"({"themeElementOpacity": 101})"), "an opacity over 100 throws");
     check(throws_on(dir + "/bad_layout.json", R"({"loadingLayout": "round"})"), "an unknown loading layout throws");

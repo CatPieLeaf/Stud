@@ -17,6 +17,7 @@
 
 #include "loading_screen.h"
 #include "mac_client.h"
+#include "theme.h"
 #include "stud/stud_paths.h"
 
 #include <QDir>
@@ -171,29 +172,32 @@ QImage chosen_texture() {
         std::printf("stud: the cube's texture %s could not be read; it shows the stud\n", qPrintable(file));
         return {};
     }
-    const int side = std::min(512, std::max(image.width(), image.height()));
+    // Smaller while its colours move: the faces are redone many times a second then.
+    const int side = std::min(g_look.wave ? 256 : 512, std::max(image.width(), image.height()));
     image = image.scaled(side, side, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
     return image.copy((image.width() - side) / 2, (image.height() - side) / 2, side, side)
         .convertToFormat(QImage::Format_ARGB32);
 }
 
-const std::array<QImage, 6>& face_images() {
-    static unsigned generation = 0;
-    static std::array<QImage, 6> faces;
-    if (generation == g_generation) return faces;
-    generation = g_generation;
-    // A custom or random picture is blended into the gradient the same way Roblox's stud is,
-    // and where it is transparent the gradient-coloured stud shows instead.
-    const QImage picture = chosen_texture();
-    std::array<Vec3, 8> colours = kColors;
-    for (size_t i = 0; i < colours.size(); ++i) {
-        if (g_look.corners[i].isValid()) {
-            colours[i] = {g_look.corners[i].redF(), g_look.corners[i].greenF(), g_look.corners[i].blueF()};
-        }
-    }
+// What the faces are made of besides their colours, kept until the look changes.
+struct Surface {
+    QImage picture;                   // a custom or random picture, or none
+    std::vector<unsigned char> stud;  // Roblox's stud, `size` texels a side, or empty
     int size = 0;
-    const std::vector<unsigned char> stud = load_one_stud(size);
-    const int n = !picture.isNull() ? picture.width() : stud.empty() ? 64 : size;
+    int n = 0;                        // the faces' side
+    // Each blend's result for a gradient value and a texture value, both 0 to 255.
+    std::array<unsigned char, 256 * 256> overlay{}, blended{};
+};
+
+const Surface& surface() {
+    static unsigned generation = 0;
+    static Surface s;
+    if (generation == g_generation) return s;
+    generation = g_generation;
+    s.picture = chosen_texture();
+    s.stud = load_one_stud(s.size);
+    s.n = !s.picture.isNull() ? s.picture.width() : s.stud.empty() ? 64 : s.size;
+
     const auto overlay = [](double base, double t) { return base < 0.5 ? 2 * base * t : 1 - 2 * (1 - base) * (1 - t); };
     // The picture over the gradient, by the chosen blend mode (the usual formulas, picture on top).
     const QString mode = g_look.blend;
@@ -207,36 +211,80 @@ const std::array<QImage, 6>& face_images() {
         }
         return overlay(base, t);
     };
+    for (int base = 0; base < 256; ++base) {
+        for (int t = 0; t < 256; ++t) {
+            s.overlay[size_t(base) * 256 + t] = static_cast<unsigned char>(overlay(base / 255.0, t / 255.0) * 255);
+            s.blended[size_t(base) * 256 + t] = static_cast<unsigned char>(blended(base / 255.0, t / 255.0) * 255);
+        }
+    }
+    return s;
+}
+
+// The gradient's colours at the cube's corners. With the wave on they travel round it, each
+// corner fading into the next one's colour and back to its own after one turn of the rainbow.
+std::array<Vec3, 8> corner_colours(double turn) {
+    std::array<Vec3, 8> own = kColors;
+    for (size_t i = 0; i < own.size(); ++i) {
+        if (g_look.corners[i].isValid()) {
+            own[i] = {g_look.corners[i].redF(), g_look.corners[i].greenF(), g_look.corners[i].blueF()};
+        }
+    }
+    std::array<Vec3, 8> now = own;
+    const double at = turn * double(own.size());
+    const size_t whole = size_t(at);
+    const double part = at - double(whole);
+    for (size_t i = 0; i < own.size(); ++i) {
+        const Vec3 &a = own[(i + whole) % own.size()], &b = own[(i + whole + 1) % own.size()];
+        now[i] = {a.x + (b.x - a.x) * part, a.y + (b.y - a.y) * part, a.z + (b.z - a.z) * part};
+    }
+    return now;
+}
+
+// The six faces, redone when the look changes and, with the wave on, at every step of it.
+const std::array<QImage, 6>& face_images() {
+    constexpr int kStepsPerSecond = 30;
+    constexpr int kSteps = stud::ui::theme::kRainbowSeconds * kStepsPerSecond;
+    static unsigned generation = 0;
+    static int drawn_step = -1;
+    static std::array<QImage, 6> faces;
+    const int step = g_look.wave ? int(cube_clock().elapsed() * kStepsPerSecond / 1000 % kSteps) : 0;
+    if (generation == g_generation && step == drawn_step) return faces;
+    generation = g_generation;
+    drawn_step = step;
+
+    const Surface& s = surface();
+    const std::array<Vec3, 8> colours = corner_colours(double(step) / kSteps);
+    const int n = s.n;
     for (int f = 0; f < 6; ++f) {
-        QImage image(n, n, QImage::Format_RGB32);
+        if (faces[f].width() != n) faces[f] = QImage(n, n, QImage::Format_RGB32);
+        // Along a row the gradient changes evenly: its ends are enough.
+        const Vec3 &top_right = colours[kFaces[f][0]], &top_left = colours[kFaces[f][1]],
+                   &bottom_left = colours[kFaces[f][2]], &bottom_right = colours[kFaces[f][3]];
         for (int y = 0; y < n; ++y) {
             const double v = (y + 0.5) / n;
+            const auto between = [](double a, double b, double t) { return (a + (b - a) * t) * 255; };
+            const double left[3] = {between(top_left.x, bottom_left.x, v), between(top_left.y, bottom_left.y, v),
+                                    between(top_left.z, bottom_left.z, v)};
+            const double right[3] = {between(top_right.x, bottom_right.x, v), between(top_right.y, bottom_right.y, v),
+                                     between(top_right.z, bottom_right.z, v)};
+            auto* line = reinterpret_cast<QRgb*>(faces[f].scanLine(y));
+            const QRgb* over = s.picture.isNull() ? nullptr : reinterpret_cast<const QRgb*>(s.picture.constScanLine(y));
             for (int x = 0; x < n; ++x) {
                 const double u = (x + 0.5) / n;
-                double rgb[3] = {0, 0, 0};
-                for (int c = 0; c < 4; ++c) {
-                    const double w = (kUv[c][0] ? u : 1 - u) * (kUv[c][1] ? v : 1 - v);
-                    const Vec3& col = colours[kFaces[f][c]];
-                    rgb[0] += w * col.x;
-                    rgb[1] += w * col.y;
-                    rgb[2] += w * col.z;
+                int rgb[3];
+                for (int k = 0; k < 3; ++k) rgb[k] = int(left[k] + (right[k] - left[k]) * u);
+                if (over != nullptr) {
+                    // A chosen picture replaces Roblox's stud: where it is transparent, the gradient shows.
+                    const int a = qAlpha(over[x]);
+                    const int t[3] = {qRed(over[x]), qGreen(over[x]), qBlue(over[x])};
+                    for (int k = 0; k < 3; ++k) rgb[k] = (a * s.blended[size_t(rgb[k]) * 256 + t[k]] + (255 - a) * rgb[k]) / 255;
+                } else if (!s.stud.empty()) {
+                    const int t = s.stud[size_t(y * s.size / n) * s.size + x * s.size / n];
+                    for (int& c : rgb) c = s.overlay[size_t(c) * 256 + t];
                 }
-                const double gradient[3] = {rgb[0], rgb[1], rgb[2]};
-                // A chosen picture replaces Roblox's stud: where it is transparent, the gradient shows.
-                if (!stud.empty() && picture.isNull()) {
-                    const double t = stud[static_cast<size_t>(y * size / n) * size + x * size / n] / 255.0;
-                    for (double& c : rgb) c = overlay(c, t);
-                }
-                if (!picture.isNull()) {
-                    const QColor pixel = QColor::fromRgba(picture.pixel(x, y));  // unpremultiplied
-                    const double a = pixel.alphaF();
-                    const double t[3] = {pixel.redF(), pixel.greenF(), pixel.blueF()};
-                    for (int k = 0; k < 3; ++k) rgb[k] = a * blended(gradient[k], t[k]) + (1 - a) * rgb[k];
-                }
-                image.setPixel(x, y, qRgb(int(rgb[0] * 255), int(rgb[1] * 255), int(rgb[2] * 255)));
+                line[x] = qRgb(rgb[0], rgb[1], rgb[2]);
             }
         }
-        faces[f] = image;
     }
     return faces;
 }
@@ -470,6 +518,7 @@ CubeLook cube_look(const stud::config::StudSettings& settings) {
     look.speed = settings.stud_speed;
     look.depth = settings.stud_depth;
     look.radius = settings.stud_radius / 100.0;
+    look.wave = settings.stud_gradient_wave;
     look.blend = QString::fromStdString(settings.stud_blend);
     return look;
 }

@@ -1211,6 +1211,10 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Linux native title bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Where Stud&apos;s notifications show while Roblox or Studio is open.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1256,6 +1260,18 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Frame rate while Roblox is not the window you are using.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Experimental</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fast shader blending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slightly cheaper shaders. Fog can have the wrong colour in some games. Vulkan only.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1591,6 +1607,14 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Choose picture</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1600,10 +1624,6 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Images (*.png *.jpg *.jpeg *.webp)</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Back to the grid</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1636,6 +1656,14 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Element opacity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logo glow</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1684,6 +1712,10 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Back to the stud&apos;s own colours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Animate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

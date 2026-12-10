@@ -56,6 +56,7 @@ QColor kDisabled{0x5d, 0x68, 0x78};
 QColor kAccentHot{0xc1, 0xd8, 0xfa};
 QString g_background;
 bool g_stretch = false;
+bool g_grid = true;
 int g_radius = 0;
 int g_transparency = 0;
 bool g_blur = false;
@@ -114,7 +115,7 @@ QPalette grid_palette() {
         p.drawLine(0, 0, 0, kGridCell - 1);
     }
     // A chosen picture is drawn over each window by paint_background; under it, the plain page.
-    if (!background_picture().isNull()) grid.fill(kWindow);
+    if (!g_grid || !background_picture().isNull()) grid.fill(kWindow);
     QPalette pal;
     pal.setBrush(QPalette::Window, QBrush(kWindow, grid));
     pal.setColor(QPalette::WindowText, kText);
@@ -962,8 +963,7 @@ QColor repainted(const QColor& base, const QColor& towards, const QColor& refere
 
 namespace {
 
-// One turn of the colour wheel for a rainbow tone or accent, moved in steps too small to see.
-constexpr int kRainbowSeconds = 12;
+// The rainbow moves in steps too small to see.
 constexpr int kRainbowStepMs = 100;
 
 Look g_look;
@@ -1018,6 +1018,7 @@ void compute(double hue) {
     if (accent.isValid()) kAccent = QColor(accent.red(), accent.green(), accent.blue());
     g_background = g_look.background;
     g_stretch = g_look.stretch;
+    g_grid = g_look.grid;
     g_radius = g_look.radius;
     g_transparency = g_look.transparency;
     g_blur = g_look.blur;
@@ -1105,6 +1106,7 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.accent_source = source(settings.theme_accent_source);
     look.background = QString::fromStdString(settings.theme_background);
     look.stretch = settings.theme_background_fit == "stretch";
+    look.grid = settings.theme_grid;
     look.radius = settings.theme_radius;
     look.transparency = settings.theme_transparency;
     look.blur = settings.theme_blur;

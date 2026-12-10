@@ -413,6 +413,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     titleBarCombo_ = new QComboBox(this);
     titleBarCombo_->addItem(tr("MacOS title bar only"), QStringLiteral("macos-no-menu"));
     titleBarCombo_->addItem(tr("MacOS title bar and menu bar"), QStringLiteral("macos"));
+    titleBarCombo_->addItem(tr("Linux native title bar"), QStringLiteral("native"));
     general->addWidget(titleBarCombo_);
 
     general->addWidget(new QLabel(tr("Notifications")));
@@ -590,6 +591,11 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     mangohudCheck_->setToolTip(tr("Shows MangoHud's performance overlay over Roblox."));
     graphics->addWidget(mangohudCheck_);
 
+    graphics->addWidget(section_title(tr("Experimental"), this));
+    fastMixCheck_ = new QCheckBox(tr("Fast shader blending"), this);
+    fastMixCheck_->setToolTip(tr("Slightly cheaper shaders. Fog can have the wrong colour in some games. Vulkan only."));
+    graphics->addWidget(fastMixCheck_);
+
     graphics->addStretch();
 
     // ---- Discord RPC ---------------------------------------------------
@@ -627,7 +633,9 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     auto* about = add_tab(tr("About"));
     auto* aboutColumns = new QHBoxLayout();
     auto* aboutColumn = new QVBoxLayout();
-    aboutColumns->addLayout(aboutColumn, 2);
+    // As wide as its text needs, so the credits never run into it.
+    aboutColumns->addLayout(aboutColumn);
+    aboutColumns->setSpacing(fontMetrics().height() * 2);
     auto* cube = new CubeView(this);
     cube->setFixedSize(128, 128);
     cube->set_glow(true);
@@ -651,13 +659,19 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
         this);
     aboutText->setTextFormat(Qt::RichText);
     aboutText->setAlignment(Qt::AlignCenter);
+    // Rich text would let itself be squeezed, and then clips.
+    aboutText->setMinimumWidth(aboutText->sizeHint().width());
     aboutColumn->addWidget(aboutText);
+    const int buttonGap = fontMetrics().height();
+    aboutColumn->addSpacing(buttonGap);
     auto* links = new QHBoxLayout();
+    links->setSpacing(buttonGap);
     links->addStretch();
     links->addWidget(github_button(this));
     links->addWidget(discord_button(this));
     links->addStretch();
     aboutColumn->addLayout(links);
+    aboutColumn->addSpacing(buttonGap / 2);
     auto* changelog = new QPushButton(mono_icon("help-about", QStyle::SP_MessageBoxInformation), tr("Changelog"), this);
     connect(changelog, &QPushButton::clicked, this, [this] { show_release_notes(this); });
     aboutColumn->addWidget(changelog, 0, Qt::AlignHCenter);
@@ -665,7 +679,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     auto* credits = new QTextBrowser(this);
     credits->setOpenExternalLinks(true);
     credits->setHtml(credits_html());
-    aboutColumns->addWidget(credits, 3);
+    aboutColumns->addWidget(credits, 1);
     about->addLayout(aboutColumns, 1);
 
     categoryColumn->addStretch();
@@ -736,6 +750,7 @@ void SettingsWindow::installResets() {
         const int index = gpuCombo_->findData(default_gpu_index());
         gpuCombo_->setCurrentIndex(index >= 0 ? index : 0);
     });
+    add(fastMixCheck_, [this, d] { fastMixCheck_->setChecked(d.fast_mix); });
     add(presentationCombo_, [this, d] { select_data(presentationCombo_, d.presentation); });
     add(renderScaleSpin_, [this, d] { renderScaleSpin_->setValue(d.render_scale); });
     add(upscalerCombo_, [this, d] { select_data(upscalerCombo_, d.upscaler); });
@@ -1562,6 +1577,8 @@ void SettingsWindow::loadFromDisk() {
         rainbow->setChecked(from == "rainbow");
     }
     themeBackground_ = QString::fromStdString(settings.theme_background);
+    themeGrid_ = settings.theme_grid;
+    select_data(themeBackgroundCombo_, !themeBackground_.isEmpty() ? "picture" : themeGrid_ ? "grid" : "none");
     select_data(themeBackgroundFitCombo_, settings.theme_background_fit);
     {
         const QSignalBlocker quiet(themeRadiusSpin_);
@@ -1589,6 +1606,9 @@ void SettingsWindow::loadFromDisk() {
     studSpeedEdit_->setValue(settings.stud_speed);
     studDepthCheck_->setChecked(settings.stud_depth);
     studRadiusSpin_->setValue(settings.stud_radius);
+    studWaveCheck_->setChecked(settings.stud_gradient_wave);
+    glowSpin_->setValue(settings.glow);
+    fastMixCheck_->setChecked(settings.fast_mix);
     previewStud();
     refreshFrameGeneration();
     upscalerCombo_->setEnabled(settings.render_scale < 100);
@@ -1803,6 +1823,9 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_tone_source = source_of(themeToneSystem_, themeToneRainbow_);
     settings.theme_accent_source = source_of(themeAccentSystem_, themeAccentRainbow_);
     settings.theme_background = themeBackground_.toStdString();
+    settings.theme_grid = themeGrid_;
+    settings.glow = glowSpin_->value();
+    settings.fast_mix = fastMixCheck_->isChecked();
     settings.theme_background_fit = selected_data(themeBackgroundFitCombo_);
     settings.theme_radius = themeRadiusSpin_->value();
     settings.theme_transparency = themeTransparencySpin_->value();
@@ -1811,6 +1834,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.loading_layout = selected_data(loadingLayoutCombo_);
     settings.stud_depth = studDepthCheck_->isChecked();
     settings.stud_radius = studRadiusSpin_->value();
+    settings.stud_gradient_wave = studWaveCheck_->isChecked();
     settings.renderer = selected_data(rendererCombo_);
     settings.title_bar = selected_data(titleBarCombo_);
     settings.notifications = selected_data(notificationsCombo_);
@@ -1937,6 +1961,18 @@ void SettingsWindow::refreshFrameGeneration() {
     });
 }
 
+// Asks for the background picture; without one the background stays what it was.
+void SettingsWindow::chooseBackground() {
+    const QString file = QFileDialog::getOpenFileName(this, tr("Background"), QString(),
+                                                      tr("Images (*.png *.jpg *.jpeg *.webp)"));
+    if (!file.isEmpty()) {
+        themeBackground_ = file;
+        themeGrid_ = true;
+    }
+    select_data(themeBackgroundCombo_, !themeBackground_.isEmpty() ? "picture" : themeGrid_ ? "grid" : "none");
+    previewTheme();
+}
+
 // Stud's look follows the Appearance card as it changes; Save keeps it.
 void SettingsWindow::previewTheme() {
     theme::Look look;
@@ -1951,6 +1987,8 @@ void SettingsWindow::previewTheme() {
     look.tone_source = source_of(themeToneSystem_, themeToneRainbow_);
     look.accent_source = source_of(themeAccentSystem_, themeAccentRainbow_);
     look.background = themeBackground_;
+    if (themeBackground_.isEmpty()) themeGrid_ = themeBackgroundCombo_->currentData().toString() != QLatin1String("none");
+    look.grid = themeGrid_;
     look.stretch = themeBackgroundFitCombo_->currentData().toString() == QLatin1String("stretch");
     look.radius = themeRadiusSpin_->value();
     look.transparency = themeTransparencySpin_->value();
@@ -1967,7 +2005,7 @@ void SettingsWindow::previewTheme() {
         swatch.fill(colour);
         button->setIcon(QIcon(swatch));
     }
-    themeBackgroundState_->setText(themeBackground_.isEmpty() ? tr("Grid") : QFileInfo(themeBackground_).fileName());
+    themeBackgroundState_->setText(themeBackground_.isEmpty() ? QString() : QFileInfo(themeBackground_).fileName());
 }
 
 void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
@@ -2022,24 +2060,20 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     appearanceRows->addRow(tr("Accent"), colour_row(themeAccentButton_, themeAccent_, tr("Accent"),
                                                     themeAccentSystem_, themeAccentRainbow_));
     auto* backgroundRow = new QHBoxLayout();
-    auto* backgroundChoose = new QPushButton(mono_icon("document-open", QStyle::SP_DialogOpenButton),
-                                             tr("Choose picture"), appearance);
-    connect(backgroundChoose, &QPushButton::clicked, this, [this] {
-        const QString file = QFileDialog::getOpenFileName(this, tr("Background"), QString(),
-                                                          tr("Images (*.png *.jpg *.jpeg *.webp)"));
-        if (file.isEmpty()) return;
-        themeBackground_ = file;
-        previewTheme();
-    });
-    backgroundRow->addWidget(backgroundChoose);
-    auto* backgroundReset = new QToolButton(appearance);
-    backgroundReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-    backgroundReset->setToolTip(tr("Back to the grid"));
-    connect(backgroundReset, &QToolButton::clicked, this, [this] {
+    themeBackgroundCombo_ = new QComboBox(appearance);
+    themeBackgroundCombo_->addItem(tr("Grid"), QStringLiteral("grid"));
+    themeBackgroundCombo_->addItem(tr("None"), QStringLiteral("none"));
+    themeBackgroundCombo_->addItem(tr("Picture"), QStringLiteral("picture"));
+    connect(themeBackgroundCombo_, &QComboBox::activated, this, [this] {
+        if (themeBackgroundCombo_->currentData().toString() == QLatin1String("picture")) return chooseBackground();
         themeBackground_.clear();
         previewTheme();
     });
-    backgroundRow->addWidget(backgroundReset);
+    backgroundRow->addWidget(themeBackgroundCombo_);
+    auto* backgroundChoose = new QPushButton(mono_icon("document-open", QStyle::SP_DialogOpenButton),
+                                             tr("Choose picture"), appearance);
+    connect(backgroundChoose, &QPushButton::clicked, this, &SettingsWindow::chooseBackground);
+    backgroundRow->addWidget(backgroundChoose);
     themeBackgroundFitCombo_ = new QComboBox(appearance);
     themeBackgroundFitCombo_->addItem(tr("Fit"), QStringLiteral("fit"));
     themeBackgroundFitCombo_->addItem(tr("Stretch"), QStringLiteral("stretch"));
@@ -2073,6 +2107,16 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     connect(themeTransparencySpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
     connect(themeBlurCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewTheme);
     connect(themeElementOpacitySpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
+    glowSpin_ = new QSpinBox(appearance);
+    glowSpin_->setRange(0, 200);
+    glowSpin_->setSuffix(tr(" %"));
+    glowSpin_->setSpecialValueText(tr("Off"));
+    glowSpin_->setValue(100);
+    connect(glowSpin_, &QSpinBox::valueChanged, this, [this](int percent) {
+        set_glow_strength(percent / 100.0);
+        previewLogo();
+    });
+    appearanceRows->addRow(tr("Logo glow"), glowSpin_);
     loadingLayoutCombo_ = new QComboBox(appearance);
     loadingLayoutCombo_->addItem(tr("Square"), QStringLiteral("square"));
     loadingLayoutCombo_->addItem(tr("Wide"), QStringLiteral("wide"));
@@ -2132,6 +2176,9 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
         previewStud();
     });
     corners->addWidget(ownColours);
+    corners->addSpacing(12);
+    studWaveCheck_ = new QCheckBox(tr("Animate"), stud);
+    corners->addWidget(studWaveCheck_);
     corners->addStretch();
     studRows->addRow(tr("Gradient"), corners);
 
@@ -2258,6 +2305,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     connect(studSpeedEdit_, &QDoubleSpinBox::valueChanged, this, &SettingsWindow::previewStud);
     connect(studDepthCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewStud);
     connect(studRadiusSpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewStud);
+    connect(studWaveCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewStud);
     connect(folder, &QPushButton::clicked, this, [] {
         QDir().mkpath(stud_textures_dir());
         QDesktopServices::openUrl(QUrl::fromLocalFile(stud_textures_dir()));
@@ -2314,6 +2362,7 @@ void SettingsWindow::previewStud() {
     look.blend = studBlendCombo_->currentData().toString();
     look.depth = studDepthCheck_->isChecked();
     look.radius = studRadiusSpin_->value() / 100.0;
+    look.wave = studWaveCheck_->isChecked();
     set_cube_look(look);
 
     const auto own = default_cube_colours();

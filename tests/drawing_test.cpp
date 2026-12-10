@@ -7,6 +7,7 @@
 #include <QGuiApplication>
 #include <QImage>
 #include <QPainter>
+#include <QThread>
 
 #include <cmath>
 
@@ -70,6 +71,26 @@ int main(int argc, char** argv) {
         }
     }
 
+    // The gradient's wave: the colours move with time, and only with it on.
+    {
+        const auto at = [](bool wave) {
+            CubeLook look;
+            look.wave = wave;
+            look.animation = QStringLiteral("still");
+            look.speed = 0;
+            set_cube_look(look);
+            QImage image(kSide, kSide, QImage::Format_ARGB32_Premultiplied);
+            image.fill(Qt::transparent);
+            QPainter painter(&image);
+            draw_cube(painter, image.rect(), 0);
+            return image;
+        };
+        const QImage still = at(false), before = at(true);
+        QThread::msleep(400);
+        check(at(false) == still, "the gradient stands still with the wave off");
+        check(at(true) != before, "the gradient moves with the wave on");
+    }
+
     QImage square(40, 40, QImage::Format_ARGB32_Premultiplied);
     square.fill(QColor(200, 40, 40));
     const QImage glowing = with_glow(square, 14);
@@ -78,6 +99,11 @@ int main(int argc, char** argv) {
     check(near.alpha() > 40 && near.alpha() < 220 && near.red() > 4 * near.green(), "the glow has the drawing's colour");
     check(far.alpha() < near.alpha() / 4, "the glow fades out");
     check(glowing.pixelColor(34, 34) == QColor(200, 40, 40), "the drawing itself is untouched");
+
+    set_glow_strength(0);
+    check(with_glow(square, 14).pixelColor(11, 34).alpha() == 0, "no glow at strength 0");
+    set_glow_strength(2);
+    check(with_glow(square, 14).pixelColor(11, 34).alpha() > near.alpha(), "more glow at strength 2");
 
     using stud::ui::history::flag_of_location;
     check(flag_of_location(QStringLiteral("São Paulo, Brazil")) == QStringLiteral("🇧🇷"), "Brazil's flag");

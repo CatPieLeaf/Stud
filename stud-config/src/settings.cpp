@@ -168,6 +168,12 @@ StudSettings load_settings(const std::string& path) {
         }
     }
     read_bool("themeBlur", result.theme_blur);
+    read_bool("themeGrid", result.theme_grid);
+    read_bool("studGradientWave", result.stud_gradient_wave);
+    read_bool("fastMix", result.fast_mix);
+    if (read_int("glow", result.glow, "an integer") && (result.glow < 0 || result.glow > 200)) {
+        throw SettingsError("stud: config '" + path + "' has a \"glow\" outside 0 to 200");
+    }
     read_string("loadingLayout", result.loading_layout, {"square", "wide"});
     for (const auto& [key, field] : {std::pair<const char*, std::string*>{"themeTone", &result.theme_tone},
                                      std::pair<const char*, std::string*>{"themeAccent", &result.theme_accent}}) {
@@ -215,10 +221,7 @@ StudSettings load_settings(const std::string& path) {
             }
         }
     }
-    // The desktop's own title bar ("native") is gone: a full-size Roblox window under it got
-    // a second title bar. Those configs move to the macOS one.
-    if (at("titleBar") == QJsonValue(QStringLiteral("native"))) doc.insert(QStringLiteral("titleBar"), QStringLiteral("macos-no-menu"));
-    read_string("titleBar", result.title_bar, {"macos", "macos-no-menu"});
+    read_string("titleBar", result.title_bar, {"macos", "macos-no-menu", "native"});
     read_string("notifications", result.notifications, {"system", "fullscreen", "always"});
     // Older builds wrote "auto", which meant Wayland.
     if (at("displayBackend") == QJsonValue(QStringLiteral("auto"))) doc.insert(QStringLiteral("displayBackend"), QStringLiteral("wayland"));
@@ -332,6 +335,10 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeElementOpacity"), settings.theme_element_opacity);
     doc.insert(QStringLiteral("loadingLayout"), text(settings.loading_layout));
     doc.insert(QStringLiteral("studRadius"), settings.stud_radius);
+    doc.insert(QStringLiteral("themeGrid"), settings.theme_grid);
+    doc.insert(QStringLiteral("studGradientWave"), settings.stud_gradient_wave);
+    doc.insert(QStringLiteral("fastMix"), settings.fast_mix);
+    doc.insert(QStringLiteral("glow"), settings.glow);
     doc.insert(QStringLiteral("titleBar"), text(settings.title_bar));
     doc.insert(QStringLiteral("notifications"), text(settings.notifications));
     doc.insert(QStringLiteral("displayBackend"), text(settings.display_backend));

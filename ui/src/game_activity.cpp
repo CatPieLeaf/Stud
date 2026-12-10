@@ -93,7 +93,7 @@ bool GameActivity::wants(const QByteArray& line) {
     // Every line line() reacts to must be listed here.
     static const char* const kMarks[] = {
         "! Joining game", "UDMUX Address", "doTeleport: joinScriptUrl",
-        "Report game_join_loadtime:", "[BloxstrapRPC] ", "[FLog::SingleSurfaceApp] leaveUGCGameInternal",
+        "Report game_join_loadtime:", "[BloxstrapRPC] ", "[CorestrapRPC] ", "[FLog::SingleSurfaceApp] leaveUGCGameInternal",
         "[FLog::PlaceManager]", "[FLog::RobloxDocManager] Setting current doc to type ",
         "[FLog::CloseDataModel] Setting place ID ",
     };
@@ -133,10 +133,12 @@ void GameActivity::line(const QByteArray& raw) {
             server_ = Server::Private;
             publish();
         }
-    } else if (text.startsWith(QStringLiteral("[BloxstrapRPC] "))) {
+    } else if (text.startsWith(QStringLiteral("[BloxstrapRPC] ")) ||
+               text.startsWith(QStringLiteral("[CorestrapRPC] "))) {
+        // The same messages under Bloxstrap's name and its newer one.
         // The client prints each one twice; the bare copy is used.
         const QJsonObject message =
-            QJsonDocument::fromJson(raw.mid(qsizetype(sizeof("[BloxstrapRPC] ")) - 1)).object();
+            QJsonDocument::fromJson(raw.mid(raw.indexOf("] ") + 2)).object();
         const QString command = message.value(QStringLiteral("command")).toString();
         if (command == QStringLiteral("SetRichPresence")) {
             rich_presence(message.value(QStringLiteral("data")).toObject());

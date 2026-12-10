@@ -95,10 +95,13 @@ private:
     QSpinBox* themeTransparencySpin_ = nullptr;
     QCheckBox* themeBlurCheck_ = nullptr;
     QSpinBox* themeElementOpacitySpin_ = nullptr;
+    QSpinBox* glowSpin_ = nullptr;
+    QComboBox* themeBackgroundCombo_ = nullptr;
     QComboBox* loadingLayoutCombo_ = nullptr;
     QColor themeTone_;
     QColor themeAccent_;
     QString themeBackground_;
+    bool themeGrid_ = true;
     QComboBox* studBlendCombo_ = nullptr;
     std::vector<QToolButton*> logoStopButtons_;
     QColor logoText_;                 // invalid: the title's own
@@ -107,6 +110,8 @@ private:
     QDoubleSpinBox* studSpeedEdit_;
     QCheckBox* studDepthCheck_;
     QSpinBox* studRadiusSpin_ = nullptr;
+    QCheckBox* studWaveCheck_ = nullptr;
+    QCheckBox* fastMixCheck_ = nullptr;
     // The frame generation card: "off", "mako" or "openfg", and what shows it.
     QString frameGenChoice_;      // off, or the tool when on
     QString frameGenToolChoice_;  // the tool, kept while off
@@ -148,6 +153,7 @@ private:
     void previewStud();
     void previewLogo();
     void previewTheme();
+    void chooseBackground();
     void buildRobloxTab(QVBoxLayout* tab);
     void buildDebugTab(QVBoxLayout* tab);
     void buildStudioTab(QVBoxLayout* tab);

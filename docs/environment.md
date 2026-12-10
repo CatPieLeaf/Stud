@@ -35,7 +35,7 @@ log.
 | variable | from | value |
 |---|---|---|
 | `ROSEMARY_PREFIX` | always | Stud's prefix, `~/.local/share/stud/prefix`. |
-| `ROSEMARY_DECORATIONS` | always | `client`: Rosemary draws the macOS title bar. |
+| `ROSEMARY_DECORATIONS` | MacOS title bar | `client` for the macOS title bar, `server` for the desktop's own. |
 | `ROSEMARY_MENU` | MacOS title bar | `titlebar` with the menu bar, `none` without. |
 | `ROSEMARY_CONTROL_EDIT_KEYS` | the Player | `1`: Ctrl for copy, cut and paste. |
 | `ROSEMARY_PLAIN_CTRL_CLICK` | the Player | `1`: a left click with Ctrl held reaches the game as a left click, not as the right click a Mac makes of it. |
@@ -43,6 +43,7 @@ log.
 | `ROSEMARY_SCREEN_REFRESH_RATE` | Presentation | `9999` for the two without VSync: the client paces itself to the refresh rate it is told, so they are uncapped. Roblox's own `FramerateCap` is lifted to match. Set before `stud` or in Settings' environment variables, its value is passed on instead, which caps the client at that frame rate. |
 | `VK_DRIVER_FILES`, `__GL_SHADER_DISK_CACHE_SKIP_CLEANUP` | an NVIDIA GPU | Only NVIDIA's Vulkan driver, and its shader cache never cleaned up. |
 | `ROSEMARY_METAL_PRESENTATION_MODE` | Presentation, on Vulkan | `fifo` (VSync), `fifo_relaxed` (adaptive VSync), `mailbox` (no VSync, no tearing) or `immediate` (no VSync). |
+| `ROSEMARY_METAL_MAP_MIX_TO_FMIX` | Fast shader blending, on Vulkan | `1` when on: Metal's `mix()` becomes the driver's own, cheaper but inexact with very large values. |
 | `ROSEMARY_SWAP_INTERVAL` | Presentation, on OpenGL | `-1` for adaptive VSync, `0` for the two without VSync; unset for VSync. |
 | `SDL_VIDEO_DRIVER` | Display server | `wayland` on a Wayland desktop, or `x11` when chosen there and XWayland runs. |
 | `ROSEMARY_WINDOW_TITLE`, `ROSEMARY_WINDOW_ICON` | always | `Stud` (Roblox only) and Stud's icon, the red stud for Roblox and the blue one for Studio: the window's title bar names Stud, not the client. |

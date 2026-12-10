@@ -20,6 +20,7 @@ struct CubeLook {
     QString animation = QStringLiteral("spin");
     double speed = 1.0;
     double radius = 0;  // how round it is: 0 the cube, 1 a ball
+    bool wave = false;  // the gradient's colours travel round the cube
     bool depth = true;  // the close camera's perspective; off, it is nearly flat
     QString blend = QStringLiteral("overlay");  // how a picture meets the gradient
 };
