@@ -1690,6 +1690,7 @@ SettingsWindow* SettingsWindow::showSingleton(const QString& status) {
     if (g_open_window.isNull()) {
         g_open_window = new SettingsWindow();
         g_open_window->setAttribute(Qt::WA_DeleteOnClose);
+        g_open_window->resize(866, 599);  // until the player has a size of their own
         if (QFile file(window_geometry_path()); file.open(QIODevice::ReadOnly)) {
             g_open_window->restoreGeometry(file.readAll());
         }
