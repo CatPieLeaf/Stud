@@ -201,9 +201,22 @@ namespace {
 
 // `size` with `radius` corners in `colour`, blurred `reach` pixels each way on a canvas that
 // much larger all round. Three box blurs each way come close to a Gaussian.
-QImage blurred_face(const QSize& size, double radius, int reach, const QColor& colour) {
+// `part` filled where it lies inside `shape`, with a smooth edge: a painter's clip is not
+// antialiased, and cut a rounded edge into steps.
+void fill_within(QPainter* p, const QRect& part, const QPainterPath& shape, const QColor& colour) {
+    QPainterPath area;
+    area.addRect(QRectF(part));
+    p->save();
+    p->setRenderHint(QPainter::Antialiasing);
+    p->fillPath(area.intersected(shape), colour);
+    p->restore();
+}
+
+// `cut`: the face's own shape, `cut` pixels up and left of the shadow, is taken out smoothly
+// (no cut when negative), so nothing of it shows through a see-through face.
+QImage blurred_face(const QSize& size, double radius, int reach, const QColor& colour, int cut = -1) {
     static QHash<QString, QImage> cache;
-    const QString key = QStringLiteral("%1x%2 %3 %4 %5").arg(size.width()).arg(size.height()).arg(radius).arg(reach).arg(colour.rgba());
+    const QString key = QStringLiteral("%1x%2 %3 %4 %5 %6").arg(size.width()).arg(size.height()).arg(radius).arg(reach).arg(colour.rgba()).arg(cut);
     if (auto found = cache.constFind(key); found != cache.constEnd()) return *found;
     QImage image(size + QSize(2 * reach, 2 * reach), QImage::Format_ARGB32_Premultiplied);
     image.fill(Qt::transparent);
@@ -243,6 +256,14 @@ QImage blurred_face(const QSize& size, double radius, int reach, const QColor& c
         }
     }
     // ponytail: the cache is dropped whole when full; a size-keyed LRU if windows resize a lot.
+    if (cut >= 0) {
+        QPainter painter(&image);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setCompositionMode(QPainter::CompositionMode_DestinationOut);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(Qt::black);
+        painter.drawRoundedRect(QRectF(QPointF(reach - cut, reach - cut), QSizeF(size)), radius, radius);
+    }
     if (cache.size() >= 64) cache.clear();
     cache.insert(key, image);
     return image;
@@ -255,14 +276,15 @@ namespace {
 // `body`, a rounded rectangle, blurred `reach` pixels out. One small piece is blurred per
 // radius and reach, and its straight middle stretched to any size, so a new blur value costs
 // a handful of blurs, not one per size of element.
-void draw_blurred(QPainter* p, const QRect& body, double radius, int reach) {
-    const int k = int(std::ceil(radius)) + reach, piece = 2 * k + 1;
+void draw_blurred(QPainter* p, const QRect& body, double radius, int reach, int cut = -1) {
+    // Wide enough that the middle row and column run clear of every curve, the cut's too.
+    const int k = int(std::ceil(radius)) + reach + std::max(cut, 0), piece = 2 * k + 1;
     const QRect target = body.adjusted(-reach, -reach, reach, reach);
     if (body.width() < piece || body.height() < piece) {
-        p->drawImage(target.topLeft(), blurred_face(body.size(), radius, reach, kShadow));
+        p->drawImage(target.topLeft(), blurred_face(body.size(), radius, reach, kShadow, cut));
         return;
     }
-    const QImage image = blurred_face(QSize(piece, piece), radius, reach, kShadow);
+    const QImage image = blurred_face(QSize(piece, piece), radius, reach, kShadow, cut);
     const int c = k + reach, s = image.width();
     const int xs[] = {0, c, c + 1, s}, ys[] = {0, c, c + 1, s};
     const int xt[] = {target.left(), target.left() + c, target.right() + 1 - c, target.right() + 1};
@@ -282,21 +304,30 @@ void shadow(QPainter* p, const QRect& face, int drop, bool spread) {
     QColor colour = kShadow;
     colour.setAlphaF(colour.alphaF() * float(g_shadow_opacity) / 100.0f);
     const int reach = g_shadow_blur;
-    QPainterPath all, covered;
-    all.addRect(QRectF(face).adjusted(-reach, -reach, drop + reach, drop + reach));
-    covered.addRoundedRect(snapped(p, face), radius_for(face), radius_for(face));
-    p->save();
-    p->setClipPath(all - covered, Qt::IntersectClip);
+    const double radius = radius_for(face);
+    QPainterPath covered;
+    covered.addRoundedRect(snapped(p, face), radius, radius);
     if (reach <= 0) {
-        fill(p, face.translated(drop, drop), colour);
+        // The face's own shape taken out as a path, so the edge stays smooth.
+        QPainterPath cast;
+        cast.addRoundedRect(snapped(p, face.translated(drop, drop)), radius, radius);
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing);
+        p->fillPath(cast.subtracted(covered), colour);
+        p->restore();
+        return;
+    }
+    p->save();
+    // Blurred at full strength; the opacity is the painter's, so changing it blurs nothing.
+    p->setOpacity(p->opacity() * double(g_shadow_opacity) / 100.0);
+    if (spread) {
+        draw_blurred(p, face.translated(drop, drop), radius, reach, drop);
     } else {
-        // Blurred at full strength; the opacity is the painter's, so changing it blurs nothing.
-        p->setOpacity(p->opacity() * double(g_shadow_opacity) / 100.0);
-        QRect body = face.translated(drop, drop);
-        if (!spread) body = body.adjusted(reach, reach, -reach, -reach);
-        if (body.width() > 0 && body.height() > 0) {
-            draw_blurred(p, body, spread ? radius_for(face) : std::max(0.0, radius_for(face) - reach), reach);
-        }
+        QPainterPath all;
+        all.addRect(QRectF(face).adjusted(-reach, -reach, drop + reach, drop + reach));
+        p->setClipPath(all - covered, Qt::IntersectClip);
+        const QRect body = face.translated(drop, drop).adjusted(reach, reach, -reach, -reach);
+        if (body.width() > 0 && body.height() > 0) draw_blurred(p, body, std::max(0.0, radius - reach), reach);
     }
     p->restore();
 }
@@ -483,6 +514,14 @@ public:
     GridStyle() : QProxyStyle(QStyleFactory::create(QStringLiteral("Fusion"))) {}
 
     QPalette standardPalette() const override { return grid_palette(); }
+
+    // A switch's or a box's edge is its shape, not decoration: kept with outlines off.
+    static void form_outline(QPainter* p, const QRect& r, const QColor& colour) {
+        const bool kept = g_outlines;
+        g_outlines = true;
+        outline(p, r, colour);
+        g_outlines = kept;
+    }
 
     // A widget's own face's shadow: left to the surface under it when that has room for the
     // blur, drawn here otherwise. Only for a widget painting its whole self, not an item in a view.
@@ -726,7 +765,6 @@ public:
             const bool focus = option->state & State_HasFocus;
             const QRect field = field_of(option->rect);
             theme::fill(painter, field, kField);
-            outline(painter, field, !enabled ? kLine : focus ? kAccent : mix(kOutline, kMuted, hover));
             for (const SubControl sub : {SC_SpinBoxUp, SC_SpinBoxDown}) {
                 const QRect part = subControlRect(control, option, sub, widget);
                 const bool hot = (option->activeSubControls & sub) && (option->state & State_MouseOver);
@@ -737,14 +775,12 @@ public:
                     // Square inside, rounded only where it meets the box's own corners.
                     QPainterPath shape;
                     shape.addRoundedRect(snapped(painter, field), radius_for(field), radius_for(field));
-                    painter->save();
-                    painter->setRenderHint(QPainter::Antialiasing);
-                    painter->setClipPath(shape, Qt::IntersectClip);
-                    theme::fill(painter, part, kHot, false);
-                    painter->restore();
+                    fill_within(painter, part, shape, kHot);
                 }
                 chevron(painter, part, sub == SC_SpinBoxDown, can && enabled ? (hot ? kAccent : kSecondary) : kLine);
             }
+            // Last, so no arrow's highlight covers the box's edge.
+            outline(painter, field, !enabled ? kLine : focus ? kAccent : mix(kOutline, kMuted, hover));
             return;
         }
         if (control == CC_ToolButton) {
@@ -860,9 +896,16 @@ public:
                 if (!button->icon.isNull() && button->text.isEmpty()) {
                     // An icon alone, centred on the screen pixels the face covers: Qt's own
                     // halves in whole units, half a pixel off a round face of odd width.
-                    const QPixmap pixmap = button->icon.pixmap(button->iconSize, painter->device()->devicePixelRatioF(),
-                                                               enabled ? QIcon::Normal : QIcon::Disabled);
+                    const qreal ratio = painter->device()->devicePixelRatioF();
                     const QRect d = device_rect(painter, widget != nullptr ? face_of(widget->rect()) : option->rect);
+                    // One device pixel more where the face and the icon differ by an odd number,
+                    // or it would sit half a pixel off whichever way it is rounded.
+                    QSize size = (QSizeF(button->iconSize) * ratio).toSize();
+                    if ((d.width() - size.width()) % 2 != 0) size.rwidth() += 1;
+                    if ((d.height() - size.height()) % 2 != 0) size.rheight() += 1;
+                    QPixmap pixmap = button->icon.pixmap(size, 1.0, enabled ? QIcon::Normal : QIcon::Disabled)
+                                         .scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+                    pixmap.setDevicePixelRatio(ratio);
                     const QPointF at(d.left() + (d.width() - pixmap.width()) / 2, d.top() + (d.height() - pixmap.height()) / 2);
                     painter->drawPixmap(painter->deviceTransform().inverted().map(at), pixmap);
                     return;
@@ -986,16 +1029,12 @@ public:
                     theme::fill(painter, r, on ? kPressed : mix(kCard, kRaised, hover));
                     outline(painter, r, on ? kAccent : mix(kOutline, kAccent, hover * 0.6));
                     if (on) {
-                        // A thick left border: the button's own left edge, in its own shape.
+                        // A thick left border: the button's own left edge, in its own shape, a little
+                        // thicker as the corners round.
                         QPainterPath shape;
                         shape.addRoundedRect(snapped(painter, r), radius_for(r), radius_for(r));
-                        painter->save();
-                        painter->setRenderHint(QPainter::Antialiasing);
-                        painter->setClipPath(shape, Qt::IntersectClip);
-                        // A little thicker as the corners round, so it still reads as a border in the curve.
                         const int thick = 3 + int(std::lround(radius_for(r) / 4.0));
-                        theme::fill(painter, QRect(r.left(), r.top(), thick, r.height()), kAccent, false);
-                        painter->restore();
+                        fill_within(painter, QRect(r.left(), r.top(), thick, r.height()), shape, kAccent);
                     }
                     return;
                 }
@@ -1040,7 +1079,7 @@ public:
                 const QRect track = r.adjusted(1, 0, -1, 0);
                 const QColor tone = !enabled ? kLine : mix(mix(kMuted, kSecondary, hover), kAccent, on);
                 theme::fill(painter, track, mix(QColor(240, 240, 240, 0), QColor(240, 240, 240, 36), on));
-                outline(painter, track, tone);
+                form_outline(painter, track, tone);
                 const int w = track.width() / 2 - 3, h = track.height() - 6;
                 const int travel = track.width() - 6 - w;
                 theme::fill(painter, QRect(track.left() + 3 + int(travel * on + 0.5), track.top() + 3, w, h), tone);
@@ -1048,7 +1087,7 @@ public:
             }
             case PE_IndicatorRadioButton: {
                 const bool on = option->state & State_On;
-                outline(painter, r, !enabled ? kLine : on ? kAccent : mix(kMuted, kSecondary, hover));
+                form_outline(painter, r, !enabled ? kLine : on ? kAccent : mix(kMuted, kSecondary, hover));
                 if (on) theme::fill(painter, r.adjusted(4, 4, -4, -4), kAccent);
                 return;
             }

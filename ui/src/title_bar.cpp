@@ -155,7 +155,12 @@ void set_blur(QWidget* window) {
                              : QString();
     if (window->property(kBlurred).toString() == key) return;
     window->setProperty(kBlurred, key);
-    const QRegion region = corner_of(window) > 0 ? QRegion(window_shape(window).toFillPolygon().toPolygon()) : QRegion();
+    // A blur region is whole pixels; kept a pixel inside the curve, its steps stay under the
+    // window's smooth edge instead of showing past it.
+    QPainterPath inside;
+    const int corner = corner_of(window);
+    inside.addRoundedRect(QRectF(window->rect()).adjusted(1, 1, -1, -1), std::max(0, corner - 1), std::max(0, corner - 1));
+    const QRegion region = corner > 0 ? QRegion(inside.toFillPolygon().toPolygon()) : QRegion();
     KWindowEffects::enableBlurBehind(window->windowHandle(), blur, region);
 }
 #endif
@@ -310,8 +315,10 @@ protected:
         QPainterPath inside;
         inside.addRoundedRect(QRectF(window_->rect()).adjusted(1, 1, -1, -1), corner, corner);
         p.setRenderHint(QPainter::Antialiasing);
+        QPainterPath area;
+        area.addRect(QRectF(rect()));
+        p.fillPath(area.intersected(inside.translated(-pos())), bar);
         p.setClipPath(inside.translated(-pos()));
-        p.fillRect(rect(), bar);
         if (theme::outlines()) theme::line(&p, 0, height() - 1, width(), line);
     }
 
@@ -425,13 +432,18 @@ protected:
                 if (window->windowType() == Qt::Window || window->windowType() == Qt::Dialog) {
                     QPainter p(window);
                     const bool installed = window->property(kInstalled).toBool();
-                    if (installed) {
-                        p.setRenderHint(QPainter::Antialiasing);
-                        p.setClipPath(window_shape(window));
-                    }
                     theme::paint_background(&p, window->rect());
                     theme::mark_shadow_surface(window);
                     theme::paint_shadows(&p, window, static_cast<QPaintEvent*>(event)->rect());
+                    // The rounded corners cut out smoothly afterwards: a clip would cut them in steps.
+                    if (installed && corner_of(window) > 0) {
+                        QPainterPath outside;
+                        outside.addRect(QRectF(window->rect()));
+                        p.setRenderHint(QPainter::Antialiasing);
+                        p.setCompositionMode(QPainter::CompositionMode_DestinationOut);
+                        p.fillPath(outside.subtracted(window_shape(window)), Qt::black);
+                        p.setCompositionMode(QPainter::CompositionMode_SourceOver);
+                    }
                     if (installed && theme::outlines()) {
                         const double r = std::max(0.0, corner_of(window) - 0.5);
                         p.setClipping(false);
