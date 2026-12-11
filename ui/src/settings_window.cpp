@@ -2125,6 +2125,7 @@ void SettingsWindow::previewTheme() {
     themeBackgroundState_->setVisible(!themeBackground_.isEmpty());
     refreshTitleSwatches();
     for (QToolButton* button : themeTitleButtons_) button->setEnabled(look.compact_title);
+    themeTitleReset_->setEnabled(look.compact_title);
 }
 
 // A card's dropdowns and number boxes, all as wide as the widest of them.
@@ -2166,6 +2167,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
         auto* reset = new QToolButton(appearance);
         reset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
         reset->setToolTip(tr("Back to the grid's own"));
+        themeControls_.append(reset);
         connect(reset, &QToolButton::clicked, this, [this, &value] {
             value = QColor();
             previewTheme();
@@ -2300,7 +2302,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
         });
         buttonsRow->addWidget(button);
     }
-    auto* buttonsReset = new QToolButton(windows);
+    auto* buttonsReset = themeTitleReset_ = new QToolButton(windows);
     buttonsReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
     buttonsReset->setToolTip(tr("Back to the palette's own"));
     connect(buttonsReset, &QToolButton::clicked, this, [this] {
@@ -2329,10 +2331,10 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     windowRows->addRow(tr("Outlines"), themeOutlinesCheck_);
     same_width({themeWindowRadiusSpin_, themeTitleBarCombo_, themeTitleOpacitySpin_, themeShadowBlurSpin_, themeShadowOpacitySpin_});
     tab->addWidget(windows);
-    themeControls_ = {themeModeCombo_, themeToneButton_, themeToneSystem_, themeToneRainbow_, themeAccentButton_,
+    themeControls_.append({themeModeCombo_, themeToneButton_, themeToneSystem_, themeToneRainbow_, themeAccentButton_,
                       themeAccentSystem_, themeAccentRainbow_, themeBackgroundCombo_, backgroundChoose,
                       themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_, themeBlurCheck_,
-                      themeElementOpacitySpin_, themeOverlaySpin_, windows};
+                      themeElementOpacitySpin_, themeOverlaySpin_, windows});
 
     // ---- The spinning stud (cube.h) -------------------------------------
     auto* stud = new QGroupBox(tr("Stud"), this);

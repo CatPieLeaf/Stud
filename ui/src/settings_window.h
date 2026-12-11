@@ -104,6 +104,7 @@ private:
     QToolButton* themeTitleButtons_[3] = {};
     QColor themeTitleColours_[3];
     QSpinBox* themeTitleOpacitySpin_ = nullptr;
+    QToolButton* themeTitleReset_ = nullptr;
     QSpinBox* themeShadowBlurSpin_ = nullptr;
     QSpinBox* themeShadowOpacitySpin_ = nullptr;
     QCheckBox* themeOutlinesCheck_ = nullptr;
