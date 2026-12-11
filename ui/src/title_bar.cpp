@@ -430,6 +430,8 @@ protected:
                         p.setClipPath(window_shape(window));
                     }
                     theme::paint_background(&p, window->rect());
+                    theme::mark_shadow_surface(window);
+                    theme::paint_shadows(&p, window, static_cast<QPaintEvent*>(event)->rect());
                     if (installed && theme::outlines()) {
                         const double r = std::max(0.0, corner_of(window) - 0.5);
                         p.setClipping(false);

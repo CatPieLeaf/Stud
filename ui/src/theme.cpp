@@ -301,6 +301,59 @@ void shadow(QPainter* p, const QRect& face, int drop, bool spread) {
     p->restore();
 }
 
+namespace {
+
+constexpr char kSurface[] = "studShadowSurface";
+constexpr char kCastFace[] = "studShadowFace";
+constexpr char kCastDrop[] = "studShadowDrop";
+
+QWidget* surface_of(const QWidget* w) {
+    for (QWidget* up = w->parentWidget(); up != nullptr; up = up->parentWidget()) {
+        if (up->property(kSurface).toBool()) return up;
+        if (up->isWindow()) return nullptr;
+    }
+    return nullptr;
+}
+
+}  // namespace
+
+void mark_shadow_surface(QWidget* surface) { surface->setProperty(kSurface, true); }
+
+bool cast_shadow(const QWidget* w, const QRect& face, int drop) {
+    if (w == nullptr || g_legacy || shadow_reach() == 0) return false;
+    QWidget* surface = surface_of(w);
+    if (surface == nullptr) return false;
+    auto* caster = const_cast<QWidget*>(w);
+    if (caster->property(kCastFace).toRect() != face || caster->property(kCastDrop).toInt() != drop) {
+        caster->setProperty(kCastFace, face);
+        caster->setProperty(kCastDrop, drop);
+        surface->update();
+    }
+    return true;
+}
+
+void paint_shadows(QPainter* p, QWidget* surface, const QRect& dirty) {
+    const int reach = shadow_reach();
+    if (g_legacy || reach == 0) return;
+    for (QWidget* w : surface->findChildren<QWidget*>()) {
+        const QRect face = w->property(kCastFace).toRect();
+        if (face.isEmpty() || !w->isVisible() || surface_of(w) != surface) continue;
+        const int drop = w->property(kCastDrop).toInt();
+        const QRect at = face.translated(w->mapTo(surface, QPoint()));
+        if (!dirty.intersects(at.adjusted(-reach, -reach, drop + reach, drop + reach))) continue;
+        // What scrolls casts only inside what it is seen through.
+        QRegion clip(surface->rect());
+        for (QWidget* up = w->parentWidget(); up != nullptr && up != surface; up = up->parentWidget()) {
+            auto* area = qobject_cast<QAbstractScrollArea*>(up->parentWidget());
+            if (area != nullptr && area->viewport() == up) clip &= QRect(up->mapTo(surface, QPoint()), up->size());
+        }
+        p->save();
+        p->setClipRegion(clip, Qt::IntersectClip);
+        shadow(p, at, drop, /*spread=*/true);
+        p->restore();
+    }
+}
+
 void make_see_through(QWidget* window) {
     if (window->testAttribute(Qt::WA_TranslucentBackground)) return;
     window->setAttribute(Qt::WA_TranslucentBackground);
@@ -430,6 +483,16 @@ public:
     GridStyle() : QProxyStyle(QStyleFactory::create(QStringLiteral("Fusion"))) {}
 
     QPalette standardPalette() const override { return grid_palette(); }
+
+    // A widget's own face's shadow: left to the surface under it when that has room for the
+    // blur, drawn here otherwise. Only for a widget painting its whole self, not an item in a view.
+    static void cast(QPainter* painter, const QWidget* widget, const QStyleOption* option, const QRect& face, bool enabled) {
+        if (widget != nullptr && option->rect == widget->rect() &&
+            cast_shadow(widget, enabled ? face : QRect(), kButtonShadow)) {
+            return;
+        }
+        if (enabled) theme::shadow(painter, face, kButtonShadow);
+    }
 
     // Fusion's reset and discard icons are coloured bitmaps that look like nothing at a
     // button's size; when the desktop's icon theme has no glyph, Stud draws its own.
@@ -651,7 +714,7 @@ public:
         if (control == CC_ComboBox) {
             const bool open = option->state & State_On;
             const QRect face = face_of(option->rect);
-            if (enabled) theme::shadow(painter, face, kButtonShadow);
+            cast(painter, widget, option, face, enabled);
             theme::fill(painter, face, open ? kPressed : mix(kField, kHot, hover));
             outline(painter, face, !enabled ? kLine : open ? kAccent : mix(kOutline, kAccent, hover));
             chevron(painter, subControlRect(control, option, SC_ComboBoxArrow, widget), true,
@@ -928,7 +991,7 @@ public:
                 }
                 // A face with its hard shadow down and to the right. Pressed, it darkens in place.
                 const QRect face = r.adjusted(0, 0, -kButtonShadow, -kButtonShadow);
-                if (enabled) theme::shadow(painter, face, kButtonShadow);
+                cast(painter, widget, option, face, enabled);
                 QColor fill = down ? kPressed : mix(kRaised, kHot, hover);
                 QColor border = mix(kOutline, kAccent, down ? 1.0 : hover);
                 if (!enabled) fill = kClear, border = kLine;
@@ -939,7 +1002,7 @@ public:
             case PE_PanelButtonTool: {
                 const bool on = option->state & State_On;
                 const QRect face = face_of(r);
-                if (enabled) theme::shadow(painter, face, kButtonShadow);
+                cast(painter, widget, option, face, enabled);
                 theme::fill(painter, face, on || down ? kPressed : mix(kRaised, kHot, hover));
                 outline(painter, face, !enabled ? kLine : on ? kAccent : mix(kOutline, kAccent, hover));
                 return;
@@ -1047,6 +1110,14 @@ class Animator : public QObject {
 protected:
     bool eventFilter(QObject* object, QEvent* event) override {
         const QEvent::Type type = event->type();
+        if (type == QEvent::Move || type == QEvent::Resize || type == QEvent::Show || type == QEvent::Hide) {
+            // A shadow reaches past its widget, so its surface repaints with it.
+            auto* widget = qobject_cast<QWidget*>(object);
+            if (widget != nullptr && !widget->isWindow() && shadow_reach() > 0 && widget->property(kCastFace).isValid()) {
+                if (QWidget* surface = surface_of(widget)) surface->update();
+            }
+            return false;
+        }
         if (type != QEvent::Enter && type != QEvent::Leave && type != QEvent::Polish) return false;
         auto* widget = qobject_cast<QWidget*>(object);
         if (widget == nullptr) return false;

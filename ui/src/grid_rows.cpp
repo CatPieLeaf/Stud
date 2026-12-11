@@ -11,6 +11,7 @@
 #include <QKeySequenceEdit>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPaintEvent>
 #include <QPainter>
 #include <QPointer>
 #include <QPushButton>
@@ -45,25 +46,13 @@ public:
     QVBoxLayout* rows() const { return rows_; }
 
 protected:
-    // A blurred shadow spreads past the card, where the card can't draw and must not take
-    // room: the parent draws it, under the card, before the card draws itself.
-    bool event(QEvent* event) override {
-        if (event->type() == QEvent::ParentChange || event->type() == QEvent::Show) watch_parent();
-        return QWidget::event(event);
-    }
-
-    bool eventFilter(QObject* watched, QEvent* event) override {
-        if (event->type() == QEvent::Paint && watched == parentWidget() && theme::shadow_reach() > 0 && isVisible()) {
-            QPainter p(parentWidget());
-            theme::shadow(&p, face().translated(pos()), kShadow, /*spread=*/true);
-        }
-        return false;
-    }
-
-    void paintEvent(QPaintEvent*) override {
+    void paintEvent(QPaintEvent* event) override {
         QPainter p(this);
-        if (theme::shadow_reach() == 0) theme::shadow(&p, face(), kShadow);
+        // Blurred, the window under the card draws its shadow; the card draws its buttons'.
+        theme::mark_shadow_surface(this);
+        if (!theme::cast_shadow(this, face(), kShadow)) theme::shadow(&p, face(), kShadow);
         theme::fill(&p, face(), theme::kPanel);
+        theme::paint_shadows(&p, this, event->rect());
         theme::outline(&p, face(), theme::kOutline);
         // A divider under every visible row but the last.
         QWidget* last = nullptr;
@@ -78,15 +67,7 @@ protected:
 private:
     QRect face() const { return rect().adjusted(0, 0, -kShadow, -kShadow); }
 
-    void watch_parent() {
-        if (parentWidget() == watched_) return;
-        if (watched_ != nullptr) watched_->removeEventFilter(this);
-        watched_ = parentWidget();
-        if (watched_ != nullptr) watched_->installEventFilter(this);
-    }
-
     QVBoxLayout* rows_;
-    QPointer<QWidget> watched_;
 };
 
 // Hides `follower` whenever `leader` is hidden on purpose, and shows it with it.

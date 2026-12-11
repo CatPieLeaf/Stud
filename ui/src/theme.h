@@ -100,6 +100,16 @@ void fill(QPainter* p, const QRect& r, const QColor& colour, bool round = true);
 // at their edge instead of being cut there.
 void shadow(QPainter* p, const QRect& face, int drop, bool spread = false);
 
+// A blurred shadow spreads past its widget, where that widget can't draw. So the surface it
+// sits on (a Stud window, a card) draws it instead, under it, with room all round.
+// Makes `surface` one: it calls paint_shadows after painting its own face.
+void mark_shadow_surface(QWidget* surface);
+// `w` casts a shadow under `face` (its own coordinates; empty for none). False when no
+// surface draws it, for no blur or no surface under it: `w` then draws its own.
+bool cast_shadow(const QWidget* w, const QRect& face, int drop);
+// The shadows cast on `surface` that reach into `dirty`.
+void paint_shadows(QPainter* p, QWidget* surface, const QRect& dirty);
+
 // Gives `window` an alpha channel. Call before it is first on screen.
 void make_see_through(QWidget* window);
 
