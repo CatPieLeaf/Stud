@@ -376,6 +376,12 @@ void tint(QWidget* w) {
         view->setPalette(p);
         // What the list is seen through keeps the colours it was first given, unless told too.
         view->viewport()->setPalette(p);
+        // A dropdown's list is seen through to its rounded panel, which paints the same colour.
+        if (popup) {
+            QPalette seen = p;
+            seen.setColor(QPalette::Base, Qt::transparent);
+            view->viewport()->setPalette(seen);
+        }
     }
     if (QAbstractScrollArea* box = field_box(w)) {
         QPalette seen = box->viewport()->palette();
@@ -603,7 +609,7 @@ public:
             const int size = pixelMetric(PM_SliderLength, option, widget);
             const int at = sliderPositionFromValue(slider->minimum, slider->maximum, slider->sliderPosition, r.width() - size,
                                                    slider->upsideDown);
-            return {r.left() + at, r.center().y() - size / 2, size, size};
+            return {r.left() + at, r.top() + (r.height() - size) / 2, size, size};
         }
         return QProxyStyle::subControlRect(control, option, sub, widget);
     }
@@ -634,7 +640,16 @@ public:
                 const bool can = spin == nullptr ||
                                  (spin->stepEnabled & (sub == SC_SpinBoxUp ? QAbstractSpinBox::StepUpEnabled
                                                                            : QAbstractSpinBox::StepDownEnabled));
-                if (hot && can && enabled) theme::fill(painter, part, kHot);
+                if (hot && can && enabled) {
+                    // Square inside, rounded only where it meets the box's own corners.
+                    QPainterPath shape;
+                    shape.addRoundedRect(snapped(painter, field), radius_for(field), radius_for(field));
+                    painter->save();
+                    painter->setRenderHint(QPainter::Antialiasing);
+                    painter->setClipPath(shape, Qt::IntersectClip);
+                    theme::fill(painter, part, kHot, false);
+                    painter->restore();
+                }
                 chevron(painter, part, sub == SC_SpinBoxDown, can && enabled ? (hot ? kAccent : kSecondary) : kLine);
             }
             return;
@@ -939,10 +954,10 @@ public:
                 return chevron(painter, r, element == PE_IndicatorArrowDown, enabled ? kSecondary : kMuted);
             case PE_PanelTipLabel:
             case PE_PanelMenu:
-                theme::fill(painter, r, kBar, false);
-                return outline(painter, r, kOutline, false);
+                theme::fill(painter, r, kBar);
+                return outline(painter, r, kOutline);
             case PE_FrameMenu:
-                return outline(painter, r, kOutline, false);
+                return outline(painter, r, kOutline);
             case PE_Frame:
                 if (const QAbstractScrollArea* box = field_box(widget)) theme::fill(painter, r, box->palette().color(QPalette::Base));
                 return outline(painter, r,
