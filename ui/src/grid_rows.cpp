@@ -39,42 +39,54 @@ class Card : public QWidget {
 public:
     explicit Card(QWidget* parent = nullptr) : QWidget(parent) {
         rows_ = new QVBoxLayout(this);
+        rows_->setContentsMargins(1, 1, 1 + kShadow, 1 + kShadow);
         rows_->setSpacing(1);
-        fit();
     }
     QVBoxLayout* rows() const { return rows_; }
 
 protected:
-    // A blurred shadow spreads past the card on every side: room is kept for it.
+    // A blurred shadow spreads past the card, where the card can't draw and must not take
+    // room: the parent draws it, under the card, before the card draws itself.
     bool event(QEvent* event) override {
-        if (event->type() == QEvent::ApplicationPaletteChange) fit();
+        if (event->type() == QEvent::ParentChange || event->type() == QEvent::Show) watch_parent();
         return QWidget::event(event);
+    }
+
+    bool eventFilter(QObject* watched, QEvent* event) override {
+        if (event->type() == QEvent::Paint && watched == parentWidget() && theme::shadow_reach() > 0 && isVisible()) {
+            QPainter p(parentWidget());
+            theme::shadow(&p, face().translated(pos()), kShadow);
+        }
+        return false;
     }
 
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
-        const int reach = theme::shadow_reach();
-        const QRect face = rect().adjusted(reach, reach, -kShadow - reach, -kShadow - reach);
-        theme::shadow(&p, face, kShadow);
-        theme::fill(&p, face, theme::kPanel);
-        theme::outline(&p, face, theme::kOutline);
+        if (theme::shadow_reach() == 0) theme::shadow(&p, face(), kShadow);
+        theme::fill(&p, face(), theme::kPanel);
+        theme::outline(&p, face(), theme::kOutline);
         // A divider under every visible row but the last.
         QWidget* last = nullptr;
         for (int i = 0; i < rows_->count(); ++i) {
             QWidget* row = rows_->itemAt(i)->widget();
             if (row == nullptr || hidden_on_purpose(row)) continue;
-            if (last != nullptr) theme::line(&p, face.left() + 1, last->geometry().bottom() + 1, face.width() - 2, theme::kLine);
+            if (last != nullptr) theme::line(&p, 1, last->geometry().bottom() + 1, face().width() - 2, theme::kLine);
             last = row;
         }
     }
 
 private:
-    void fit() {
-        const int reach = theme::shadow_reach();
-        rows_->setContentsMargins(1 + reach, 1 + reach, 1 + kShadow + reach, 1 + kShadow + reach);
+    QRect face() const { return rect().adjusted(0, 0, -kShadow, -kShadow); }
+
+    void watch_parent() {
+        if (parentWidget() == watched_) return;
+        if (watched_ != nullptr) watched_->removeEventFilter(this);
+        watched_ = parentWidget();
+        if (watched_ != nullptr) watched_->installEventFilter(this);
     }
 
     QVBoxLayout* rows_;
+    QPointer<QWidget> watched_;
 };
 
 // Hides `follower` whenever `leader` is hidden on purpose, and shows it with it.
