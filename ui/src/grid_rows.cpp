@@ -55,7 +55,7 @@ protected:
     bool eventFilter(QObject* watched, QEvent* event) override {
         if (event->type() == QEvent::Paint && watched == parentWidget() && theme::shadow_reach() > 0 && isVisible()) {
             QPainter p(parentWidget());
-            theme::shadow(&p, face().translated(pos()), kShadow);
+            theme::shadow(&p, face().translated(pos()), kShadow, /*spread=*/true);
         }
         return false;
     }

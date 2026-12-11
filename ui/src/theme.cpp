@@ -250,7 +250,34 @@ QImage blurred_face(const QSize& size, double radius, int reach, const QColor& c
 
 }
 
-void shadow(QPainter* p, const QRect& face, int drop) {
+namespace {
+
+// `body`, a rounded rectangle, blurred `reach` pixels out. One small piece is blurred per
+// radius and reach, and its straight middle stretched to any size, so a new blur value costs
+// a handful of blurs, not one per size of element.
+void draw_blurred(QPainter* p, const QRect& body, double radius, int reach) {
+    const int k = int(std::ceil(radius)) + reach, piece = 2 * k + 1;
+    const QRect target = body.adjusted(-reach, -reach, reach, reach);
+    if (body.width() < piece || body.height() < piece) {
+        p->drawImage(target.topLeft(), blurred_face(body.size(), radius, reach, kShadow));
+        return;
+    }
+    const QImage image = blurred_face(QSize(piece, piece), radius, reach, kShadow);
+    const int c = k + reach, s = image.width();
+    const int xs[] = {0, c, c + 1, s}, ys[] = {0, c, c + 1, s};
+    const int xt[] = {target.left(), target.left() + c, target.right() + 1 - c, target.right() + 1};
+    const int yt[] = {target.top(), target.top() + c, target.bottom() + 1 - c, target.bottom() + 1};
+    for (int row = 0; row < 3; ++row) {
+        for (int col = 0; col < 3; ++col) {
+            p->drawImage(QRectF(xt[col], yt[row], xt[col + 1] - xt[col], yt[row + 1] - yt[row]), image,
+                         QRectF(xs[col], ys[row], xs[col + 1] - xs[col], ys[row + 1] - ys[row]));
+        }
+    }
+}
+
+}  // namespace
+
+void shadow(QPainter* p, const QRect& face, int drop, bool spread) {
     if (g_shadow_opacity <= 0) return;
     QColor colour = kShadow;
     colour.setAlphaF(colour.alphaF() * float(g_shadow_opacity) / 100.0f);
@@ -263,13 +290,16 @@ void shadow(QPainter* p, const QRect& face, int drop) {
     if (reach <= 0) {
         fill(p, face.translated(drop, drop), colour);
     } else {
-        // Blurred once at full strength; the opacity is the painter's, so changing it blurs nothing again.
+        // Blurred at full strength; the opacity is the painter's, so changing it blurs nothing.
         p->setOpacity(p->opacity() * double(g_shadow_opacity) / 100.0);
-        p->drawImage(face.topLeft() + QPoint(drop - reach, drop - reach), blurred_face(face.size(), radius_for(face), reach, kShadow));
+        QRect body = face.translated(drop, drop);
+        if (!spread) body = body.adjusted(reach, reach, -reach, -reach);
+        if (body.width() > 0 && body.height() > 0) {
+            draw_blurred(p, body, spread ? radius_for(face) : std::max(0.0, radius_for(face) - reach), reach);
+        }
     }
     p->restore();
 }
-
 
 void make_see_through(QWidget* window) {
     if (window->testAttribute(Qt::WA_TranslucentBackground)) return;

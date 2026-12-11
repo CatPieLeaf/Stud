@@ -95,7 +95,10 @@ void fill(QPainter* p, const QRect& r, const QColor& colour, bool round = true);
 
 // The hard shadow of `face`, `drop` pixels down and to the right. Only what sticks out of the
 // face is drawn, so none of it shows through a see-through one.
-void shadow(QPainter* p, const QRect& face, int drop);
+// `spread`: the blur may reach past face and drop, because whoever paints has room there (a
+// card's parent). Otherwise it is kept inside them, where a widget can draw, and fades out
+// at their edge instead of being cut there.
+void shadow(QPainter* p, const QRect& face, int drop, bool spread = false);
 
 // Gives `window` an alpha channel. Call before it is first on screen.
 void make_see_through(QWidget* window);
