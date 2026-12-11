@@ -1516,39 +1516,39 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
     </message>
     <message>
         <source>Settings saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajustes guardada.</translation>
     </message>
     <message>
         <source>Restarting Stud...</source>
-        <translation type="unfinished"></translation>
+        <translation>Reiniciando Stud...</translation>
     </message>
     <message>
         <source>Nothing was saved. The FFlags are not valid JSON: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se guardó nada. Los FFlags no son un JSON válido: %1</translation>
     </message>
     <message>
         <source>Nothing was saved. Fix or delete the settings file first: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se guardó nada. Primero, corrija o elimine el archivo de configuración: %1</translation>
     </message>
     <message>
         <source>Language saved. Restart Stud to apply it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Idioma guardado. Reinicia Stud para aplicarlo.</translation>
     </message>
     <message>
         <source>Settings saved. They apply the next time Roblox starts.</source>
-        <translation type="unfinished"></translation>
+        <translation>Configuración guardada. Se aplicará la próxima vez que inicies Roblox.</translation>
     </message>
     <message>
         <source>Failed to save settings: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Error al guardar la configuración: %1</translation>
     </message>
     <message>
         <source>Draws extra frames between the game&apos;s own. MAKO FG by Eugenio Segala, CC BY-NC 4.0.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dibuja fotogramas adicionales entre los del propio juego. MAKO FG por Eugenio Segala, CC BY-NC 4.0.</translation>
     </message>
     <message>
         <source>Draws extra frames between the game&apos;s own. OpenFG by sky-is-green, MIT.</source>
-        <translation type="unfinished"></translation>
+        <translation>Dibuja fotogramas adicionales entre los del propio juego. OpenFG de sky-is-green, MIT.</translation>
     </message>
     <message>
         <source>Not downloaded</source>
