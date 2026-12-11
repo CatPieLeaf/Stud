@@ -2299,10 +2299,18 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     buttonsRow->addStretch();
     windowRows->addRow(tr("Title bar buttons"), buttonsRow);
     windowRows->addRow(tr("Title bar opacity"), number(themeTitleOpacitySpin_, 100, tr(" %")));
-    themeTitleOpacitySpin_->setValue(100);
+    {
+        // Not a change: previewTheme would read controls not made yet.
+        const QSignalBlocker quiet(themeTitleOpacitySpin_);
+        themeTitleOpacitySpin_->setValue(100);
+    }
     windowRows->addRow(tr("Shadow blur"), number(themeShadowBlurSpin_, std::numeric_limits<int>::max(), tr(" px")));
     windowRows->addRow(tr("Shadow opacity"), number(themeShadowOpacitySpin_, 100, tr(" %")));
-    themeShadowOpacitySpin_->setValue(100);
+    {
+        // Not a change: previewTheme would read controls not made yet.
+        const QSignalBlocker quiet(themeShadowOpacitySpin_);
+        themeShadowOpacitySpin_->setValue(100);
+    }
     themeOutlinesCheck_ = new QCheckBox(windows);
     themeOutlinesCheck_->setChecked(true);
     connect(themeOutlinesCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewTheme);
