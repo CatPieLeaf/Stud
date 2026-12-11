@@ -57,8 +57,8 @@ constexpr int kShadowReach = 24;  // how far the shadow spreads past the window
 constexpr int kShadowDrop = 6;    // how much lower it falls than the window
 
 // The window's shape, softened: `corner` is the window's own radius, so the shadow's corners
-// curve with it. Its corner tiles hold the whole curve and reach in under the window, as
-// Breeze's do; KWin draws the window over that part.
+// curve with it. Its corner tiles hold the whole curve and reach in under the window, with
+// the window's own shape cut out of them.
 QImage shadow_image(int corner) {
     const int r = kShadowReach, c = std::max(corner, 1);
     const int size = 2 * r + 2 * c + 1;
@@ -97,6 +97,15 @@ QImage shadow_image(int corner) {
     for (int y = 0; y < size; ++y) {
         auto* row = reinterpret_cast<QRgb*>(image.scanLine(y));
         for (int x = 0; x < size; ++x) row[x] = qRgba(0, 0, 0, int(alpha[size_t(y) * size + x] * 255.0f + 0.5f));
+    }
+    // Nothing under the window itself: a see-through window would show it as a dark inner band.
+    {
+        QPainter p(&image);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setCompositionMode(QPainter::CompositionMode_Clear);
+        p.setPen(Qt::NoPen);
+        p.setBrush(Qt::black);
+        p.drawRoundedRect(QRectF(r, r, 2 * c + 1, 2 * c + 1), corner, corner);
     }
     return image;
 }
