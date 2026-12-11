@@ -178,7 +178,7 @@ protected:
         QColor face = theme::kRaised;
         face.setAlphaF(0.6f * face.alphaF());
         theme::fill(&p, rect(), face);
-        theme::line(&p, 0, 0, width(), theme::kOutline);
+        if (theme::outlines()) theme::line(&p, 0, 0, width(), theme::kOutline);
     }
 };
 

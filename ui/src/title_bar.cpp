@@ -312,7 +312,7 @@ protected:
         p.setRenderHint(QPainter::Antialiasing);
         p.setClipPath(inside.translated(-pos()));
         p.fillRect(rect(), bar);
-        theme::line(&p, 0, height() - 1, width(), line);
+        if (theme::outlines()) theme::line(&p, 0, height() - 1, width(), line);
     }
 
     // Centred on the whole bar, under the icon and the controls.
