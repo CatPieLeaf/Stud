@@ -12,5 +12,7 @@ void install();
 // Set to true on a window before it is shown for the outline and shadow without the bar; it then
 // moves when dragged anywhere.
 inline const char* const kBarlessProperty = "stud-title-bar-none";
+// A dialog that can still be minimised, as a window standing on its own can.
+inline const char* const kMinimisableProperty = "stud-title-bar-minimise";
 
 }

@@ -1592,6 +1592,10 @@ void SettingsWindow::loadFromDisk() {
     themeGrid_ = settings.theme_grid;
     select_data(themeBackgroundCombo_, !themeBackground_.isEmpty() ? "picture" : themeGrid_ ? "grid" : "none");
     select_data(themeBackgroundFitCombo_, settings.theme_background_fit);
+    select_data(themeTitleBarCombo_, settings.theme_title_bar);
+    themeTitleColours_[0] = QColor(QString::fromStdString(settings.theme_title_bar_close));
+    themeTitleColours_[1] = QColor(QString::fromStdString(settings.theme_title_bar_minimise));
+    themeTitleColours_[2] = QColor(QString::fromStdString(settings.theme_title_bar_maximise));
     {
         const QSignalBlocker quiet(themeRadiusSpin_);
         themeRadiusSpin_->setValue(settings.theme_radius);
@@ -1600,6 +1604,16 @@ void SettingsWindow::loadFromDisk() {
         themeTransparencySpin_->setValue(settings.theme_transparency);
         themeBlurCheck_->setChecked(settings.theme_blur);
         themeElementOpacitySpin_->setValue(settings.theme_element_opacity);
+        const QSignalBlocker quiet_legacy(legacyUiCheck_), quiet_overlay(themeOverlaySpin_), quiet_corner(themeWindowRadiusSpin_),
+            quiet_title(themeTitleOpacitySpin_), quiet_blur_radius(themeShadowBlurSpin_), quiet_shadow(themeShadowOpacitySpin_),
+            quiet_outlines(themeOutlinesCheck_);
+        legacyUiCheck_->setChecked(settings.legacy_ui);
+        themeOverlaySpin_->setValue(settings.theme_overlay);
+        themeWindowRadiusSpin_->setValue(settings.theme_window_radius);
+        themeTitleOpacitySpin_->setValue(settings.theme_title_bar_opacity);
+        themeShadowBlurSpin_->setValue(settings.theme_shadow_blur);
+        themeShadowOpacitySpin_->setValue(settings.theme_shadow_opacity);
+        themeOutlinesCheck_->setChecked(settings.theme_outlines);
     }
     select_data(loadingLayoutCombo_, settings.loading_layout);
     previewTheme();
@@ -1863,6 +1877,19 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_transparency = themeTransparencySpin_->value();
     settings.theme_blur = themeBlurCheck_->isChecked();
     settings.theme_element_opacity = themeElementOpacitySpin_->value();
+    settings.legacy_ui = legacyUiCheck_->isChecked();
+    settings.theme_overlay = themeOverlaySpin_->value();
+    settings.theme_window_radius = themeWindowRadiusSpin_->value();
+    settings.theme_title_bar = selected_data(themeTitleBarCombo_);
+    settings.theme_title_bar_opacity = themeTitleOpacitySpin_->value();
+    settings.theme_shadow_blur = themeShadowBlurSpin_->value();
+    settings.theme_shadow_opacity = themeShadowOpacitySpin_->value();
+    settings.theme_outlines = themeOutlinesCheck_->isChecked();
+    for (const auto& [field, colour] : {std::pair{&settings.theme_title_bar_close, themeTitleColours_[0]},
+                                        std::pair{&settings.theme_title_bar_minimise, themeTitleColours_[1]},
+                                        std::pair{&settings.theme_title_bar_maximise, themeTitleColours_[2]}}) {
+        *field = colour.isValid() ? colour.name(QColor::HexRgb).toStdString() : std::string();
+    }
     settings.loading_layout = selected_data(loadingLayoutCombo_);
     settings.stud_depth = studDepthCheck_->isChecked();
     settings.stud_radius = studRadiusSpin_->value();
@@ -2046,11 +2073,24 @@ void SettingsWindow::previewTheme() {
     look.transparency = themeTransparencySpin_->value();
     look.blur = themeBlurCheck_->isChecked();
     look.element_opacity = themeElementOpacitySpin_->value();
+    look.overlay = themeOverlaySpin_->value();
+    look.window_radius = themeWindowRadiusSpin_->value();
+    look.compact_title = selected_data(themeTitleBarCombo_) == "compact";
+    look.title_close = themeTitleColours_[0];
+    look.title_minimise = themeTitleColours_[1];
+    look.title_maximise = themeTitleColours_[2];
+    look.title_opacity = themeTitleOpacitySpin_->value();
+    look.shadow_blur = themeShadowBlurSpin_->value();
+    look.shadow_opacity = themeShadowOpacitySpin_->value();
+    look.outlines = themeOutlinesCheck_->isChecked();
     theme::apply(look);
-    themeBlurCheck_->setEnabled(look.transparency > 0);
-    themeBackgroundFitCombo_->setEnabled(!themeBackground_.isEmpty());
-    themeToneButton_->setEnabled(look.tone_source == theme::Source::Chosen);
-    themeAccentButton_->setEnabled(look.accent_source == theme::Source::Chosen);
+    // Legacy keeps these as they are but does not apply them.
+    const bool legacy = legacyUiCheck_->isChecked();
+    for (QWidget* control : themeControls_) control->setEnabled(!legacy);
+    themeBlurCheck_->setEnabled(look.transparency > 0 && !legacy);
+    themeBackgroundFitCombo_->setEnabled(!themeBackground_.isEmpty() && !legacy);
+    themeToneButton_->setEnabled(look.tone_source == theme::Source::Chosen && !legacy);
+    themeAccentButton_->setEnabled(look.accent_source == theme::Source::Chosen && !legacy);
     const int side = fontMetrics().height();
     for (const auto& [button, colour] : {std::pair{themeToneButton_, themeTone_.isValid() && look.tone_source == theme::Source::Chosen ? themeTone_ : theme::kOutline}, std::pair{themeAccentButton_, theme::kAccent}}) {
         QPixmap swatch(side, side);
@@ -2058,6 +2098,21 @@ void SettingsWindow::previewTheme() {
         button->setIcon(QIcon(swatch));
     }
     themeBackgroundState_->setText(themeBackground_.isEmpty() ? QString() : QFileInfo(themeBackground_).fileName());
+    themeBackgroundState_->setToolTip(themeBackground_);
+    themeBackgroundState_->setVisible(!themeBackground_.isEmpty());
+    const theme::TitleButton buttons[3] = {theme::TitleButton::Close, theme::TitleButton::Minimise, theme::TitleButton::Maximise};
+    for (int i = 0; i < 3; ++i) {
+        QPixmap swatch(side, side);
+        swatch.fill(Qt::transparent);
+        QPainter round(&swatch);
+        round.setRenderHint(QPainter::Antialiasing);
+        round.setPen(Qt::NoPen);
+        round.setBrush(theme::title_button(buttons[i]));
+        round.drawEllipse(QRectF(swatch.rect()));
+        round.end();
+        themeTitleButtons_[i]->setIcon(QIcon(swatch));
+        themeTitleButtons_[i]->setEnabled(look.compact_title);
+    }
 }
 
 // A card's dropdowns and number boxes, all as wide as the widest of them.
@@ -2079,6 +2134,10 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     themeModeCombo_->addItem(tr("Dark"), QStringLiteral("dark"));
     themeModeCombo_->addItem(tr("Light"), QStringLiteral("light"));
     connect(themeModeCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
+    legacyUiCheck_ = new QCheckBox(appearance);
+    legacyUiCheck_->setToolTip(tr("Stud's look before the grid theme. Takes effect when Stud starts again."));
+    connect(legacyUiCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewTheme);
+    appearanceRows->addRow(tr("Legacy look"), legacyUiCheck_);
     appearanceRows->addRow(tr("Mode"), themeModeCombo_);
     const auto colour_row = [this, appearance](QToolButton*& button, QColor& value, const QString& title,
                                                QCheckBox*& system, QCheckBox*& rainbow) {
@@ -2144,8 +2203,19 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     themeBackgroundState_ = new QLabel(appearance);
     themeBackgroundState_->setObjectName(QStringLiteral("gridRowSubtitle"));
     themeBackgroundState_->setTextFormat(Qt::PlainText);
-    backgroundRow->addWidget(themeBackgroundState_, 1);
-    appearanceRows->addRow(tr("Background"), backgroundRow);
+    // Under the row, not beside it: a long file name would widen the card.
+    themeBackgroundState_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    auto* backgroundStack = new QVBoxLayout();
+    backgroundStack->setSpacing(4);
+    backgroundStack->addLayout(backgroundRow);
+    backgroundStack->addWidget(themeBackgroundState_);
+    appearanceRows->addRow(tr("Background"), backgroundStack);
+    themeOverlaySpin_ = new QSpinBox(appearance);
+    themeOverlaySpin_->setRange(0, 100);
+    themeOverlaySpin_->setSuffix(tr(" %"));
+    themeOverlaySpin_->setToolTip(tr("The page's own colour laid over the background"));
+    connect(themeOverlaySpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
+    appearanceRows->addRow(tr("Background overlay"), themeOverlaySpin_);
     themeRadiusSpin_ = new QSpinBox(appearance);
     themeRadiusSpin_->setRange(0, std::numeric_limits<int>::max());
     themeRadiusSpin_->setSuffix(tr(" px"));
@@ -2183,9 +2253,66 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     loadingLayoutCombo_->addItem(tr("Square"), QStringLiteral("square"));
     loadingLayoutCombo_->addItem(tr("Wide"), QStringLiteral("wide"));
     appearanceRows->addRow(tr("Loading screen"), loadingLayoutCombo_);
-    same_width({themeModeCombo_, themeBackgroundCombo_, themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_,
+    same_width({themeModeCombo_, themeOverlaySpin_, themeBackgroundCombo_, themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_,
                 themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_});
     tab->addWidget(appearance);
+
+    // ---- Stud's own windows: corners, title bar, shadows, outlines ------
+    auto* windows = new QGroupBox(tr("Windows"), this);
+    auto* windowRows = new QFormLayout(windows);
+    windowRows->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+    const auto number = [this, windows](QSpinBox*& spin, int top, const QString& suffix) {
+        spin = new QSpinBox(windows);
+        spin->setRange(0, top);
+        spin->setSuffix(suffix);
+        connect(spin, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
+        return spin;
+    };
+    windowRows->addRow(tr("Corner radius"), number(themeWindowRadiusSpin_, std::numeric_limits<int>::max(), tr(" px")));
+    themeTitleBarCombo_ = new QComboBox(windows);
+    themeTitleBarCombo_->addItem(tr("Standard"), QStringLiteral("standard"));
+    themeTitleBarCombo_->addItem(tr("Compact"), QStringLiteral("compact"));
+    connect(themeTitleBarCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
+    windowRows->addRow(tr("Title bar"), themeTitleBarCombo_);
+    // The compact bar's three buttons: one small swatch each, then one reset for all three.
+    auto* buttonsRow = new QHBoxLayout();
+    const QString buttonNames[3] = {tr("Close"), tr("Minimise"), tr("Maximise")};
+    for (int i = 0; i < 3; ++i) {
+        auto* button = themeTitleButtons_[i] = new QToolButton(windows);
+        button->setToolTip(buttonNames[i]);
+        connect(button, &QToolButton::clicked, this, [this, i, name = buttonNames[i]] {
+            const QColor picked = QColorDialog::getColor(themeTitleColours_[i].isValid() ? themeTitleColours_[i] : theme::kAccent, this, name);
+            if (!picked.isValid()) return;
+            themeTitleColours_[i] = picked;
+            previewTheme();
+        });
+        buttonsRow->addWidget(button);
+    }
+    auto* buttonsReset = new QToolButton(windows);
+    buttonsReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
+    buttonsReset->setToolTip(tr("Back to the palette's own"));
+    connect(buttonsReset, &QToolButton::clicked, this, [this] {
+        for (QColor& colour : themeTitleColours_) colour = QColor();
+        previewTheme();
+    });
+    buttonsRow->addWidget(buttonsReset);
+    buttonsRow->addStretch();
+    windowRows->addRow(tr("Title bar buttons"), buttonsRow);
+    windowRows->addRow(tr("Title bar opacity"), number(themeTitleOpacitySpin_, 100, tr(" %")));
+    themeTitleOpacitySpin_->setValue(100);
+    windowRows->addRow(tr("Shadow blur"), number(themeShadowBlurSpin_, std::numeric_limits<int>::max(), tr(" px")));
+    windowRows->addRow(tr("Shadow opacity"), number(themeShadowOpacitySpin_, 100, tr(" %")));
+    themeShadowOpacitySpin_->setValue(100);
+    themeOutlinesCheck_ = new QCheckBox(windows);
+    themeOutlinesCheck_->setChecked(true);
+    connect(themeOutlinesCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewTheme);
+    windowRows->addRow(tr("Outlines"), themeOutlinesCheck_);
+    same_width({themeWindowRadiusSpin_, themeTitleBarCombo_, themeTitleOpacitySpin_, themeShadowBlurSpin_, themeShadowOpacitySpin_});
+    tab->addWidget(windows);
+    themeControls_ = {themeModeCombo_, themeToneButton_, themeToneSystem_, themeToneRainbow_, themeAccentButton_,
+                      themeAccentSystem_, themeAccentRainbow_, themeBackgroundCombo_, backgroundChoose,
+                      themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_, themeBlurCheck_,
+                      themeElementOpacitySpin_, themeOverlaySpin_, windows};
 
     // ---- The spinning stud (cube.h) -------------------------------------
     auto* stud = new QGroupBox(tr("Stud"), this);

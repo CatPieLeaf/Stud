@@ -1,3 +1,4 @@
+#include "title_bar.h"
 #include "project_links.h"
 #include "mono_icon.h"
 #include "chooser.h"
@@ -410,6 +411,7 @@ const char* const kQuotes[] = {
 
 std::optional<client::Product> choose_product() {
     QDialog dialog;
+    dialog.setProperty(title_bar::kMinimisableProperty, true);
     dialog.setWindowTitle(QStringLiteral("Stud"));
     auto* layout = new QVBoxLayout(&dialog);
     layout->setSizeConstraint(QLayout::SetFixedSize);

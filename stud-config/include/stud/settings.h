@@ -106,6 +106,23 @@ struct StudSettings {
     int theme_element_opacity = 100;
     // Without a background picture: the grid, or the plain colour.
     bool theme_grid = true;
+
+    // Stud's own windows (not Roblox's): their corners, a layer of the page colour over the
+    // background, their shadow and outlines, and their title bar.
+    int theme_window_radius = 0;
+    int theme_overlay = 0;
+    int theme_shadow_blur = 0;
+    int theme_shadow_opacity = 100;
+    bool theme_outlines = true;
+    std::string theme_title_bar = "standard";
+    // #rrggbb, or empty for the palette's own.
+    std::string theme_title_bar_close;
+    std::string theme_title_bar_minimise;
+    std::string theme_title_bar_maximise;
+    int theme_title_bar_opacity = 100;
+
+    // Stud's look before the grid theme: the customization above is kept but not applied.
+    bool legacy_ui = false;
     // Percent strength of the glow behind Stud's logo and stud; 0 is none.
     int glow = 100;
     // "square" (the stud over its text) or "wide" (a horizontal window).

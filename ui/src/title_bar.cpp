@@ -9,7 +9,10 @@
 #include <QLabel>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QPainterPath>
 #include <QWindow>
+
+#include <cmath>
 
 #include <algorithm>
 #include <vector>
@@ -23,6 +26,22 @@ namespace stud::ui::title_bar {
 namespace {
 
 constexpr int kHeight = 44;  // Quadra's header bar with its buttons in it (grid.css headerbar)
+constexpr int kCompactHeight = 30;  // the compact bar: three round buttons and the title
+constexpr int kCircle = 12;         // a compact bar's button
+const char* const kMargins = "stud-title-bar-margins";  // the window's own, before the bar's
+
+int bar_height() { return theme::compact_title() ? kCompactHeight : kHeight; }
+
+// The window's corner radius, square while it fills the screen.
+int corner_of(const QWidget* window) {
+    return (window->windowState() & (Qt::WindowMaximized | Qt::WindowFullScreen)) ? 0 : theme::window_radius();
+}
+
+QPainterPath window_shape(const QWidget* window) {
+    QPainterPath shape;
+    shape.addRoundedRect(QRectF(window->rect()), corner_of(window), corner_of(window));
+    return shape;
+}
 constexpr int kEdge = 4;     // how far in from the outline a press resizes
 const char* const kInstalled = "stud-title-bar";
 const char* const kBar = "stud-title-bar-widget";
@@ -115,8 +134,9 @@ void set_blur(QWidget* window) {
 class Control : public QAbstractButton {
 public:
     enum Kind { Minimise, Maximise, Close };
-    Control(Kind kind, QWidget* parent) : QAbstractButton(parent), kind_(kind) {
-        setFixedSize(34, 30);
+    Control(Kind kind, bool round, QWidget* parent) : QAbstractButton(parent), kind_(kind), round_(round) {
+        if (round) setFixedSize(kCircle + 8, kCompactHeight);
+        else setFixedSize(34, 30);
         setFocusPolicy(Qt::NoFocus);
         setAttribute(Qt::WA_Hover);
         setToolTip(kind == Minimise ? QApplication::translate("TitleBar", "Minimise")
@@ -128,6 +148,7 @@ protected:
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
         const bool hot = underMouse();
+        if (round_) return paint_round(p, hot);
         if (hot) p.fillRect(rect(), theme::kRaised);
         p.setPen(QPen(hot ? theme::kText : theme::kSecondary, 2, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
         p.setRenderHint(QPainter::Antialiasing);
@@ -145,43 +166,97 @@ protected:
     }
 
 private:
+    // A filled circle in its chosen colour; its glyph shows while the pointer is on it.
+    void paint_round(QPainter& p, bool hot) {
+        p.setRenderHint(QPainter::Antialiasing);
+        const QRectF circle = QRectF(0, 0, kCircle, kCircle).translated(QPointF(width() - kCircle, height() - kCircle) / 2);
+        p.setPen(Qt::NoPen);
+        p.setBrush(theme::title_button(kind_ == Close      ? theme::TitleButton::Close
+                                       : kind_ == Minimise ? theme::TitleButton::Minimise
+                                                           : theme::TitleButton::Maximise));
+        p.drawEllipse(circle);
+        if (!hot) return;
+        p.setPen(QPen(theme::kBar, 1.5, Qt::SolidLine, Qt::RoundCap));
+        const QRectF g = circle.adjusted(3.5, 3.5, -3.5, -3.5);
+        if (kind_ == Close) {
+            p.drawLine(g.topLeft(), g.bottomRight());
+            p.drawLine(g.topRight(), g.bottomLeft());
+        } else {
+            p.drawLine(QPointF(g.left(), g.center().y()), QPointF(g.right(), g.center().y()));
+            if (kind_ == Maximise) p.drawLine(QPointF(g.center().x(), g.top()), QPointF(g.center().x(), g.bottom()));
+        }
+    }
+
     Kind kind_;
+    bool round_;
 };
 
 class Bar : public QWidget {
 public:
     explicit Bar(QWidget* window) : QWidget(window), window_(window) {
-        auto* row = new QHBoxLayout(this);
-        row->setContentsMargins(14, 0, 10, 0);
-        row->setSpacing(6);
-        auto* icon = new QLabel(this);
-        icon->setPixmap(QApplication::windowIcon().pixmap(20, 20));
-        icon->setFixedWidth(20);
         // The title centred, as Quadra's dialogs have it: mono, in the accent.
         title_ = new QLabel(this);
         title_->setFont(theme::mono_font(12));
         title_->setTextFormat(Qt::PlainText);
         title_->setAlignment(Qt::AlignCenter);
         title_->setAttribute(Qt::WA_TransparentForMouseEvents);
-        row->addWidget(icon);
-        row->addStretch(1);
-        if (window->windowType() != Qt::Dialog) {
-            auto* minimise = new Control(Control::Minimise, this);
-            connect(minimise, &QAbstractButton::clicked, window, &QWidget::showMinimized);
-            row->addWidget(minimise);
-            if (resizable(window)) {
-                auto* maximise = new Control(Control::Maximise, this);
-                connect(maximise, &QAbstractButton::clicked, this, [this] { toggle(); });
-                row->addWidget(maximise);
-            }
-        }
-        auto* close = new Control(Control::Close, this);
-        connect(close, &QAbstractButton::clicked, window, &QWidget::close);
-        row->addWidget(close);
+        build();
         retitle();
     }
 
     void retitle() { title_->setText(window_->windowTitle()); }
+
+    // The standard bar has its icon on the left and square controls on the right; the compact
+    // one is the other way round, with round buttons. Built again when the style changes.
+    void build() {
+        compact_ = theme::compact_title();
+        for (QWidget* old : parts_) delete old;
+        parts_.clear();
+        delete layout();
+        auto* row = new QHBoxLayout(this);
+        row->setContentsMargins(compact_ ? 8 : 14, 0, compact_ ? 12 : 10, 0);
+        row->setSpacing(compact_ ? 0 : 6);
+        auto* icon = new QLabel(this);
+        const int side = compact_ ? 16 : 20;
+        icon->setPixmap(QApplication::windowIcon().pixmap(side, side));
+        icon->setFixedWidth(side);
+        parts_.push_back(icon);
+        std::vector<Control*> controls;
+        const bool minimisable = window_->windowType() != Qt::Dialog || window_->property(kMinimisableProperty).toBool();
+        if (compact_) {
+            auto* close = new Control(Control::Close, true, this);
+            connect(close, &QAbstractButton::clicked, window_, &QWidget::close);
+            controls.push_back(close);
+        }
+        if (minimisable) {
+            auto* minimise = new Control(Control::Minimise, compact_, this);
+            connect(minimise, &QAbstractButton::clicked, window_, &QWidget::showMinimized);
+            controls.push_back(minimise);
+        }
+        if (window_->windowType() != Qt::Dialog && resizable(window_)) {
+            auto* maximise = new Control(Control::Maximise, compact_, this);
+            connect(maximise, &QAbstractButton::clicked, this, [this] { toggle(); });
+            controls.push_back(maximise);
+        }
+        if (!compact_) {
+            auto* close = new Control(Control::Close, false, this);
+            connect(close, &QAbstractButton::clicked, window_, &QWidget::close);
+            controls.push_back(close);
+        }
+        for (Control* control : controls) parts_.push_back(control);
+        if (compact_) {
+            for (Control* control : controls) row->addWidget(control);
+            row->addStretch(1);
+            row->addWidget(icon);
+        } else {
+            row->addWidget(icon);
+            row->addStretch(1);
+            for (Control* control : controls) row->addWidget(control);
+        }
+        for (QWidget* part : parts_) part->show();
+    }
+
+    bool built_compact() const { return compact_; }
 
 protected:
     void paintEvent(QPaintEvent*) override {
@@ -192,8 +267,13 @@ protected:
             title_->setPalette(accent);
         }
         QPainter p(this);
-        p.fillRect(rect(), theme::kBar);
-        theme::line(&p, 0, height() - 1, width(), theme::kLine);
+        QColor bar = theme::kBar, line = theme::kLine;
+        bar.setAlphaF(bar.alphaF() * float(theme::title_opacity()) / 100.0f);
+        line.setAlphaF(line.alphaF() * float(theme::title_opacity()) / 100.0f);
+        // Inside the window's rounded corners.
+        p.setClipPath(window_shape(window_).translated(-pos()));
+        p.fillRect(rect(), bar);
+        theme::line(&p, 0, height() - 1, width(), line);
     }
 
     // Centred on the whole bar, under the icon and the controls.
@@ -223,7 +303,23 @@ private:
 
     QWidget* window_;
     QLabel* title_;
+    std::vector<QWidget*> parts_;
+    bool compact_ = false;
 };
+
+// The window's margins: its own, then room for the bar, its edges and its rounded corners.
+void fit_margins(QWidget* window) {
+    const QMargins own = window->property(kMargins).value<QMargins>();
+    // A child kept this far in stays clear of a corner's curve (1 - 1/sqrt(2) of its radius).
+    const int corner = int(std::ceil(corner_of(window) * (1.0 - M_SQRT1_2)));
+    if (window->property(kBarless).toBool()) {
+        window->setContentsMargins(own.left() + 1 + corner, own.top() + 1 + corner, own.right() + 1 + corner,
+                                   own.bottom() + 1 + corner);
+        return;
+    }
+    const int side = std::max(kEdge, corner);
+    window->setContentsMargins(own.left() + side, own.top() + 1 + bar_height(), own.right() + side, own.bottom() + side);
+}
 
 Qt::Edges edges_at(const QWidget* window, const QPoint& at) {
     Qt::Edges edges;
@@ -249,11 +345,14 @@ protected:
             case QEvent::Polish:
                 adopt(window);
                 break;
-#ifdef STUD_HAS_KWINDOWSYSTEM
             // Sent to every window when the look changes.
             case QEvent::ApplicationPaletteChange:
+#ifdef STUD_HAS_KWINDOWSYSTEM
                 if (window->property(kInstalled).toBool()) set_blur(window);
+#endif
+                refit(window);
                 break;
+#ifdef STUD_HAS_KWINDOWSYSTEM
             case QEvent::Show:
                 if (window->property(kInstalled).toBool()) {
                     set_blur(window);
@@ -269,8 +368,10 @@ protected:
                     set_shadow(window, !(window->windowState() & (Qt::WindowMaximized | Qt::WindowFullScreen)));
                 }
 #endif
+                if (window->property(kInstalled).toBool()) fit_margins(window);
                 if (auto* bar = window->property(kBar).value<Bar*>()) {
-                    bar->setGeometry(1, 1, window->width() - 2, kHeight);
+                    if (bar->built_compact() != theme::compact_title()) bar->build();
+                    bar->setGeometry(1, 1, window->width() - 2, bar_height());
                     bar->raise();
                     bar->retitle();
                     bar->update();
@@ -279,9 +380,19 @@ protected:
             case QEvent::Paint:
                 if (window->windowType() == Qt::Window || window->windowType() == Qt::Dialog) {
                     QPainter p(window);
+                    const bool installed = window->property(kInstalled).toBool();
+                    if (installed) {
+                        p.setRenderHint(QPainter::Antialiasing);
+                        p.setClipPath(window_shape(window));
+                    }
                     theme::paint_background(&p, window->rect());
-                    // The window itself is square, so its outline is too.
-                    if (window->property(kInstalled).toBool()) theme::outline(&p, window->rect(), theme::kOutline, false);
+                    if (installed && theme::outlines()) {
+                        const double r = std::max(0.0, corner_of(window) - 0.5);
+                        p.setClipping(false);
+                        p.setPen(QPen(theme::kOutline, 1));
+                        p.setBrush(Qt::NoBrush);
+                        p.drawRoundedRect(QRectF(window->rect()).adjusted(0.5, 0.5, -0.5, -0.5), r, r);
+                    }
                 }
                 break;
             case QEvent::MouseButtonPress:
@@ -333,17 +444,25 @@ private:
         if (window->windowHandle() != nullptr) window->windowHandle()->setFlags(flags);
         // Its background is drawn here (QEvent::Paint).
         theme::make_see_through(window);
-        const QMargins m = window->contentsMargins();
-        if (window->property(kBarless).toBool()) {
-            window->setContentsMargins(m.left() + 1, m.top() + 1, m.right() + 1, m.bottom() + 1);
-            return;
-        }
-        window->setContentsMargins(m.left() + kEdge, m.top() + 1 + kHeight, m.right() + kEdge, m.bottom() + kEdge);
+        window->setProperty(kMargins, QVariant::fromValue(window->contentsMargins()));
+        fit_margins(window);
+        if (window->property(kBarless).toBool()) return;
         window->setMouseTracking(true);
         auto* bar = new Bar(window);
         window->setProperty(kBar, QVariant::fromValue(bar));
-        bar->setGeometry(1, 1, window->width() - 2, kHeight);
+        bar->setGeometry(1, 1, window->width() - 2, bar_height());
         bar->show();
+    }
+
+    // The look changed: the corners, the bar's style and its height may have.
+    static void refit(QWidget* window) {
+        if (!window->property(kInstalled).toBool()) return;
+        fit_margins(window);
+        if (auto* bar = window->property(kBar).value<Bar*>()) {
+            if (bar->built_compact() != theme::compact_title()) bar->build();
+            bar->setGeometry(1, 1, window->width() - 2, bar_height());
+        }
+        window->update();
     }
 };
 

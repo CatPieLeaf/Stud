@@ -1462,8 +1462,10 @@ int main(int argc, char** argv) {
             look = stud::config::load_settings(stud::config::default_config_path());
         } catch (const stud::config::SettingsError&) {
         }
+        // Legacy is read once: the desktop's style and frames can't be swapped under open windows.
+        stud::ui::theme::set_legacy(look.legacy_ui);
         stud::ui::theme::apply(stud::ui::theme::look_of(look));
-        stud::ui::title_bar::install();
+        if (!look.legacy_ui) stud::ui::title_bar::install();
         set_cube_look(cube_look(look));
         set_logo_look(logo_look(look));
         set_glow_strength(look.glow / 100.0);

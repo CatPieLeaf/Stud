@@ -12,6 +12,7 @@
 #include <QApplication>
 #include <QComboBox>
 #include <QFontDatabase>
+#include <QHash>
 #include <QLineEdit>
 #include <QMenu>
 #include <QPainter>
@@ -60,6 +61,12 @@ bool g_grid = true;
 int g_radius = 0;
 int g_transparency = 0;
 bool g_blur = false;
+int g_window_radius = 0;
+int g_overlay = 0;
+int g_shadow_blur = 0;
+int g_shadow_opacity = 100;
+bool g_outlines = true;
+bool g_legacy = false;
 
 // The chosen background picture, read once per file; null for the grid or a picture that can't be read.
 const QImage& background_picture() {
@@ -186,15 +193,77 @@ void fill(QPainter* p, const QRect& r, const QColor& colour, bool round) {
     p->restore();
 }
 
+namespace {
+
+// `size` with `radius` corners in `colour`, blurred `reach` pixels each way on a canvas that
+// much larger all round. Three box blurs each way come close to a Gaussian.
+QImage blurred_face(const QSize& size, double radius, int reach, const QColor& colour) {
+    static QHash<QString, QImage> cache;
+    const QString key = QStringLiteral("%1x%2 %3 %4 %5").arg(size.width()).arg(size.height()).arg(radius).arg(reach).arg(colour.rgba());
+    if (auto found = cache.constFind(key); found != cache.constEnd()) return *found;
+    QImage image(size + QSize(2 * reach, 2 * reach), QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    {
+        QPainter painter(&image);
+        painter.setRenderHint(QPainter::Antialiasing);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(colour);
+        painter.drawRoundedRect(QRectF(QPointF(reach, reach), QSizeF(size)), radius, radius);
+    }
+    const int w = image.width(), h = image.height(), box = std::max(1, reach / 3);
+    std::vector<int> sums(4), line(size_t(std::max(w, h)) * 4);
+    for (int pass = 0; pass < 3; ++pass) {
+        for (int axis = 0; axis < 2; ++axis) {
+            const int length = axis == 0 ? w : h, lines = axis == 0 ? h : w;
+            for (int l = 0; l < lines; ++l) {
+                const auto at = [&](int i) -> uchar* {
+                    return axis == 0 ? image.scanLine(l) + size_t(i) * 4 : image.scanLine(i) + size_t(l) * 4;
+                };
+                std::fill(sums.begin(), sums.end(), 0);
+                for (int i = 0; i <= box && i < length; ++i) {
+                    for (int c = 0; c < 4; ++c) sums[c] += at(i)[c];
+                }
+                for (int i = 0; i < length; ++i) {
+                    for (int c = 0; c < 4; ++c) line[size_t(i) * 4 + c] = sums[c] / (2 * box + 1);
+                    if (i + box + 1 < length) {
+                        for (int c = 0; c < 4; ++c) sums[c] += at(i + box + 1)[c];
+                    }
+                    if (i - box >= 0) {
+                        for (int c = 0; c < 4; ++c) sums[c] -= at(i - box)[c];
+                    }
+                }
+                for (int i = 0; i < length; ++i) {
+                    for (int c = 0; c < 4; ++c) at(i)[c] = uchar(line[size_t(i) * 4 + c]);
+                }
+            }
+        }
+    }
+    // ponytail: the cache is dropped whole when full; a size-keyed LRU if windows resize a lot.
+    if (cache.size() >= 64) cache.clear();
+    cache.insert(key, image);
+    return image;
+}
+
+}
+
 void shadow(QPainter* p, const QRect& face, int drop) {
+    if (g_shadow_opacity <= 0) return;
+    QColor colour = kShadow;
+    colour.setAlphaF(colour.alphaF() * float(g_shadow_opacity) / 100.0f);
+    const int reach = g_shadow_blur;
     QPainterPath all, covered;
-    all.addRect(QRectF(face).adjusted(0, 0, drop, drop));
+    all.addRect(QRectF(face).adjusted(-reach, -reach, drop + reach, drop + reach));
     covered.addRoundedRect(QRectF(face), radius_for(face), radius_for(face));
     p->save();
     p->setClipPath(all - covered, Qt::IntersectClip);
-    fill(p, face.translated(drop, drop), kShadow);
+    if (reach <= 0) {
+        fill(p, face.translated(drop, drop), colour);
+    } else {
+        p->drawImage(face.topLeft() + QPoint(drop - reach, drop - reach), blurred_face(face.size(), radius_for(face), reach, colour));
+    }
     p->restore();
 }
+
 
 void make_see_through(QWidget* window) {
     if (window->testAttribute(Qt::WA_TranslucentBackground)) return;
@@ -214,6 +283,8 @@ void make_see_through(QWidget* window) {
 bool blur_behind() { return g_blur && g_transparency > 0; }
 
 void outline(QPainter* p, const QRect& r, const QColor& colour, bool round) {
+    // Without outlines the accent ones stay: they are what marks a selection or the focus.
+    if (!g_outlines && colour != kAccent) return;
     if (round && g_radius > 0) {
         p->save();
         p->setRenderHint(QPainter::Antialiasing);
@@ -1024,6 +1095,11 @@ void compute(double hue) {
     g_radius = g_look.radius;
     g_transparency = g_look.transparency;
     g_blur = g_look.blur;
+    g_window_radius = g_look.window_radius;
+    g_overlay = g_look.overlay;
+    g_shadow_blur = g_look.shadow_blur;
+    g_shadow_opacity = g_look.shadow_opacity;
+    g_outlines = g_look.outlines;
     for (QColor* surface : {&kView, &kCard, &kRaised, &kBar, &kPanel, &kField, &kPressed, &kHot}) {
         surface->setAlphaF(float(g_look.element_opacity) / 100.0f);
     }
@@ -1052,8 +1128,24 @@ double rainbow_hue() {
 
 }
 
+// Stud's colours, for what it draws itself, taken from the desktop's palette, which legacy()
+// leaves in place.
+void legacy_colours() {
+    const QPalette system = QApplication::palette();
+    kWindow = kBar = kPanel = system.color(QPalette::Window);
+    kView = kCard = system.color(QPalette::Base);
+    kRaised = system.color(QPalette::Button);
+    kLine = kOutline = system.color(QPalette::Mid);
+    kText = system.color(QPalette::WindowText);
+    kSecondary = kMuted = system.color(QPalette::PlaceholderText);
+    kAccent = system.color(QPalette::Highlight);
+    kOnAccent = system.color(QPalette::HighlightedText);
+    g_shadow_opacity = 0;
+}
+
 void apply(const Look& look) {
     g_look = look;
+    if (g_legacy) return legacy_colours();
     const bool rainbow = look.tone_source == Source::Rainbow || look.accent_source == Source::Rainbow;
     if (rainbow && g_rainbow == nullptr) {
         g_rainbow = new QTimer(qApp);
@@ -1113,16 +1205,35 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.transparency = settings.theme_transparency;
     look.blur = settings.theme_blur;
     look.element_opacity = settings.theme_element_opacity;
+    look.window_radius = settings.theme_window_radius;
+    look.overlay = settings.theme_overlay;
+    look.shadow_blur = settings.theme_shadow_blur;
+    look.shadow_opacity = settings.theme_shadow_opacity;
+    look.outlines = settings.theme_outlines;
+    look.compact_title = settings.theme_title_bar == "compact";
+    look.title_close = QColor(QString::fromStdString(settings.theme_title_bar_close));
+    look.title_minimise = QColor(QString::fromStdString(settings.theme_title_bar_minimise));
+    look.title_maximise = QColor(QString::fromStdString(settings.theme_title_bar_maximise));
+    look.title_opacity = settings.theme_title_bar_opacity;
     return look;
 }
 
 void paint_background(QPainter* p, const QRect& r) {
     const QImage& picture = background_picture();
     if (r.isEmpty()) return;
+    if (g_legacy) return p->fillRect(r, QApplication::palette().brush(QPalette::Window));
     p->save();
     p->setOpacity(1.0 - g_transparency / 100.0);
+    // A layer of the page's own colour over whatever the background is.
+    const auto overlay = [p, &r] {
+        if (g_overlay <= 0) return;
+        QColor page = kWindow;
+        page.setAlphaF(float(g_overlay) / 100.0f);
+        p->fillRect(r, page);
+    };
     if (picture.isNull()) {
         p->fillRect(r, QApplication::palette().brush(QPalette::Window));
+        overlay();
         p->restore();
         return;
     }
@@ -1151,7 +1262,24 @@ void paint_background(QPainter* p, const QRect& r) {
     }
     const QSizeF size = scaled.deviceIndependentSize();
     p->drawPixmap(QPointF(r.x() + (r.width() - size.width()) / 2.0, r.y() + (r.height() - size.height()) / 2.0), scaled);
+    overlay();
     p->restore();
+}
+
+int shadow_reach() { return g_shadow_opacity > 0 ? g_shadow_blur : 0; }
+int window_radius() { return g_window_radius; }
+bool outlines() { return g_outlines; }
+bool compact_title() { return !g_legacy && g_look.compact_title; }
+int title_opacity() { return g_look.title_opacity; }
+bool legacy() { return g_legacy; }
+void set_legacy(bool on) { g_legacy = on; }
+
+QColor title_button(TitleButton which) {
+    const QColor chosen = which == TitleButton::Close      ? g_look.title_close
+                          : which == TitleButton::Minimise ? g_look.title_minimise
+                                                           : g_look.title_maximise;
+    if (chosen.isValid()) return chosen;
+    return which == TitleButton::Close ? kAccent : which == TitleButton::Minimise ? kSecondary : kMuted;
 }
 
 QFont mono_font(double pixel_size) {

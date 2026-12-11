@@ -96,6 +96,18 @@ private:
     QSpinBox* themeElementOpacitySpin_ = nullptr;
     QSpinBox* glowSpin_ = nullptr;
     QComboBox* themeBackgroundCombo_ = nullptr;
+    QCheckBox* legacyUiCheck_ = nullptr;
+    QSpinBox* themeOverlaySpin_ = nullptr;
+    QSpinBox* themeWindowRadiusSpin_ = nullptr;
+    QComboBox* themeTitleBarCombo_ = nullptr;
+    QToolButton* themeTitleButtons_[3] = {};
+    QColor themeTitleColours_[3];
+    QSpinBox* themeTitleOpacitySpin_ = nullptr;
+    QSpinBox* themeShadowBlurSpin_ = nullptr;
+    QSpinBox* themeShadowOpacitySpin_ = nullptr;
+    QCheckBox* themeOutlinesCheck_ = nullptr;
+    // What legacy leaves unapplied: dimmed while it is on.
+    QList<QWidget*> themeControls_;
     QComboBox* loadingLayoutCombo_ = nullptr;
     QColor themeTone_;
     QColor themeAccent_;

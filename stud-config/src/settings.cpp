@@ -162,11 +162,23 @@ StudSettings load_settings(const std::string& path) {
     }
     for (const auto& [key, field] : {std::pair<const char*, int*>{"themeTransparency", &result.theme_transparency},
                                      std::pair<const char*, int*>{"themeElementOpacity", &result.theme_element_opacity},
-                                     std::pair<const char*, int*>{"studRadius", &result.stud_radius}}) {
+                                     std::pair<const char*, int*>{"studRadius", &result.stud_radius},
+                                     std::pair<const char*, int*>{"themeOverlay", &result.theme_overlay},
+                                     std::pair<const char*, int*>{"themeShadowOpacity", &result.theme_shadow_opacity},
+                                     std::pair<const char*, int*>{"themeTitleBarOpacity", &result.theme_title_bar_opacity}}) {
         if (read_int(key, *field, "an integer") && (*field < 0 || *field > 100)) {
             throw SettingsError("stud: config '" + path + "' has a \"" + key + "\" outside 0 to 100");
         }
     }
+    for (const auto& [key, field] : {std::pair<const char*, int*>{"themeWindowRadius", &result.theme_window_radius},
+                                     std::pair<const char*, int*>{"themeShadowBlur", &result.theme_shadow_blur}}) {
+        if (read_int(key, *field, "an integer") && *field < 0) {
+            throw SettingsError("stud: config '" + path + "' has a \"" + key + "\" below 0");
+        }
+    }
+    read_bool("themeOutlines", result.theme_outlines);
+    read_string("themeTitleBar", result.theme_title_bar, {"standard", "compact"});
+    read_bool("legacyUi", result.legacy_ui);
     read_bool("themeBlur", result.theme_blur);
     read_bool("themeGrid", result.theme_grid);
     read_bool("logoGradientWave", result.logo_gradient_wave);
@@ -177,7 +189,10 @@ StudSettings load_settings(const std::string& path) {
     }
     read_string("loadingLayout", result.loading_layout, {"square", "wide"});
     for (const auto& [key, field] : {std::pair<const char*, std::string*>{"themeTone", &result.theme_tone},
-                                     std::pair<const char*, std::string*>{"themeAccent", &result.theme_accent}}) {
+                                     std::pair<const char*, std::string*>{"themeAccent", &result.theme_accent},
+                                     std::pair<const char*, std::string*>{"themeTitleBarClose", &result.theme_title_bar_close},
+                                     std::pair<const char*, std::string*>{"themeTitleBarMinimise", &result.theme_title_bar_minimise},
+                                     std::pair<const char*, std::string*>{"themeTitleBarMaximise", &result.theme_title_bar_maximise}}) {
         if (!has(key)) continue;
         const QString value = at(key).toString();
         if (!value.isEmpty() && !QRegularExpression(QStringLiteral("^#[0-9a-fA-F]{6}$")).match(value).hasMatch()) {
@@ -337,6 +352,17 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("loadingLayout"), text(settings.loading_layout));
     doc.insert(QStringLiteral("studRadius"), settings.stud_radius);
     doc.insert(QStringLiteral("themeGrid"), settings.theme_grid);
+    doc.insert(QStringLiteral("themeWindowRadius"), settings.theme_window_radius);
+    doc.insert(QStringLiteral("themeOverlay"), settings.theme_overlay);
+    doc.insert(QStringLiteral("themeShadowBlur"), settings.theme_shadow_blur);
+    doc.insert(QStringLiteral("themeShadowOpacity"), settings.theme_shadow_opacity);
+    doc.insert(QStringLiteral("themeOutlines"), settings.theme_outlines);
+    doc.insert(QStringLiteral("themeTitleBar"), text(settings.theme_title_bar));
+    doc.insert(QStringLiteral("themeTitleBarClose"), text(settings.theme_title_bar_close));
+    doc.insert(QStringLiteral("themeTitleBarMinimise"), text(settings.theme_title_bar_minimise));
+    doc.insert(QStringLiteral("themeTitleBarMaximise"), text(settings.theme_title_bar_maximise));
+    doc.insert(QStringLiteral("themeTitleBarOpacity"), settings.theme_title_bar_opacity);
+    doc.insert(QStringLiteral("legacyUi"), settings.legacy_ui);
     doc.insert(QStringLiteral("logoGradientWave"), settings.logo_gradient_wave);
     doc.insert(QStringLiteral("fastMix"), settings.fast_mix);
     doc.insert(QStringLiteral("frameGenerationStats"), settings.frame_generation_stats);

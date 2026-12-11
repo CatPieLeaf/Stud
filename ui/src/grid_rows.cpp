@@ -39,15 +39,22 @@ class Card : public QWidget {
 public:
     explicit Card(QWidget* parent = nullptr) : QWidget(parent) {
         rows_ = new QVBoxLayout(this);
-        rows_->setContentsMargins(1, 1, 1 + kShadow, 1 + kShadow);
         rows_->setSpacing(1);
+        fit();
     }
     QVBoxLayout* rows() const { return rows_; }
 
 protected:
+    // A blurred shadow spreads past the card on every side: room is kept for it.
+    bool event(QEvent* event) override {
+        if (event->type() == QEvent::ApplicationPaletteChange) fit();
+        return QWidget::event(event);
+    }
+
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
-        const QRect face = rect().adjusted(0, 0, -kShadow, -kShadow);
+        const int reach = theme::shadow_reach();
+        const QRect face = rect().adjusted(reach, reach, -kShadow - reach, -kShadow - reach);
         theme::shadow(&p, face, kShadow);
         theme::fill(&p, face, theme::kPanel);
         theme::outline(&p, face, theme::kOutline);
@@ -56,12 +63,17 @@ protected:
         for (int i = 0; i < rows_->count(); ++i) {
             QWidget* row = rows_->itemAt(i)->widget();
             if (row == nullptr || hidden_on_purpose(row)) continue;
-            if (last != nullptr) theme::line(&p, 1, last->geometry().bottom() + 1, face.width() - 2, theme::kLine);
+            if (last != nullptr) theme::line(&p, face.left() + 1, last->geometry().bottom() + 1, face.width() - 2, theme::kLine);
             last = row;
         }
     }
 
 private:
+    void fit() {
+        const int reach = theme::shadow_reach();
+        rows_->setContentsMargins(1 + reach, 1 + reach, 1 + kShadow + reach, 1 + kShadow + reach);
+    }
+
     QVBoxLayout* rows_;
 };
 
@@ -189,6 +201,8 @@ void same_widths(Card* card) {
 }
 
 void grid_page(QVBoxLayout* page) {
+    // Stud's look before the grid theme kept its pages as plain Qt laid them out.
+    if (theme::legacy()) return;
     std::vector<QLayoutItem*> items;
     while (page->count() > 0) {
         QLayoutItem* item = page->takeAt(0);

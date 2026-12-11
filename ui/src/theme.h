@@ -55,11 +55,35 @@ struct Look {
     int transparency = 0;       // percent of the desktop seen through a window's background
     bool blur = false;          // whether that is blurred, where the compositor can
     int element_opacity = 100;  // percent, of the surfaces: cards, buttons, fields, menus
+    int window_radius = 0;
+    // How much of the page colour lies over the background, in percent.
+    int overlay = 0;
+    int shadow_blur = 0;
+    int shadow_opacity = 100;
+    bool outlines = true;
+    bool compact_title = false;
+    // The compact title bar's buttons; invalid for the palette's own.
+    QColor title_close, title_minimise, title_maximise;
+    int title_opacity = 100;
 };
 
 // Applies the look to the whole application. Call once QApplication exists.
 // Sets the colours above, the style and the style sheet for `look`. Safe to call again.
 void apply(const Look& look = {});
+
+// Stud's look before the grid theme: the desktop's own style, palette, font and title bars.
+// Set once at startup, before the first apply(), which then leaves all of that alone.
+void set_legacy(bool on);
+bool legacy();
+
+int window_radius();
+bool outlines();
+// How far past an element its shadow's blur spreads.
+int shadow_reach();
+bool compact_title();
+int title_opacity();
+enum class TitleButton { Close, Minimise, Maximise };
+QColor title_button(TitleButton which);
 
 Look look_of(const stud::config::StudSettings& settings);
 
