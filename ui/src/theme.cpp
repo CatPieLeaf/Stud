@@ -833,7 +833,27 @@ public:
         if (control == CC_ScrollBar) {
             const bool hot = (option->state & State_Sunken) ||
                              ((option->activeSubControls & SC_ScrollBarSlider) && (option->state & State_MouseOver));
-            theme::fill(painter, subControlRect(control, option, SC_ScrollBarSlider, widget), hot ? kOutline : kLine);
+            const QRect handle = subControlRect(control, option, SC_ScrollBarSlider, widget);
+            // In a rounded box, the box's corners hide the handle's ends.
+            const QAbstractScrollArea* box = nullptr;
+            for (const QWidget* up = widget != nullptr ? widget->parentWidget() : nullptr; up != nullptr && box == nullptr; up = up->parentWidget()) {
+                box = field_box(up);
+                if (up->isWindow()) break;
+            }
+            if (box != nullptr && g_radius > 0) {
+                const QRect face = box->rect();
+                QPainterPath inside;
+                const double corner = std::max(0.0, radius_for(face) - 1);
+                inside.addRoundedRect(QRectF(face).adjusted(1, 1, -1, -1).translated(-widget->mapTo(box, QPoint())), corner, corner);
+                QPainterPath own;
+                own.addRoundedRect(snapped(painter, handle), radius_for(handle), radius_for(handle));
+                painter->save();
+                painter->setRenderHint(QPainter::Antialiasing);
+                painter->fillPath(own.intersected(inside), hot ? kOutline : kLine);
+                painter->restore();
+                return;
+            }
+            theme::fill(painter, handle, hot ? kOutline : kLine);
             return;
         }
         const auto* slider = qstyleoption_cast<const QStyleOptionSlider*>(option);
