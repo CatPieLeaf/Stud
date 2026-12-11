@@ -259,7 +259,9 @@ void shadow(QPainter* p, const QRect& face, int drop) {
     if (reach <= 0) {
         fill(p, face.translated(drop, drop), colour);
     } else {
-        p->drawImage(face.topLeft() + QPoint(drop - reach, drop - reach), blurred_face(face.size(), radius_for(face), reach, colour));
+        // Blurred once at full strength; the opacity is the painter's, so changing it blurs nothing again.
+        p->setOpacity(p->opacity() * double(g_shadow_opacity) / 100.0);
+        p->drawImage(face.topLeft() + QPoint(drop - reach, drop - reach), blurred_face(face.size(), radius_for(face), reach, kShadow));
     }
     p->restore();
 }
@@ -1165,21 +1167,27 @@ void apply(const Look& look) {
         else g_rainbow->stop();
     }
 
-    const auto load = [](const char* file) {
-        const QStringList families = QFontDatabase::applicationFontFamilies(QFontDatabase::addApplicationFont(file));
-        return families.isEmpty() ? QString() : families.first();
-    };
-    const QString body = load(":/fonts/Archivo.ttf");
-    g_mono_family = load(":/fonts/JetBrainsMono.ttf");
-    if (!body.isEmpty()) {
-        QFont font = QApplication::font();
-        font.setFamily(body);
-        font.setPointSizeF(10);  // grid.css: 13.5 px, which is 10 pt at 96 dpi
-        QApplication::setFont(font);
+    // Once: the fonts, the style and the style sheet don't depend on the look, and setting them
+    // again restyles every widget, which made each step of a Settings number box lag.
+    static bool styled = false;
+    if (!styled) {
+        styled = true;
+        const auto load = [](const char* file) {
+            const QStringList families = QFontDatabase::applicationFontFamilies(QFontDatabase::addApplicationFont(file));
+            return families.isEmpty() ? QString() : families.first();
+        };
+        const QString body = load(":/fonts/Archivo.ttf");
+        g_mono_family = load(":/fonts/JetBrainsMono.ttf");
+        if (!body.isEmpty()) {
+            QFont font = QApplication::font();
+            font.setFamily(body);
+            font.setPointSizeF(10);  // grid.css: 13.5 px, which is 10 pt at 96 dpi
+            QApplication::setFont(font);
+        }
+        QApplication::setStyle(new GridStyle());
+        qApp->setStyleSheet(QString::fromLatin1(kStyleSheet));
     }
     compute(rainbow_hue());
-    QApplication::setStyle(new GridStyle());
-    qApp->setStyleSheet(QString::fromLatin1(kStyleSheet));
     repaint();
     static Animator* animator = nullptr;
     if (animator == nullptr) {
