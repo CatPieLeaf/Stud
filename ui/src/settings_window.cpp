@@ -178,7 +178,9 @@ protected:
         QColor face = theme::kRaised;
         face.setAlphaF(0.6f * face.alphaF());
         theme::fill(&p, rect(), face);
-        if (theme::outlines()) theme::line(&p, 0, 0, width(), theme::kOutline);
+        // Only along the straight part of the top edge, between the rounded corners.
+        const int corner = std::min(theme::element_radius(), std::min(width(), height()) / 2);
+        if (theme::outlines()) theme::line(&p, corner, 0, width() - 2 * corner, theme::kOutline);
     }
 };
 
