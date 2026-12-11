@@ -835,9 +835,9 @@ public:
                              ((option->activeSubControls & SC_ScrollBarSlider) && (option->state & State_MouseOver));
             const QRect handle = subControlRect(control, option, SC_ScrollBarSlider, widget);
             // In a rounded box, the box's corners hide the handle's ends.
-            const QAbstractScrollArea* box = nullptr;
+            const QWidget* box = nullptr;
             for (const QWidget* up = widget != nullptr ? widget->parentWidget() : nullptr; up != nullptr && box == nullptr; up = up->parentWidget()) {
-                box = field_box(up);
+                if (field_box(up) != nullptr || up->inherits("QComboBoxPrivateContainer")) box = up;
                 if (up->isWindow()) break;
             }
             if (box != nullptr && g_radius > 0) {
