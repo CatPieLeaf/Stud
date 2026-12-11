@@ -874,7 +874,9 @@ public:
                         painter->save();
                         painter->setRenderHint(QPainter::Antialiasing);
                         painter->setClipPath(shape, Qt::IntersectClip);
-                        theme::fill(painter, QRect(r.left(), r.top(), 3, r.height()), kAccent, false);
+                        // A little thicker as the corners round, so it still reads as a border in the curve.
+                        const int thick = 3 + int(std::lround(radius_for(r) / 4.0));
+                        theme::fill(painter, QRect(r.left(), r.top(), thick, r.height()), kAccent, false);
                         painter->restore();
                     }
                     return;
