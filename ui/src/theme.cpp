@@ -177,13 +177,17 @@ double on_of(const QStyleOption* option, const QWidget* widget) {
 // The corner radius `r` can take: the chosen one, at most half its shorter side.
 double radius_for(const QRect& r) { return std::min<double>(g_radius, std::min(r.width(), r.height()) / 2.0); }
 
+// `r` on whole device pixels, as the square shapes are: at a fractional scale a rounded shape
+// would otherwise sit between pixels, look cut at an edge and off-centre against its icon.
+QRectF snapped(QPainter* p, const QRect& r) { return p->deviceTransform().inverted().mapRect(QRectF(device_rect(p, r))); }
+
 void fill(QPainter* p, const QRect& r, const QColor& colour, bool round) {
     if (round && g_radius > 0) {
         p->save();
         p->setRenderHint(QPainter::Antialiasing);
         p->setPen(Qt::NoPen);
         p->setBrush(colour);
-        p->drawRoundedRect(QRectF(r), radius_for(r), radius_for(r));
+        p->drawRoundedRect(snapped(p, r), radius_for(r), radius_for(r));
         p->restore();
         return;
     }
@@ -253,7 +257,7 @@ void shadow(QPainter* p, const QRect& face, int drop) {
     const int reach = g_shadow_blur;
     QPainterPath all, covered;
     all.addRect(QRectF(face).adjusted(-reach, -reach, drop + reach, drop + reach));
-    covered.addRoundedRect(QRectF(face), radius_for(face), radius_for(face));
+    covered.addRoundedRect(snapped(p, face), radius_for(face), radius_for(face));
     p->save();
     p->setClipPath(all - covered, Qt::IntersectClip);
     if (reach <= 0) {
@@ -290,10 +294,13 @@ void outline(QPainter* p, const QRect& r, const QColor& colour, bool round) {
     if (round && g_radius > 0) {
         p->save();
         p->setRenderHint(QPainter::Antialiasing);
-        p->setPen(QPen(colour, 1));
+        // One device pixel thick (or the scale's whole pixels), like the square outline.
+        const double scale = p->deviceTransform().m11();
+        const double width = std::max(1, qRound(scale)) / scale, half = width / 2.0;
+        p->setPen(QPen(colour, width));
         p->setBrush(Qt::NoBrush);
-        const double radius = std::max(0.0, radius_for(r) - 0.5);
-        p->drawRoundedRect(QRectF(r).adjusted(0.5, 0.5, -0.5, -0.5), radius, radius);
+        const double radius = std::max(0.0, radius_for(r) - half);
+        p->drawRoundedRect(snapped(p, r).adjusted(half, half, -half, -half), radius, radius);
         p->restore();
         return;
     }
@@ -845,7 +852,16 @@ public:
                     const bool on = option->state & State_On;
                     theme::fill(painter, r, on ? kPressed : mix(kCard, kRaised, hover));
                     outline(painter, r, on ? kAccent : mix(kOutline, kAccent, hover * 0.6));
-                    if (on) theme::fill(painter, QRect(r.left(), r.top(), 3, r.height()), kAccent);
+                    if (on) {
+                        // A thick left border: the button's own left edge, in its own shape.
+                        QPainterPath shape;
+                        shape.addRoundedRect(snapped(painter, r), radius_for(r), radius_for(r));
+                        painter->save();
+                        painter->setRenderHint(QPainter::Antialiasing);
+                        painter->setClipPath(shape, Qt::IntersectClip);
+                        theme::fill(painter, QRect(r.left(), r.top(), 3, r.height()), kAccent, false);
+                        painter->restore();
+                    }
                     return;
                 }
                 // A face with its hard shadow down and to the right. Pressed, it darkens in place.
