@@ -1693,6 +1693,29 @@ void SettingsWindow::saveWindowGeometry() const {
     }
 }
 
+// The compact title bar's buttons as they are drawn now: their defaults are Stud's own colours,
+// which a rainbow keeps moving.
+void SettingsWindow::refreshTitleSwatches() {
+    const int side = fontMetrics().height();
+    const theme::TitleButton buttons[3] = {theme::TitleButton::Close, theme::TitleButton::Minimise, theme::TitleButton::Maximise};
+    for (int i = 0; i < 3; ++i) {
+        QPixmap swatch(side, side);
+        swatch.fill(Qt::transparent);
+        QPainter round(&swatch);
+        round.setRenderHint(QPainter::Antialiasing);
+        round.setPen(Qt::NoPen);
+        round.setBrush(theme::title_button(buttons[i]));
+        round.drawEllipse(QRectF(swatch.rect()));
+        round.end();
+        themeTitleButtons_[i]->setIcon(QIcon(swatch));
+    }
+}
+
+void SettingsWindow::changeEvent(QEvent* event) {
+    if (event->type() == QEvent::PaletteChange && themeTitleButtons_[0] != nullptr) refreshTitleSwatches();
+    QWidget::changeEvent(event);
+}
+
 void SettingsWindow::closeEvent(QCloseEvent* event) {
     saveWindowGeometry();
     // An Appearance change that was never saved goes back to the saved look.
@@ -2100,19 +2123,8 @@ void SettingsWindow::previewTheme() {
     themeBackgroundState_->setText(themeBackground_.isEmpty() ? QString() : QFileInfo(themeBackground_).fileName());
     themeBackgroundState_->setToolTip(themeBackground_);
     themeBackgroundState_->setVisible(!themeBackground_.isEmpty());
-    const theme::TitleButton buttons[3] = {theme::TitleButton::Close, theme::TitleButton::Minimise, theme::TitleButton::Maximise};
-    for (int i = 0; i < 3; ++i) {
-        QPixmap swatch(side, side);
-        swatch.fill(Qt::transparent);
-        QPainter round(&swatch);
-        round.setRenderHint(QPainter::Antialiasing);
-        round.setPen(Qt::NoPen);
-        round.setBrush(theme::title_button(buttons[i]));
-        round.drawEllipse(QRectF(swatch.rect()));
-        round.end();
-        themeTitleButtons_[i]->setIcon(QIcon(swatch));
-        themeTitleButtons_[i]->setEnabled(look.compact_title);
-    }
+    refreshTitleSwatches();
+    for (QToolButton* button : themeTitleButtons_) button->setEnabled(look.compact_title);
 }
 
 // A card's dropdowns and number boxes, all as wide as the widest of them.

@@ -59,6 +59,7 @@ protected:
     // Right-click resets the control under the pointer.
     bool eventFilter(QObject* watched, QEvent* event) override;
     void closeEvent(QCloseEvent* event) override;
+    void changeEvent(QEvent* event) override;
 
 private:
     void saveWindowGeometry() const;
@@ -166,6 +167,7 @@ private:
     void previewStud();
     void previewLogo();
     void previewTheme();
+    void refreshTitleSwatches();
     void chooseBackground();
     void buildRobloxTab(QVBoxLayout* tab);
     void buildDebugTab(QVBoxLayout* tab);

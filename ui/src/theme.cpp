@@ -1279,7 +1279,8 @@ QColor title_button(TitleButton which) {
                           : which == TitleButton::Minimise ? g_look.title_minimise
                                                            : g_look.title_maximise;
     if (chosen.isValid()) return chosen;
-    return which == TitleButton::Close ? kAccent : which == TitleButton::Minimise ? kSecondary : kMuted;
+    // Stud's own colours, read when drawn, so a rainbow or a new tone carries them along.
+    return which == TitleButton::Close ? kAccent : which == TitleButton::Minimise ? kAccentHot : kOutline;
 }
 
 QFont mono_font(double pixel_size) {
