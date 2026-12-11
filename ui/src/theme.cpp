@@ -358,6 +358,15 @@ bool in_popup(const QWidget* w) {
 
 // The colours a widget keeps in its own palette: lists, a combo box's popup, row subtitles and notes.
 // Only the roles set here are its own; the rest still follow the application's palette.
+// A box that scrolls (a text box, a list, a table) and has a frame: the frame paints its field,
+// in the frame's own shape (PE_Frame), and what scrolls is seen through, or it would square
+// the field's rounded corners off from inside. Pages that scroll have no field of their own.
+QAbstractScrollArea* field_box(const QWidget* w) {
+    auto* area = qobject_cast<QAbstractScrollArea*>(const_cast<QWidget*>(w));
+    if (area == nullptr || qobject_cast<QScrollArea*>(area) != nullptr || area->frameShape() == QFrame::NoFrame) return nullptr;
+    return area;
+}
+
 void tint(QWidget* w) {
     if (auto* view = qobject_cast<QAbstractItemView*>(w)) {
         const bool popup = in_popup(view);
@@ -367,6 +376,12 @@ void tint(QWidget* w) {
         view->setPalette(p);
         // What the list is seen through keeps the colours it was first given, unless told too.
         view->viewport()->setPalette(p);
+    }
+    if (QAbstractScrollArea* box = field_box(w)) {
+        QPalette seen = box->viewport()->palette();
+        seen.setColor(QPalette::Base, Qt::transparent);
+        seen.setColor(QPalette::Window, Qt::transparent);
+        box->viewport()->setPalette(seen);
     } else if (w->objectName() == QLatin1String("gridRowSubtitle") || w->objectName() == QLatin1String("gridNote")) {
         QPalette p = w->palette();
         p.setColor(QPalette::WindowText, kSecondary);
@@ -927,6 +942,7 @@ public:
             case PE_FrameMenu:
                 return outline(painter, r, kOutline, false);
             case PE_Frame:
+                if (const QAbstractScrollArea* box = field_box(widget)) theme::fill(painter, r, box->palette().color(QPalette::Base));
                 return outline(painter, r,
                                qobject_cast<const QAbstractItemView*>(widget) == nullptr && (option->state & State_HasFocus)
                                    ? kAccent
