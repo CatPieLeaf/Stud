@@ -8,6 +8,7 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMouseEvent>
+#include <QMenu>
 #include <QPainter>
 #include <QPainterPath>
 #include <QWindow>
@@ -144,6 +145,24 @@ void set_shadow(QWidget* window, bool shown) {
     }
     if (shown && !shadow->isCreated()) shadow->create();
     if (!shown && shadow->isCreated()) shadow->destroy();
+}
+
+bool is_popup(const QWidget* window) {
+    return qobject_cast<const QMenu*>(window) != nullptr || window->inherits("QComboBoxPrivateContainer");
+}
+
+// A menu's or a dropdown list's blur, behind its rounded shape, a pixel inside its edge.
+void set_popup_blur(QWidget* popup) {
+    if (popup->windowHandle() == nullptr) return;
+    const bool blur = theme::blur_behind();
+    QRegion region;
+    if (blur) {
+        const double corner = std::max(0.0, std::min<double>(theme::element_radius(), std::min(popup->width(), popup->height()) / 2.0) - 1);
+        QPainterPath inside;
+        inside.addRoundedRect(QRectF(popup->rect()).adjusted(1, 1, -1, -1), corner, corner);
+        region = QRegion(inside.toFillPolygon().toPolygon());
+    }
+    KWindowEffects::enableBlurBehind(popup->windowHandle(), blur, region);
 }
 
 // Behind the window's own shape, not its square.
@@ -412,12 +431,17 @@ protected:
                 if (window->property(kInstalled).toBool()) {
                     set_blur(window);
                     set_shadow(window, !(window->windowState() & (Qt::WindowMaximized | Qt::WindowFullScreen)));
+                } else if (is_popup(window)) {
+                    set_popup_blur(window);
                 }
                 break;
 #endif
             case QEvent::Resize:
             case QEvent::WindowTitleChange:
             case QEvent::WindowStateChange:
+#ifdef STUD_HAS_KWINDOWSYSTEM
+                if (event->type() == QEvent::Resize && is_popup(window) && window->isVisible()) set_popup_blur(window);
+#endif
 #ifdef STUD_HAS_KWINDOWSYSTEM
                 if (window->property(kInstalled).toBool()) set_blur(window);
                 if (event->type() == QEvent::WindowStateChange && window->property(kInstalled).toBool()) {

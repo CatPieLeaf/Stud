@@ -117,6 +117,10 @@ void make_see_through(QWidget* window);
 
 // Whether the windows ask the compositor to blur what is behind them.
 bool blur_behind();
+// The corner radius of elements, menus and dropdown lists.
+int element_radius();
+// A menu's or a dropdown list's background colour.
+QColor popup_fill();
 
 // A border inside `r`, one device-pixel thickness on every side at any display scale.
 void outline(QPainter* p, const QRect& r, const QColor& colour, bool round = true);

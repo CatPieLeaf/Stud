@@ -404,6 +404,16 @@ void make_see_through(QWidget* window) {
 
 bool blur_behind() { return g_blur && g_transparency > 0; }
 
+int element_radius() { return g_radius; }
+
+// A menu's or a dropdown list's background: the bar's colour, as see-through as a window's
+// background, not as an element's.
+QColor popup_fill() {
+    QColor colour = kBar;
+    colour.setAlphaF(1.0f - float(g_transparency) / 100.0f);
+    return colour;
+}
+
 void outline(QPainter* p, const QRect& r, const QColor& colour, bool round) {
     // Without outlines the accent ones stay: they are what marks a selection or the focus.
     if (!g_outlines && colour != kAccent) return;
@@ -576,6 +586,14 @@ public:
         if (qobject_cast<QMenu*>(widget) || widget->inherits("QComboBoxPrivateContainer") ||
             widget->inherits("QTipLabel")) {
             make_see_through(widget);
+        }
+        // A dropdown's list shows its rounded, see-through frame through it, not a square of
+        // its own base colour.
+        if (widget->inherits("QComboBoxPrivateContainer")) {
+            for (QAbstractItemView* view : widget->findChildren<QAbstractItemView*>()) {
+                view->setAutoFillBackground(false);
+                view->viewport()->setAutoFillBackground(false);
+            }
         }
         // Scroll areas show the page through them. Done here, not in the style sheet: a style
         // sheet background pins a copy of the whole palette on the widget and everything in
@@ -1098,11 +1116,18 @@ public:
                 return chevron(painter, r, element == PE_IndicatorArrowDown, enabled ? kSecondary : kMuted);
             case PE_PanelTipLabel:
             case PE_PanelMenu:
-                theme::fill(painter, r, kBar);
+                // A dropdown's list fills in its frame, below, once.
+                if (widget != nullptr && widget->inherits("QComboBoxPrivateContainer")) return;
+                theme::fill(painter, r, popup_fill());
                 return outline(painter, r, kOutline);
             case PE_FrameMenu:
                 return outline(painter, r, kOutline);
             case PE_Frame:
+                // A dropdown's list: a window of its own, as see-through and rounded as Stud's windows' backgrounds.
+                if (widget != nullptr && widget->inherits("QComboBoxPrivateContainer")) {
+                    theme::fill(painter, r, popup_fill());
+                    return outline(painter, r, kOutline);
+                }
                 if (const QAbstractScrollArea* box = field_box(widget)) theme::fill(painter, r, box->palette().color(QPalette::Base));
                 return outline(painter, r,
                                qobject_cast<const QAbstractItemView*>(widget) == nullptr && (option->state & State_HasFocus)
