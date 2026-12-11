@@ -857,6 +857,16 @@ public:
                     painter->restore();
                     return;
                 }
+                if (!button->icon.isNull() && button->text.isEmpty()) {
+                    // An icon alone, centred on the screen pixels the face covers: Qt's own
+                    // halves in whole units, half a pixel off a round face of odd width.
+                    const QPixmap pixmap = button->icon.pixmap(button->iconSize, painter->device()->devicePixelRatioF(),
+                                                               enabled ? QIcon::Normal : QIcon::Disabled);
+                    const QRect d = device_rect(painter, widget != nullptr ? face_of(widget->rect()) : option->rect);
+                    const QPointF at(d.left() + (d.width() - pixmap.width()) / 2, d.top() + (d.height() - pixmap.height()) / 2);
+                    painter->drawPixmap(painter->deviceTransform().inverted().map(at), pixmap);
+                    return;
+                }
                 QStyleOptionButton label = *button;
                 label.palette.setColor(QPalette::ButtonText, text);
                 label.palette.setColor(QPalette::WindowText, text);
@@ -1385,9 +1395,13 @@ void paint_background(QPainter* p, const QRect& r) {
     // A layer of the page's own colour over whatever the background is.
     const auto overlay = [p, &r] {
         if (g_overlay <= 0) return;
+        // Exactly its own strength: no other setting (transparency included) changes it.
         QColor page = kWindow;
         page.setAlphaF(float(g_overlay) / 100.0f);
+        p->save();
+        p->setOpacity(1.0);
         p->fillRect(r, page);
+        p->restore();
     };
     if (picture.isNull()) {
         p->fillRect(r, QApplication::palette().brush(QPalette::Window));
