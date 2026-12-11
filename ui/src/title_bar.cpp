@@ -56,12 +56,24 @@ bool resizable(const QWidget* window) { return window->minimumSize() != window->
 constexpr int kShadowReach = 24;  // how far the shadow spreads past the window
 constexpr int kShadowDrop = 6;    // how much lower it falls than the window
 
-QImage shadow_image() {
-    const int r = kShadowReach;
-    const int size = 4 * r;
-    std::vector<float> alpha(size_t(size) * size, 0.0f);
-    for (int y = r + kShadowDrop; y < std::min(size, 3 * r + kShadowDrop); ++y) {
-        for (int x = r; x < 3 * r; ++x) alpha[size_t(y) * size + x] = 0.5f;
+// The window's shape, softened: `corner` is the window's own radius, so the shadow's corners
+// curve with it. Its corner tiles hold the whole curve and reach in under the window, as
+// Breeze's do; KWin draws the window over that part.
+QImage shadow_image(int corner) {
+    const int r = kShadowReach, c = std::max(corner, 1);
+    const int size = 2 * r + 2 * c + 1;
+    QImage body(size, size, QImage::Format_ARGB32_Premultiplied);
+    body.fill(Qt::transparent);
+    {
+        QPainter p(&body);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, 128));
+        p.drawRoundedRect(QRectF(r, r + kShadowDrop, 2 * c + 1, 2 * c + 1), corner, corner);
+    }
+    std::vector<float> alpha(size_t(size) * size);
+    for (int y = 0; y < size; ++y) {
+        for (int x = 0; x < size; ++x) alpha[size_t(y) * size + x] = qAlpha(body.pixel(x, y)) / 255.0f;
     }
     // Three box blurs each way come close to a Gaussian.
     const int b = r / 3;
@@ -91,42 +103,51 @@ QImage shadow_image() {
 
 void set_shadow(QWidget* window, bool shown) {
     if (window->windowHandle() == nullptr) return;
+    const char* const kCorner = "stud-title-bar-shadow-corner";
+    const int corner = theme::window_radius();
     auto* shadow = window->findChild<KWindowShadow*>(QString(), Qt::FindDirectChildrenOnly);
+    // Made again for a new radius: its tiles are the corners' shape.
+    if (shadow != nullptr && window->property(kCorner).toInt() != corner) {
+        delete shadow;
+        shadow = nullptr;
+    }
     if (shadow == nullptr) {
-        static const QImage image = shadow_image();
-        const int r = kShadowReach;
-        const auto tile = [](const QRect& part) {
+        const QImage image = shadow_image(corner);
+        const int r = kShadowReach, c = std::max(corner, 1), edge = r + c, middle = r + c;
+        const auto tile = [&image](const QRect& part) {
             auto t = KWindowShadowTile::Ptr::create();
             t->setImage(image.copy(part));
             return t;
         };
-        static const KWindowShadowTile::Ptr tiles[8] = {
-            tile({0, 0, r, r}),         tile({2 * r, 0, 1, r}),     tile({3 * r, 0, r, r}),
-            tile({3 * r, 2 * r, r, 1}), tile({3 * r, 3 * r, r, r}), tile({2 * r, 3 * r, 1, r}),
-            tile({0, 3 * r, r, r}),     tile({0, 2 * r, r, 1}),
-        };
+        const int far = edge + 1;
         shadow = new KWindowShadow(window);
-        shadow->setTopLeftTile(tiles[0]);
-        shadow->setTopTile(tiles[1]);
-        shadow->setTopRightTile(tiles[2]);
-        shadow->setRightTile(tiles[3]);
-        shadow->setBottomRightTile(tiles[4]);
-        shadow->setBottomTile(tiles[5]);
-        shadow->setBottomLeftTile(tiles[6]);
-        shadow->setLeftTile(tiles[7]);
+        shadow->setTopLeftTile(tile({0, 0, edge, edge}));
+        shadow->setTopTile(tile({middle, 0, 1, edge}));
+        shadow->setTopRightTile(tile({far, 0, edge, edge}));
+        shadow->setRightTile(tile({far, middle, edge, 1}));
+        shadow->setBottomRightTile(tile({far, far, edge, edge}));
+        shadow->setBottomTile(tile({middle, far, 1, edge}));
+        shadow->setBottomLeftTile(tile({0, far, edge, edge}));
+        shadow->setLeftTile(tile({0, middle, edge, 1}));
         shadow->setPadding(QMargins(r, r, r, r));
         shadow->setWindow(window->windowHandle());
+        window->setProperty(kCorner, corner);
     }
     if (shown && !shadow->isCreated()) shadow->create();
     if (!shown && shadow->isCreated()) shadow->destroy();
 }
 
+// Behind the window's own shape, not its square.
 void set_blur(QWidget* window) {
     const char* const kBlurred = "stud-title-bar-blur";
     const bool blur = theme::blur_behind();
-    if (window->windowHandle() == nullptr || window->property(kBlurred).toBool() == blur) return;
-    window->setProperty(kBlurred, blur);
-    KWindowEffects::enableBlurBehind(window->windowHandle(), blur);
+    if (window->windowHandle() == nullptr) return;
+    const QString key = blur ? QStringLiteral("%1x%2 %3").arg(window->width()).arg(window->height()).arg(corner_of(window))
+                             : QString();
+    if (window->property(kBlurred).toString() == key) return;
+    window->setProperty(kBlurred, key);
+    const QRegion region = corner_of(window) > 0 ? QRegion(window_shape(window).toFillPolygon().toPolygon()) : QRegion();
+    KWindowEffects::enableBlurBehind(window->windowHandle(), blur, region);
 }
 #endif
 
@@ -275,7 +296,12 @@ protected:
         bar.setAlphaF(bar.alphaF() * float(theme::title_opacity()) / 100.0f);
         line.setAlphaF(line.alphaF() * float(theme::title_opacity()) / 100.0f);
         // Inside the window's rounded corners.
-        p.setClipPath(window_shape(window_).translated(-pos()));
+        // Inside the window's outline, which runs round the very edge.
+        const double corner = std::max(0, corner_of(window_) - 1);
+        QPainterPath inside;
+        inside.addRoundedRect(QRectF(window_->rect()).adjusted(1, 1, -1, -1), corner, corner);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setClipPath(inside.translated(-pos()));
         p.fillRect(rect(), bar);
         theme::line(&p, 0, height() - 1, width(), line);
     }
@@ -352,7 +378,11 @@ protected:
             // Sent to every window when the look changes.
             case QEvent::ApplicationPaletteChange:
 #ifdef STUD_HAS_KWINDOWSYSTEM
-                if (window->property(kInstalled).toBool()) set_blur(window);
+                if (window->property(kInstalled).toBool()) {
+                    set_blur(window);
+                    // A new corner radius is a new shape for the shadow too.
+                    if (window->isVisible()) set_shadow(window, !(window->windowState() & (Qt::WindowMaximized | Qt::WindowFullScreen)));
+                }
 #endif
                 refit(window);
                 break;
@@ -368,6 +398,7 @@ protected:
             case QEvent::WindowTitleChange:
             case QEvent::WindowStateChange:
 #ifdef STUD_HAS_KWINDOWSYSTEM
+                if (window->property(kInstalled).toBool()) set_blur(window);
                 if (event->type() == QEvent::WindowStateChange && window->property(kInstalled).toBool()) {
                     set_shadow(window, !(window->windowState() & (Qt::WindowMaximized | Qt::WindowFullScreen)));
                 }
