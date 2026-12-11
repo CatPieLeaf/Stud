@@ -210,7 +210,11 @@ public:
     // one is the other way round, with round buttons. Built again when the style changes.
     void build() {
         compact_ = theme::compact_title();
-        for (QWidget* old : parts_) delete old;
+        // Later, not now: this runs while the look's repaint walks every widget, these included.
+        for (QWidget* old : parts_) {
+            old->hide();
+            old->deleteLater();
+        }
         parts_.clear();
         delete layout();
         auto* row = new QHBoxLayout(this);
