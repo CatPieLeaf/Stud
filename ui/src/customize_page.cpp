@@ -132,11 +132,7 @@ public:
         preview_ = new QLabel(this);
         preview_->setFixedSize(side, side);
         preview_->setAlignment(Qt::AlignCenter);
-        // Cursors and the emote highlight are white and black: a mid tone shows both.
         preview_->setAutoFillBackground(true);
-        QPalette backdrop = preview_->palette();
-        backdrop.setColor(QPalette::Window, backdrop.color(QPalette::Mid));
-        preview_->setPalette(backdrop);
         row->addWidget(preview_);
 
         auto* text = new QVBoxLayout();
@@ -150,9 +146,7 @@ public:
         swatch_ = new QLabel(this);
         applied->addWidget(swatch_);
         state_ = new QLabel(this);
-        QPalette muted = state_->palette();
-        muted.setColor(QPalette::WindowText, muted.color(QPalette::PlaceholderText));
-        state_->setPalette(muted);
+        recolour();
         applied->addWidget(state_, 1);
         text->addLayout(applied);
         error_ = error_label(this);
@@ -207,7 +201,24 @@ public:
         draw_preview();
     }
 
+protected:
+    // The theme's colours change at run time (rainbow, a new tone): follow them.
+    void changeEvent(QEvent* event) override {
+        if (event->type() == QEvent::PaletteChange) recolour();
+        QWidget::changeEvent(event);
+    }
+
 private:
+    // Cursors and the emote highlight are white and black: a mid tone shows both.
+    void recolour() {
+        QPalette backdrop = preview_->palette();
+        backdrop.setColor(QPalette::Window, palette().color(QPalette::Mid));
+        preview_->setPalette(backdrop);
+        QPalette muted = state_->palette();
+        muted.setColor(QPalette::WindowText, palette().color(QPalette::PlaceholderText));
+        state_->setPalette(muted);
+    }
+
     QMenu* menu() {
         auto* menu = new QMenu(this);
         menu->setToolTipsVisible(true);
