@@ -1897,8 +1897,8 @@ A próxima inicialização irá baixar e configurar tudo de novo, e você terá 
         <translation>Sair do Stud</translation>
     </message>
     <message>
-        <source>⚠️ Update Stud</source>
-        <translation>⚠️ Atualizar o Stud</translation>
+        <source>Update Stud</source>
+        <translation>Atualizar o Stud</translation>
     </message>
     <message>
         <source>Stud: version %1 is available</source>

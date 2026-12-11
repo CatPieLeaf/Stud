@@ -1898,8 +1898,8 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation>Вийти зі Stud</translation>
     </message>
     <message>
-        <source>⚠️ Update Stud</source>
-        <translation>⚠️ Оновити Stud</translation>
+        <source>Update Stud</source>
+        <translation>Оновити Stud</translation>
     </message>
     <message>
         <source>Stud: version %1 is available</source>

@@ -1872,7 +1872,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>⚠️ Update Stud</source>
+        <source>Update Stud</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

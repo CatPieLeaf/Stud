@@ -145,7 +145,9 @@ bool Tray::show() {
 // opening the menu. No popup: an update isn't worth interrupting a game.
 void Tray::showUpdateAvailable(const QString& latestVersion) {
     if (icon_ == nullptr || menu_ == nullptr || updateAction_ != nullptr) return;
-    updateAction_ = new QAction(tr("\u26a0\ufe0f Update Stud"), menu_);
+    updateAction_ = new QAction(QIcon::fromTheme(QStringLiteral("system-software-update"),
+                                                 QIcon::fromTheme(QStringLiteral("software-update-available"))),
+                                tr("Update Stud"), menu_);
     connect(updateAction_, &QAction::triggered, this, [] { UpdateCheck::open(); });
     icon_->setIcon(QIcon(QStringLiteral(":/stud-logo-update.png")));
     icon_->setToolTip(tr("Stud: version %1 is available").arg(latestVersion));
