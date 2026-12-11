@@ -1,4 +1,4 @@
-# Maintainer: Stud Contributors <studstrap@proton.me>
+# Maintainer: CatPieLeaf <catpieleaf@proton.me>
 #
 # The package published to the AUR. Installs the release archive and rebuilds only
 # the launcher against Arch's Qt: Arch builds Qt with indirect external access, so a

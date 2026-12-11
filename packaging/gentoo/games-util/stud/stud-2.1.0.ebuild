@@ -1,4 +1,4 @@
-# Copyright 2026 Stud Contributors
+# Copyright 2026 CatPieLeaf
 # Distributed under the terms of the GNU Affero General Public License v3 or later
 
 EAPI=8

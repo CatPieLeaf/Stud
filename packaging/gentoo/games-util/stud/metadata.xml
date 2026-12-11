@@ -2,8 +2,8 @@
 <!DOCTYPE pkgmetadata SYSTEM "https://www.gentoo.org/dtd/metadata.dtd">
 <pkgmetadata>
 	<maintainer type="project">
-		<email>studstrap@proton.me</email>
-		<name>Stud Contributors</name>
+		<email>catpieleaf@proton.me</email>
+		<name>CatPieLeaf</name>
 	</maintainer>
 	<longdescription>
 		Stud runs the real Roblox macOS client on a Linux desktop, on Rosemary. It downloads the

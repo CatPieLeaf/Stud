@@ -1,6 +1,6 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: Stud
-Upstream-Contact: Stud Contributors <studstrap@proton.me>
+Upstream-Contact: CatPieLeaf <catpieleaf@proton.me>
 Source: https://github.com/CatPieLeaf/Stud
 Comment:
  Stud contains no Roblox code and distributes none. It downloads Roblox's
@@ -13,7 +13,7 @@ Comment:
  rather than repeating it.
 
 Files: *
-Copyright: 2026 Stud Contributors <studstrap@proton.me>
+Copyright: 2026 CatPieLeaf <catpieleaf@proton.me>
 License: AGPL-3.0-or-later with Roblox-Engine exception
 
 Files: (fetched at build time, not in this source tree)
@@ -49,7 +49,7 @@ Comment:
  full text is /usr/share/licenses/stud/jetbrains-mono/LICENSE-JetBrainsMono.txt.
 
 Files: ui/src/theme.cpp ui/src/title_bar.cpp
-Copyright: 2026 Stud Contributors <studstrap@proton.me>
+Copyright: 2026 CatPieLeaf <catpieleaf@proton.me>
 License: AGPL-3.0-or-later with Roblox-Engine exception
 Comment:
  Inspired by Komi's Manga (https://github.com/komi-store/komi-store) and

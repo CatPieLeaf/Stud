@@ -10,7 +10,7 @@ Summary:        Play and create games on Roblox
 License:        AGPL-3.0-or-later
 URL:            https://github.com/CatPieLeaf/Stud
 Source0:        %{url}/releases/download/%{version}/stud-%{version}-x86_64.tar.zst
-Packager:       Stud Contributors <studstrap@proton.me>
+Packager:       CatPieLeaf <catpieleaf@proton.me>
 
 ExclusiveArch:  x86_64
 
@@ -73,7 +73,7 @@ cp -a usr %{buildroot}/
 %{_mandir}/man1/%{name}.1*
 
 %changelog
-* Thu Dec 10 2026 Stud Contributors <studstrap@proton.me> - 2.1.0-1
+* Thu Dec 10 2026 CatPieLeaf <catpieleaf@proton.me> - 2.1.0-1
 - New: Stud is completely redesigned, inspired by Quadra's Grid and Komi Store's Manga themes.
 - New: a Themes page: light mode, your own colours or rainbow, a background picture, and blurred, see-through windows
 - New: frame generation with MAKO FG or OpenFG, which adds the frames missing between your frame rate and your screen's
@@ -90,7 +90,7 @@ cp -a usr %{buildroot}/
 - Fixed: Roblox could quit by itself right after starting
 - Fixed: on the Flatpak, signing in to Studio from the browser opened a second Studio instead
 
-* Tue Dec 01 2026 Stud Contributors <studstrap@proton.me> - 2.0.9-1
+* Tue Dec 01 2026 CatPieLeaf <catpieleaf@proton.me> - 2.0.9-1
 - Fixed: the slash key on ABNT2 and other layouts, the numpad slash and AltGr+Q didn't open Roblox's chat, and the numpad didn't type into it (#8)
 - Fixed: keys could arrive late or go missing while the mouse moved during slow frames (#42, #43)
 - Fixed: drags inside games could fail to start (#50)
@@ -102,21 +102,21 @@ cp -a usr %{buildroot}/
 - New: Portuguese, Ukrainian and Russian translations, a language selector, and translations on Weblate
 - New: Exit in the tray ends Roblox and its whole session at once
 - New: the Settings window remembers its size
-- Changed: Stud now lives at github.com/Studstrap/Stud
+- Changed: Stud now lives at github.com/CatPieLeaf/Stud
 
-* Tue Nov 24 2026 Stud Contributors <studstrap@proton.me> - 2.0.8-1
+* Tue Nov 24 2026 CatPieLeaf <catpieleaf@proton.me> - 2.0.8-1
 - Fixed: the AppImage crashed when Roblox opened a web page, such as signing in
 - Fixed: frames jittered back and forth on older NVIDIA cards under Wayland (#39)
 - Changed: environment variables set in Settings now apply to Stud itself too
 - New: clicking the logo on the welcome screen shows another quote
 
-* Tue Nov 24 2026 Stud Contributors <studstrap@proton.me> - 2.0.7-1
+* Tue Nov 24 2026 CatPieLeaf <catpieleaf@proton.me> - 2.0.7-1
 - Fixed: the AppImage crashed when Roblox opened a web page, such as signing in
 - Fixed: frames jittered back and forth on older NVIDIA cards under Wayland (#39)
 - Changed: environment variables set in Settings now apply to Stud itself too
 - New: clicking the logo on the welcome screen shows another quote
 
-* Mon Nov 23 2026 Stud Contributors <studstrap@proton.me> - 2.0.6-1
+* Mon Nov 23 2026 CatPieLeaf <catpieleaf@proton.me> - 2.0.6-1
 - New: the Customizations page is redesigned, with previews and ready-made cursors, avatar backgrounds and emoji fonts
 - New: a setting to use jsDelivr's mirror instead of GitHub, and Stud falls back to the other host when one fails
 - Changed: smaller downloads for every package
@@ -130,7 +130,7 @@ cp -a usr %{buildroot}/
 - Fixed: Export logs and other file dialogs froze in cpak
 - Fixed: the rpm conflicted with RPM Fusion's FFmpeg (#39)
 
-* Fri Nov 20 2026 Stud Contributors <studstrap@proton.me> - 2.0.5-1
+* Fri Nov 20 2026 CatPieLeaf <catpieleaf@proton.me> - 2.0.5-1
 - New: Roblox's sign-in and web pages run on WPE WebKit, replacing QtWebEngine
 - New: notifications show as a Mac-style banner inside Roblox while it's fullscreen
 - Changed: new installs use the desktop's own title bar by default
@@ -140,12 +140,12 @@ cp -a usr %{buildroot}/
 - Fixed: the buttons that open folders and links did nothing in the cpak container
 - Stud is now on Flathub
 
-* Thu Nov 19 2026 Stud Contributors <studstrap@proton.me> - 2.0.4-1
+* Thu Nov 19 2026 CatPieLeaf <catpieleaf@proton.me> - 2.0.4-1
 - Fixed: the GPU setting showed no GPUs on some systems
 - Fixed: Alt-Tab away from Roblox brought Roblox straight back to the front
 - Fixed: Roblox could crash right after leaving a game
 
-* Thu Nov 19 2026 Stud Contributors <studstrap@proton.me> - 2.0.3-1
+* Thu Nov 19 2026 CatPieLeaf <catpieleaf@proton.me> - 2.0.3-1
 - New: classic cursors (2006 and 2013), character sounds and avatar editor background, downloaded from Corestrap
 - New: a Code font setting, separate from the game font
 - New: your Roblox avatar in Discord Rich Presence, in games and on the home screen
@@ -156,7 +156,7 @@ cp -a usr %{buildroot}/
 - Flatpak: no longer asks for Discord or controller access by default; Settings shows how to allow them
 - cpak: the tray's Copy server link works, once cpak has the tray fix
 
-* Tue Nov 17 2026 Stud Contributors <studstrap@proton.me> - 2.0.2-1
+* Tue Nov 17 2026 CatPieLeaf <catpieleaf@proton.me> - 2.0.2-1
 - Fixed: Stud didn't start at all on X11 (#36)
 - Fixed: a Roblox window behind other windows took over the cursor, and the home screen reacted, just from the mouse passing over it
 - Fixed: closing Roblox from the Linux title bar froze it and skipped Roblox's own leave screen
@@ -170,14 +170,14 @@ cp -a usr %{buildroot}/
 - Faster: Roblox's main thread gets a higher priority, and its memory uses huge pages
 - Faster: on AMD X3D CPUs, Roblox runs on the cores with the large cache
 
-* Sun Nov 15 2026 Stud Contributors <studstrap@proton.me> - 2.0.1-1
+* Sun Nov 15 2026 CatPieLeaf <catpieleaf@proton.me> - 2.0.1-1
 - Fixed: Roblox could close on its own every time you launched it after logging in
 - Fixed: Discord Rich Presence switched to "In the Roblox app" after a game teleported you, for example into a lobby
 - New: a Debug page in Settings, to export logs, copy system info, repair Roblox and clear Stud's data
 - When Roblox puts your account on a test channel, Stud now installs that channel's build
 - When Roblox closes before its window opens, Stud now says so instead of closing silently
 
-* Sun Nov 15 2026 Stud Contributors <studstrap@proton.me> - 2.0.0-1
+* Sun Nov 15 2026 CatPieLeaf <catpieleaf@proton.me> - 2.0.0-1
 - Stud now runs the real Roblox macOS desktop client on Rosemary, instead of the Android app
 - No more APKs: Stud downloads Roblox from Roblox's own servers and keeps it up to date before every launch
 - Stud now has a welcome screen, offering to choose between Roblox Studio and Roblox Player
@@ -190,18 +190,18 @@ cp -a usr %{buildroot}/
 - The AppImage now updates itself
 - Updating from 1.x frees gigabytes: the Android engine, APK and caches are removed, and your settings, FFlags, customizations and logs are kept
 
-* Sun Nov 08 2026 Stud Contributors <studstrap@proton.me> - 1.2.14-1
+* Sun Nov 08 2026 CatPieLeaf <catpieleaf@proton.me> - 1.2.14-1
 - Fixed: Stud froze for about 8 seconds at every launch, on every GPU
 - Fixed: voice chat stayed on "connecting" forever, or timed out saying it couldn't use the microphone
 - Fixed: Roblox could make every other application's sound crackle or clip
 - Improved: faster loading on AMD GPUs
 - Improved: many more controllers are recognised and mapped correctly
 
-* Fri Nov 06 2026 Stud Contributors <studstrap@proton.me> - 1.2.13-1
+* Fri Nov 06 2026 CatPieLeaf <catpieleaf@proton.me> - 1.2.13-1
 - Fixed: Windows Graphical Parity turned off without saying so when your APK was older than the Windows client
 - Changed: the README now points to Uptodown and APKMirror for getting an APK
 
-* Fri Nov 06 2026 Stud Contributors <studstrap@proton.me> - 1.2.12-1
+* Fri Nov 06 2026 CatPieLeaf <catpieleaf@proton.me> - 1.2.12-1
 - Fixed: Plastic surfaces in Windows Graphical Parity could break up into big flat triangles, and looked wrong up close
 - New: Stud reopens the way you left it: windowed, maximized or fullscreen, at the same size
 - New: Roblox's own Fullscreen option in the in-game menu now works
@@ -209,7 +209,7 @@ cp -a usr %{buildroot}/
 - Better: Windows Graphical Parity looks closer to Windows
 - Better: Stud no longer runs with limits meant for phones
 
-* Thu Nov 05 2026 Stud Contributors <studstrap@proton.me> - 1.2.11-1
+* Thu Nov 05 2026 CatPieLeaf <catpieleaf@proton.me> - 1.2.11-1
 - Fixed: the game could look blurry in a window on a scaled display (125%%, 130%%...)
 - Fixed: Discord Rich Presence didn't show if Equibop, Vesktop or Discord opened or restarted after Stud
 - Voice chat: Stud now gives Roblox what it needs for the microphone and calls
@@ -222,7 +222,7 @@ cp -a usr %{buildroot}/
 - Roblox's sandbox is stricter, and logs no longer carry join tickets or your account name
 - Dozens of safety and stability fixes
 
-* Thu Nov 05 2026 Stud Contributors <studstrap@proton.me> - 1.2.10-1
+* Thu Nov 05 2026 CatPieLeaf <catpieleaf@proton.me> - 1.2.10-1
 - New: logging in and creating accounts now happen on Roblox's own website, inside a Stud window
 - Fixed: the login security check that never finished
 - New: Stud checks a Roblox APK before importing it, and says what's missing if it can't run it
@@ -235,41 +235,41 @@ cp -a usr %{buildroot}/
 - Fixed: rare random crashes, and freezes that never ended
 - Dozens of safety and stability fixes
 
-* Mon Nov 02 2026 Stud Contributors <studstrap@proton.me> - 1.2.9-1
+* Mon Nov 02 2026 CatPieLeaf <catpieleaf@proton.me> - 1.2.9-1
 - Fixed: the Flatpak started, but Roblox never opened
 - New defaults: HiDPI off, upscaling on (RAVU on Vulkan, SGSR on OpenGL)
 
-* Mon Nov 02 2026 Stud Contributors <studstrap@proton.me> - 1.2.8-1
+* Mon Nov 02 2026 CatPieLeaf <catpieleaf@proton.me> - 1.2.8-1
 - New setting: HQ Textures (Unstable), in Settings > Graphics
 - Textures and game cursors (like Regretevator's) are sharp instead of blurry and blocky
 - Keyboard layouts: AZERTY walks on ZQSD, and the number row is the hotbar on every layout
 
-* Mon Nov 02 2026 Stud Contributors <studstrap@proton.me> - 1.2.7-1
+* Mon Nov 02 2026 CatPieLeaf <catpieleaf@proton.me> - 1.2.7-1
 - OpenGL mode rebuilt on gfxstream: MSAA, UI gradients and correct highlight outlines on OpenGL
 - Windows Graphical Parity (Beta) now works in OpenGL mode as well as Vulkan
 - A lot of performance work on the Vulkan path: textures, pipelines, the connection to the engine, and the GPU's own work per frame
 - A loading screen while Stud starts, so there's something to look at before the game window appears
 - Building from source now needs meson
 
-* Sat Oct 24 2026 Stud Contributors <studstrap@proton.me> - 1.2.6-1
+* Sat Oct 24 2026 CatPieLeaf <catpieleaf@proton.me> - 1.2.6-1
 - New setting, on by default: Windows Graphical Parity (Beta), in Settings > Graphics
 - Parts get the Windows client's materials: reflections, the shine of sunlight on them, and their normal maps
 - Highlight outlines are drawn with High quality MSAA, as they are on Windows
 
-* Sat Oct 24 2026 Stud Contributors <studstrap@proton.me> - 1.2.5-1
+* Sat Oct 24 2026 CatPieLeaf <catpieleaf@proton.me> - 1.2.5-1
 - New setting, on by default: Windows Graphical Parity (Beta), in Settings > Graphics
 - Parts get the Windows client's materials: reflections, the shine of sunlight on them, and their normal maps
 - Highlight outlines are drawn with High quality MSAA, as they are on Windows
 
-* Fri Oct 23 2026 Stud Contributors <studstrap@proton.me> - 1.2.4-1
+* Fri Oct 23 2026 CatPieLeaf <catpieleaf@proton.me> - 1.2.4-1
 - Roblox 2.744.1081 opens and plays again
 - A Roblox update that needs an Android function Stud doesn't have yet no longer stops the game from opening
 
-* Fri Oct 23 2026 Stud Contributors <studstrap@proton.me> - 1.2.3-1
+* Fri Oct 23 2026 CatPieLeaf <catpieleaf@proton.me> - 1.2.3-1
 - Roblox 2.744.1081 opens and plays again
 - A Roblox update that needs an Android function Stud doesn't have yet no longer stops the game from opening
 
-* Thu Oct 22 2026 Stud Contributors <studstrap@proton.me> - 1.2.2-1
+* Thu Oct 22 2026 CatPieLeaf <catpieleaf@proton.me> - 1.2.2-1
 - Leaving a game, from the menu or by closing the window, no longer freezes Stud
 - The camera and cursor no longer stop for a moment every second
 - Audio no longer waits for the renderer, so a busy frame is no longer a gap in the sound
@@ -278,7 +278,7 @@ cp -a usr %{buildroot}/
 - The AppImage's login page no longer crashes
 - Stud is now a Nix flake
 
-* Tue Oct 06 2026 Stud Contributors <studstrap@proton.me> - 1.2.1-1
+* Tue Oct 06 2026 CatPieLeaf <catpieleaf@proton.me> - 1.2.1-1
 - Big performance improvements: the game waits on Stud's renderer far less every frame
 - GameMode switch in Settings
 - Leaving first person while holding a mouse button no longer teleports the cursor
@@ -286,7 +286,7 @@ cp -a usr %{buildroot}/
 - X11 mouse look is no longer twice as sensitive as on Wayland
 - Stud warns you when the imported Roblox build is out of date
 
-* Sun Oct 04 2026 Stud Contributors <studstrap@proton.me> - 1.2.0-1
+* Sun Oct 04 2026 CatPieLeaf <catpieleaf@proton.me> - 1.2.0-1
 - NVIDIA Freezes are GONE!
 - Stud presents the game's frames itself, on Wayland and on X11
 - No more lag on launching stud
@@ -294,11 +294,11 @@ cp -a usr %{buildroot}/
 - Mouse lock and the captured pointer behave the way the game expects
 - ANGLE is gone
 
-* Fri Oct 02 2026 Stud Contributors <studstrap@proton.me> - 1.1.11-1
+* Fri Oct 02 2026 CatPieLeaf <catpieleaf@proton.me> - 1.1.11-1
 - Resizing, maximizing and restoring the window is smooth on Wayland and X11
 - Fixed a leak that made Stud slower the longer it ran
 - The AppImage now carries everything it needs, glibc and graphics drivers included, and runs on FUSE-less systems
 - The AppImage can update itself in place with AppImageUpdate and other updaters
 
-* Wed Sep 30 2026 Stud Contributors <studstrap@proton.me> - 1.1.10-1
+* Wed Sep 30 2026 CatPieLeaf <catpieleaf@proton.me> - 1.1.10-1
 - Initial package

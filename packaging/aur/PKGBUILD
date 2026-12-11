@@ -1,4 +1,4 @@
-# Maintainer: Stud Contributors <studstrap@proton.me>
+# Maintainer: CatPieLeaf <catpieleaf@proton.me>
 #
 # Builds Stud from source, for local `makepkg -si`. Not the AUR package
 # (PKGBUILD.stud-bin is): Rosemary's cargo build downloads dependencies, which a

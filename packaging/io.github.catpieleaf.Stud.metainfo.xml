@@ -70,7 +70,7 @@
   <url type="vcs-browser">https://github.com/CatPieLeaf/Stud</url>
 
   <developer id="io.github.catpieleaf">
-    <name>Stud Contributors</name>
+    <name>CatPieLeaf</name>
   </developer>
 
   <branding>
@@ -128,7 +128,7 @@
           <li>New: Portuguese, Ukrainian and Russian translations, a language selector, and translations on Weblate</li>
           <li>New: Exit in the tray ends Roblox and its whole session at once</li>
           <li>New: the Settings window remembers its size</li>
-          <li>Changed: Stud now lives at github.com/Studstrap/Stud</li>
+          <li>Changed: Stud now lives at github.com/CatPieLeaf/Stud</li>
         </ul>
       </description>
     </release>
