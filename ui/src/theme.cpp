@@ -80,6 +80,8 @@ const QImage& background_picture() {
 }
 
 QString g_mono_family;
+// The bundled families, loaded once.
+QString g_body_family, g_bundled_mono;
 
 // The rectangle `r` (logical) in device pixels, each edge rounded to a whole pixel.
 QRect device_rect(QPainter* p, const QRect& r) {
@@ -1375,16 +1377,20 @@ void apply(const Look& look) {
             const QStringList families = QFontDatabase::applicationFontFamilies(QFontDatabase::addApplicationFont(file));
             return families.isEmpty() ? QString() : families.first();
         };
-        const QString body = load(":/fonts/Archivo.ttf");
-        g_mono_family = load(":/fonts/JetBrainsMono.ttf");
-        if (!body.isEmpty()) {
-            QFont font = QApplication::font();
-            font.setFamily(body);
-            font.setPointSizeF(10);  // grid.css: 13.5 px, which is 10 pt at 96 dpi
-            QApplication::setFont(font);
-        }
+        g_body_family = load(":/fonts/Archivo.ttf");
+        g_bundled_mono = load(":/fonts/JetBrainsMono.ttf");
         QApplication::setStyle(new GridStyle());
         qApp->setStyleSheet(QString::fromLatin1(kStyleSheet));
+    }
+    // The chosen fonts, or Stud's own; set again only when changed, since a new application
+    // font lays every window out again.
+    g_mono_family = look.mono_font.isEmpty() ? g_bundled_mono : look.mono_font;
+    const QString body = look.font.isEmpty() ? g_body_family : look.font;
+    if (!body.isEmpty() && QApplication::font().family() != body) {
+        QFont font = QApplication::font();
+        font.setFamily(body);
+        font.setPointSizeF(10);  // grid.css: 13.5 px, which is 10 pt at 96 dpi
+        QApplication::setFont(font);
     }
     compute(rainbow_hue());
     repaint();
@@ -1414,6 +1420,8 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.element_opacity = settings.theme_element_opacity;
     look.window_radius = settings.theme_window_radius;
     look.overlay = settings.theme_overlay;
+    look.font = QString::fromStdString(settings.theme_font);
+    look.mono_font = QString::fromStdString(settings.theme_mono_font);
     look.shadow_blur = settings.theme_shadow_blur;
     look.shadow_opacity = settings.theme_shadow_opacity;
     look.outlines = settings.theme_outlines;

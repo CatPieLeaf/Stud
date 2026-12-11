@@ -178,6 +178,8 @@ StudSettings load_settings(const std::string& path) {
     }
     read_bool("themeOutlines", result.theme_outlines);
     read_string("themeTitleBar", result.theme_title_bar, {"standard", "compact"});
+    read_text("themeFont", result.theme_font);
+    read_text("themeMonoFont", result.theme_mono_font);
     read_bool("legacyUi", result.legacy_ui);
     read_bool("themeBlur", result.theme_blur);
     read_bool("themeGrid", result.theme_grid);
@@ -358,6 +360,8 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeShadowOpacity"), settings.theme_shadow_opacity);
     doc.insert(QStringLiteral("themeOutlines"), settings.theme_outlines);
     doc.insert(QStringLiteral("themeTitleBar"), text(settings.theme_title_bar));
+    doc.insert(QStringLiteral("themeFont"), text(settings.theme_font));
+    doc.insert(QStringLiteral("themeMonoFont"), text(settings.theme_mono_font));
     doc.insert(QStringLiteral("themeTitleBarClose"), text(settings.theme_title_bar_close));
     doc.insert(QStringLiteral("themeTitleBarMinimise"), text(settings.theme_title_bar_minimise));
     doc.insert(QStringLiteral("themeTitleBarMaximise"), text(settings.theme_title_bar_maximise));

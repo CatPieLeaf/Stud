@@ -101,6 +101,8 @@ private:
     QSpinBox* themeOverlaySpin_ = nullptr;
     QSpinBox* themeWindowRadiusSpin_ = nullptr;
     QComboBox* themeTitleBarCombo_ = nullptr;
+    QComboBox* themeFontCombo_ = nullptr;
+    QComboBox* themeMonoFontCombo_ = nullptr;
     QToolButton* themeTitleButtons_[3] = {};
     QColor themeTitleColours_[3];
     QSpinBox* themeTitleOpacitySpin_ = nullptr;

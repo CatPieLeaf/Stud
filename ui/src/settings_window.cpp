@@ -1593,6 +1593,8 @@ void SettingsWindow::loadFromDisk() {
     select_data(themeBackgroundCombo_, !themeBackground_.isEmpty() ? "picture" : themeGrid_ ? "grid" : "none");
     select_data(themeBackgroundFitCombo_, settings.theme_background_fit);
     select_data(themeTitleBarCombo_, settings.theme_title_bar);
+    select_data(themeFontCombo_, settings.theme_font);
+    select_data(themeMonoFontCombo_, settings.theme_mono_font);
     themeTitleColours_[0] = QColor(QString::fromStdString(settings.theme_title_bar_close));
     themeTitleColours_[1] = QColor(QString::fromStdString(settings.theme_title_bar_minimise));
     themeTitleColours_[2] = QColor(QString::fromStdString(settings.theme_title_bar_maximise));
@@ -1904,6 +1906,8 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_overlay = themeOverlaySpin_->value();
     settings.theme_window_radius = themeWindowRadiusSpin_->value();
     settings.theme_title_bar = selected_data(themeTitleBarCombo_);
+    settings.theme_font = selected_data(themeFontCombo_);
+    settings.theme_mono_font = selected_data(themeMonoFontCombo_);
     settings.theme_title_bar_opacity = themeTitleOpacitySpin_->value();
     settings.theme_shadow_blur = themeShadowBlurSpin_->value();
     settings.theme_shadow_opacity = themeShadowOpacitySpin_->value();
@@ -2099,6 +2103,8 @@ void SettingsWindow::previewTheme() {
     look.overlay = themeOverlaySpin_->value();
     look.window_radius = themeWindowRadiusSpin_->value();
     look.compact_title = selected_data(themeTitleBarCombo_) == "compact";
+    look.font = themeFontCombo_->currentData().toString();
+    look.mono_font = themeMonoFontCombo_->currentData().toString();
     look.title_close = themeTitleColours_[0];
     look.title_minimise = themeTitleColours_[1];
     look.title_maximise = themeTitleColours_[2];
@@ -2230,6 +2236,28 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     themeOverlaySpin_->setToolTip(tr("The page's own colour laid over the background"));
     connect(themeOverlaySpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
     appearanceRows->addRow(tr("Background overlay"), themeOverlaySpin_);
+    // Every family on the system, and the monospaced ones for the mono face; Stud's own first.
+    // Each list keeps to the width of its card, however long a family's name.
+    const auto font_list = [appearance](const QString& own, bool mono) {
+        auto* combo = new QComboBox(appearance);
+        combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        combo->setMinimumContentsLength(12);
+        combo->addItem(own, QString());
+        for (const QString& family : QFontDatabase::families()) {
+            if (QFontDatabase::isPrivateFamily(family) || (mono && !QFontDatabase::isFixedPitch(family))) continue;
+            combo->addItem(family, family);
+            combo->setItemData(combo->count() - 1, family, Qt::ToolTipRole);
+        }
+        return combo;
+    };
+    themeFontCombo_ = font_list(tr("Stud's own (Archivo)"), false);
+    themeFontCombo_->setToolTip(tr("The font of Stud's windows"));
+    connect(themeFontCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
+    appearanceRows->addRow(tr("Font"), themeFontCombo_);
+    themeMonoFontCombo_ = font_list(tr("Stud's own (JetBrains Mono)"), true);
+    themeMonoFontCombo_->setToolTip(tr("The monospaced font of title bars"));
+    connect(themeMonoFontCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
+    appearanceRows->addRow(tr("Monospaced font"), themeMonoFontCombo_);
     themeRadiusSpin_ = new QSpinBox(appearance);
     themeRadiusSpin_->setRange(0, std::numeric_limits<int>::max());
     themeRadiusSpin_->setSuffix(tr(" px"));
@@ -2334,7 +2362,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     themeControls_.append({themeModeCombo_, themeToneButton_, themeToneSystem_, themeToneRainbow_, themeAccentButton_,
                       themeAccentSystem_, themeAccentRainbow_, themeBackgroundCombo_, backgroundChoose,
                       themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_, themeBlurCheck_,
-                      themeElementOpacitySpin_, themeOverlaySpin_, windows});
+                      themeElementOpacitySpin_, themeOverlaySpin_, themeFontCombo_, themeMonoFontCombo_, windows});
 
     // ---- The spinning stud (cube.h) -------------------------------------
     auto* stud = new QGroupBox(tr("Stud"), this);

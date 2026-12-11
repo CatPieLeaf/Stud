@@ -295,6 +295,11 @@ public:
         for (QWidget* part : parts_) part->show();
     }
 
+    // The mono face may have been changed in Settings.
+    void refont() {
+        if (title_->font() != theme::mono_font(12)) title_->setFont(theme::mono_font(12));
+    }
+
     bool built_compact() const { return compact_; }
 
 protected:
@@ -519,6 +524,7 @@ private:
         if (auto* bar = window->property(kBar).value<Bar*>()) {
             if (bar->built_compact() != theme::compact_title()) bar->build();
             bar->setGeometry(1, 1, window->width() - 2, bar_height());
+            bar->refont();
         }
         window->update();
     }

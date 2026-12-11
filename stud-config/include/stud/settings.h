@@ -119,6 +119,9 @@ struct StudSettings {
     std::string theme_title_bar_close;
     std::string theme_title_bar_minimise;
     std::string theme_title_bar_maximise;
+    // Stud's interface font and its monospaced one, by family; empty for Stud's own.
+    std::string theme_font;
+    std::string theme_mono_font;
     int theme_title_bar_opacity = 100;
 
     // Stud's look before the grid theme: the customization above is kept but not applied.

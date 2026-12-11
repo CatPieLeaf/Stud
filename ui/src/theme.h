@@ -65,6 +65,8 @@ struct Look {
     // The compact title bar's buttons; invalid for the palette's own.
     QColor title_close, title_minimise, title_maximise;
     int title_opacity = 100;
+    // Font families; empty for Stud's own (Archivo, and JetBrains Mono for the mono face).
+    QString font, mono_font;
 };
 
 // Applies the look to the whole application. Call once QApplication exists.
