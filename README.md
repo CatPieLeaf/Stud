@@ -434,7 +434,6 @@ Roblox is a trademark of Roblox Corporation. Stud is an independent, non-commerc
  - [MAKO FG](https://github.com/eugeniosegala/MAKO): frame generation, by Eugenio Segala, downloaded when you choose it (GPL-3.0-or-later, its model [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/))
  - [OpenFG](https://github.com/sky-is-green/openfg): frame generation, by sky-is-green, with AMD's FidelityFX Optical Flow (MIT)
  - [Komi's Manga](https://github.com/komi-store/komi-store) and [Quadra's Grid](https://github.com/QuadraHQ/Quadra-Legacy): the inspiration for Stud's theme
- - [Corestrap](https://github.com/selvoxel/corestrap): the classic cursors, character sounds and avatar background, downloaded from its repository when you choose them (MIT)
  - Qt, and on the AppImage the Breeze widget style (LGPL)
  - [Anylinux AppImages](https://github.com/pkgforge-dev/Anylinux-AppImages), [uruntime](https://github.com/VHSgunzo/uruntime) and [sharun](https://github.com/VHSgunzo/sharun): how the AppImage is built and run (MIT)
  - [Boblox Classic](https://www.deviantart.com/ripoof/art/Roblox-Classic-FONT-880246616): the typeface in Stud's logo, by ripoof. The font itself is not shipped

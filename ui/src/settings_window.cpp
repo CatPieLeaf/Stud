@@ -130,8 +130,6 @@ QString credits_html() {
          SettingsWindow::tr("The SGSR upscaler. BSD-3-Clause")},
         {"AMD FidelityFX Super Resolution 1", "https://github.com/GPUOpen-Effects/FidelityFX-FSR",
          SettingsWindow::tr("The sharpening after RAVU. MIT")},
-        {"Corestrap", "https://github.com/selvoxel/corestrap",
-         SettingsWindow::tr("Classic cursors, character sounds and avatar background. MIT")},
         {"Komi's Manga", "https://github.com/komi-store/komi-store", SettingsWindow::tr("Inspiration for Stud's theme.")},
         {"Quadra's Grid", "https://github.com/QuadraHQ/Quadra-Legacy", SettingsWindow::tr("Inspiration for Stud's theme.")},
         {"miniz", "https://github.com/richgel999/miniz", SettingsWindow::tr("Unpacks the client. MIT")},

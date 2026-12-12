@@ -92,9 +92,6 @@ and no crash reporting of any kind.
   about you.
 - With the server-region notification on, Stud asks `ipwho.is` where the game
   server you joined is, by the server's address, never yours.
-- When you choose a classic cursor, character sounds or avatar background in
-  Settings, Stud downloads those files from Corestrap's repository on
-  `raw.githubusercontent.com`. Nothing about you is sent.
 - Your login is Roblox's own cookie file, inside Stud's Rosemary prefix
   (`~/.local/share/stud/prefix`). Between sessions Stud keeps it in your
   system keyring and removes the file; it is never sent anywhere by Stud.
