@@ -1,17 +1,17 @@
 {
   "lock_version": "1.0",
   "root": {
-    "origin": "local.cpak/package/c4c48253d0696d4e",
-    "manifest_sha256": "c4c48253d0696d4ee60040bf1479d678d9d8a9715771abcc83bf1383511ee94c",
-    "image": "ghcr.io/catpieleaf/stud@sha256:81217a3ab18665ddb312c7e01eddf8efc5c14cc50fc9e55b557aed4f921d2726",
-    "resolved_image": "ghcr.io/catpieleaf/stud@sha256:81217a3ab18665ddb312c7e01eddf8efc5c14cc50fc9e55b557aed4f921d2726",
+    "origin": "local.cpak/package/8cff556ae41cfbb7",
+    "manifest_sha256": "8cff556ae41cfbb730603d676955a89e6437278a9d882fdd25d6e94b0d55116f",
+    "image": "ghcr.io/catpieleaf/stud@sha256:7ea600d49968e9afb4fcd984e816374c8a3d8b053f6562a8f139911aab6d560d",
+    "resolved_image": "ghcr.io/catpieleaf/stud@sha256:7ea600d49968e9afb4fcd984e816374c8a3d8b053f6562a8f139911aab6d560d",
     "manifest": {
       "$schema": "https://raw.githubusercontent.com/Containerpak/cpak/v2/schema/manifest-v3.json",
       "manifest_version": "3.0",
       "name": "Stud",
       "description": "Play and create games on Roblox",
       "version": "2.1.1",
-      "image": "ghcr.io/catpieleaf/stud@sha256:81217a3ab18665ddb312c7e01eddf8efc5c14cc50fc9e55b557aed4f921d2726",
+      "image": "ghcr.io/catpieleaf/stud@sha256:7ea600d49968e9afb4fcd984e816374c8a3d8b053f6562a8f139911aab6d560d",
       "binaries": [
         "/usr/bin/stud"
       ],
