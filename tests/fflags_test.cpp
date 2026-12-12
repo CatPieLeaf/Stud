@@ -44,6 +44,12 @@ int main() {
     check(ignored == QStringList{"FFlagSomethingRobloxIgnores"},
           "only flags off the allowlist are reported");
 
+    flags["FIntDebugForceMSAASamples"] = "4";
+    const QJsonObject kept = stud::ui::fflags::allowed_only(flags);
+    check(!kept.contains("FFlagSomethingRobloxIgnores"), "a flag off the allowlist is left out");
+    check(kept.value("FIntDebugForceMSAASamples").toString() == "4", "an allowlisted flag keeps its value");
+    check(kept.size() == flags.size() - 1, "only the flag off the allowlist is left out");
+
     std::printf("all fflags checks passed\n");
     return 0;
 }

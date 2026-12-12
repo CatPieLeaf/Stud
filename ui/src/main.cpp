@@ -20,6 +20,7 @@
 #include "log_scrub.h"
 #include "mac_client.h"
 #include "customization.h"
+#include "fflags.h"
 #include "notifications.h"
 #include "settings_window.h"
 #include "stud1_cleanup.h"
@@ -611,7 +612,13 @@ QJsonObject client_flags(const stud::config::StudSettings& settings,
     if (settings.renderer == "opengl") {
         flags.insert(QStringLiteral("FFlagDebugGraphicsPreferOpenGL"), true);
     }
-    return flags;
+    // Only Roblox's allowlist reaches the client; the rest are left out, not passed on.
+    const QStringList ignored = stud::ui::fflags::not_allowlisted(flags);
+    if (!ignored.isEmpty()) {
+        std::printf("stud: %lld FFlag(s) not on Roblox's allowlist left out: %s\n", static_cast<long long>(ignored.size()),
+                    qPrintable(ignored.join(QStringLiteral(", "))));
+    }
+    return stud::ui::fflags::allowed_only(flags);
 }
 
 // GameMode raises the CPU governor through a helper only the "gamemode" group

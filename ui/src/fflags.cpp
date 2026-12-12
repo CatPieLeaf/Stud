@@ -89,6 +89,14 @@ QStringList not_allowlisted(const QJsonObject& flags) {
     return out;
 }
 
+QJsonObject allowed_only(const QJsonObject& flags) {
+    QJsonObject out;
+    for (auto it = flags.begin(); it != flags.end(); ++it) {
+        if (allowlisted(it.key())) out.insert(it.key(), it.value());
+    }
+    return out;
+}
+
 void set(QJsonObject& flags, Preset preset, int value) {
     switch (preset) {
         case Preset::Msaa:

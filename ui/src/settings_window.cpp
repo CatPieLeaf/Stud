@@ -975,7 +975,7 @@ void SettingsWindow::buildFlagsTab(QVBoxLayout* presets_tab, QVBoxLayout* tab) {
         const QStringList ignored = fflags::not_allowlisted(*flags);
         flagsWarning_->setText(ignored.isEmpty()
                                    ? QString()
-                                   : tr("Roblox ignores flags not on its allowlist: %1")
+                                   : tr("Not on Roblox's allowlist, so Stud leaves them out: %1")
                                          .arg(ignored.join(QStringLiteral(", ")))
                                          .toHtmlEscaped());
     });
