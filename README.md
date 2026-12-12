@@ -80,9 +80,10 @@ It's a one-person project, built because I wanted a launcher that stays out of t
  - Two processes: Stud's launcher, and the client on Rosemary
  - Runs on **Wayland and X11**, with Stud's own icon and taskbar entry
  - Your desktop's own title bar, or the macOS one, with or without its menu bar
- - FastFlags: an editor with JSON import, profiles, presets (MSAA, texture quality, graphics level, mesh detail, grass, gray sky), and a warning for flags Roblox ignores, with Clean list
+ - FastFlags: an editor with JSON import, profiles, presets (MSAA, texture quality, graphics level, mesh detail, grass, gray sky). Only flags on Roblox's allowlist reach the client, and the rest are listed so Clean list can remove them
  - Roblox's own settings (volume, sensitivity, camera, fullscreen and more) editable from Stud
  - Vulkan or OpenGL, with VSync, adaptive VSync, or uncapped with or without tearing
+ - **Frame generation** on Vulkan with [MAKO FG](https://github.com/eugeniosegala/MAKO) or [OpenFG](https://github.com/sky-is-green/openfg), adding only the frames missing up to your screen's refresh rate
  - **Upscaling** on Vulkan: lower the render resolution and the frame is rebuilt at your window's size. **RAVU-Zoom AR**, with FidelityFX RCAS sharpening after it, is the better picture; **SGSR1 ED** is the lightweight one, for laptops and integrated GPUs
  - Game history with time played, the servers you joined and where they are, rejoining a server, and game shortcuts in the application menu; either kind of history can be turned off
  - Roblox and **Roblox Studio**: opened on its own, Stud asks which, and keeps each up to date. Studio gets its own FastFlags, Ctrl in place of Command in every shortcut, and its Plugins folder one click away
@@ -93,6 +94,9 @@ It's a one-person project, built because I wanted a launcher that stays out of t
  - MangoHud and [GameMode](https://github.com/FeralInteractive/gamemode) switches, GPU picker, system tray
  - A launch wrapper (gamescope, prime-run, ...) and your own environment variables for Roblox
  - The AppImage updates itself; the Flatpak names the `flatpak override` command for any permission taken from it
+ - **Themes**: light or dark, your own colours, your desktop's accent or a moving rainbow, a background picture, see-through and blurred windows, rounded corners, shadows, a compact title bar, any installed font, and a spinning stud you can restyle
+ - Export your settings and FastFlags to one file, and import them back
+ - Translated into Portuguese, Brazilian Portuguese, Spanish, Russian and Ukrainian, [on Weblate](https://hosted.weblate.org/engage/stud/)
  - Export every session log as one tarball, for when you file a bug; join tickets are kept out of them
 
 <br>
