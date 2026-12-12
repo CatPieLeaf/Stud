@@ -85,7 +85,7 @@ It's a one-person project, built because I wanted a launcher that stays out of t
  - Vulkan or OpenGL, with VSync, adaptive VSync, or uncapped with or without tearing
  - **Frame generation** on Vulkan with [MAKO FG](https://github.com/eugeniosegala/MAKO) or [OpenFG](https://github.com/sky-is-green/openfg), adding only the frames missing up to your screen's refresh rate
  - **Upscaling** on Vulkan: lower the render resolution and the frame is rebuilt at your window's size. **RAVU-Zoom AR**, with FidelityFX RCAS sharpening after it, is the better picture; **SGSR1 ED** is the lightweight one, for laptops and integrated GPUs
- - Game history with time played, the servers you joined and where they are, rejoining a server, and game shortcuts in the application menu; either kind of history can be turned off
+ - Game history with time played, the servers you joined and where they are, rejoining a server, and game shortcuts in the application menu; both kinds of history are off until you turn them on
  - Roblox and **Roblox Studio**: opened on its own, Stud asks which, and keeps each up to date. Studio gets its own FastFlags, Ctrl in place of Command in every shortcut, and its Plugins folder one click away
  - `roblox://` links from a browser open straight into the experience, Studio's links reach Studio, and `.rbxl`/`.rbxlx` place files open in Studio
  - Discord Rich Presence as Roblox itself, with the game's name as your status and what the game reports through BloxstrapRPC or CorestrapRPC, an optional Join button, and Studio presence with the place you are developing and whether you are in a script
@@ -122,6 +122,7 @@ Translations happen on [Weblate](https://hosted.weblate.org/engage/stud/): pick 
  - **Not affiliated with Roblox.** Stud is an independent project, not endorsed, supported or approved by Roblox Corporation.
  - **Not a distributor.** No Roblox client is included or mirrored here. Stud downloads it from Roblox's own servers onto your machine, and Roblox remains subject to its own terms.
  - **Not a modding tool.** Stud does not inject code, patch the client, alter game behaviour or give you anything you would not have on a regular client, and it will not gain support for doing so. Requests for that will be ignored and closed.
+ - **Not outside Roblox's rules.** [COMPLIANCE.md](COMPLIANCE.md) goes through Roblox's rules for third-party apps point by point.
  - **Not borrowed.** Stud shares no code with Sober or anything like it.
  - **Not an emulator.** There is no virtual machine. Rosemary runs the client's own x86_64 code directly, with the macOS interfaces it expects supplied around it.
 
