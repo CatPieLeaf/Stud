@@ -1037,11 +1037,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
                                         "Roblox runs on another GPU until NVIDIA's Vulkan driver is installed."));
     }
     clean_old_files(settings.cleaner_days);
-    if (!stud::ui::customization::apply(*build, product, &error)) {
-        std::fprintf(stderr, "stud: customizations were not applied: %s\n", qPrintable(error));
-    }
-    // New customizations are on trial until this run ends (crash guard).
-    stud::ui::customization::begin_run(product);
+    stud::ui::customization::restore(*build);
     stud::ui::login::restore(product);
     if (!stud::ui::client::write_app_settings(*build, client_flags(settings, product), &error)) {
         std::fprintf(stderr, "stud: %s\n", qPrintable(error));
@@ -1181,17 +1177,6 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
                     status == QProcess::CrashExit ? "signal" : "code", code);
         if (g_activity != nullptr) g_activity->left();
         stud::ui::login::seal(product);
-        const QStringList set_aside = stud::ui::customization::end_run(product, crashed);
-        if (!set_aside.isEmpty()) {
-            std::printf("stud: Roblox crashed on its first run with changed customizations; "
-                        "%lld set aside\n", static_cast<long long>(set_aside.size()));
-            stud::ui::send_notification(
-                QCoreApplication::translate("stud::ui::Main", "Customizations turned off"),
-                QCoreApplication::translate("stud::ui::Main",
-                                            "Roblox crashed the first time it ran with your new customizations, "
-                                            "so Stud put back the last set that worked. The new ones are in %1.")
-                    .arg(stud::ui::customization::disabled_folder(product)));
-        }
         stud::ui::close_loading_screen();
         if (crashed) {
             stud::ui::show_crash_dialog(QStringLiteral("Roblox"));
@@ -1485,8 +1470,8 @@ int main(int argc, char** argv) {
             stud::ui::send_notification(
                 QCoreApplication::translate("stud::ui::Main", "Welcome to Stud 2.0"),
                 QCoreApplication::translate("stud::ui::Main",
-                                            "Stud 1.x's Android files are gone (%1 freed). Your settings, FFlags "
-                                            "and customizations were kept. Log in to Roblox again in the new "
+                                            "Stud 1.x's Android files are gone (%1 freed). Your settings and FFlags "
+                                            "were kept. Log in to Roblox again in the new "
                                             "client.")
                     .arg(size));
         }

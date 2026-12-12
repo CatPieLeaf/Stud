@@ -52,7 +52,6 @@ private slots:
     bool onSaveClicked();
     void onRestartClicked();
     void onImportFlagsClicked();
-    void onImportBootstrapperClicked();
     void onBackgroundFpsChanged(int value);
 
 protected:

@@ -17,8 +17,6 @@
 
 #include "cube_view.h"
 #include "gpu_enum.h"
-#include "customization.h"
-#include "customize_page.h"
 #include "fflags.h"
 #include "desktop_entry.h"
 #include "history.h"
@@ -455,7 +453,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     general->addWidget(environmentEdit_);
 
     jsdelivrCheck_ = new QCheckBox(tr("Use jsDelivr mirror instead of GitHub"), this);
-    jsdelivrCheck_->setToolTip(tr("Update checks and customization downloads use jsDelivr's mirror of GitHub first."));
+    jsdelivrCheck_->setToolTip(tr("Update checks use jsDelivr's mirror of GitHub first."));
     general->addWidget(jsdelivrCheck_);
 
     general->addStretch();
@@ -620,9 +618,6 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     discord->addStretch();
 
     // ---- Customizations ----------------------------------------------------------
-    auto* customizeTab = add_tab(tr("Customize"));
-    customizeTab->addWidget(new CustomizePage([this] { onImportBootstrapperClicked(); }, this));
-    customizeTab->addStretch();
 
     buildThemesTab(add_tab(tr("Themes")));
 
@@ -1187,7 +1182,7 @@ void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
                             tr("Copy"), mono_icon("edit-copy", QStyle::SP_FileDialogDetailedView));
 
     tab->addWidget(section_title(tr("Storage"), this));
-    auto* storageNote = new QLabel(tr("Settings, FastFlags, customizations and logs will not be erased."), this);
+    auto* storageNote = new QLabel(tr("Settings, FastFlags and logs will not be erased."), this);
     storageNote->setWordWrap(true);
     tab->addWidget(storageNote);
     QLabel* cacheTitle = nullptr;
@@ -1281,8 +1276,7 @@ void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
                 this, tr("Clear Stud's data"),
                 tr("Remove the Roblox client and Studio, the macOS environment, your Roblox login "
                    "and your game history?\n\nThe next launch downloads and sets up everything "
-                   "again, and you sign in to Roblox again. Settings, FastFlags, customizations "
-                   "and logs are kept.")) != QMessageBox::Yes) {
+                   "again, and you sign in to Roblox again. Settings, FastFlags and logs are kept.")) != QMessageBox::Yes) {
             return;
         }
         const bool cleared = QDir(data).removeRecursively();
@@ -1488,43 +1482,6 @@ void SettingsWindow::buildHistoryTab(QVBoxLayout* tab) {
 }
 
 // Imports another bootstrapper's Modifications and FastFlags.
-void SettingsWindow::onImportBootstrapperClicked() {
-    const QString dir = QFileDialog::getExistingDirectory(
-        this, tr("Choose the Corestrap, Fishstrap or Froststrap folder"));
-    if (dir.isEmpty()) return;
-    const QString source = dir + QStringLiteral("/Modifications");
-    if (!QDir(source).exists()) {
-        statusLabel_->setText(tr("That folder has no Modifications folder."));
-        return;
-    }
-    int copied = 0;
-    const QString target = customization::folder(client::Product::Player);
-    QDirIterator it(source, QDir::Files | QDir::NoSymLinks | QDir::Hidden, QDirIterator::Subdirectories);
-    while (it.hasNext()) {
-        const QString file = it.next();
-        const QString relative = file.mid(source.size() + 1);
-        if (relative.startsWith(QLatin1String("ClientSettings/"))) continue;
-        const QString to = target + QLatin1Char('/') + relative;
-        QDir().mkpath(QFileInfo(to).absolutePath());
-        QFile::remove(to);
-        if (QFile::copy(file, to)) ++copied;
-    }
-    QFile flags_file(source + QStringLiteral("/ClientSettings/ClientAppSettings.json"));
-    int flags = 0;
-    if (flags_file.open(QIODevice::ReadOnly)) {
-        QString error;
-        const auto imported = parse_flags(QString::fromUtf8(flags_file.readAll()), &error);
-        auto current = parse_flags(flagsEdit_->toPlainText(), &error);
-        if (imported && current) {
-            flagsEdit_->setPlainText(format_flags(merged_flags(*current, *imported)));
-            flags = int(imported->size());
-        }
-    }
-    statusLabel_->setText(tr("Imported %1 customization file(s) and %2 flag(s). Save to keep the flags.")
-                              .arg(copied)
-                              .arg(flags));
-}
-
 void SettingsWindow::onImportFlagsClicked() {
     const QString path = QFileDialog::getOpenFileName(this, tr("Import FFlags"), QString(),
                                                       tr("JSON files (*.json);;All files (*)"));

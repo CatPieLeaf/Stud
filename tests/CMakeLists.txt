@@ -42,10 +42,6 @@ if(STUD_BUILD_UI)
     target_link_libraries(stud_log_archive_test PRIVATE stud_ui_log_archive)
     add_test(NAME log_archive_test COMMAND stud_log_archive_test)
 
-    # The customizations crash guard, per run.
-    add_executable(stud_customization_guard_test customization_guard_test.cpp)
-    target_link_libraries(stud_customization_guard_test PRIVATE stud_ui_mac_client)
-    add_test(NAME customization_guard_test COMMAND stud_customization_guard_test)
 
     # jsDelivr's address for a GitHub file.
     add_executable(stud_github_mirror_test github_mirror_test.cpp)
