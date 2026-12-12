@@ -20,7 +20,7 @@
     <name>stud::ui::Chooser</name>
     <message>
         <source>Stud %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud %1</translation>
     </message>
     <message>
         <source>Loading the release notes...</source>
@@ -93,7 +93,7 @@
     </message>
     <message>
         <source>&quot;I use Arch btw!&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;I use Arch btw!&quot;</translation>
     </message>
     <message>
         <source>Did you know Xenia?</source>
@@ -121,7 +121,7 @@
     </message>
     <message>
         <source>Mmm, cheeseburger!</source>
-        <translation type="unfinished"></translation>
+        <translation>Mmm, cheeseburger!</translation>
     </message>
     <message>
         <source>Do not step on the red bricks!</source>
@@ -129,12 +129,12 @@
     </message>
     <message>
         <source>Yum!</source>
-        <translation type="unfinished"></translation>
+        <translation>¡Yum!</translation>
     </message>
     <message>
         <source>/e dance2</source>
         <extracomment>A Roblox chat emote; leave it as it is.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>/e dance2</translation>
     </message>
     <message>
         <source>You have been kicked from this experience!</source>
@@ -162,7 +162,7 @@
     </message>
     <message>
         <source>It&apos;s raining tacos!</source>
-        <translation type="unfinished"></translation>
+        <translation>¡It&apos;s raining tacos!</translation>
     </message>
     <message>
         <source>Do not play at 3 AM!</source>
@@ -171,7 +171,7 @@
     <message>
         <source>:btools me</source>
         <extracomment>A Roblox chat command; leave it as it is.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>:btools me</translation>
     </message>
     <message>
         <source>By %1</source>
@@ -1552,577 +1552,577 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
     </message>
     <message>
         <source>Not downloaded</source>
-        <translation type="unfinished"></translation>
+        <translation>No descargado</translation>
     </message>
     <message>
         <source>Not installed</source>
-        <translation type="unfinished"></translation>
+        <translation>No instalado</translation>
     </message>
     <message>
         <source>Version %1, installed</source>
-        <translation type="unfinished"></translation>
+        <translation>Versión %1, instalada</translation>
     </message>
     <message>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>Descargar</translation>
     </message>
     <message>
         <source>Could not look for a newer one: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo buscar uno más reciente: %1</translation>
     </message>
     <message>
         <source>no release found</source>
-        <translation type="unfinished"></translation>
+        <translation>no se encontró ninguna versión</translation>
     </message>
     <message>
         <source>Version %1, up to date</source>
-        <translation type="unfinished"></translation>
+        <translation>Versión %1, actualizada</translation>
     </message>
     <message>
         <source>%1, version %2 available</source>
-        <translation type="unfinished"></translation>
+        <translation>%1, versión %2 disponible</translation>
     </message>
     <message>
         <source>Version %1, %2 available</source>
-        <translation type="unfinished"></translation>
+        <translation>Versión %1, %2 disponible</translation>
     </message>
     <message>
         <source>Downloading %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Descargando %1...</translation>
     </message>
     <message>
         <source>Grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Cuadricula</translation>
     </message>
     <message>
         <source>Appearance</source>
-        <translation type="unfinished"></translation>
+        <translation>Apariencia</translation>
     </message>
     <message>
         <source>Dark</source>
-        <translation type="unfinished"></translation>
+        <translation>Oscuro</translation>
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Claro</translation>
     </message>
     <message>
         <source>Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Modo</translation>
     </message>
     <message>
         <source>Pick a colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Elige un color</translation>
     </message>
     <message>
         <source>Back to the grid&apos;s own</source>
-        <translation type="unfinished"></translation>
+        <translation>Volver al de la propia cuadrícula</translation>
     </message>
     <message>
         <source>System Accent</source>
-        <translation type="unfinished"></translation>
+        <translation>Acento del sistema</translation>
     </message>
     <message>
         <source>Rainbow</source>
-        <translation type="unfinished"></translation>
+        <translation>Arcoíris</translation>
     </message>
     <message>
         <source>Background tone</source>
-        <translation type="unfinished"></translation>
+        <translation>Tono de fondo</translation>
     </message>
     <message>
         <source>Accent</source>
-        <translation type="unfinished"></translation>
+        <translation>Acento</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>Ninguno</translation>
     </message>
     <message>
         <source>Picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Imagen</translation>
     </message>
     <message>
         <source>Choose picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Elige una imagen</translation>
     </message>
     <message>
         <source>Background</source>
-        <translation type="unfinished"></translation>
+        <translation>Fondo</translation>
     </message>
     <message>
         <source>The theme Stud&apos;s look comes from, by aubree.wtf, made for Quadra. GPL-3.0</source>
-        <translation type="unfinished"></translation>
+        <translation>El tema en el que se basa el estilo Stud, obra de aubree.wtf, fue creado para Quadra. GPL-3.0</translation>
     </message>
     <message>
         <source>Images (*.png *.jpg *.jpeg *.webp)</source>
-        <translation type="unfinished"></translation>
+        <translation>Imágenes (*.png *.jpg *.jpeg *.webp)</translation>
     </message>
     <message>
         <source>Fit</source>
-        <translation type="unfinished"></translation>
+        <translation>Adaptar</translation>
     </message>
     <message>
         <source>Stretch</source>
-        <translation type="unfinished"></translation>
+        <translation>Estirar</translation>
     </message>
     <message>
         <source> px</source>
-        <translation type="unfinished"></translation>
+        <translation> px</translation>
     </message>
     <message>
         <source>Corner radius</source>
-        <translation type="unfinished"></translation>
+        <translation>Radio de esquina</translation>
     </message>
     <message>
         <source> %</source>
-        <translation type="unfinished"></translation>
+        <translation> %</translation>
     </message>
     <message>
         <source>Blur</source>
-        <translation type="unfinished"></translation>
+        <translation>Desenfoque</translation>
     </message>
     <message>
         <source>Background transparency</source>
-        <translation type="unfinished"></translation>
+        <translation>Transparencia del fondo</translation>
     </message>
     <message>
         <source>Element opacity</source>
-        <translation type="unfinished"></translation>
+        <translation>Opacidad del elemento</translation>
     </message>
     <message>
         <source>Off</source>
-        <translation type="unfinished"></translation>
+        <translation>Apagado</translation>
     </message>
     <message>
         <source>Logo glow</source>
-        <translation type="unfinished"></translation>
+        <translation>Brillo del logotipo</translation>
     </message>
     <message>
         <source>Square</source>
-        <translation type="unfinished"></translation>
+        <translation>Cuadrado</translation>
     </message>
     <message>
         <source>Wide</source>
-        <translation type="unfinished"></translation>
+        <translation>Ancho</translation>
     </message>
     <message>
         <source>Loading screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Pantalla de carga</translation>
     </message>
     <message>
         <source>Stud</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud</translation>
     </message>
     <message>
         <source>Default</source>
-        <translation type="unfinished"></translation>
+        <translation>Por defecto</translation>
     </message>
     <message>
         <source>Theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Tema</translation>
     </message>
     <message>
         <source>Custom</source>
-        <translation type="unfinished"></translation>
+        <translation>Personalizado</translation>
     </message>
     <message>
         <source>Random</source>
-        <translation type="unfinished"></translation>
+        <translation>Aleatorio</translation>
     </message>
     <message>
         <source>Open folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Abrir carpeta</translation>
     </message>
     <message>
         <source>Texture</source>
-        <translation type="unfinished"></translation>
+        <translation>Textura</translation>
     </message>
     <message>
         <source>Corner %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Esquina %1</translation>
     </message>
     <message>
         <source>Back to the stud&apos;s own colours</source>
-        <translation type="unfinished"></translation>
+        <translation>De vuelta a los colores propios de Stud</translation>
     </message>
     <message>
         <source>Animate</source>
-        <translation type="unfinished"></translation>
+        <translation>Animar</translation>
     </message>
     <message>
         <source>Gradient</source>
-        <translation type="unfinished"></translation>
+        <translation>Degradado</translation>
     </message>
     <message>
         <source>Spin</source>
-        <translation type="unfinished"></translation>
+        <translation>Girar</translation>
     </message>
     <message>
         <source>Side spin</source>
-        <translation type="unfinished"></translation>
+        <translation>Girar de lado</translation>
     </message>
     <message>
         <source>Inverted spin</source>
-        <translation type="unfinished"></translation>
+        <translation>Giro invertido</translation>
     </message>
     <message>
         <source>Up spin</source>
-        <translation type="unfinished"></translation>
+        <translation>Giro hacia arriba</translation>
     </message>
     <message>
         <source>Down spin</source>
-        <translation type="unfinished"></translation>
+        <translation>Giro hacia abajo</translation>
     </message>
     <message>
         <source>Diagonal spin</source>
-        <translation type="unfinished"></translation>
+        <translation>Giro diagonal</translation>
     </message>
     <message>
         <source>Rubik&apos;s cube</source>
-        <translation type="unfinished"></translation>
+        <translation>Cubo Rubik</translation>
     </message>
     <message>
         <source>Animation</source>
-        <translation type="unfinished"></translation>
+        <translation>Animación</translation>
     </message>
     <message>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>Velocidad</translation>
     </message>
     <message>
         <source>Overlay</source>
-        <translation type="unfinished"></translation>
+        <translation>Superposición</translation>
     </message>
     <message>
         <source>Normal</source>
-        <translation type="unfinished"></translation>
+        <translation>Normal</translation>
     </message>
     <message>
         <source>Multiply</source>
-        <translation type="unfinished"></translation>
+        <translation>Multiplicar</translation>
     </message>
     <message>
         <source>Screen</source>
-        <translation type="unfinished"></translation>
+        <translation>Pantalla</translation>
     </message>
     <message>
         <source>Soft light</source>
-        <translation type="unfinished"></translation>
+        <translation>Luz suave</translation>
     </message>
     <message>
         <source>Picture blending</source>
-        <translation type="unfinished"></translation>
+        <translation>Combinación de imágenes</translation>
     </message>
     <message>
         <source>Depth</source>
-        <translation type="unfinished"></translation>
+        <translation>Profundidad</translation>
     </message>
     <message>
         <source>Title</source>
-        <translation type="unfinished"></translation>
+        <translation>Titulo</translation>
     </message>
     <message>
         <source>Text colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Color del texto</translation>
     </message>
     <message>
         <source>Back to the title&apos;s own</source>
-        <translation type="unfinished"></translation>
+        <translation>Volviendo a lo propio del título</translation>
     </message>
     <message>
         <source>Colour %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Color %1</translation>
     </message>
     <message>
         <source>Outline colour %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Color del contorno %1</translation>
     </message>
     <message>
         <source>Outline gradient</source>
-        <translation type="unfinished"></translation>
+        <translation>Degradado en el contorno</translation>
     </message>
     <message>
         <source>Stud texture</source>
-        <translation type="unfinished"></translation>
+        <translation>Textura de Stud</translation>
     </message>
     <message>
         <source>Pictures (*.png *.jpg *.jpeg *.webp *.bmp)</source>
-        <translation type="unfinished"></translation>
+        <translation>Imágenes (*.png *.jpg *.jpeg *.webp *.bmp)</translation>
     </message>
     <message>
         <source>Could not copy %1 into %2.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo copiar %1 en %2.</translation>
     </message>
     <message>
         <source>Choose a picture.</source>
-        <translation type="unfinished"></translation>
+        <translation>Elige una imagen.</translation>
     </message>
     <message>
         <source>No PNG in the textures folder yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Todavía no hay archivos PNG en la carpeta de texturas.</translation>
     </message>
     <message numerus="yes">
         <source>%n PNG(s) in the textures folder.</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>%n PNGs en la carpeta de texturas.</numerusform>
+            <numerusform>%n PNG en la carpeta de texturas.</numerusform>
         </translation>
     </message>
     <message>
         <source>No theme brings its own stud yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>No hay ningún tema que traiga su propio stud aún.</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::Tray</name>
     <message>
         <source>Stud settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajustes de Stud</translation>
     </message>
     <message>
         <source>Copy server link</source>
-        <translation type="unfinished"></translation>
+        <translation>Copiar enlace del servidor</translation>
     </message>
     <message>
         <source>Export logs</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar registros</translation>
     </message>
     <message>
         <source>About Stud</source>
-        <translation type="unfinished"></translation>
+        <translation>Acerca de Stud</translation>
     </message>
     <message>
         <source>Exit Stud</source>
-        <translation type="unfinished"></translation>
+        <translation>Salir de Stud</translation>
     </message>
     <message>
         <source>⚠️ Update Stud</source>
-        <translation type="unfinished"></translation>
+        <translation>⚠️ Actualizar Stud</translation>
     </message>
     <message>
         <source>Stud: version %1 is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud: la versión %1 está disponible</translation>
     </message>
     <message>
         <source>Could not copy: this desktop needs wl-clipboard installed.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo copiar: este entorno de escritorio requiere que wl-clipboard esté instalado.</translation>
     </message>
     <message>
         <source>Server link copied.</source>
-        <translation type="unfinished"></translation>
+        <translation>Enlace del servidor copiado.</translation>
     </message>
     <message>
         <source>Runs Roblox&apos;s real, unmodified macOS client on Linux.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ejecuta el cliente real y sin modificar de Roblox para macOS en Linux.</translation>
     </message>
     <message>
         <source>Version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Versión %1</translation>
     </message>
     <message>
         <source>By %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Por %1</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::UpdateCheck</name>
     <message>
         <source>Stud could not update</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo actualizar Stud</translation>
     </message>
     <message>
         <source>The release&apos;s checksum could not be read.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo leer la suma de comprobación de la versión.</translation>
     </message>
     <message>
         <source>%1 is not writable.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se puede escribir en %1.</translation>
     </message>
     <message>
         <source>Updating Stud</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualizando Stud</translation>
     </message>
     <message>
         <source>Downloading Stud %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Descargando Stud %1.</translation>
     </message>
     <message>
         <source>The download did not match the release.</source>
-        <translation type="unfinished"></translation>
+        <translation>La descarga no coincide con la versión publicada.</translation>
     </message>
     <message>
         <source>The download did not finish.</source>
-        <translation type="unfinished"></translation>
+        <translation>La descarga no terminó.</translation>
     </message>
     <message>
         <source>The new AppImage could not replace %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>El nuevo AppImage no pudo reemplazar a %1.</translation>
     </message>
     <message>
         <source>Stud updated</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud actualizado</translation>
     </message>
     <message>
         <source>Restart Stud to use version %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Reinicia Stud para usar la versión %1.</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::client</name>
     <message>
         <source>the download is not a readable zip</source>
-        <translation type="unfinished"></translation>
+        <translation>La descarga no es un archivo zip legible</translation>
     </message>
     <message>
         <source>cancelled</source>
-        <translation type="unfinished"></translation>
+        <translation>cancelado</translation>
     </message>
     <message>
         <source>the download names a path outside its folder</source>
-        <translation type="unfinished"></translation>
+        <translation>La descarga indica una ruta fuera de su carpeta</translation>
     </message>
     <message>
         <source>the download links to a path outside its folder</source>
-        <translation type="unfinished"></translation>
+        <translation>la descarga apunta a una ruta fuera de su carpeta</translation>
     </message>
     <message>
         <source>the download could not be unpacked</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo descomprimir la descarga</translation>
     </message>
     <message>
         <source>Checking for %1 updates</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscando actualizaciones de %1</translation>
     </message>
     <message>
         <source>Cancelled.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cancelado.</translation>
     </message>
     <message>
         <source>%1 was changed since it was installed, and Roblox could not be reached to download it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ha sido modificado desde su instalación y no ha sido posible conectar con Roblox para volver a descargarlo.</translation>
     </message>
     <message>
         <source>Could not reach Roblox to download %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo contactar con Roblox para descargar %1.</translation>
     </message>
     <message>
         <source>Updating %1 to %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualizando %1 a %2</translation>
     </message>
     <message>
         <source>Downloading %1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Descargando %1 %2</translation>
     </message>
     <message>
         <source>Could not download %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo descargar %1.</translation>
     </message>
     <message>
         <source>Unpacking %1 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Desempaquetando %1 %2</translation>
     </message>
     <message>
         <source>Could not unpack %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo descomprimir %1: %2</translation>
     </message>
     <message>
         <source>unexpected layout</source>
-        <translation type="unfinished"></translation>
+        <translation>estructura inesperada</translation>
     </message>
     <message>
         <source>Could not record the installed %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo registrar la instalación de %1.</translation>
     </message>
     <message>
         <source>Setting up the macOS environment</source>
-        <translation type="unfinished"></translation>
+        <translation>Configurando el entorno macOS</translation>
     </message>
     <message>
         <source>Could not set up the macOS environment (rosemary prefix create failed; the log has its output).</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo configurar el entorno de macOS (falló la creación del prefijo rosemary; el registro contiene los detalles).</translation>
     </message>
     <message>
         <source>Could not write ClientAppSettings.json.</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo escribir ClientAppSettings.json.</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::codesign</name>
     <message>
         <source>Apple&apos;s root did not load</source>
-        <translation type="unfinished"></translation>
+        <translation>No se cargó la raíz de Apple</translation>
     </message>
     <message>
         <source>Info.plist was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>Info.plist ha sido modificado</translation>
     </message>
     <message>
         <source>its seal was changed</source>
-        <translation type="unfinished"></translation>
+        <translation>se modificó su sello</translation>
     </message>
     <message>
         <source>its seal cannot be read</source>
-        <translation type="unfinished"></translation>
+        <translation>no se puede leer su sello</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::customization</name>
     <message>
         <source>could not apply the customization file %1</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo aplicar el archivo de personalización %1</translation>
     </message>
     <message>
         <source>could not point %1 at the custom font</source>
-        <translation type="unfinished"></translation>
+        <translation>no se pudo apuntar %1 a la fuente personalizada</translation>
     </message>
     <message>
         <source>could not record the applied customizations</source>
-        <translation type="unfinished"></translation>
+        <translation>no se pudieron registrar las personalizaciones aplicadas</translation>
     </message>
     <message>
         <source>could not copy %1 into the customizations folder</source>
-        <translation type="unfinished"></translation>
+        <translation>No se pudo copiar %1 en la carpeta de personalizaciones</translation>
     </message>
     <message>
         <source>Roblox is not installed yet; open it once first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox aún no está instalado; ábrelo una vez primero.</translation>
     </message>
     <message>
         <source>could not write %1</source>
-        <translation type="unfinished"></translation>
+        <translation>no se pudo escribir %1</translation>
     </message>
     <message>
         <source>Roblox&apos;s default</source>
-        <translation type="unfinished"></translation>
+        <translation>El valor predeterminado de Roblox</translation>
     </message>
     <message>
         <source>Recoloured</source>
-        <translation type="unfinished"></translation>
+        <translation>Recoloreado</translation>
     </message>
     <message>
         <source>%1&apos;s %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 de %1</translation>
     </message>
     <message>
         <source>Corestrap&apos;s classic</source>
-        <translation type="unfinished"></translation>
+        <translation>Clásico de Corestrap</translation>
     </message>
     <message>
         <source>Corestrap&apos;s %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 de Corestrap</translation>
     </message>
     <message>
         <source>Custom files</source>
-        <translation type="unfinished"></translation>
+        <translation>Archivos personalizados</translation>
     </message>
     <message>
         <source>could not keep the download</source>
-        <translation type="unfinished"></translation>
+        <translation>no fue posible conservar la descarga</translation>
     </message>
     <message>
         <source>Froststrap no longer offers it</source>
-        <translation type="unfinished"></translation>
+        <translation>Froststrap ya no lo ofrece</translation>
     </message>
 </context>
 </TS>
