@@ -769,10 +769,15 @@ jobs:
 
       - name: Rosemary in the Flatpak manifest and the flake
         # The Rosemary commit this release built, so Flathub and Nix build the same one.
+        # Nix asks GitHub's API for the commit; without a token a shared runner's
+        # address hits the anonymous rate limit and the request fails with 403.
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           tools/update-flatpak-rosemary.sh "$RUNNER_TEMP/rosemary-flatpak"
           podman run --rm -v "$PWD":/work:z -w /work \
-            -e NIX_CONFIG="experimental-features = nix-command flakes" \
+            -e NIX_CONFIG="experimental-features = nix-command flakes
+          access-tokens = github.com=$GH_TOKEN" \
             docker.io/nixos/nix:latest nix flake update rosemary
           git status --short
 
