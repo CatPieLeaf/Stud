@@ -169,8 +169,8 @@ struct StudSettings {
     bool close_on_leave = false;
 
     // History tab records. Servers are only kept with their games.
-    bool record_game_history = true;
-    bool record_server_history = true;
+    bool record_game_history = false;
+    bool record_server_history = false;
 
     // Roblox logs and caches and Stud's logs older than this are deleted at launch; 0 keeps them.
     int cleaner_days = 0;

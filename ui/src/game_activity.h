@@ -30,8 +30,8 @@ public:
         bool join_button = false;
         bool region = false;
         // Servers are only recorded with their games.
-        bool history_games = true;
-        bool history_servers = true;
+        bool history_games = false;
+        bool history_servers = false;
         bool studio = false;
         // Emits leftGame() when the player leaves a game for the home screen.
         bool close_on_leave = false;
