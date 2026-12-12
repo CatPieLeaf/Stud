@@ -3,7 +3,7 @@
 %global debug_package %{nil}
 
 Name:           stud
-Version:        2.1.0
+Version:        2.1.1
 Release:        1%{?dist}
 Summary:        Play and create games on Roblox
 
@@ -73,6 +73,21 @@ cp -a usr %{buildroot}/
 %{_mandir}/man1/%{name}.1*
 
 %changelog
+* Sat Dec 12 2026 CatPieLeaf <catpieleaf@proton.me> - 2.1.1-1
+- Removed: the Customize page. Roblox's reminder about third-party apps says replacing the client's files breaks its Terms, so Stud no longer does it, and puts back any file an earlier version changed
+- Changed: FFlags that aren't on Roblox's allowlist are left out entirely, not just warned about
+- New: export your settings and FFlags to one file and import them back, in Settings > Debug
+- New: pick Stud's font and its monospaced font from any font on your system
+- New: Spanish translation
+- New: window corner radius, background overlay, shadow blur and opacity, an outlines switch, a compact title bar with your own button colours, title bar opacity, and the legacy look
+- Changed: rounded corners now reach everything: text boxes, lists, dropdowns, menus, sliders and value boxes, and they are smooth
+- Fixed: Home's large game cards overlapped when Roblox opened maximized (#60)
+- Fixed: with OpenGL on Intel and AMD graphics, terrain, grass and many textures were black
+- Changed: game and server history are off until you turn them on
+- Fixed: Settings lagged while changing Appearance settings
+- Fixed: web pages and Studio's web widgets lagged
+- Fixed: Stud crashed when switching the title bar style, or opening Settings
+
 * Thu Dec 10 2026 CatPieLeaf <catpieleaf@proton.me> - 2.1.0-1
 - New: Stud is completely redesigned, inspired by Quadra's Grid and Komi Store's Manga themes.
 - New: a Themes page: light mode, your own colours or rainbow, a background picture, and blurred, see-through windows

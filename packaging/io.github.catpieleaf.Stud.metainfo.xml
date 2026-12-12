@@ -94,6 +94,25 @@
   </content_rating>
 
   <releases>
+    <release version="2.1.1" date="2026-12-12">
+      <description>
+        <ul>
+          <li>Removed: the Customize page. Roblox's reminder about third-party apps says replacing the client's files breaks its Terms, so Stud no longer does it, and puts back any file an earlier version changed</li>
+          <li>Changed: FFlags that aren't on Roblox's allowlist are left out entirely, not just warned about</li>
+          <li>New: export your settings and FFlags to one file and import them back, in Settings &gt; Debug</li>
+          <li>New: pick Stud's font and its monospaced font from any font on your system</li>
+          <li>New: Spanish translation</li>
+          <li>New: window corner radius, background overlay, shadow blur and opacity, an outlines switch, a compact title bar with your own button colours, title bar opacity, and the legacy look</li>
+          <li>Changed: rounded corners now reach everything: text boxes, lists, dropdowns, menus, sliders and value boxes, and they are smooth</li>
+          <li>Fixed: Home's large game cards overlapped when Roblox opened maximized (#60)</li>
+          <li>Fixed: with OpenGL on Intel and AMD graphics, terrain, grass and many textures were black</li>
+          <li>Changed: game and server history are off until you turn them on</li>
+          <li>Fixed: Settings lagged while changing Appearance settings</li>
+          <li>Fixed: web pages and Studio's web widgets lagged</li>
+          <li>Fixed: Stud crashed when switching the title bar style, or opening Settings</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.1.0" date="2026-12-10">
       <description>
         <ul>
