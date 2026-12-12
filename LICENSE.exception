@@ -35,7 +35,7 @@ Why it exists
 -------------
 
 Stud starts the Roblox client and works alongside it: it writes the
-client's settings and content files, and reads its output. Whether that
+client's settings files, and reads its output. Whether that
 makes a combined work whose distribution the AGPL would forbid is the old
 question about combining with proprietary code, and it is a question
 nobody involved should have to spend time on.
