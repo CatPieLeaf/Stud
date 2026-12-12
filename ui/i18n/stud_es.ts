@@ -1866,6 +1866,7 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <source>%n PNG(s) in the textures folder.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
+            <numerusform></numerusform>
         </translation>
     </message>
     <message>
