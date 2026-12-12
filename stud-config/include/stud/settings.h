@@ -204,4 +204,14 @@ std::string default_flag_overrides_path();
 
 std::string default_studio_flags_path();
 
+// Stud's settings, the Player's FFlags and Studio's in one JSON document, to move to
+// another machine or keep. What isn't there yet (no file) is left out.
+std::string export_settings(const std::string& config_path, const std::string& flags_path,
+                            const std::string& studio_flags_path);
+
+// Puts an exported document back. Throws SettingsError, having written nothing, unless
+// it is an export whose settings load and whose FFlags are JSON objects.
+void import_settings(const std::string& text, const std::string& config_path, const std::string& flags_path,
+                     const std::string& studio_flags_path);
+
 }  // namespace stud::config

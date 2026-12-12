@@ -233,6 +233,48 @@ int main(int argc, char** argv) {
     check(migrated.presentation == "mailbox" && !stud::config::waits_for_refresh(migrated),
           "an old VSync-off setting becomes mailbox");
 
+    {
+        // Export and import: everything comes back, and a bad export replaces nothing.
+        const std::string from = dir + "/export_from", to = dir + "/export_to";
+        std::filesystem::create_directories(from);
+        std::filesystem::create_directories(to);
+        stud::config::StudSettings mine;
+        mine.theme_radius = 7;
+        mine.theme_font = "Noto Sans";
+        stud::config::save_settings(from + "/config.json", mine);
+        std::ofstream(from + "/flags.json", std::ios::trunc) << R"({"FIntDebugForceMSAASamples": "4"})";
+        const std::string exported =
+            stud::config::export_settings(from + "/config.json", from + "/flags.json", from + "/studio.json");
+        check(exported.find("studioFlags") == std::string::npos, "a missing FFlags file is left out of the export");
+
+        stud::config::import_settings(exported, to + "/config.json", to + "/flags.json", to + "/studio.json");
+        const auto back = stud::config::load_settings(to + "/config.json");
+        check(back.theme_radius == 7 && back.theme_font == "Noto Sans", "imported settings are the exported ones");
+        check(read_file(to + "/flags.json").find("FIntDebugForceMSAASamples") != std::string::npos,
+              "imported FFlags are the exported ones");
+        check(!std::filesystem::exists(to + "/studio.json"), "what the export doesn't have isn't written");
+
+        bool refused = false;
+        try {
+            stud::config::import_settings(R"({"studSettingsExport": 1, "settings": {"themeOverlay": "lots"}, "flags": {}})",
+                                          to + "/config.json", to + "/flags.json", to + "/studio.json");
+        } catch (const stud::config::SettingsError&) {
+            refused = true;
+        }
+        check(refused, "an export with a bad setting is refused");
+        check(stud::config::load_settings(to + "/config.json").theme_radius == 7 &&
+                  read_file(to + "/flags.json").find("FIntDebugForceMSAASamples") != std::string::npos,
+              "a refused import replaces nothing");
+
+        refused = false;
+        try {
+            stud::config::import_settings(R"({"theme": "nord"})", to + "/config.json", to + "/flags.json", to + "/studio.json");
+        } catch (const stud::config::SettingsError&) {
+            refused = true;
+        }
+        check(refused, "a file that isn't an export is refused");
+    }
+
     std::printf("all settings checks passed\n");
     return 0;
 }

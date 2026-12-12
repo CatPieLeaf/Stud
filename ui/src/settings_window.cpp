@@ -1204,6 +1204,10 @@ void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
                             mono_icon("folder-open", QStyle::SP_DirOpenIcon));
 
     tab->addWidget(section_title(tr("Settings"), this));
+    auto* exportSettings = action(tab, this, tr("Export settings"), QString(), tr("Export"),
+                                  mono_icon("document-export", QStyle::SP_DialogSaveButton));
+    auto* importSettings = action(tab, this, tr("Import settings"), QString(), tr("Import"),
+                                  mono_icon("document-import", QStyle::SP_DialogOpenButton));
     auto* resetAll = action(tab, this, tr("Reset all settings"),
                             QString(),
                             tr("Reset"), mono_icon("edit-undo", QStyle::SP_DialogResetButton));
@@ -1251,6 +1255,56 @@ void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
     connect(copyInfo, &QPushButton::clicked, this, [status] {
         QGuiApplication::clipboard()->setText(QString::fromStdString(diagnostics_text()));
         status->setText(tr("System info copied."));
+    });
+    // The saved settings and both FFlag lists, in one file.
+    connect(exportSettings, &QPushButton::clicked, this, [this, status] {
+        const QString path = QFileDialog::getSaveFileName(this, tr("Export settings"),
+                                                          QDir::homePath() + QStringLiteral("/stud-settings.json"),
+                                                          tr("JSON files (*.json)"));
+        if (path.isEmpty()) return;
+        try {
+            const QByteArray text = QByteArray::fromStdString(stud::config::export_settings(
+                stud::config::default_config_path(), stud::config::default_flag_overrides_path(),
+                stud::config::default_studio_flags_path()));
+            QSaveFile out(path);
+            if (!out.open(QIODevice::WriteOnly) || out.write(text) != text.size() || !out.commit()) {
+                status->setText(tr("Could not write %1.").arg(path).toHtmlEscaped());
+                return;
+            }
+            status->setText(tr("Saved settings and FFlags exported to %1.").arg(path).toHtmlEscaped());
+        } catch (const stud::config::SettingsError& e) {
+            status->setText(tr("Nothing was exported: %1").arg(QString::fromUtf8(e.what())).toHtmlEscaped());
+        }
+    });
+    // Checked whole before anything is replaced, then shown and applied as if just saved.
+    connect(importSettings, &QPushButton::clicked, this, [this, status] {
+        const QString path = QFileDialog::getOpenFileName(this, tr("Import settings"), QDir::homePath(),
+                                                          tr("JSON files (*.json);;All files (*)"));
+        if (path.isEmpty()) return;
+        QFile in(path);
+        if (!in.open(QIODevice::ReadOnly)) {
+            status->setText(tr("Could not read %1.").arg(path).toHtmlEscaped());
+            return;
+        }
+        const std::string text = in.readAll().toStdString();
+        if (QMessageBox::question(this, tr("Import settings"),
+                                  tr("Replace your settings and FFlags with the ones in %1?").arg(QFileInfo(path).fileName())) !=
+            QMessageBox::Yes) {
+            return;
+        }
+        try {
+            stud::config::import_settings(text, stud::config::default_config_path(),
+                                          stud::config::default_flag_overrides_path(),
+                                          stud::config::default_studio_flags_path());
+            loadFromDisk();
+            const auto settings = stud::config::load_settings(stud::config::default_config_path());
+            theme::apply(theme::look_of(settings));
+            set_cube_look(cube_look(settings));
+            set_logo_look(logo_look(settings));
+            status->setText(tr("Settings imported. A new language applies after a restart."));
+        } catch (const stud::config::SettingsError& e) {
+            status->setText(tr("Nothing was imported: %1").arg(QString::fromUtf8(e.what())).toHtmlEscaped());
+        }
     });
     connect(resetAll, &QPushButton::clicked, this, [this, status] {
         for (const auto& reset : resets_) reset();

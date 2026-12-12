@@ -9,8 +9,10 @@
 #include <QRegularExpression>
 #include <QJsonArray>
 #include <QSaveFile>
+#include <QTemporaryDir>
 
 #include <algorithm>
+#include <optional>
 #include <cmath>
 #include <initializer_list>
 
@@ -420,5 +422,75 @@ std::string default_config_path() { return stud::paths::config_dir() + "/config.
 std::string default_flag_overrides_path() { return stud::paths::config_dir() + "/flags.json"; }
 
 std::string default_studio_flags_path() { return stud::paths::config_dir() + "/studio-flags.json"; }
+
+}  // namespace stud::config
+
+namespace stud::config {
+
+namespace {
+
+constexpr char kExportMark[] = "studSettingsExport";
+
+// The JSON object in `path`, or none when there is no file.
+std::optional<QJsonObject> object_in(const std::string& path) {
+    QFile file(QString::fromStdString(path));
+    if (!file.open(QIODevice::ReadOnly)) return std::nullopt;
+    const QByteArray text = file.readAll();
+    if (text.trimmed().isEmpty()) return QJsonObject();
+    QJsonParseError error{};
+    const QJsonDocument doc = QJsonDocument::fromJson(text, &error);
+    if (!doc.isObject()) throw SettingsError("stud: " + path + " is not a JSON object");
+    return doc.object();
+}
+
+void write_object(const std::string& path, const QJsonObject& object) {
+    QDir().mkpath(QFileInfo(QString::fromStdString(path)).absolutePath());
+    QSaveFile file(QString::fromStdString(path));
+    const QByteArray text = QJsonDocument(object).toJson(QJsonDocument::Indented);
+    if (!file.open(QIODevice::WriteOnly) || file.write(text) != text.size() || !file.commit()) {
+        throw SettingsError("stud: could not write " + path);
+    }
+}
+
+}  // namespace
+
+std::string export_settings(const std::string& config_path, const std::string& flags_path,
+                            const std::string& studio_flags_path) {
+    QJsonObject out;
+    out.insert(QLatin1String(kExportMark), 1);
+    if (const auto config = object_in(config_path)) out.insert(QStringLiteral("settings"), *config);
+    if (const auto flags = object_in(flags_path)) out.insert(QStringLiteral("flags"), *flags);
+    if (const auto studio = object_in(studio_flags_path)) out.insert(QStringLiteral("studioFlags"), *studio);
+    return QJsonDocument(out).toJson(QJsonDocument::Indented).toStdString();
+}
+
+void import_settings(const std::string& text, const std::string& config_path, const std::string& flags_path,
+                     const std::string& studio_flags_path) {
+    QJsonParseError error{};
+    const QJsonDocument doc = QJsonDocument::fromJson(QByteArray::fromStdString(text), &error);
+    if (!doc.isObject() || doc.object().value(QLatin1String(kExportMark)).toInt() != 1) {
+        throw SettingsError("stud: this is not a Stud settings export");
+    }
+    const QJsonObject all = doc.object();
+    for (const char* key : {"settings", "flags", "studioFlags"}) {
+        if (all.contains(QLatin1String(key)) && !all.value(QLatin1String(key)).isObject()) {
+            throw SettingsError(std::string("stud: the export's \"") + key + "\" is not a JSON object");
+        }
+    }
+    // The settings are loaded once, from a scratch copy, so a value Stud would refuse is
+    // refused here, before anything is replaced.
+    if (all.contains(QStringLiteral("settings"))) {
+        QTemporaryDir scratch;
+        if (!scratch.isValid()) throw SettingsError("stud: no scratch folder to check the export in");
+        const std::string trial = scratch.filePath(QStringLiteral("config.json")).toStdString();
+        write_object(trial, all.value(QStringLiteral("settings")).toObject());
+        load_settings(trial);
+    }
+    if (all.contains(QStringLiteral("settings"))) write_object(config_path, all.value(QStringLiteral("settings")).toObject());
+    if (all.contains(QStringLiteral("flags"))) write_object(flags_path, all.value(QStringLiteral("flags")).toObject());
+    if (all.contains(QStringLiteral("studioFlags"))) {
+        write_object(studio_flags_path, all.value(QStringLiteral("studioFlags")).toObject());
+    }
+}
 
 }  // namespace stud::config
