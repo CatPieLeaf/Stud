@@ -224,11 +224,24 @@ bool loads_code(const QString& name) {
            kNames.contains(name);
 }
 
+// Searched where the Vulkan loader searches, plus NixOS's driver directory,
+// which its own loader adds.
 QString nvidia_vulkan_driver() {
-    for (const char* path : {"/usr/share/vulkan/icd.d/nvidia_icd.x86_64.json",
-                             "/usr/share/vulkan/icd.d/nvidia_icd.json",
-                             "/etc/vulkan/icd.d/nvidia_icd.json"}) {
-        if (QFileInfo(QString::fromLatin1(path)).isFile()) return QString::fromLatin1(path);
+    const auto dirs = [](const char* name, const QString& fallback) {
+        const QString value = qEnvironmentVariable(name);
+        return (value.isEmpty() ? fallback : value)
+            .split(QLatin1Char(':'), Qt::SkipEmptyParts);
+    };
+    QStringList roots = dirs("XDG_CONFIG_DIRS", QStringLiteral("/etc/xdg"));
+    roots << QStringLiteral("/etc");
+    roots << dirs("XDG_DATA_HOME", QDir::homePath() + QStringLiteral("/.local/share"));
+    roots << dirs("XDG_DATA_DIRS", QStringLiteral("/usr/local/share:/usr/share"));
+    roots << QStringLiteral("/run/opengl-driver/share");
+    for (const QString& root : roots) {
+        for (const char* name : {"nvidia_icd.x86_64.json", "nvidia_icd.json"}) {
+            const QString path = root + QStringLiteral("/vulkan/icd.d/") + QLatin1String(name);
+            if (QFileInfo(path).isFile()) return path;
+        }
     }
     return {};
 }
