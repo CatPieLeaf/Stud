@@ -222,12 +222,12 @@ endif()
 install(FILES "${miniz_SOURCE_DIR}/LICENSE"
         DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/stud/miniz"
         RENAME "LICENSE-miniz.txt")
-# Archivo and JetBrains Mono, the Grid look's faces, compiled into the launcher (ui/src/theme.cpp).
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/ui/resources/fonts/Archivo-OFL.txt"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/stud/archivo"
-        RENAME "LICENSE-Archivo.txt")
-install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/ui/resources/fonts/JetBrainsMono-OFL.txt"
-        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/stud/jetbrains-mono"
-        RENAME "LICENSE-JetBrainsMono.txt")
+# Inter and mononoki, the Grid look's faces, compiled into the launcher (ui/src/theme.cpp).
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/ui/resources/fonts/Inter-OFL.txt"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/stud/inter"
+        RENAME "LICENSE-Inter.txt")
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/ui/resources/fonts/mononoki-OFL.txt"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/stud/mononoki"
+        RENAME "LICENSE-mononoki.txt")
 
 include(packaging/Packaging.cmake)

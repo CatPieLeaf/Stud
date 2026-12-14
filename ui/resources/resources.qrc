@@ -1,8 +1,8 @@
 <RCC>
     <qresource prefix="/">
         <file>stud-logo-color.png</file>
-        <file>fonts/Archivo.ttf</file>
-        <file>fonts/JetBrainsMono.ttf</file>
+        <file>fonts/Inter.ttf</file>
+        <file>fonts/mononoki-Regular.otf</file>
         <file>stud-title.svg</file>
         <file>stud-logo-update.png</file>
         <file>studred.png</file>

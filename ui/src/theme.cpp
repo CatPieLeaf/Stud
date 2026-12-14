@@ -1422,8 +1422,8 @@ void apply(const Look& look) {
             const QStringList families = QFontDatabase::applicationFontFamilies(QFontDatabase::addApplicationFont(file));
             return families.isEmpty() ? QString() : families.first();
         };
-        g_body_family = load(":/fonts/Archivo.ttf");
-        g_bundled_mono = load(":/fonts/JetBrainsMono.ttf");
+        g_body_family = load(":/fonts/Inter.ttf");
+        g_bundled_mono = load(":/fonts/mononoki-Regular.otf");
         QApplication::setStyle(new GridStyle());
         qApp->setStyleSheet(QString::fromLatin1(kStyleSheet));
     }

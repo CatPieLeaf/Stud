@@ -34,19 +34,19 @@ License: MIT
 Comment:
  FidelityFX Optical Flow, from the FidelityFX SDK.
 
-Files: ui/resources/fonts/Archivo.ttf
-Copyright: 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)
+Files: ui/resources/fonts/Inter.ttf
+Copyright: 2020 The Inter Project Authors (https://github.com/rsms/inter)
 License: OFL-1.1
 Comment:
  Compiled into the launcher as its body face. The licence's full text is
- /usr/share/licenses/stud/archivo/LICENSE-Archivo.txt.
+ /usr/share/licenses/stud/inter/LICENSE-Inter.txt.
 
-Files: ui/resources/fonts/JetBrainsMono.ttf
-Copyright: 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)
+Files: ui/resources/fonts/mononoki-Regular.otf
+Copyright: 2022 Matthias Tellen (https://github.com/madmalik/mononoki)
 License: OFL-1.1
 Comment:
  Compiled into the launcher for its title bars and headings. The licence's
- full text is /usr/share/licenses/stud/jetbrains-mono/LICENSE-JetBrainsMono.txt.
+ full text is /usr/share/licenses/stud/mononoki/LICENSE-mononoki.txt.
 
 Files: ui/src/theme.cpp ui/src/title_bar.cpp
 Copyright: 2026 CatPieLeaf <catpieleaf@proton.me>

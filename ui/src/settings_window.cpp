@@ -135,8 +135,8 @@ QString credits_html() {
         {"Quadra's Grid", "https://github.com/QuadraHQ/Quadra-Legacy", SettingsWindow::tr("Inspiration for Stud's theme.")},
         {"miniz", "https://github.com/richgel999/miniz", SettingsWindow::tr("Unpacks the client. MIT")},
         {"Qt", "https://www.qt.io", SettingsWindow::tr("Stud's windows. LGPL-3.0")},
-        {"Archivo", "https://github.com/Omnibus-Type/Archivo", SettingsWindow::tr("Stud's typeface. OFL-1.1")},
-        {"JetBrains Mono", "https://github.com/JetBrains/JetBrainsMono", SettingsWindow::tr("The title bars' typeface. OFL-1.1")},
+        {"Inter", "https://github.com/rsms/inter", SettingsWindow::tr("Stud's typeface. OFL-1.1")},
+        {"mononoki", "https://github.com/madmalik/mononoki", SettingsWindow::tr("The title bars' typeface. OFL-1.1")},
         {"Boblox Classic", "https://www.deviantart.com/ripoof/art/Roblox-Classic-FONT-880246616",
          SettingsWindow::tr("The typeface in Stud's logo, by ripoof.")},
         {"Simple Icons", "https://simpleicons.org", SettingsWindow::tr("The GitHub and Discord logos. CC0-1.0")},
@@ -2284,11 +2284,11 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
         }
         return combo;
     };
-    themeFontCombo_ = font_list(tr("Stud's own (Archivo)"), false);
+    themeFontCombo_ = font_list(tr("Stud's own (Inter)"), false);
     themeFontCombo_->setToolTip(tr("The font of Stud's windows"));
     connect(themeFontCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
     appearanceRows->addRow(tr("Font"), themeFontCombo_);
-    themeMonoFontCombo_ = font_list(tr("Stud's own (JetBrains Mono)"), true);
+    themeMonoFontCombo_ = font_list(tr("Stud's own (mononoki)"), true);
     themeMonoFontCombo_->setToolTip(tr("The monospaced font of title bars"));
     connect(themeMonoFontCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
     appearanceRows->addRow(tr("Monospaced font"), themeMonoFontCombo_);

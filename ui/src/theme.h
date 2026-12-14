@@ -65,7 +65,7 @@ struct Look {
     // The compact title bar's buttons; invalid for the palette's own.
     QColor title_close, title_minimise, title_maximise;
     int title_opacity = 100;
-    // Font families; empty for Stud's own (Archivo, and JetBrains Mono for the mono face).
+    // Font families; empty for Stud's own (Inter, and mononoki for the mono face).
     QString font, mono_font;
 };
 
@@ -134,7 +134,7 @@ void paint_background(QPainter* p, const QRect& r);
 // A horizontal rule one device pixel thick, starting at logical (x, y), `width` long.
 void line(QPainter* p, int x, int y, int width, const QColor& colour);
 
-// JetBrains Mono (bundled), Grid's face for title bars and headings, at `pixel_size`.
+// mononoki (bundled), Grid's face for title bars and headings, at `pixel_size`.
 QFont mono_font(double pixel_size);
 
 }
