@@ -94,6 +94,24 @@
   </content_rating>
 
   <releases>
+    <release version="2.1.2" date="2026-12-14">
+      <description>
+        <ul>
+          <li>Fixed: on keyboards that aren't US, keys like ABNT's ' (inventory) did nothing in Roblox, and Studio's shortcuts sat on the wrong keys on AZERTY (#64)</li>
+          <li>Fixed: Studio refused to open with "Maximum studio windows open" (#64)</li>
+          <li>Fixed: Stud sometimes signed you out when two Roblox sessions closed together</li>
+          <li>Fixed: turning shift lock on while holding right click spun the camera</li>
+          <li>New: join a game from a pasted game link, share link or place ID in the Servers tab</li>
+          <li>New: German translation</li>
+          <li>Changed: Stud's fonts are now Inter and mononoki</li>
+          <li>Fixed: the first web page Roblox opened froze the game for a moment</li>
+          <li>Fixed: voice chat sent your microphone in bursts</li>
+          <li>Fixed: NVIDIA's Vulkan driver was reported missing on NixOS and Flatpak (#63)</li>
+          <li>Fixed: choosing a Mesa GPU, including an integrated one, now runs Roblox on that GPU</li>
+          <li>Changed: OpenFG puts real frames first, so Roblox keeps more of its own frame rate and generated frames fill the gaps</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.1.1" date="2026-12-12">
       <description>
         <ul>

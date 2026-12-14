@@ -3,7 +3,7 @@
 %global debug_package %{nil}
 
 Name:           stud
-Version:        2.1.1
+Version:        2.1.2
 Release:        1%{?dist}
 Summary:        Play and create games on Roblox
 
@@ -73,6 +73,20 @@ cp -a usr %{buildroot}/
 %{_mandir}/man1/%{name}.1*
 
 %changelog
+* Mon Dec 14 2026 CatPieLeaf <catpieleaf@proton.me> - 2.1.2-1
+- Fixed: on keyboards that aren't US, keys like ABNT's ' (inventory) did nothing in Roblox, and Studio's shortcuts sat on the wrong keys on AZERTY (#64)
+- Fixed: Studio refused to open with "Maximum studio windows open" (#64)
+- Fixed: Stud sometimes signed you out when two Roblox sessions closed together
+- Fixed: turning shift lock on while holding right click spun the camera
+- New: join a game from a pasted game link, share link or place ID in the Servers tab
+- New: German translation
+- Changed: Stud's fonts are now Inter and mononoki
+- Fixed: the first web page Roblox opened froze the game for a moment
+- Fixed: voice chat sent your microphone in bursts
+- Fixed: NVIDIA's Vulkan driver was reported missing on NixOS and Flatpak (#63)
+- Fixed: choosing a Mesa GPU, including an integrated one, now runs Roblox on that GPU
+- Changed: OpenFG puts real frames first, so Roblox keeps more of its own frame rate and generated frames fill the gaps
+
 * Sat Dec 12 2026 CatPieLeaf <catpieleaf@proton.me> - 2.1.1-1
 - Removed: the Customize page. Roblox's reminder about third-party apps says replacing the client's files breaks its Terms, so Stud no longer does it, and puts back any file an earlier version changed
 - Changed: FFlags that aren't on Roblox's allowlist are left out entirely, not just warned about
