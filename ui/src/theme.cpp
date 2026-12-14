@@ -1535,6 +1535,12 @@ void paint_background(QPainter* p, const QRect& r) {
 
 int shadow_reach() { return g_shadow_opacity > 0 ? g_shadow_blur : 0; }
 int window_radius() { return g_window_radius; }
+
+int layout_unit() {
+    QFont font = g_body_family.isEmpty() ? QApplication::font() : QFont(g_body_family);
+    font.setPointSizeF(10);  // as apply() sets the application font
+    return QFontMetrics(font).height();
+}
 bool outlines() { return g_outlines; }
 bool compact_title() { return !g_legacy && g_look.compact_title; }
 int title_opacity() { return g_look.title_opacity; }

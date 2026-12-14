@@ -79,6 +79,9 @@ void set_legacy(bool on);
 bool legacy();
 
 int window_radius();
+// One line of Stud's own font at its own size: the unit spacing and icons are laid out in, so
+// a chosen font changes the text and not the layout around it.
+int layout_unit();
 bool outlines();
 // How far past an element its shadow's blur spreads.
 int shadow_reach();

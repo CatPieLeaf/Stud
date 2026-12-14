@@ -1,3 +1,4 @@
+#include "theme.h"
 #include "title_bar.h"
 #include "project_links.h"
 #include "mono_icon.h"
@@ -513,13 +514,13 @@ std::optional<client::Product> choose_product() {
         warning->setFixedWidth(top->sizeHint().width());
         layout->addWidget(warning, 0, Qt::AlignHCenter);
     }
-    layout->addSpacing(dialog.fontMetrics().height());
+    layout->addSpacing(theme::layout_unit());
 
     std::optional<client::Product> chosen;
     auto* buttons = new QHBoxLayout();
-    buttons->setSpacing(dialog.fontMetrics().height() * 2);
+    buttons->setSpacing(theme::layout_unit() * 2);
     buttons->addStretch();
-    const int icon = dialog.fontMetrics().height() * 2;
+    const int icon = theme::layout_unit() * 2;
     for (const client::Product product : {client::Product::Studio, client::Product::Player}) {
         auto* button = new QToolButton(&dialog);
         button->setText(client::display_name(product));

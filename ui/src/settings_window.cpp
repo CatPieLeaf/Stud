@@ -638,7 +638,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     aboutColumn->setSpacing(0);  // else it takes the columns' wide one
     // As wide as its text needs, so the credits never run into it.
     aboutColumns->addLayout(aboutColumn);
-    aboutColumns->setSpacing(fontMetrics().height() * 2);
+    aboutColumns->setSpacing(theme::layout_unit() * 2);
     auto* cube = new CubeView(this);
     cube->setFixedSize(128, 128);
     cube->set_glow(true);
@@ -664,7 +664,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     // Rich text would let itself be squeezed, and then clips.
     aboutText->setMinimumWidth(aboutText->sizeHint().width());
     aboutColumn->addWidget(aboutText);
-    const int buttonGap = fontMetrics().height() * 2 / 3;
+    const int buttonGap = theme::layout_unit() * 2 / 3;
     aboutColumn->addSpacing(buttonGap);
     auto* links = new QHBoxLayout();
     links->setSpacing(buttonGap);
@@ -1732,7 +1732,7 @@ void SettingsWindow::saveWindowGeometry() const {
 // The compact title bar's buttons as they are drawn now: their defaults are Stud's own colours,
 // which a rainbow keeps moving.
 void SettingsWindow::refreshTitleSwatches() {
-    const int side = fontMetrics().height();
+    const int side = theme::layout_unit();
     const theme::TitleButton buttons[3] = {theme::TitleButton::Close, theme::TitleButton::Minimise, theme::TitleButton::Maximise};
     for (int i = 0; i < 3; ++i) {
         QPixmap swatch(side, side);
@@ -2154,7 +2154,7 @@ void SettingsWindow::previewTheme() {
     themeBackgroundFitCombo_->setEnabled(!themeBackground_.isEmpty() && !legacy);
     themeToneButton_->setEnabled(look.tone_source == theme::Source::Chosen && !legacy);
     themeAccentButton_->setEnabled(look.accent_source == theme::Source::Chosen && !legacy);
-    const int side = fontMetrics().height();
+    const int side = theme::layout_unit();
     for (const auto& [button, colour] : {std::pair{themeToneButton_, themeTone_.isValid() && look.tone_source == theme::Source::Chosen ? themeTone_ : theme::kOutline}, std::pair{themeAccentButton_, theme::kAccent}}) {
         QPixmap swatch(side, side);
         swatch.fill(colour);
@@ -2611,7 +2611,7 @@ void SettingsWindow::previewLogo() {
     set_logo_look(look);
 
     const LogoLook own = default_logo_look();
-    const int side = fontMetrics().height();
+    const int side = theme::layout_unit();
     QPixmap colour(side, side);
     colour.fill(logoText_.isValid() ? logoText_ : own.text);
     logoTextButton_->setIcon(QIcon(colour));
@@ -2634,7 +2634,7 @@ void SettingsWindow::previewStud() {
     set_cube_look(look);
 
     const auto own = default_cube_colours();
-    const int side = fontMetrics().height();
+    const int side = theme::layout_unit();
     for (size_t i = 0; i < studCornerButtons_.size(); ++i) {
         QPixmap colour(side, side);
         colour.fill(studCorners_[i].isValid() ? studCorners_[i] : own[i]);

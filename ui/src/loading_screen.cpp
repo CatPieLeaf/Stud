@@ -1,4 +1,5 @@
 #include "loading_screen.h"
+#include "theme.h"
 
 #include "cube_view.h"
 #include "title_bar.h"
@@ -80,7 +81,7 @@ void build() {
             s.wide = false;
         }
         auto* layout = new QVBoxLayout(s.window.get());
-        const int gap = s.window->fontMetrics().height();
+        const int gap = theme::layout_unit();
         layout->setContentsMargins(gap, gap, gap, gap);
         layout->setSpacing(gap / 2);
         auto* stud = new CubeView(s.window.get());
