@@ -34,6 +34,19 @@ include(CheckPIESupported)
 check_pie_supported(LANGUAGES CXX)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 add_link_options($<$<LINK_LANGUAGE:CXX>:-Wl,-z,relro,-z,now>)
+# A faster linker where there is one: mold, or LLVM's lld, which the Flatpak SDK has instead.
+find_program(STUD_MOLD mold)
+find_program(STUD_LLD ld.lld)
+if(STUD_MOLD)
+    set(stud_linker mold)
+elseif(STUD_LLD)
+    set(stud_linker lld)
+endif()
+set(stud_rosemary_rustflags "$ENV{RUSTFLAGS}")
+if(stud_linker)
+    add_link_options(-fuse-ld=${stud_linker})
+    string(APPEND stud_rosemary_rustflags " -C linker=${CMAKE_C_COMPILER} -C link-arg=-fuse-ld=${stud_linker}")
+endif()
 
 # The desktop entry name, AppStream id and Wayland app_id must all match so the
 # compositor ties windows to the launcher.
@@ -103,8 +116,9 @@ if(STUD_BUILD_ROSEMARY)
                COMMAND "${GIT_EXECUTABLE}" clean -fdq
         PATCH_COMMAND ""
         CONFIGURE_COMMAND ""
-        # Rosemary's C sources (mimalloc among them) get the same compiler as Stud.
+        # Rosemary's C sources (mimalloc among them) get the same compiler and linker as Stud.
         BUILD_COMMAND "${CMAKE_COMMAND}" -E env "CC=${CMAKE_C_COMPILER}" "CXX=${CMAKE_CXX_COMPILER}"
+                      "RUSTFLAGS=${stud_rosemary_rustflags}"
                       "${STUD_CARGO}" build --release --bin rosemary
                       --manifest-path <SOURCE_DIR>/Cargo.toml
                       --target-dir "${STUD_ROSEMARY_TARGET_DIR}"

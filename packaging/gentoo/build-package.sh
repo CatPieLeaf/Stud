@@ -26,7 +26,8 @@ ebuild="$overlay/games-util/stud/stud-$version.ebuild"
 [ -f "$ebuild" ] || mv "$overlay"/games-util/stud/stud-*.ebuild "$ebuild"
 ebuild "$ebuild" manifest
 
-emerge --quiet-build --onlydeps --with-bdeps=y --autounmask=y --autounmask-write=y --autounmask-continue=y \
+# Ready-made packages, so they install side by side.
+emerge --quiet-build --jobs="$(nproc)" --onlydeps --with-bdeps=y --autounmask=y --autounmask-write=y --autounmask-continue=y \
   "=games-util/stud-$version"
 emerge --buildpkgonly --nodeps "=games-util/stud-$version"
 cp "$(portageq envvar PKGDIR)"/games-util/stud/stud-"$version"*.gpkg.tar "$output/"

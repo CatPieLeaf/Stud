@@ -6,6 +6,7 @@ sdk-extensions:
   - org.freedesktop.Sdk.Extension.llvm22
 build-options:
   append-path: /usr/lib/sdk/llvm22/bin
+  ldflags: -fuse-ld=lld
   prepend-ld-library-path: /usr/lib/sdk/llvm22/lib
   env:
     CC: clang
@@ -125,6 +126,7 @@ modules:
     build-options:
       append-path: /run/build/rosemary/toolchain/bin
       env:
+        RUSTFLAGS: -C linker=clang -C link-arg=-fuse-ld=lld
         CARGO_HOME: /run/build/rosemary/cargo
         CARGO_NET_OFFLINE: 'true'
     build-commands:

@@ -44,6 +44,7 @@ RDEPEND="
 DEPEND="${RDEPEND}"
 BDEPEND="
 	llvm-core/clang
+	llvm-core/lld
 	dev-qt/qttools:6[linguist]
 	dev-vcs/git
 	dev-util/vulkan-headers

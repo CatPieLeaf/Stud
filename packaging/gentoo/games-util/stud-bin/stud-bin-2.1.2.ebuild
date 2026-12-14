@@ -46,6 +46,7 @@ RDEPEND="
 DEPEND="${RDEPEND}"
 BDEPEND="
 	llvm-core/clang
+	llvm-core/lld
 	$(unpacker_src_uri_depends)
 	dev-qt/qttools:6[linguist]
 	virtual/pkgconfig

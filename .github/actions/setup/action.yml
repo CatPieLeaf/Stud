@@ -6,6 +6,9 @@ inputs:
   rosemary:
     description: Set up Rust and restore Rosemary's Cargo downloads
     default: "true"
+  target-cache:
+    description: Name of the job's own cache of Rosemary's compiled crates; empty for none
+    default: ""
 
 outputs:
   cargo-key:
@@ -14,6 +17,12 @@ outputs:
   cargo-hit:
     description: "\"true\" when that exact key was restored"
     value: ${{ steps.cargo.outputs.cache-hit }}
+  target-key:
+    description: The key the job saves its compiled crates under
+    value: ${{ steps.target-key.outputs.key }}
+  target-hit:
+    description: "\"true\" when that exact key was restored"
+    value: ${{ steps.target.outputs.cache-hit }}
 
 runs:
   using: composite
@@ -65,3 +74,23 @@ runs:
           ~/.cargo/git/db
         key: ${{ steps.rosemary.outputs.key }}
         restore-keys: cargo-
+
+    - name: Work out the compiled crates' key
+      # Per job, since each builds in its own container with its own compiler.
+      if: inputs.rosemary == 'true' && inputs.target-cache != ''
+      id: target-key
+      shell: bash
+      run: |
+        echo "STUD_ROSEMARY_TARGET_DIR=$GITHUB_WORKSPACE/rosemary-target" >> "$GITHUB_ENV"
+        echo "key=rosemary-target-${{ inputs.target-cache }}-${{ steps.rosemary.outputs.key }}" >> "$GITHUB_OUTPUT"
+
+    - name: Restore Rosemary's compiled crates
+      # Saved by the job itself, from main only: a tag's caches are its own, main's
+      # are seen by every ref. Cargo rebuilds only what changed since.
+      if: inputs.rosemary == 'true' && inputs.target-cache != ''
+      id: target
+      uses: actions/cache/restore@v6
+      with:
+        path: rosemary-target
+        key: ${{ steps.target-key.outputs.key }}
+        restore-keys: rosemary-target-${{ inputs.target-cache }}-

@@ -42,6 +42,7 @@ options=(!strip !debug emptydirs)
 makedepends=(
   'cmake'
   'clang'
+  'mold'
   'ninja'
   'git'
   'qt6-tools'
