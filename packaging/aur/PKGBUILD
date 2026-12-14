@@ -32,6 +32,7 @@ depends=(
 )
 makedepends=(
   'cmake'
+  'clang'
   'ninja'
   'git'
   'rust'

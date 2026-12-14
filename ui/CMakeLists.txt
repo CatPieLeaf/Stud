@@ -104,6 +104,23 @@ target_link_libraries(stud-ui PRIVATE Qt6::Widgets Qt6::Network Qt6::DBus
                                        stud_ui_gpu_enum stud_ui_notifications stud_ui_mono_icon
                                        stud_ui_launch_uri stud_ui_log_archive stud_ui_mac_client
                                        stud_ui_stud1_cleanup PkgConfig::LIBSECRET)
+# mimalloc is compiled into the launcher and replaces malloc for all of it, Qt
+# included. Only its one amalgamated source is built, so none of it is installed
+# and no package needs it at run time.
+FetchContent_Declare(
+    mimalloc
+    GIT_REPOSITORY https://github.com/microsoft/mimalloc.git
+    GIT_TAG        v3.7.2
+    SOURCE_SUBDIR  none
+)
+FetchContent_MakeAvailable(mimalloc)
+add_library(stud_mimalloc OBJECT ${mimalloc_SOURCE_DIR}/src/static.c)
+target_include_directories(stud_mimalloc PRIVATE ${mimalloc_SOURCE_DIR}/include)
+# The flags mimalloc's own build gives an overriding static library.
+target_compile_definitions(stud_mimalloc PRIVATE MI_MALLOC_OVERRIDE MI_STATIC_LIB)
+target_compile_options(stud_mimalloc PRIVATE -w -fvisibility=hidden -ftls-model=initial-exec -fno-builtin-malloc)
+find_package(Threads REQUIRED)
+target_link_libraries(stud-ui PRIVATE stud_mimalloc Threads::Threads)
 # KDE draws a shadow round Stud's own-titled windows from tiles it is handed (title_bar.cpp).
 # Optional: without it the windows simply have none.
 find_package(KF6WindowSystem QUIET)

@@ -1,4 +1,11 @@
 cmake_minimum_required(VERSION 3.20)
+# Clang, unless the build names a compiler itself.
+if(NOT DEFINED CMAKE_C_COMPILER AND NOT DEFINED ENV{CC})
+    set(CMAKE_C_COMPILER clang)
+endif()
+if(NOT DEFINED CMAKE_CXX_COMPILER AND NOT DEFINED ENV{CXX})
+    set(CMAKE_CXX_COMPILER clang++)
+endif()
 project(Stud VERSION 2.1.2 LANGUAGES CXX C)
 
 set(CMAKE_CXX_STANDARD 20)
@@ -96,7 +103,9 @@ if(STUD_BUILD_ROSEMARY)
                COMMAND "${GIT_EXECUTABLE}" clean -fdq
         PATCH_COMMAND ""
         CONFIGURE_COMMAND ""
-        BUILD_COMMAND "${STUD_CARGO}" build --release --bin rosemary
+        # Rosemary's C sources (mimalloc among them) get the same compiler as Stud.
+        BUILD_COMMAND "${CMAKE_COMMAND}" -E env "CC=${CMAKE_C_COMPILER}" "CXX=${CMAKE_CXX_COMPILER}"
+                      "${STUD_CARGO}" build --release --bin rosemary
                       --manifest-path <SOURCE_DIR>/Cargo.toml
                       --target-dir "${STUD_ROSEMARY_TARGET_DIR}"
         BUILD_ALWAYS ON

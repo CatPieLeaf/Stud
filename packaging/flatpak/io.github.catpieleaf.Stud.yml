@@ -2,6 +2,8 @@ app-id: io.github.catpieleaf.Stud
 runtime: org.kde.Platform
 runtime-version: '6.11'
 sdk: org.kde.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.llvm22
 command: stud
 
 finish-args:
@@ -115,8 +117,11 @@ modules:
   - name: rosemary
     buildsystem: simple
     build-options:
-      append-path: /run/build/rosemary/toolchain/bin
+      append-path: /run/build/rosemary/toolchain/bin:/usr/lib/sdk/llvm22/bin
+      prepend-ld-library-path: /usr/lib/sdk/llvm22/lib
       env:
+        CC: clang
+        CXX: clang++
         CARGO_HOME: /run/build/rosemary/cargo
         CARGO_NET_OFFLINE: 'true'
     build-commands:
@@ -139,6 +144,9 @@ modules:
 
   - name: stud
     buildsystem: cmake-ninja
+    build-options:
+      append-path: /usr/lib/sdk/llvm22/bin
+      prepend-ld-library-path: /usr/lib/sdk/llvm22/lib
     config-opts:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DSTUD_BUILD_ROSEMARY=OFF
@@ -146,6 +154,7 @@ modules:
       - -DSTUD_VERSION=2.1.2
       - -DFETCHCONTENT_FULLY_DISCONNECTED=ON
       - -DFETCHCONTENT_SOURCE_DIR_MINIZ=/run/build/stud/deps/miniz
+      - -DFETCHCONTENT_SOURCE_DIR_MIMALLOC=/run/build/stud/deps/mimalloc
     post-install:
       - mkdir -p /app/share/licenses/io.github.catpieleaf.Stud
       - cp -a /app/share/licenses/stud/. /app/share/licenses/io.github.catpieleaf.Stud/
@@ -162,3 +171,7 @@ modules:
         url: https://github.com/richgel999/miniz/archive/refs/tags/3.1.2.tar.gz
         sha256: 98468f8924934b723276680f85238b6c78bf1f8b49b4459cc9b7214a20e2e9fb
         dest: deps/miniz
+      - type: archive
+        url: https://github.com/microsoft/mimalloc/archive/refs/tags/v3.7.2.tar.gz
+        sha256: 17dc88504eeb6afd06608fb3ee9ded73e1b482a8a606fbccf195a0fd3200b7eb
+        dest: deps/mimalloc

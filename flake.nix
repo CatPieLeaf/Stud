@@ -24,7 +24,7 @@
       pkgs = nixpkgs.legacyPackages.${system};
       inherit (pkgs) lib;
       # Stud with one of Rosemary's packages beside it.
-      mkStud = rosemaryPackage: pkgs.stdenv.mkDerivation rec {
+      mkStud = rosemaryPackage: pkgs.clangStdenv.mkDerivation rec {
         pname = "stud";
         version = "2.1.2";
 
@@ -64,6 +64,7 @@
           "-DSTUD_VERSION=${version}"
           "-DFETCHCONTENT_FULLY_DISCONNECTED=ON"
           "-DFETCHCONTENT_SOURCE_DIR_MINIZ=${miniz}"
+          "-DFETCHCONTENT_SOURCE_DIR_MIMALLOC=${pkgs.mimalloc.src}"
         ];
 
         dontWrapQtApps = true;

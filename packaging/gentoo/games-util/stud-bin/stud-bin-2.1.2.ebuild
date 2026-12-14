@@ -8,6 +8,7 @@ inherit cmake unpacker xdg
 MY_PN="${PN%-bin}"
 MY_P="${MY_PN}-${PV}"
 MINIZ_PV="3.1.2"
+MIMALLOC_PV="3.7.2"
 
 DESCRIPTION="Play and create games on Roblox (with the release's build of Rosemary)"
 HOMEPAGE="https://github.com/CatPieLeaf/Stud"
@@ -15,6 +16,7 @@ SRC_URI="
 	https://github.com/CatPieLeaf/Stud/releases/download/${PV}/${MY_P}-x86_64.tar.zst
 	https://github.com/CatPieLeaf/Stud/archive/refs/tags/${PV}.tar.gz -> ${MY_P}.tar.gz
 	https://github.com/richgel999/miniz/archive/refs/tags/${MINIZ_PV}.tar.gz -> miniz-${MINIZ_PV}.tar.gz
+	https://github.com/microsoft/mimalloc/archive/refs/tags/v${MIMALLOC_PV}.tar.gz -> mimalloc-${MIMALLOC_PV}.tar.gz
 "
 S="${WORKDIR}/Stud-${PV}"
 
@@ -43,6 +45,7 @@ RDEPEND="
 "
 DEPEND="${RDEPEND}"
 BDEPEND="
+	llvm-core/clang
 	$(unpacker_src_uri_depends)
 	dev-qt/qttools:6[linguist]
 	virtual/pkgconfig
@@ -53,9 +56,11 @@ QA_PREBUILT="usr/libexec/stud/rosemary"
 # The launcher is built here, against this system's Qt; Rosemary links no Qt and is the
 # release's.
 src_configure() {
+	export CC=clang CXX=clang++
 	local mycmakeargs=(
 		-DBUILD_SHARED_LIBS=OFF
 		-DFETCHCONTENT_SOURCE_DIR_MINIZ="${WORKDIR}/miniz-${MINIZ_PV}"
+		-DFETCHCONTENT_SOURCE_DIR_MIMALLOC="${WORKDIR}/mimalloc-${MIMALLOC_PV}"
 		-DSTUD_BUILD_ROSEMARY=OFF
 		-DSTUD_BUILD_TESTS=OFF
 		-DSTUD_VERSION="${PV}"

@@ -8,12 +8,14 @@ RUST_MIN_VER="1.99.0"
 inherit cmake rust xdg
 
 MINIZ_PV="3.1.2"
+MIMALLOC_PV="3.7.2"
 
 DESCRIPTION="Play and create games on Roblox"
 HOMEPAGE="https://github.com/CatPieLeaf/Stud"
 SRC_URI="
 	https://github.com/CatPieLeaf/Stud/archive/refs/tags/${PV}.tar.gz -> ${P}.tar.gz
 	https://github.com/richgel999/miniz/archive/refs/tags/${MINIZ_PV}.tar.gz -> miniz-${MINIZ_PV}.tar.gz
+	https://github.com/microsoft/mimalloc/archive/refs/tags/v${MIMALLOC_PV}.tar.gz -> mimalloc-${MIMALLOC_PV}.tar.gz
 "
 S="${WORKDIR}/Stud-${PV}"
 
@@ -41,6 +43,7 @@ RDEPEND="
 "
 DEPEND="${RDEPEND}"
 BDEPEND="
+	llvm-core/clang
 	dev-qt/qttools:6[linguist]
 	dev-vcs/git
 	dev-util/vulkan-headers
@@ -49,9 +52,11 @@ BDEPEND="
 "
 
 src_configure() {
+	export CC=clang CXX=clang++
 	local mycmakeargs=(
 		-DBUILD_SHARED_LIBS=OFF
 		-DFETCHCONTENT_SOURCE_DIR_MINIZ="${WORKDIR}/miniz-${MINIZ_PV}"
+		-DFETCHCONTENT_SOURCE_DIR_MIMALLOC="${WORKDIR}/mimalloc-${MIMALLOC_PV}"
 		-DSTUD_BUILD_TESTS=$(usex test)
 		-DSTUD_VERSION="${PV}"
 	)
