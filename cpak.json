@@ -4,7 +4,7 @@
   "name": "Stud",
   "description": "Play and create games on Roblox",
   "version": "2.1.2",
-  "image": "ghcr.io/catpieleaf/stud@sha256:7ea600d49968e9afb4fcd984e816374c8a3d8b053f6562a8f139911aab6d560d",
+  "image": "ghcr.io/catpieleaf/stud@sha256:0d9d1c2f4742d45f401ff3da1a40e98677a306b7e63c4d0b51d00a158a4ed1a8",
   "binaries": [
     "/usr/bin/stud"
   ],
