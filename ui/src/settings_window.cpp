@@ -20,6 +20,7 @@
 #include "fflags.h"
 #include "desktop_entry.h"
 #include "history.h"
+#include "launch_uri.h"
 #include "launcher_portal.h"
 #include "log_export.h"
 #include "diagnose.h"
@@ -1432,6 +1433,28 @@ void SettingsWindow::buildHistoryTab(QVBoxLayout* tab) {
     buttons->addWidget(forget);
     buttons->addWidget(reload);
     tab->addLayout(buttons);
+
+    auto* paste_row = new QHBoxLayout();
+    auto* pasted = new QLineEdit(this);
+    pasted->setPlaceholderText(tr("Game link, share link or place ID"));
+    pasted->setClearButtonEnabled(true);
+    auto* join_pasted = new QPushButton(tr("Join"), this);
+    join_pasted->setIcon(mono_icon("media-playback-start", QStyle::SP_MediaPlay));
+    join_pasted->setEnabled(false);
+    paste_row->addWidget(pasted, 1);
+    paste_row->addWidget(join_pasted);
+    tab->addLayout(paste_row);
+    const auto pasted_link = [pasted] {
+        return QString::fromStdString(stud::ui::join_link(pasted->text().toStdString()));
+    };
+    connect(pasted, &QLineEdit::textChanged, this,
+            [join_pasted, pasted_link] { join_pasted->setEnabled(!pasted_link().isEmpty()); });
+    const auto join_link = [pasted_link] {
+        const QString link = pasted_link();
+        if (!link.isEmpty()) QProcess::startDetached(launcher_command(), {link});
+    };
+    connect(join_pasted, &QPushButton::clicked, this, join_link);
+    connect(pasted, &QLineEdit::returnPressed, this, join_link);
     connect(reload, &QPushButton::clicked, this, refresh);
     connect(forget, &QPushButton::clicked, this, [this, refresh] {
         if (QMessageBox::question(this, tr("Clear history"),
