@@ -1436,6 +1436,9 @@ void apply(const Look& look) {
         font.setFamily(body);
         font.setPointSizeF(10);  // grid.css: 13.5 px, which is 10 pt at 96 dpi
         QApplication::setFont(font);
+        // With a style sheet, a widget it has already polished keeps the family it had then;
+        // only polishing them again gives them the new one.
+        qApp->setStyleSheet(qApp->styleSheet());
     }
     compute(rainbow_hue());
     repaint();
