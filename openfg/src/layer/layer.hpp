@@ -48,6 +48,7 @@ struct LayerDeviceFns {
     PFN_vkCreateFence createFence{};
     PFN_vkDestroyFence destroyFence{};
     PFN_vkWaitForFences waitForFences{};
+    PFN_vkGetFenceStatus getFenceStatus{};
     PFN_vkResetFences resetFences{};
     PFN_vkDeviceWaitIdle deviceWaitIdle{};
 

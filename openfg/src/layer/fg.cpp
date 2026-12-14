@@ -316,6 +316,7 @@ namespace {
         std::vector<ImageSync> imageSync;
         VkFence fence{};
         bool fencePending{};
+        bool afterSkip{};
 
         uint64_t syncValue{};
         uint32_t iteration{};
@@ -1469,6 +1470,19 @@ VkResult present(
     }
 
     if (state->fencePending) {
+        // Real frames come first: while the GPU is still on the last frame's
+        // work, this one is shown as it is, and the next generates nothing,
+        // since it would interpolate across a frame the layer never saw.
+        if (fns.getFenceStatus(fns.device, state->fence) == VK_NOT_READY) {
+            state->adaptive.fillLast = {};
+            state->afterSkip = true;
+            uint64_t appPresentId{};
+            const VkResult result = presentNext(
+                fns, queue, presentInfo, nextPresent, &appPresentId);
+            if (appPresentId)
+                state->adaptive.pendingPresents.emplace_back(appPresentId, layerStart);
+            return result;
+        }
         if (fns.waitForFences(fns.device, 1, &state->fence, VK_TRUE, UINT64_MAX) != VK_SUCCESS)
             return presentNext(fns, queue, presentInfo, nextPresent);
         fns.resetFences(fns.device, 1, &state->fence);
@@ -1478,9 +1492,10 @@ VkResult present(
     const uint32_t mostFrames = std::min(
         state->multiplier - 1, openfg::kMaxInterpolatedFrames);
     const double fillFps = activeConfig().fillFps;
+    const bool afterSkip = std::exchange(state->afterSkip, false);
     const uint32_t requestedCount = fillFps > 0.0
         ? fillCount(state->adaptive, fillFps, mostFrames)
-        : mostFrames;
+        : afterSkip ? 0 : mostFrames;
     const uint32_t appImage = presentInfo->pImageIndices[0];
     if (appImage >= state->imageSync.size())
         return presentNext(fns, queue, presentInfo, nextPresent);

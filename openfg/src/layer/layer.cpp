@@ -357,6 +357,8 @@ namespace {
             getDeviceProc("vkDestroyFence"));
         fns.waitForFences = reinterpret_cast<PFN_vkWaitForFences>(
             getDeviceProc("vkWaitForFences"));
+        fns.getFenceStatus = reinterpret_cast<PFN_vkGetFenceStatus>(
+            getDeviceProc("vkGetFenceStatus"));
         fns.resetFences = reinterpret_cast<PFN_vkResetFences>(
             getDeviceProc("vkResetFences"));
         fns.deviceWaitIdle = reinterpret_cast<PFN_vkDeviceWaitIdle>(
