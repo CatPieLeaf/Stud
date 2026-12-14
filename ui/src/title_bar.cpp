@@ -38,9 +38,17 @@ int corner_of(const QWidget* window) {
     return (window->windowState() & (Qt::WindowMaximized | Qt::WindowFullScreen)) ? 0 : theme::window_radius();
 }
 
+// The window as the compositor shows it: at a fractional scale its size in pixels is rounded
+// up, so its last row and column of pixels can reach past rect(). Painted only up to rect(),
+// that half-covered row shows as a dark line under the window, uncut by its corners.
+QRectF surface_rect(const QWidget* window) {
+    const double ratio = window->devicePixelRatioF();
+    return QRectF(0, 0, std::ceil(window->width() * ratio) / ratio, std::ceil(window->height() * ratio) / ratio);
+}
+
 QPainterPath window_shape(const QWidget* window) {
     QPainterPath shape;
-    shape.addRoundedRect(QRectF(window->rect()), corner_of(window), corner_of(window));
+    shape.addRoundedRect(surface_rect(window), corner_of(window), corner_of(window));
     return shape;
 }
 constexpr int kEdge = 4;     // how far in from the outline a press resizes
@@ -461,13 +469,14 @@ protected:
                 if (window->windowType() == Qt::Window || window->windowType() == Qt::Dialog) {
                     QPainter p(window);
                     const bool installed = window->property(kInstalled).toBool();
-                    theme::paint_background(&p, window->rect());
+                    const QRectF surface = surface_rect(window);
+                    theme::paint_background(&p, surface.toAlignedRect());
                     theme::mark_shadow_surface(window);
                     theme::paint_shadows(&p, window, static_cast<QPaintEvent*>(event)->rect());
                     // The rounded corners cut out smoothly afterwards: a clip would cut them in steps.
                     if (installed && corner_of(window) > 0) {
                         QPainterPath outside;
-                        outside.addRect(QRectF(window->rect()));
+                        outside.addRect(surface);
                         p.setRenderHint(QPainter::Antialiasing);
                         p.setCompositionMode(QPainter::CompositionMode_DestinationOut);
                         p.fillPath(outside.subtracted(window_shape(window)), Qt::black);
@@ -478,7 +487,7 @@ protected:
                         p.setClipping(false);
                         p.setPen(QPen(theme::kOutline, 1));
                         p.setBrush(Qt::NoBrush);
-                        p.drawRoundedRect(QRectF(window->rect()).adjusted(0.5, 0.5, -0.5, -0.5), r, r);
+                        p.drawRoundedRect(surface.adjusted(0.5, 0.5, -0.5, -0.5), r, r);
                     }
                 }
                 break;
