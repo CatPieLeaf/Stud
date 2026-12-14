@@ -489,36 +489,53 @@ QString find_rosemary() {
     return QStandardPaths::findExecutable(QStringLiteral("rosemary"));
 }
 
+namespace {
+
+// Runs `rosemary prefix <action>` on Stud's prefix, cancellable like a download.
+bool run_prefix_command(const QString& rosemary, const QString& action) {
+    QProcess command;
+    g_process = &command;
+    command.setProgram(rosemary);
+    command.setArguments({QStringLiteral("prefix"), action, prefix_dir()});
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert(QStringLiteral("ROSEMARY_PREFIX_SETUP"), QStringLiteral("download"));
+    command.setProcessEnvironment(env);
+    command.setStandardInputFile(QProcess::nullDevice());
+    command.setProcessChannelMode(QProcess::ForwardedChannels);
+    QEventLoop loop;
+    QObject::connect(&command, &QProcess::finished, &loop, &QEventLoop::quit);
+    QObject::connect(&command, &QProcess::errorOccurred, &loop, &QEventLoop::quit);
+    command.start();
+    loop.exec();
+    if (g_cancelled) command.waitForFinished();
+    g_process = nullptr;
+    return command.exitStatus() == QProcess::NormalExit && command.exitCode() == 0;
+}
+
+}  // namespace
+
 bool ensure_prefix(const QString& rosemary, const Progress& progress, QString* error) {
-    if (QFileInfo(prefix_dir() + "/root").isDir()) return true;
     if (g_cancelled) {
         *error = QCoreApplication::translate("stud::ui::client", "Cancelled.");
         return false;
     }
+    if (QFileInfo(prefix_dir() + "/root").isDir()) {
+        // Rosemary moves a prefix it was not named to onto the macOS base it
+        // pins by itself, but leaves a named one, such as Stud's, to its owner.
+        if (!run_prefix_command(rosemary, QStringLiteral("update")) && !g_cancelled) {
+            std::fprintf(stderr, "stud: rosemary prefix update failed; keeping the current base\n");
+        }
+        return true;
+    }
     if (progress) progress(QCoreApplication::translate("stud::ui::client", "Setting up the macOS environment"), -1);
-    QProcess create;
-    g_process = &create;
-    create.setProgram(rosemary);
-    create.setArguments({QStringLiteral("prefix"), QStringLiteral("create"), prefix_dir()});
-    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-    env.insert(QStringLiteral("ROSEMARY_PREFIX_SETUP"), QStringLiteral("download"));
-    create.setProcessEnvironment(env);
-    create.setStandardInputFile(QProcess::nullDevice());
-    create.setProcessChannelMode(QProcess::ForwardedChannels);
-    QEventLoop loop;
-    QObject::connect(&create, &QProcess::finished, &loop, &QEventLoop::quit);
-    QObject::connect(&create, &QProcess::errorOccurred, &loop, &QEventLoop::quit);
-    create.start();
-    loop.exec();
+    const bool created = run_prefix_command(rosemary, QStringLiteral("create"));
     if (g_cancelled) {
         // A half-made prefix would pass for a whole one next time.
-        create.waitForFinished();
         QDir(prefix_dir()).removeRecursively();
         *error = QCoreApplication::translate("stud::ui::client", "Cancelled.");
         return false;
     }
-    if (create.exitStatus() != QProcess::NormalExit || create.exitCode() != 0 ||
-        !QFileInfo(prefix_dir() + "/root").isDir()) {
+    if (!created || !QFileInfo(prefix_dir() + "/root").isDir()) {
         *error = QCoreApplication::translate("stud::ui::client",
                                              "Could not set up the macOS environment (rosemary prefix create "
                                              "failed; the log has its output).");
