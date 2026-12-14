@@ -285,15 +285,18 @@ void lift_roblox_frame_cap() {
     }
 }
 
-// The chosen GPU on a laptop with two: PRIME offload for NVIDIA, DRI_PRIME for Mesa.
+// The chosen GPU on a machine with several: PRIME offload for NVIDIA; for a
+// Mesa GPU its PCI slot, which tells two cards of one model apart, with every
+// other device hidden, since Rosemary would otherwise prefer a discrete one.
 void apply_gpu_selection(QProcessEnvironment& env, const stud::config::StudSettings& settings) {
     const auto gpus = stud::ui::enumerate_gpus();
     const stud::ui::GpuInfo* chosen = nullptr;
     for (const auto& gpu : gpus) {
         if (gpu.device_index == settings.gpu.device_index) chosen = &gpu;
     }
-    if (chosen == nullptr || !chosen->discrete) return;
+    if (chosen == nullptr || gpus.size() < 2) return;
     if (chosen->vendor_id == stud::ui::kVendorNvidia) {
+        if (!chosen->discrete) return;
         env.insert(QStringLiteral("__NV_PRIME_RENDER_OFFLOAD"), QStringLiteral("1"));
         env.insert(QStringLiteral("__GLX_VENDOR_LIBRARY_NAME"), QStringLiteral("nvidia"));
         env.insert(QStringLiteral("__VK_LAYER_NV_optimus"), QStringLiteral("NVIDIA_only"));
@@ -303,7 +306,12 @@ void apply_gpu_selection(QProcessEnvironment& env, const stud::config::StudSetti
         }
         env.insert(QStringLiteral("__GL_SHADER_DISK_CACHE_SKIP_CLEANUP"), QStringLiteral("1"));
     } else {
-        env.insert(QStringLiteral("DRI_PRIME"), QStringLiteral("1"));
+        // pci-0000:01:00.0 is spelled pci-0000_01_00_0, udev's ID_PATH_TAG.
+        QString slot = QString::fromStdString(chosen->uuid);
+        if (slot == QLatin1String("pci-")) return;
+        slot.replace(QLatin1Char(':'), QLatin1Char('_')).replace(QLatin1Char('.'), QLatin1Char('_'));
+        env.insert(QStringLiteral("DRI_PRIME"), slot);
+        env.insert(QStringLiteral("MESA_VK_DEVICE_SELECT_FORCE_DEFAULT_DEVICE"), QStringLiteral("1"));
     }
     std::printf("stud: running on \"%s\"\n", chosen->name.c_str());
 }
