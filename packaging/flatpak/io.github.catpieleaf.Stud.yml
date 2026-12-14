@@ -4,6 +4,12 @@ runtime-version: '6.11'
 sdk: org.kde.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.llvm22
+build-options:
+  append-path: /usr/lib/sdk/llvm22/bin
+  prepend-ld-library-path: /usr/lib/sdk/llvm22/lib
+  env:
+    CC: clang
+    CXX: clang++
 command: stud
 
 finish-args:
@@ -117,11 +123,8 @@ modules:
   - name: rosemary
     buildsystem: simple
     build-options:
-      append-path: /run/build/rosemary/toolchain/bin:/usr/lib/sdk/llvm22/bin
-      prepend-ld-library-path: /usr/lib/sdk/llvm22/lib
+      append-path: /run/build/rosemary/toolchain/bin
       env:
-        CC: clang
-        CXX: clang++
         CARGO_HOME: /run/build/rosemary/cargo
         CARGO_NET_OFFLINE: 'true'
     build-commands:
@@ -144,9 +147,6 @@ modules:
 
   - name: stud
     buildsystem: cmake-ninja
-    build-options:
-      append-path: /usr/lib/sdk/llvm22/bin
-      prepend-ld-library-path: /usr/lib/sdk/llvm22/lib
     config-opts:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DSTUD_BUILD_ROSEMARY=OFF
