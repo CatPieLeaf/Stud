@@ -18,4 +18,8 @@ std::optional<std::pair<QString, QString>> read(const QString& xml, const QStrin
 // Only replaces an existing element's text.
 QString write(const QString& xml, const QString& name, const QString& text);
 
+// Roblox's menu stops at 240, so a mode Stud runs uncapped gets the value
+// the client reads as uncapped, in every settings file that has the entry.
+void lift_frame_cap();
+
 }  // namespace stud::ui::roblox_settings

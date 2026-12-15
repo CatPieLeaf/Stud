@@ -260,31 +260,6 @@ bool has_nvidia_card() {
     return false;
 }
 
-// Roblox's menu caps the frame rate at 240, so with VSync off its settings
-// file gets the value it reads as uncapped. Only an existing entry is changed.
-void lift_roblox_frame_cap() {
-    const QDir users(stud::ui::client::prefix_dir() + QStringLiteral("/root/Users"));
-    static const QRegularExpression cap(
-        QStringLiteral(R"((?<=<int name="FramerateCap">)[^<]*(?=</int>))"));
-    for (const QString& user : users.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
-        const QDir roblox(users.filePath(user) + QStringLiteral("/Library/Roblox"));
-        for (const QString& name :
-             roblox.entryList({QStringLiteral("GlobalBasicSettings_*.xml")}, QDir::Files)) {
-            QFile in(roblox.filePath(name));
-            if (!in.open(QIODevice::ReadOnly)) continue;
-            QString text = QString::fromUtf8(in.readAll());
-            in.close();
-            const QString lifted = QString(text).replace(cap, QStringLiteral("9999"));
-            if (lifted == text) continue;
-            QSaveFile out(roblox.filePath(name));
-            if (out.open(QIODevice::WriteOnly)) {
-                out.write(lifted.toUtf8());
-                out.commit();
-            }
-        }
-    }
-}
-
 // The chosen GPU on a machine with several: PRIME offload for NVIDIA; for a
 // Mesa GPU its PCI slot, which tells two cards of one model apart, with every
 // other device hidden, since Rosemary would otherwise prefer a discrete one.
@@ -1055,8 +1030,6 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
              stud::ui::client::prefix_dir() + QStringLiteral("/root"))) {
         std::printf("stud: removed what Roblox's own installer left: %s\n", qPrintable(leftover));
     }
-    const bool generating = settings.frame_generation != "off" && settings.renderer != "opengl";
-    if (player && (generating || !stud::config::waits_for_refresh(settings))) lift_roblox_frame_cap();
     if (has_nvidia_card() && nvidia_vulkan_driver().isEmpty()) {
         std::printf("stud: an NVIDIA card without NVIDIA's Vulkan driver\n");
         stud::ui::send_notification(

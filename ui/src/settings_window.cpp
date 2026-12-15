@@ -1884,6 +1884,7 @@ bool SettingsWindow::onSaveClicked() {
         return false;
     }
     const std::string language_before = settings.language;
+    const stud::config::StudSettings before = settings;
     // The "No GPUs found" placeholder carries no data and is never saved as a GPU.
     if (gpuCombo_->currentData().isValid()) {
         settings.gpu.device_index = static_cast<uint32_t>(gpuCombo_->currentData().toUInt());
@@ -1989,6 +1990,14 @@ bool SettingsWindow::onSaveClicked() {
     flagsEdit_->setPlainText(QString::fromUtf8(flags_text));
     try {
         stud::config::save_settings(stud::config::default_config_path(), settings);
+        const auto uncapped = [](const stud::config::StudSettings& s) {
+            return (s.frame_generation != "off" && s.renderer != "opengl") ||
+                   !stud::config::waits_for_refresh(s);
+        };
+        const bool pacing_changed = settings.frame_generation != before.frame_generation ||
+                                    settings.renderer != before.renderer ||
+                                    settings.presentation != before.presentation;
+        if (pacing_changed && uncapped(settings)) roblox_settings::lift_frame_cap();
         set_cube_look(cube_look(settings));
         set_logo_look(logo_look(settings));
         if (settings.language != language_before) {
