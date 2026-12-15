@@ -51,7 +51,7 @@ QString write(const QString& xml, const QString& name, const QString& text) {
     return out;
 }
 
-void lift_frame_cap() {
+void set_frame_cap(const QString& value) {
     const QDir users(client::prefix_dir() + QStringLiteral("/root/Users"));
     for (const QString& user : users.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
         const QDir roblox(users.filePath(user) + QStringLiteral("/Library/Roblox"));
@@ -61,7 +61,7 @@ void lift_frame_cap() {
             if (!in.open(QIODevice::ReadOnly)) continue;
             const QString xml = QString::fromUtf8(in.readAll());
             in.close();
-            const QString lifted = write(xml, QStringLiteral("FramerateCap"), QStringLiteral("9999"));
+            const QString lifted = write(xml, QStringLiteral("FramerateCap"), value);
             if (lifted == xml) continue;
             QSaveFile out(roblox.filePath(name));
             if (out.open(QIODevice::WriteOnly) && out.write(lifted.toUtf8()) >= 0) out.commit();

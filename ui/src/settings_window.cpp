@@ -39,6 +39,7 @@
 #include <QClipboard>
 #include "open_location.h"
 #include <QGuiApplication>
+#include <QScreen>
 #include <QUrl>
 #include <QLocalServer>
 #include <QLocalSocket>
@@ -1997,7 +1998,12 @@ bool SettingsWindow::onSaveClicked() {
         const bool pacing_changed = settings.frame_generation != before.frame_generation ||
                                     settings.renderer != before.renderer ||
                                     settings.presentation != before.presentation;
-        if (pacing_changed && uncapped(settings)) roblox_settings::lift_frame_cap();
+        const QScreen* screen = QGuiApplication::primaryScreen();
+        if (pacing_changed && uncapped(settings)) {
+            roblox_settings::set_frame_cap(QStringLiteral("9999"));
+        } else if (pacing_changed && screen != nullptr) {
+            roblox_settings::set_frame_cap(QString::number(qRound(screen->refreshRate())));
+        }
         set_cube_look(cube_look(settings));
         set_logo_look(logo_look(settings));
         if (settings.language != language_before) {
