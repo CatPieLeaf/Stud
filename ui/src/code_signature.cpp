@@ -27,6 +27,7 @@ namespace stud::ui::codesign {
 namespace {
 
 constexpr uint32_t kCpuX86_64 = 0x01000007;
+constexpr uint32_t kCpuArm64 = 0x0100000c;
 constexpr uint32_t kLcCodeSignature = 0x1d;
 constexpr uint32_t kSuperblob = 0xfade0cc0;
 constexpr uint32_t kCodeDirectory = 0xfade0c02;
@@ -222,23 +223,28 @@ std::optional<Code> read_code_file(const QString& path, QString* error) {
     }
     const auto all = slices(file.readAll(), error);
     if (!all) return std::nullopt;
-    std::optional<Code> x86_64;
+    // The Apple silicon client has no x86_64 slice; its arm64 one is what runs.
+    uint32_t checked = kCpuArm64;
+    for (const auto& [cpu, slice] : *all) {
+        if (cpu == kCpuX86_64) checked = kCpuX86_64;
+    }
+    std::optional<Code> code;
     QList<QByteArray> cdhashes;
     for (const auto& [cpu, slice] : *all) {
-        if (cpu == kCpuX86_64) {
-            x86_64 = read_code(slice, error);
-            if (!x86_64) return std::nullopt;
-            cdhashes << x86_64->cdhash();
+        if (cpu == checked) {
+            code = read_code(slice, error);
+            if (!code) return std::nullopt;
+            cdhashes << code->cdhash();
         } else if (const QByteArray other = other_cdhash(slice); !other.isEmpty()) {
             cdhashes << other;
         }
     }
-    if (!x86_64) {
-        *error = QStringLiteral("no x86_64 code in it");
+    if (!code) {
+        *error = QStringLiteral("no x86_64 or arm64 code in it");
         return std::nullopt;
     }
-    x86_64->cdhashes = cdhashes;
-    return x86_64;
+    code->cdhashes = cdhashes;
+    return code;
 }
 
 template <typename T, void (*Free)(T*)>
