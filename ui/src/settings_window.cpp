@@ -456,6 +456,10 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     jsdelivrCheck_->setToolTip(tr("Update checks use jsDelivr's mirror of GitHub first."));
     general->addWidget(jsdelivrCheck_);
 
+    appleSiliconCheck_ = new QCheckBox(tr("Apple silicon client (experimental)"), this);
+    appleSiliconCheck_->setToolTip(tr("Runs Roblox's Apple silicon client instead of the Intel one."));
+    general->addWidget(appleSiliconCheck_);
+
     general->addStretch();
 
     // ---- Graphics ------------------------------------------------------
@@ -767,6 +771,7 @@ void SettingsWindow::installResets() {
     add(languageCombo_, [this, d] { select_data(languageCombo_, d.language); });
     add(gamemodeCheck_, [this, d] { gamemodeCheck_->setChecked(d.gamemode); });
     add(mangohudCheck_, [this, d] { mangohudCheck_->setChecked(d.mangohud); });
+    add(appleSiliconCheck_, [this, d] { appleSiliconCheck_->setChecked(d.apple_silicon_client); });
     add(wrapperEdit_, [this, d] { wrapperEdit_->setText(QString::fromStdString(d.launch_wrapper)); });
     add(environmentEdit_,
         [this, d] { environmentEdit_->setPlainText(QString::fromStdString(d.environment)); });
@@ -1347,8 +1352,8 @@ void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
             return;
         }
         bool cleared = true;
-        for (const auto product : {client::Product::Player, client::Product::Studio}) {
-            cleared = QDir(client::clients_dir(product)).removeRecursively() && cleared;
+        for (const QString& dir : client::every_clients_dir()) {
+            cleared = QDir(dir).removeRecursively() && cleared;
         }
         label_sizes();
         status->setText(cleared ? tr("Roblox will be downloaded again at the next launch.")
@@ -1363,7 +1368,10 @@ void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
                    "sensitivity and the like) go back to its defaults.")) != QMessageBox::Yes) {
             return;
         }
-        const bool cleared = QDir(client::prefix_dir()).removeRecursively();
+        bool cleared = true;
+        for (const QString& dir : client::every_prefix_dir()) {
+            cleared = QDir(dir).removeRecursively() && cleared;
+        }
         label_sizes();
         status->setText(cleared ? tr("The macOS environment will be set up again at the next launch.")
                                 : tr("Some of the macOS environment could not be removed."));
@@ -1684,6 +1692,7 @@ void SettingsWindow::loadFromDisk() {
     select_data(displayBackendCombo_, settings.display_backend);
     select_data(languageCombo_, settings.language);
     mangohudCheck_->setChecked(settings.mangohud);
+    appleSiliconCheck_->setChecked(settings.apple_silicon_client);
     wrapperEdit_->setText(QString::fromStdString(settings.launch_wrapper));
     environmentEdit_->setPlainText(QString::fromStdString(settings.environment));
     setBackgroundFps(settings.background_fps);
@@ -1963,6 +1972,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.display_backend = selected_data(displayBackendCombo_);
     settings.language = selected_data(languageCombo_);
     settings.mangohud = mangohudCheck_->isChecked();
+    settings.apple_silicon_client = appleSiliconCheck_->isChecked();
     settings.launch_wrapper = wrapperEdit_->text().trimmed().toStdString();
     settings.environment = environmentEdit_->toPlainText().toStdString();
     settings.background_fps = backgroundFpsSlider_->value() > stud::config::kBackgroundFpsUnlimited
@@ -1991,6 +2001,7 @@ bool SettingsWindow::onSaveClicked() {
     flagsEdit_->setPlainText(QString::fromUtf8(flags_text));
     try {
         stud::config::save_settings(stud::config::default_config_path(), settings);
+        client::set_apple_silicon(settings.apple_silicon_client);
         const auto uncapped = [](const stud::config::StudSettings& s) {
             return (s.frame_generation != "off" && s.renderer != "opengl") ||
                    !stud::config::waits_for_refresh(s);

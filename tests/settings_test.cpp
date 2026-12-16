@@ -65,6 +65,7 @@ int main(int argc, char** argv) {
     settings.notifications = "always";
     settings.display_backend = "x11";
     settings.mangohud = true;
+    settings.apple_silicon_client = true;
     settings.gamemode = false;
     settings.system_tray = false;
     settings.open_player_directly = true;
@@ -91,6 +92,7 @@ int main(int argc, char** argv) {
     check(loaded.notifications == "always", "where notifications show round-trips");
     check(loaded.display_backend == "x11", "the display backend round-trips");
     check(loaded.mangohud, "mangohud round-trips");
+    check(loaded.apple_silicon_client, "the Apple silicon client choice round-trips");
     check(!loaded.gamemode, "gamemode round-trips");
     check(!loaded.system_tray, "the system tray round-trips");
     check(loaded.open_player_directly, "opening Roblox Player directly round-trips");

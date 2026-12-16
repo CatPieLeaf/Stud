@@ -266,6 +266,7 @@ StudSettings load_settings(const std::string& path) {
         result.background_fps = (fps <= 0 || fps > kBackgroundFpsUnlimited) ? kBackgroundFpsNoLimit : fps;
     }
     read_bool("mangohud", result.mangohud);
+    read_bool("appleSiliconClient", result.apple_silicon_client);
     read_text("launchWrapper", result.launch_wrapper);
     read_text("environment", result.environment);
     read_bool("discordRichPresence", result.discord_rich_presence);
@@ -379,6 +380,7 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("language"), text(settings.language));
     doc.insert(QStringLiteral("backgroundFps"), settings.background_fps);
     doc.insert(QStringLiteral("mangohud"), settings.mangohud);
+    doc.insert(QStringLiteral("appleSiliconClient"), settings.apple_silicon_client);
     doc.insert(QStringLiteral("launchWrapper"), text(settings.launch_wrapper));
     doc.insert(QStringLiteral("environment"), text(settings.environment));
     doc.insert(QStringLiteral("discordRichPresence"), settings.discord_rich_presence);

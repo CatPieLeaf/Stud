@@ -257,11 +257,43 @@ QString display_name(Product product) {
     return product == Product::Studio ? QStringLiteral("Roblox Studio") : QStringLiteral("Roblox Player");
 }
 
-QString clients_dir(Product product) {
-    return QString::fromStdString(stud::paths::data_dir()) + "/" + info(product).directory;
+namespace {
+bool g_apple_silicon = false;
+
+bool arm64_client(Product product) { return g_apple_silicon && product == Product::Player; }
 }
 
-QString prefix_dir() { return QString::fromStdString(stud::paths::data_dir()) + "/prefix"; }
+void set_apple_silicon(bool on) { g_apple_silicon = on; }
+
+bool apple_silicon() { return g_apple_silicon; }
+
+QStringList run_arguments(const QString& program) {
+    if (g_apple_silicon) return {QStringLiteral("run"), QStringLiteral("--translated"), program};
+    return {QStringLiteral("run"), program};
+}
+
+namespace {
+QString clients_dir_for(Product product, bool arm64) {
+    return QString::fromStdString(stud::paths::data_dir()) + "/" + info(product).directory +
+           (arm64 && product == Product::Player ? QStringLiteral("-arm64") : QString());
+}
+
+QString prefix_dir_for(bool arm64) {
+    return QString::fromStdString(stud::paths::data_dir()) +
+           (arm64 ? QStringLiteral("/prefix-arm64") : QStringLiteral("/prefix"));
+}
+}
+
+QString clients_dir(Product product) { return clients_dir_for(product, g_apple_silicon); }
+
+QString prefix_dir() { return prefix_dir_for(g_apple_silicon); }
+
+QStringList every_clients_dir() {
+    return {clients_dir_for(Product::Player, false), clients_dir_for(Product::Player, true),
+            clients_dir_for(Product::Studio, false)};
+}
+
+QStringList every_prefix_dir() { return {prefix_dir_for(false), prefix_dir_for(true)}; }
 
 QString prefix_home() {
     const QDir users(prefix_dir() + QStringLiteral("/root/Users"));
@@ -360,9 +392,10 @@ std::optional<Build> ensure_current(Product product, const Progress& progress, Q
     bool fetched = false;
     for (const char* host : kSetupHosts) {
         const QString url =
-            QStringLiteral("%1/%4mac/%2-%3")
+            QStringLiteral("%1/%4mac/%5%2-%3")
                 .arg(QString::fromLatin1(host), upload, QString::fromLatin1(info(product).zip),
-                     channel.isEmpty() ? QString() : QStringLiteral("channel/common/"));
+                     channel.isEmpty() ? QString() : QStringLiteral("channel/common/"),
+                     arm64_client(product) ? QStringLiteral("arm64/") : QString());
         if (download(url, zip_path, progress, what)) {
             fetched = true;
             break;
@@ -496,7 +529,11 @@ bool run_prefix_command(const QString& rosemary, const QString& action) {
     QProcess command;
     g_process = &command;
     command.setProgram(rosemary);
-    command.setArguments({QStringLiteral("prefix"), action, prefix_dir()});
+    QStringList arguments{QStringLiteral("prefix"), action, prefix_dir()};
+    if (action == QStringLiteral("create") && g_apple_silicon) {
+        arguments << QStringLiteral("--arch") << QStringLiteral("aarch64");
+    }
+    command.setArguments(arguments);
     QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
     env.insert(QStringLiteral("ROSEMARY_PREFIX_SETUP"), QStringLiteral("download"));
     command.setProcessEnvironment(env);

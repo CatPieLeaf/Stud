@@ -24,6 +24,16 @@ struct Build {
 
 QString clients_dir(Product product = Product::Player);
 QString prefix_dir();
+
+// Roblox Player's Apple silicon (arm64) client: its own client folder and arm64
+// prefix, run through Rosemary's translator. Set once per launch.
+void set_apple_silicon(bool on);
+bool apple_silicon();
+// `rosemary` arguments that start `program`.
+QStringList run_arguments(const QString& program);
+// Both clients' folders and prefixes, whichever is chosen.
+QStringList every_clients_dir();
+QStringList every_prefix_dir();
 // The client's home in the prefix: this user's folder, else the first besides Shared.
 QString prefix_home();
 

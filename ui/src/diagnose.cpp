@@ -289,6 +289,7 @@ void build_diagnostics() {
                                    ? std::string("unlimited")
                                    : std::to_string(settings.background_fps));
         line("mangohud", yes_no(settings.mangohud));
+        line("apple silicon client", yes_no(settings.apple_silicon_client));
         line("discord presence", yes_no(settings.discord_rich_presence));
         line("server region", yes_no(settings.server_region_notification));
         line("gamemode", yes_no(settings.gamemode));

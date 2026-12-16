@@ -149,6 +149,7 @@ struct StudSettings {
     int background_fps = 30;
 
     bool mangohud = false;
+    bool apple_silicon_client = false;
     bool gamemode = true;
 
     // e.g. gamescope -f --, prime-run; split as a shell would. Empty for none.

@@ -864,14 +864,16 @@ std::vector<pid_t> client_process_ids();
 // Hands `link` to the running client, as macOS would. False when none is running.
 bool hand_link_to_client(stud::ui::client::Product product, const QString& link,
                          const stud::config::StudSettings& settings) {
+    stud::ui::client::set_apple_silicon(settings.apple_silicon_client &&
+                                        product == stud::ui::client::Product::Player);
     const auto build = stud::ui::client::installed(product);
     const QString rosemary = stud::ui::client::find_rosemary();
     if (!build || rosemary.isEmpty()) return false;
     QProcess handoff;
     handoff.setProgram(rosemary);
     // A place file goes as a file:// URL, which Rosemary opens as a document.
-    handoff.setArguments({QStringLiteral("run"), build->app,
-                          link.startsWith(QLatin1Char('/')) ? QUrl::fromLocalFile(link).toString() : link});
+    handoff.setArguments(stud::ui::client::run_arguments(build->app)
+                         << (link.startsWith(QLatin1Char('/')) ? QUrl::fromLocalFile(link).toString() : link));
     handoff.setProcessEnvironment(client_environment(settings, product));
     handoff.setStandardOutputFile(QProcess::nullDevice());
     handoff.setStandardErrorFile(QProcess::nullDevice());
@@ -956,6 +958,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
     g_product = product;
     apply_settings_environment(settings);
     const bool player = product == stud::ui::client::Product::Player;
+    stud::ui::client::set_apple_silicon(player && settings.apple_silicon_client);
     settings.gpu.device_index = stud::ui::chosen_gpu_index(settings.gpu);
 
     if (!take_instance_lock()) {
@@ -1054,7 +1057,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
             QCoreApplication::translate("stud::ui::Main", "The Roblox client in %1 has no executable.").arg(build->app));
         return false;
     }
-    QStringList args{QStringLiteral("run"), program};
+    QStringList args = stud::ui::client::run_arguments(program);
     if (deep_link && player) args << QStringLiteral("-protocolString") << *deep_link;
     // As Studio's edit task: opened as a document, a second Studio would start
     // beside it on the start page.
@@ -1537,6 +1540,7 @@ int main(int argc, char** argv) {
     } catch (const stud::config::SettingsError& e) {
         std::fprintf(stderr, "%s; launching with default settings\n", e.what());
     }
+    stud::ui::client::set_apple_silicon(settings.apple_silicon_client);
 
     const bool welcome_page = !product && !settings.open_player_directly;
     if (!product) {

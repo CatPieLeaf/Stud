@@ -148,6 +148,7 @@ private:
     QComboBox* languageCombo_;
     QCheckBox* gamemodeCheck_;
     QCheckBox* mangohudCheck_;
+    QCheckBox* appleSiliconCheck_;
     QLineEdit* wrapperEdit_;
     QPlainTextEdit* environmentEdit_;
     QCheckBox* trayCheck_;
