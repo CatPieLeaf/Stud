@@ -46,7 +46,8 @@ app_id="$(grep -m1 '^set(STUD_APP_ID' "$repo_root/CMakeLists.txt" | cut -d'"' -f
 say "building"
 # shellcheck disable=SC2086
 cmake -S "$repo_root" -B "$build_dir" -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
-    -DCMAKE_INSTALL_PREFIX=/usr -DSTUD_BUILD_TESTS=OFF ${STUD_CMAKE_ARGS:-} >&2
+    -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBEXECDIR=lib -DSTUD_BUILD_TESTS=OFF \
+    ${STUD_CMAKE_ARGS:-} >&2
 cmake --build "$build_dir" -j"$(nproc)" >&2
 
 # quick-sharun deploys from the system, and the container is thrown away.
@@ -71,7 +72,7 @@ curl -fsSL --retry 5 --retry-all-errors "https://ffmpeg.org/releases/ffmpeg-$ffm
 (
     cd "$work/ffmpeg-$ffmpeg_version"
     ./configure --prefix=/usr --enable-shared --disable-static --disable-programs --disable-doc \
-        --disable-encoders --disable-muxers --disable-avdevice --enable-libdav1d
+        --disable-encoders --disable-muxers --disable-avdevice --disable-vulkan --enable-libdav1d
     make -j"$(nproc)"
     make install
 ) >&2 || die "FFmpeg $ffmpeg_version did not build"
@@ -100,9 +101,6 @@ fetch_tool() {
 }
 fetch_tool quick-sharun.sh
 fetch_tool get-debloated-pkgs.sh
-wpe_helper="$(find /usr/lib -name WPEWebProcess -path '*wpe-webkit*' -print -quit)"
-[ -n "$wpe_helper" ] || die "WPE WebKit's helper processes are not installed"
-wpe_dir="${wpe_helper%/*}"
 
 # Mesa without LLVM. NVIDIA's driver is never bundled; sharun loads the host's.
 say "installing Anylinux's mesa"
@@ -111,7 +109,7 @@ say "installing Anylinux's mesa"
 rm -rf "$appdir"
 export APPDIR="$appdir"
 export DESKTOP="/usr/share/applications/$app_id.desktop"
-export ICON="/usr/share/icons/hicolor/512x512/apps/$app_id.png"
+export ICON="/usr/share/icons/hicolor/256x256/apps/$app_id.png"
 packages="$build_dir/packages"
 export OUTPATH="$packages"
 export OUTNAME="Stud-$arch.AppImage"
@@ -137,20 +135,17 @@ dlopened=(
 say "bundling"
 "$tools/quick-sharun.sh" \
     /usr/bin/stud \
-    /usr/libexec/stud/rosemary \
+    /usr/lib/stud/rosemary \
+    /usr/lib/stud/openfg \
     "${dlopened[@]}"
 
-# quick-sharun rewrites /usr/lib and /usr/share paths in executables, but these
-# point to the host's MangoHud and the guest's macOS paths, so restore both.
-for exe in /usr/bin/stud /usr/libexec/stud/rosemary; do
-    strip -o "$appdir/shared/bin/${exe##*/}" "$exe"
-done
+# quick-sharun rewrites the /usr/lib paths in executables, but Rosemary's are the
+# macOS guest's and its host libc lookup, so it keeps the original.
+strip -o "$appdir/shared/bin/rosemary" /usr/lib/stud/rosemary
 
-# stud-ui finds Rosemary in libexec/stud; a hardlink to sharun there runs it.
-mkdir -p "$appdir/libexec/stud"
-ln -f "$appdir/sharun" "$appdir/libexec/stud/rosemary"
-# OpenFG's Vulkan layer, which Rosemary's Vulkan loader opens by path.
-cp -a /usr/libexec/stud/openfg "$appdir/libexec/stud/"
+# stud-ui finds Rosemary in lib/stud; a hardlink to sharun there runs it.
+mkdir -p "$appdir/lib/stud"
+ln -f "$appdir/sharun" "$appdir/lib/stud/rosemary"
 # The desktop entry and icons Stud installs, and redistributed licences.
 (cd /usr/share && cp -a --parents \
     "applications/$app_id.desktop" "applications/$app_id.player.desktop" \
@@ -168,20 +163,6 @@ export STUD_HOST_LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}"
 
 # Undo AppRun.lib's cache move, so Stud's cache stays in ~/.cache.
 export XDG_CACHE_HOME="$CACHEDIR"
-
-# The host's theme plugin can't load against the bundled Qt; the portal's matches the desktop.
-[ -n "${QT_QPA_PLATFORMTHEME:-}" ] || export QT_QPA_PLATFORMTHEME=xdgdesktopportal
-
-case "${XDG_CURRENT_DESKTOP:-}" in
-    *KDE*) [ -n "${QT_STYLE_OVERRIDE:-}" ] || export QT_STYLE_OVERRIDE=Breeze ;;
-esac
-
-# quick-sharun's path rewrite keeps WebKit's sandbox from mounting /usr/lib*,
-# so its web process reaches the host's GBM backends (NVIDIA's) only via /lib*.
-for dir in /usr/lib*/gbm /usr/lib/*/gbm; do
-    [ -d "${dir#/usr}" ] && GBM_BACKENDS_PATH="${GBM_BACKENDS_PATH:+$GBM_BACKENDS_PATH:}${dir#/usr}"
-done
-[ -z "${GBM_BACKENDS_PATH:-}" ] || export GBM_BACKENDS_PATH
 HOOK
 
 # Libraries an ELF in the bundle links that the bundle doesn't have.
@@ -210,9 +191,8 @@ PY
 }
 
 # Unused here: the QML modules (with Quick Controls, Kirigami and Qt Labs) and
-# PDF support a widget application never loads, Qt's Wayland compositor (Stud is
-# only a client), GStreamer's developer tools, WPE WebKit's demo MiniBrowser, and
-# the WebRTC plugins with what only they link:
+# PDF support a widget application never loads, GStreamer's developer tools, WPE
+# WebKit's demo MiniBrowser, and the WebRTC plugins with what only they link:
 # Roblox's pages make no calls, and voice chat runs in the client.
 #
 # Qt's own translations stay for the languages Stud ships a catalogue for
@@ -232,11 +212,9 @@ while IFS= read -r qm; do
     fi
     rm -f "$qm"
 done < <(find "$appdir" -name '*.qm')
-find "$appdir" -type d \( -path '*/qt6/qml' -o -path '*/plugins/wayland-graphics-integration-server' \) \
-    -prune -exec rm -rf {} +
+find "$appdir" -type d -path '*/qt6/qml' -prune -exec rm -rf {} +
 find "$appdir" \( -name 'libQt6QuickControls2*' -o -name 'libQt6QuickDialogs2*' -o -name 'libQt6QuickTemplates2*' \
     -o -name 'libQt6Labs*' -o -name 'libKirigami*' -o -name 'libQt6Pdf*' -o -name 'libqpdf.so' \
-    -o -name 'libQt6WaylandCompositor*' -o -name 'libQt6WaylandEglCompositor*' \
     -o -name 'gst-hotdoc-plugins-scanner' -o -name 'gst-completion-helper' \
     -o -name 'libgstnice.so' -o -name 'libgstwebrtc.so' -o -name 'libgstdtls.so' -o -name 'libgstsrtp.so' \
     -o -name 'libgstsctp.so' -o -name 'MiniBrowser' \) -delete
@@ -263,10 +241,6 @@ for plugin in \
 do
     [ -n "$(find "$appdir" -path "*/plugins/$plugin" -print -quit)" ] ||
         die "no $plugin in the bundle"
-done
-# Where WPE WebKit's library looks for its helpers once quick-sharun has moved its path.
-for helper in WPEWebProcess WPENetworkProcess; do
-    [ -e "$appdir/lib/${wpe_dir##*/}/$helper" ] || die "no $helper in the bundle's lib/${wpe_dir##*/}"
 done
 [ -n "$(find "$appdir" -path '*/gio/modules/libgiognutls.so' -print -quit)" ] ||
     die "no TLS module for WPE WebKit's network process in the bundle"

@@ -24,11 +24,28 @@ std::string read_word(const std::string& path) {
     return value;
 }
 
+// $XDG_DATA_DIRS, or the specification's default when it is unset or empty.
+std::vector<std::string> data_dirs() {
+    const char* value = std::getenv("XDG_DATA_DIRS");
+    const std::string list = value != nullptr && *value != '\0' ? value : "/usr/local/share:/usr/share";
+    std::vector<std::string> dirs;
+    for (size_t at = 0; at <= list.size();) {
+        const size_t end = std::min(list.find(':', at), list.size());
+        if (end > at) dirs.push_back(list.substr(at, end - at));
+        at = end + 1;
+    }
+    return dirs;
+}
+
 // The model from the PCI ID database, its [marketing name] when it has one; empty
 // without a database. Flatpak sees the host's under /run/host.
 std::string pci_model(uint32_t vendor, uint32_t device) {
-    for (const char* path : {"/usr/share/hwdata/pci.ids", "/usr/share/misc/pci.ids", "/usr/share/pci.ids",
-                             "/run/host/usr/share/hwdata/pci.ids"}) {
+    std::vector<std::string> databases;
+    for (const std::string& dir : data_dirs()) {
+        for (const char* name : {"hwdata/pci.ids", "misc/pci.ids", "pci.ids"}) databases.push_back(dir + "/" + name);
+    }
+    databases.push_back("/run/host/usr/share/hwdata/pci.ids");
+    for (const std::string& path : databases) {
         std::ifstream file(path);
         if (!file) continue;
         char vendor_hex[5], device_hex[6];
@@ -101,16 +118,8 @@ std::vector<GpuInfo> enumerate_gpus() {
 
 bool vulkan_available() {
     if (std::getenv("VK_DRIVER_FILES") != nullptr || std::getenv("VK_ICD_FILENAMES") != nullptr) return true;
-    std::vector<std::string> dirs = {"/etc/vulkan/icd.d", "/usr/share/vulkan/icd.d", "/run/host/usr/share/vulkan/icd.d"};
-    // Flatpak's GL extensions add theirs through XDG_DATA_DIRS.
-    if (const char* data = std::getenv("XDG_DATA_DIRS")) {
-        std::string list = data;
-        for (size_t at = 0; at <= list.size();) {
-            const size_t end = std::min(list.find(':', at), list.size());
-            if (end > at) dirs.push_back(list.substr(at, end - at) + "/vulkan/icd.d");
-            at = end + 1;
-        }
-    }
+    std::vector<std::string> dirs = {"/etc/vulkan/icd.d", "/run/host/usr/share/vulkan/icd.d"};
+    for (const std::string& dir : data_dirs()) dirs.push_back(dir + "/vulkan/icd.d");
     for (const std::string& dir : dirs) {
         std::error_code error;
         for (const auto& entry : std::filesystem::directory_iterator(dir, error)) {
