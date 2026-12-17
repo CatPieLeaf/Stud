@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 #
 # Builds Stud as an AppImage with quick-sharun (pkgforge-dev/Anylinux-AppImages):
-# every library bundled, glibc and Mesa included, packed as SquashFS behind
-# uruntime, which mounts with or without FUSE.
+# every library bundled, glibc and Mesa included, packed by quick-sharun itself
+# as a hybrid SquashFS/DwarFS image behind uruntime.
 #
 # Usage: packaging/build-appimage.sh [build-dir]
 # Runs in packaging/Containerfile.appimage (podman or docker) and writes
@@ -100,27 +100,9 @@ fetch_tool() {
 }
 fetch_tool quick-sharun.sh
 fetch_tool get-debloated-pkgs.sh
-# WPE WebKit starts its helper processes from a path fixed at build time, as
-# WebKitGTK does. quick-sharun points WebKitGTK's library at a bundled copy of
-# that path once it recognises WPE WebKit's library as one too; the helpers and
-# the TLS module their network process needs are passed to it below, because it
-# only bundles those along with GTK, which WPE WebKit doesn't use.
-sed -i -e 's#^\([[:space:]]*\)\*libwebkit\*gtk-\*\.so\*)#\1*libwebkit*gtk-*.so*|*libWPEWebKit-*.so*)#' \
-    -e 's#^\([[:space:]]*\)\*/libwebkit\*gtk-\*\.so\*)#\1*/libwebkit*gtk-*.so*|*/libWPEWebKit-*.so*)#' \
-    "$tools/quick-sharun.sh"
-[ "$(grep -c 'libWPEWebKit-\*\.so\*)' "$tools/quick-sharun.sh")" = 2 ] ||
-    die "quick-sharun's WebKitGTK handling changed; WPE WebKit's helper path would not be bundled"
 wpe_helper="$(find /usr/lib -name WPEWebProcess -path '*wpe-webkit*' -print -quit)"
 [ -n "$wpe_helper" ] || die "WPE WebKit's helper processes are not installed"
 wpe_dir="${wpe_helper%/*}"
-export DEPLOY_P11KIT=1
-# What WebKit sandboxes its helpers with: quick-sharun wraps bwrap so the
-# bundle's paths exist inside, and points the library at the bundle's bin.
-wpe_sandbox=()
-for tool in bwrap xdg-dbus-proxy; do
-    path="$(command -v "$tool")" || die "$tool, which WPE WebKit sandboxes its helpers with, is not installed"
-    wpe_sandbox+=("$path")
-done
 
 # Mesa without LLVM. NVIDIA's driver is never bundled; sharun loads the host's.
 say "installing Anylinux's mesa"
@@ -130,27 +112,25 @@ rm -rf "$appdir"
 export APPDIR="$appdir"
 export DESKTOP="/usr/share/applications/$app_id.desktop"
 export ICON="/usr/share/icons/hicolor/512x512/apps/$app_id.png"
+packages="$build_dir/packages"
+export OUTPATH="$packages"
+export OUTNAME="Stud-$arch.AppImage"
+# Lets AppImageUpdate update Stud in place from the latest release's .zsync.
+export UPINFO="gh-releases-zsync|CatPieLeaf|Stud|latest|$OUTNAME.zsync"
 export DEPLOY_QT=1 DEPLOY_VULKAN=1 DEPLOY_OPENGL=1 DEPLOY_PULSE=1
 # Only the UI can be traced: Rosemary exits at once without a client to run.
 export STRACE_BINARY=stud
 
-# Libraries loaded by name at runtime, which tracing the UI can't see: SDL3 and
-# what it opens, Vulkan/EGL/GBM, FFmpeg, WPE WebKit, and the KF6 plugin Breeze uses.
+# Libraries loaded by name at runtime, which nothing links and tracing the UI
+# can't see: SDL3 (quick-sharun then bundles what it opens), PipeWire, FFmpeg,
+# WPE WebKit (with its helpers, sandbox and TLS module) and the KF6 plugin Breeze uses.
 qt_plugins="$(qmake6 -query QT_INSTALL_PLUGINS)"
 # FFmpeg under the SONAME Rosemary opens.
 soname() { objdump -p "$1" | awk '/SONAME/ { print $2 }'; }
 dlopened=(
-    /usr/lib/libSDL3.so.0
-    /usr/lib/libvulkan.so.1 /usr/lib/libEGL.so.1 /usr/lib/libgbm.so.1
-    /usr/lib/libwayland-client.so.0 /usr/lib/libwayland-egl.so.1 /usr/lib/libwayland-cursor.so.0
-    /usr/lib/libdecor-0.so.0 /usr/lib/libxkbcommon.so.0
-    /usr/lib/libX11.so.6 /usr/lib/libXext.so.6 /usr/lib/libXi.so.6 /usr/lib/libXrandr.so.2
-    /usr/lib/libXcursor.so.1 /usr/lib/libXfixes.so.3 /usr/lib/libXss.so.1
-    /usr/lib/libpipewire-0.3.so.0 /usr/lib/libpulse.so.0 /usr/lib/libasound.so.2
-    "/usr/lib/$(soname /usr/lib/libavcodec.so)" "/usr/lib/$(soname /usr/lib/libavutil.so)"
+    /usr/lib/libSDL3.so.0 /usr/lib/libpipewire-0.3.so.0
+    "/usr/lib/$(soname /usr/lib/libavcodec.so)"
     "/usr/lib/$(soname /usr/lib/libWPEWebKit-2.0.so)"
-    "$wpe_dir" /usr/lib/gio/modules/libgiognutls.so "${wpe_sandbox[@]}"
-    /usr/lib/libxkbcommon-x11.so.0
     "$qt_plugins"/kf6/kwindowsystem/*.so
 )
 
@@ -294,25 +274,8 @@ for tool in bwrap xdg-dbus-proxy; do
     [ -e "$appdir/bin/$tool" ] || die "no $tool in the bundle's bin, where WPE WebKit's sandbox looks"
 done
 
-# SquashFS, not DwarFS: AppImageHub, firejail and the classic runtime only mount SquashFS.
-uruntime="$tools/uruntime"
-curl -fsSL --retry 5 --retry-all-errors -o "$uruntime" \
-    "https://github.com/VHSgunzo/uruntime/releases/latest/download/uruntime-appimage-squashfs-$arch"
-chmod +x "$uruntime"
-
 say "packing the image"
-packages="$build_dir/packages"
-out="$packages/Stud-$arch.AppImage"
-mkdir -p "$packages"
-rm -f "$out" "$out.zsync" "$work/image.squashfs"
-# xz with its x86 branch filter: about a tenth smaller than zstd for a tree that is mostly libraries.
-"$uruntime" --appimage-mksquashfs "$appdir" "$work/image.squashfs" \
-    -comp xz -Xbcj x86 -b 1M -all-root -noappend -no-progress -quiet
-cp "$uruntime" "$out"
-# Lets AppImageUpdate update Stud in place from the latest release's .zsync.
-"$out" --appimage-addupdinfo "gh-releases-zsync|CatPieLeaf|Stud|latest|Stud-$arch.AppImage.zsync"
-cat "$work/image.squashfs" >> "$out"
-rm -f "$work/image.squashfs"
-(cd "$packages" && zsyncmake -u "${out##*/}" -o "${out##*/}.zsync" "${out##*/}")
+"$tools/quick-sharun.sh" --make-appimage
+[ -s "$packages/$OUTNAME.zsync" ] || die "no $OUTNAME.zsync next to the AppImage"
 
-say "written: $out"
+say "written: $packages/$OUTNAME"

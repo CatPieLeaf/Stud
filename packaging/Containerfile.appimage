@@ -16,8 +16,8 @@ RUN pacman -Syu --noconfirm --needed \
         qt6-base qt6-wayland breeze wpewebkit bubblewrap xdg-dbus-proxy \
         vulkan-icd-loader libglvnd mesa libx11 libxext libxi libxrandr \
         libxcursor libxfixes libxss wayland libxkbcommon libxkbcommon-x11 libdecor \
-        systemd-libs pipewire libpulse alsa-lib libsecret \
-        patchelf strace xorg-server-xvfb desktop-file-utils zsync wget \
+        systemd-libs pipewire pipewire-jack libpulse alsa-lib libsecret \
+        patchelf strace xorg-server-xvfb desktop-file-utils wget \
     && pacman -Scc --noconfirm
 
 WORKDIR /src
