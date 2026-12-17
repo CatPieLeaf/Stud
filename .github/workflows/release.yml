@@ -419,8 +419,8 @@ jobs:
             qt6-base qt6-tools qt6-wayland breeze wpewebkit bubblewrap xdg-dbus-proxy openssl libsecret kwindowsystem \
             vulkan-icd-loader libglvnd mesa libx11 libxext libxi libxrandr \
             libxcursor libxfixes libxss wayland libxkbcommon libxkbcommon-x11 libdecor \
-            systemd-libs pipewire libpulse alsa-lib \
-            patchelf strace xorg-server-xvfb desktop-file-utils zsync wget
+            systemd-libs pipewire pipewire-jack libpulse alsa-lib \
+            patchelf strace xorg-server-xvfb desktop-file-utils wget
 
       - uses: actions/checkout@v7
         with:
