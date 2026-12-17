@@ -37,6 +37,11 @@ if(STUD_BUILD_UI)
     target_link_libraries(stud_launch_uri_test PRIVATE stud_ui_launch_uri)
     add_test(NAME launch_uri_test COMMAND stud_launch_uri_test)
 
+    add_executable(stud_login_encoding_test login_encoding_test.cpp)
+    target_include_directories(stud_login_encoding_test PRIVATE ${CMAKE_SOURCE_DIR}/ui/src)
+    target_link_libraries(stud_login_encoding_test PRIVATE Qt6::Core)
+    add_test(NAME login_encoding_test COMMAND stud_login_encoding_test)
+
     # A folder opened in cpak goes through its xdg-open as a plain path; elsewhere
     # the desktop's handler gets it.
     add_executable(stud_open_location_test open_location_test.cpp)

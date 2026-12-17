@@ -1,4 +1,5 @@
 #include "login_keyring.h"
+#include "login_encoding.h"
 
 #include <QFile>
 #include <QFileDevice>
@@ -43,9 +44,10 @@ bool report(GError* error, const char* what) {
 bool store(const QString& name, const QByteArray& jar) {
     GError* error = nullptr;
     const QByteArray key = name.toUtf8();
-    secret_password_store_sync(schema(), SECRET_COLLECTION_DEFAULT, "Stud: Roblox login", jar.constData(),
-                               nullptr, &error, "jar", key.constData(), nullptr);
-    return report(error, "save");
+    const QByteArray encoded = encode_jar(jar);
+    const bool saved = secret_password_store_sync(schema(), SECRET_COLLECTION_DEFAULT, "Stud: Roblox login",
+                                                   encoded.constData(), nullptr, &error, "jar", key.constData(), nullptr);
+    return report(error, "save") && saved;
 }
 
 bool write_private(const QString& path, const QByteArray& data) {
@@ -75,8 +77,13 @@ void restore(client::Product product) {
     gchar* jar = secret_password_lookup_sync(schema(), nullptr, &error, "jar", key.constData(), nullptr);
     if (!report(error, "read")) return;
     if (jar == nullptr) return;
-    if (!write_private(path, QByteArray(jar))) std::fprintf(stderr, "stud: could not write the login for Roblox\n");
+    const QByteArray data = decode_jar(jar);
     secret_password_free(jar);
+    if (data.isEmpty()) {
+        std::fprintf(stderr, "stud: invalid login data in the keyring\n");
+        return;
+    }
+    if (!write_private(path, data)) std::fprintf(stderr, "stud: could not write the login for Roblox\n");
 }
 
 void seal(client::Product product) {
