@@ -117,7 +117,9 @@ if(STUD_BUILD_ROSEMARY)
         PATCH_COMMAND ""
         CONFIGURE_COMMAND ""
         # Rosemary's C sources (mimalloc among them) get the same compiler and linker as Stud.
+        # Rust's link step can't read a packager's -flto objects (makepkg's lto option), so they stay plain.
         BUILD_COMMAND "${CMAKE_COMMAND}" -E env "CC=${CMAKE_C_COMPILER}" "CXX=${CMAKE_CXX_COMPILER}"
+                      "CFLAGS=$ENV{CFLAGS} -fno-lto" "CXXFLAGS=$ENV{CXXFLAGS} -fno-lto"
                       "RUSTFLAGS=${stud_rosemary_rustflags}"
                       "${STUD_CARGO}" build --release --bin rosemary
                       --manifest-path <SOURCE_DIR>/Cargo.toml
