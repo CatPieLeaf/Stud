@@ -496,7 +496,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     renderScaleSpin_ = new QSpinBox(this);
     renderScaleSpin_->setRange(1, 100);
     renderScaleSpin_->setSuffix(tr("%"));
-    renderScaleSpin_->setToolTip(tr("The share of the window's size the game is drawn at, and the filter that scales it up. Vulkan only."));
+    renderScaleSpin_->setToolTip(tr("The share of the window's size the game is drawn at, and the filter that scales it up."));
     scaleRow->addWidget(renderScaleSpin_);
     upscalerCombo_ = new QComboBox(this);
     upscalerCombo_->addItem(tr("RAVU-Zoom AR"), QStringLiteral("ravu-ar"));
@@ -505,8 +505,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
         tr("RAVU-Zoom AR: sharper. SGSR1 ED: lighter."));
     scaleRow->addWidget(upscalerCombo_);
     graphics->addLayout(scaleRow);
-    const auto scaling = [this] { upscalerCombo_->setEnabled(renderScaleSpin_->value() < 100); };
-    connect(renderScaleSpin_, qOverload<int>(&QSpinBox::valueChanged), this, scaling);
+    connect(renderScaleSpin_, qOverload<int>(&QSpinBox::valueChanged), this, [this] { lockUpscaler(); });
 
     // A layer someone else makes; MAKO is downloaded from its own releases, never shipped (frame_generation.h).
     // Laid out like the Customization page's cards: preview, name over state, Change, reset.
@@ -562,7 +561,10 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     frameGenSwitch_ = new QCheckBox(frameGenBox);
     frameGenSwitch_->setToolTip(tr("Frame generation on or off"));
     connect(frameGenSwitch_, &QCheckBox::toggled, this, [this] { refreshFrameGeneration(); });
-    connect(rendererCombo_, &QComboBox::currentIndexChanged, this, [this] { lockPresentation(); });
+    connect(rendererCombo_, &QComboBox::currentIndexChanged, this, [this] {
+        lockPresentation();
+        lockUpscaler();
+    });
     frameGenTop->addWidget(frameGenSwitch_, 0, Qt::AlignVCenter);
     frameGenColumn->addLayout(frameGenTop);
 
@@ -759,7 +761,10 @@ void SettingsWindow::installResets() {
     });
     add(frameGenStats_, [this, d] { frameGenStats_->setChecked(d.frame_generation_stats); });
     add(renderScaleSpin_, [this, d] { renderScaleSpin_->setValue(d.render_scale); });
-    add(upscalerCombo_, [this, d] { select_data(upscalerCombo_, d.upscaler); });
+    add(upscalerCombo_, [this, d] {
+        if (upscalerChoice_.isEmpty()) select_data(upscalerCombo_, d.upscaler);
+        else upscalerChoice_ = QString::fromStdString(d.upscaler);
+    });
     add(rendererCombo_, [this, d] { select_data(rendererCombo_, d.renderer); });
     add(titleBarCombo_, [this, d] { select_data(titleBarCombo_, d.title_bar); });
     add(notificationsCombo_, [this, d] { select_data(notificationsCombo_, d.notifications); });
@@ -1603,6 +1608,7 @@ void SettingsWindow::loadFromDisk() {
     }
     presentationChoice_.clear();
     select_data(presentationCombo_, settings.presentation);
+    upscalerChoice_.clear();
     renderScaleSpin_->setValue(settings.render_scale);
     select_data(upscalerCombo_, settings.upscaler);
     frameGenToolChoice_ = QString::fromStdString(settings.frame_generation_tool);
@@ -1677,8 +1683,8 @@ void SettingsWindow::loadFromDisk() {
     fastMixCheck_->setChecked(settings.fast_mix);
     previewStud();
     refreshFrameGeneration();
-    upscalerCombo_->setEnabled(settings.render_scale < 100);
     select_data(rendererCombo_, settings.renderer);
+    lockUpscaler();
     select_data(titleBarCombo_, settings.title_bar);
     select_data(notificationsCombo_, settings.notifications);
     select_data(displayBackendCombo_, settings.display_backend);
@@ -1895,7 +1901,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.presentation =
         presentationChoice_.isEmpty() ? selected_data(presentationCombo_) : presentationChoice_.toStdString();
     settings.render_scale = renderScaleSpin_->value();
-    settings.upscaler = selected_data(upscalerCombo_);
+    settings.upscaler = upscalerChoice_.isEmpty() ? selected_data(upscalerCombo_) : upscalerChoice_.toStdString();
     settings.frame_generation = frameGenChoice_.toStdString();
     settings.frame_generation_tool = frameGenToolChoice_.toStdString();
     settings.frame_generation_stats = frameGenStats_->isChecked();
@@ -2035,6 +2041,20 @@ void SettingsWindow::lockPresentation() {
     presentationCombo_->setToolTip(
         lock ? tr("Frame generation always uses VSync.")
              : tr("How frames reach the screen. VSync is the smoothest; No VSync has the lowest latency and may tear."));
+}
+
+// OpenGL has SGSR1 ED only: RAVU-Zoom runs in Rosemary's Vulkan presentation.
+void SettingsWindow::lockUpscaler() {
+    const bool gl = selected_data(rendererCombo_) == "opengl";
+    if (gl && upscalerChoice_.isEmpty()) {
+        upscalerChoice_ = QString::fromStdString(selected_data(upscalerCombo_));
+        select_data(upscalerCombo_, "sgsr-ed");
+    } else if (!gl && !upscalerChoice_.isEmpty()) {
+        select_data(upscalerCombo_, upscalerChoice_.toStdString());
+        upscalerChoice_.clear();
+    }
+    upscalerCombo_->setEnabled(!gl && renderScaleSpin_->value() < 100);
+    upscalerCombo_->setToolTip(gl ? tr("OpenGL upscales with SGSR1 ED.") : tr("RAVU-Zoom AR: sharper. SGSR1 ED: lighter."));
 }
 
 void SettingsWindow::refreshFrameGeneration() {

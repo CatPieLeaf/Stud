@@ -68,6 +68,7 @@ private:
     // Shows the chosen frame generation layer's installed and newest versions, and what the button does.
     void refreshFrameGeneration();
     void lockPresentation();
+    void lockUpscaler();
 
     QComboBox* gpuCombo_;
     QComboBox* presentationCombo_;
@@ -141,6 +142,8 @@ private:
     QCheckBox* frameGenStats_ = nullptr;
     // The presentation chosen before MAKO FG held it at VSync; empty while it does not.
     QString presentationChoice_;
+    // The upscaler chosen for Vulkan, kept while OpenGL shows its only one.
+    QString upscalerChoice_;
     QComboBox* rendererCombo_;
     QComboBox* titleBarCombo_;
     QComboBox* notificationsCombo_;

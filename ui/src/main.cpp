@@ -417,9 +417,11 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
     env.insert(QStringLiteral("ROSEMARY_REFUSED_PROGRAMS"),
                QStringLiteral("RobloxPlayerInstaller:RobloxStudioInstaller"));
     // Metal only: an OpenGL surface stays window-sized and would draw into a corner.
-    if (settings.render_scale < 100 && settings.renderer == "vulkan") {
+    if (settings.render_scale < 100) {
         env.insert(QStringLiteral("ROSEMARY_RENDER_SCALE"), QString::number(settings.render_scale / 100.0));
-        env.insert(QStringLiteral("ROSEMARY_UPSCALER"), QString::fromStdString(settings.upscaler));
+        // OpenGL has SGSR1 ED only.
+        env.insert(QStringLiteral("ROSEMARY_UPSCALER"),
+                   settings.renderer == "opengl" ? QStringLiteral("sgsr-ed") : QString::fromStdString(settings.upscaler));
     }
     env.insert(QStringLiteral("SDL_AUDIO_DEVICE_STREAM_NAME"), QStringLiteral("Roblox audio"));
     env.insert(QStringLiteral("SDL_AUDIO_DEVICE_APP_ICON_NAME"),

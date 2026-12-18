@@ -55,8 +55,8 @@ log.
 | `SDL_APP_ID` | always | Stud's application id with `.player` or `.studio` after it, whose hidden desktop entry gives the taskbar the red stud for Roblox and the blue one for Studio. |
 | `ROSEMARY_REFUSED_PROGRAMS` | always | `RobloxPlayerInstaller:RobloxStudioInstaller`: Roblox's own installer is never run in the prefix, so it cannot put another build (a test channel's, say) over the one Stud installed and checked. |
 | `SDL_APP_NAME`, `SDL_AUDIO_DEVICE_STREAM_NAME`, `SDL_AUDIO_DEVICE_APP_ICON_NAME` | always | `Stud`, `Roblox audio` and Stud's icon: the sound server lists the game's sound under Stud (Stud's fork makes Rosemary take the name over the bundle's). |
-| `ROSEMARY_RENDER_SCALE` | Render resolution, on Vulkan | The fraction of the window the game is drawn at, below 100%, applied to the backing scale the client is told; unset at 100% and on OpenGL. |
-| `ROSEMARY_UPSCALER` | Upscaler | `ravu-ar` (RAVU-Zoom AR) or `sgsr-ed` (SGSR1 ED), the filter that scales a smaller render back up; unset at 100%. |
+| `ROSEMARY_RENDER_SCALE` | Render resolution | The fraction of the window the game is drawn at, below 100%, applied to the backing scale the client is told; unset at 100%. |
+| `ROSEMARY_UPSCALER` | Upscaler | `ravu-ar` (RAVU-Zoom AR) or `sgsr-ed` (SGSR1 ED), the filter that scales a smaller render back up; always `sgsr-ed` on OpenGL; unset at 100%. |
 | `ROSEMARY_WINDOW_ASPECT` | `STUD_SHOWCASE` | Its value: the width to height the main window keeps as it is resized. |
 | `MANGOHUD` | MangoHud overlay | `1` when on. |
 | `ROSEMARY_SWAPCHAIN_MAIN_WINDOW_ONLY` | MangoHud overlay | `1` when on: only the main window presents through a Vulkan swapchain, the others by readback, so the overlay is drawn over the main window alone. |
