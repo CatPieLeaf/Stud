@@ -93,7 +93,7 @@
     </message>
     <message>
         <source>&quot;I use Arch btw!&quot;</source>
-        <translation>&quot;I use Arch btw!&quot;</translation>
+        <translation>&quot;¡Yo uso Arch, por cierto!&quot;</translation>
     </message>
     <message>
         <source>Did you know Xenia?</source>
@@ -121,7 +121,7 @@
     </message>
     <message>
         <source>Mmm, cheeseburger!</source>
-        <translation>Mmm, cheeseburger!</translation>
+        <translation>¡Mmm, hamburguesa con queso!</translation>
     </message>
     <message>
         <source>Do not step on the red bricks!</source>
