@@ -19,6 +19,7 @@ import sys
 from pathlib import Path
 
 SPIRV_MAGIC = b"\x03\x02\x23\x07"
+OP_CAPABILITY = (2 << 16) | 17
 
 
 def count_spirv_modules(blob):
@@ -34,16 +35,19 @@ def count_spirv_modules(blob):
     schema. Version is 0x00MMmm00 with a small major and minor, schema is
     reserved and zero in every version that exists, and the bound is the
     module's id count. Stray code satisfies the magic and not these.
+    A module's first instruction is OpCapability, which header constants
+    kept apart from a module (Rosemary's own SPIR-V writer has some) lack.
     """
     found = 0
     at = blob.find(SPIRV_MAGIC)
     while at != -1:
-        if at + 20 <= len(blob):
-            _magic, version, _gen, bound, schema = struct.unpack_from("<5I", blob, at)
+        if at + 24 <= len(blob):
+            _magic, version, _gen, bound, schema, first = struct.unpack_from("<6I", blob, at)
             major, minor = (version >> 16) & 0xFF, (version >> 8) & 0xFF
             if ((version & 0xFF000000) == 0 and (version & 0xFF) == 0
                     and 1 <= major <= 2 and minor <= 6
-                    and schema == 0 and 0 < bound < (1 << 22)):
+                    and schema == 0 and 0 < bound < (1 << 22)
+                    and first == OP_CAPABILITY):
                 found += 1
         at = blob.find(SPIRV_MAGIC, at + 1)
     return found
