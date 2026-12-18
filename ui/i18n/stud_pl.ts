@@ -1480,7 +1480,7 @@ Następne uruchomienie pobierze i nastawi wszystko od nowa, a ty zalogujesz się
     </message>
     <message>
         <source>Imported %1 customization file(s) and %2 flag(s). Save to keep the flags.</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Zaimportowano %1 plik(ów) dostosowywania oraz 2 flag*. Zapisz, aby zachować flag*.</translation>
     </message>
     <message>
         <source>Import FFlags</source>
@@ -2107,7 +2107,7 @@ Następne uruchomienie pobierze i nastawi wszystko od nowa, a ty zalogujesz się
     </message>
     <message>
         <source>%1&apos;s %2</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">%1 %1</translation>
     </message>
     <message>
         <source>Corestrap&apos;s classic</source>
