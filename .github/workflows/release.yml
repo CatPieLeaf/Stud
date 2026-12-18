@@ -416,7 +416,7 @@ jobs:
           pacman -Syu --noconfirm --needed \
             base-devel clang mold cmake ninja git python curl zstd nasm vulkan-headers \
             rust shaderc sdl3 ffmpeg \
-            qt6-base qt6-tools qt6-wayland breeze wpewebkit bubblewrap xdg-dbus-proxy openssl libsecret kwindowsystem \
+            qt6-base qt6-tools breeze wpewebkit bubblewrap xdg-dbus-proxy openssl libsecret kwindowsystem \
             vulkan-icd-loader libglvnd mesa libx11 libxext libxi libxrandr \
             libxcursor libxfixes libxss wayland libxkbcommon libxkbcommon-x11 libdecor \
             systemd-libs pipewire pipewire-jack libpulse alsa-lib \
@@ -461,6 +461,12 @@ jobs:
           readelf -p .upd_info "$appimage" | grep -q 'gh-releases-zsync|CatPieLeaf|Stud|latest|' ||
             { echo "::error::the AppImage has no update information"; exit 1; }
           [ -s "$appimage.zsync" ] || { echo "::error::no .zsync next to the AppImage"; exit 1; }
+
+      - name: Run the AppImage
+        # Under Xvfb for ten seconds; fails if Stud exits before that.
+        run: |
+          appimage="$(find build-appimage/packages -name '*.AppImage' | head -1)"
+          build-appimage/appimage/tools/quick-sharun.sh --test "$appimage"
 
       - uses: actions/upload-artifact@v7
         with:
