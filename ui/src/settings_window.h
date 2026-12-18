@@ -39,6 +39,8 @@ public:
     // The desktop entry's Settings action starts a new stud-ui; this hands the
     // request to the running one. True when handed off and this process should exit.
     static bool handOffToRunningInstance(const QString& link = QString());
+    // Ends the running Stud and its Roblox, as its tray's Exit Stud does.
+    static bool askRunningInstanceToExit();
 
     static void listenForOpenRequests();
 

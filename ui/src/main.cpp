@@ -953,6 +953,24 @@ void end_leftover_session() {
 }
 
 // False when the client couldn't start; the reason has been shown.
+// How long the running Stud gets to end its Roblox and let go of the lock.
+constexpr int kReopenWaitMs = 10000;
+
+// Ends the running Stud and its session, as its Exit Stud does, and takes its place.
+bool reopen_in_new_session() {
+    if (!stud::ui::SettingsWindow::askRunningInstanceToExit()) return false;
+    QElapsedTimer waited;
+    waited.start();
+    while (waited.elapsed() < kReopenWaitMs) {
+        if (take_instance_lock()) {
+            std::printf("stud: the running Stud closed; this one opens a new session\n");
+            return true;
+        }
+        QThread::msleep(50);
+    }
+    return false;
+}
+
 bool launch_game(stud::ui::client::Product product, const std::optional<QString>& deep_link,
                  stud::config::StudSettings settings) {
     g_product = product;
@@ -967,11 +985,22 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
             QMetaObject::invokeMethod(qApp, &QApplication::quit, Qt::QueuedConnection);
             return false;
         }
-        QMessageBox::information(nullptr, "Stud",
+        QMessageBox box(QMessageBox::Information, QStringLiteral("Stud"),
+                        QCoreApplication::translate("stud::ui::Main",
+                                                    "Stud is already running.\n\nClose the existing "
+                                                    "window before starting it again."));
+        QPushButton* reopen = box.addButton(
+            QCoreApplication::translate("stud::ui::Main", "Reopen in a new session"), QMessageBox::AcceptRole);
+        box.addButton(QMessageBox::Close);
+        box.exec();
+        if (box.clickedButton() != reopen) return false;
+        if (!reopen_in_new_session()) {
+            QMessageBox::warning(nullptr, QStringLiteral("Stud"),
                                  QCoreApplication::translate("stud::ui::Main",
-                                                             "Stud is already running.\n\nClose the existing "
-                                                             "window before starting it again."));
-        return false;
+                                                             "The running Stud did not close. Close it from its "
+                                                             "tray icon, then start Stud again."));
+            return false;
+        }
     }
 
     start_session_log();

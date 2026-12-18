@@ -107,6 +107,7 @@
 // Defined in main.cpp.
 namespace stud::ui {
 void terminate_stud_session();
+void kill_stud_session();
 bool stud_session_is_running();
 void relaunch_stud();
 void deliver_link(const QString& link);
@@ -1799,6 +1800,16 @@ bool SettingsWindow::handOffToRunningInstance(const QString& link) {
     return true;
 }
 
+bool SettingsWindow::askRunningInstanceToExit() {
+    QLocalSocket socket;
+    socket.connectToServer(settings_socket_name());
+    if (!socket.waitForConnected(500)) return false;
+    socket.write("exit\n");
+    if (!socket.waitForBytesWritten(500)) return false;
+    socket.disconnectFromServer();
+    return true;
+}
+
 void SettingsWindow::listenForOpenRequests() {
     if (g_open_server != nullptr) return;
     g_open_server = new QLocalServer(qApp);
@@ -1819,6 +1830,9 @@ void SettingsWindow::listenForOpenRequests() {
                     const QByteArray line = client->readLine().trimmed();
                     if (line.startsWith("link ")) {
                         deliver_link(QString::fromUtf8(line.mid(5)));
+                    } else if (line == "exit") {
+                        kill_stud_session();
+                        QApplication::quit();
                     } else {
                         showSingleton();
                     }
