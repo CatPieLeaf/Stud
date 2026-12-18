@@ -3,7 +3,7 @@
 %global debug_package %{nil}
 
 Name:           stud
-Version:        2.1.2
+Version:        2.1.3
 Release:        1%{?dist}
 Summary:        Play and create games on Roblox
 
@@ -73,6 +73,17 @@ cp -a usr %{buildroot}/
 %{_mandir}/man1/%{name}.1*
 
 %changelog
+* Fri Dec 18 2026 CatPieLeaf <catpieleaf@proton.me> - 2.1.3-1
+- Fixed: Roblox 0.751 crashed about a second after joining a game (#74)
+- Fixed: web pages like the Servers tab, sign-in checks and Studio's Toolbox stayed black or frozen on some NVIDIA GPUs (#66, #67)
+- Fixed: building Stud from source failed when the system's build flags turn on LTO, as makepkg and CachyOS do (#71)
+- Fixed: saved logins that span several lines broke in GNOME Keyring (#69)
+- Changed: Roblox's main thread hands its GPU work to a thread of its own, for higher frame rates
+- Changed: transparent huge pages are off, so Roblox and Studio use less memory and don't stall on a busy system
+- Fixed: Studio's panels dock again after being dragged out
+- Changed: Settings now sets Roblox's frame rate cap from the presentation mode you save, and launching leaves it alone
+- New: Polish translation
+
 * Mon Dec 14 2026 CatPieLeaf <catpieleaf@proton.me> - 2.1.2-1
 - Fixed: on keyboards that aren't US, keys like ABNT's ' (inventory) did nothing in Roblox, and Studio's shortcuts sat on the wrong keys on AZERTY (#64)
 - Fixed: Studio refused to open with "Maximum studio windows open" (#64)

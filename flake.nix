@@ -26,10 +26,10 @@
       # Stud with one of Rosemary's packages beside it.
       mkStud = rosemaryPackage: (pkgs.stdenvAdapters.useMoldLinker pkgs.clangStdenv).mkDerivation rec {
         pname = "stud";
-        version = "2.1.2";
+        version = "2.1.3";
 
         src = pkgs.fetchurl {
-          url = "https://github.com/CatPieLeaf/Stud/archive/refs/tags/2.1.2.tar.gz";
+          url = "https://github.com/CatPieLeaf/Stud/archive/refs/tags/2.1.3.tar.gz";
           sha256 = "9e772551ccece3f68d28bb48a79b40fb0663a681e374bc0f4d4babc7c1e02f9b";
         };
 

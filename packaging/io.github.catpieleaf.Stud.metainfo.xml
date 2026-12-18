@@ -94,6 +94,21 @@
   </content_rating>
 
   <releases>
+    <release version="2.1.3" date="2026-12-18">
+      <description>
+        <ul>
+          <li>Fixed: Roblox 0.751 crashed about a second after joining a game (#74)</li>
+          <li>Fixed: web pages like the Servers tab, sign-in checks and Studio's Toolbox stayed black or frozen on some NVIDIA GPUs (#66, #67)</li>
+          <li>Fixed: building Stud from source failed when the system's build flags turn on LTO, as makepkg and CachyOS do (#71)</li>
+          <li>Fixed: saved logins that span several lines broke in GNOME Keyring (#69)</li>
+          <li>Changed: Roblox's main thread hands its GPU work to a thread of its own, for higher frame rates</li>
+          <li>Changed: transparent huge pages are off, so Roblox and Studio use less memory and don't stall on a busy system</li>
+          <li>Fixed: Studio's panels dock again after being dragged out</li>
+          <li>Changed: Settings now sets Roblox's frame rate cap from the presentation mode you save, and launching leaves it alone</li>
+          <li>New: Polish translation</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.1.2" date="2026-12-14">
       <description>
         <ul>
