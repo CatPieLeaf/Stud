@@ -46,7 +46,7 @@ optdepends=(
 )
 source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgver.tar.gz")
 # Replaced by CI at release time.
-sha256sums=('9e772551ccece3f68d28bb48a79b40fb0663a681e374bc0f4d4babc7c1e02f9b')
+sha256sums=('17a6d9d32089a895a19c893f7d26a268e4b255717bd627aab115a83756c144ae')
 
 build() {
   cd "Stud-$pkgver"
