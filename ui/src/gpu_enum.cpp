@@ -8,10 +8,15 @@
 #include <fstream>
 #include <string>
 
+#include <dlfcn.h>
 #include <fcntl.h>
 #include <grp.h>
 #include <sys/stat.h>
 #include <unistd.h>
+
+#if __has_include(<vulkan/vulkan.h>)
+#include <vulkan/vulkan.h>
+#endif
 
 namespace stud::ui {
 
@@ -116,7 +121,57 @@ std::vector<GpuInfo> enumerate_gpus() {
     return gpus;
 }
 
+#if __has_include(<vulkan/vulkan.h>)
+namespace {
+
+// Rosemary draws Roblox's Metal on a Vulkan 1.1 GPU. A CPU device does not
+// count: Mesa installs lavapipe's manifest everywhere, and Roblox drawn by it
+// is far slower than the real GPU's OpenGL.
+bool vulkan_gpu_present() {
+    void* loader = dlopen("libvulkan.so.1", RTLD_NOW | RTLD_LOCAL);
+    if (loader == nullptr) return false;
+    const auto get = reinterpret_cast<PFN_vkGetInstanceProcAddr>(dlsym(loader, "vkGetInstanceProcAddr"));
+    const auto create = get == nullptr ? nullptr
+                        : reinterpret_cast<PFN_vkCreateInstance>(get(VK_NULL_HANDLE, "vkCreateInstance"));
+    bool found = false;
+    VkApplicationInfo app{};
+    app.sType = VK_STRUCTURE_TYPE_APPLICATION_INFO;
+    app.apiVersion = VK_API_VERSION_1_1;
+    VkInstanceCreateInfo info{};
+    info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
+    info.pApplicationInfo = &app;
+    VkInstance instance = VK_NULL_HANDLE;
+    if (create != nullptr && create(&info, nullptr, &instance) == VK_SUCCESS) {
+        const auto enumerate =
+            reinterpret_cast<PFN_vkEnumeratePhysicalDevices>(get(instance, "vkEnumeratePhysicalDevices"));
+        const auto properties =
+            reinterpret_cast<PFN_vkGetPhysicalDeviceProperties>(get(instance, "vkGetPhysicalDeviceProperties"));
+        const auto destroy = reinterpret_cast<PFN_vkDestroyInstance>(get(instance, "vkDestroyInstance"));
+        uint32_t count = 0;
+        if (enumerate != nullptr && properties != nullptr && enumerate(instance, &count, nullptr) == VK_SUCCESS) {
+            std::vector<VkPhysicalDevice> devices(count);
+            if (enumerate(instance, &count, devices.data()) >= VK_SUCCESS) {
+                for (uint32_t i = 0; i < count && !found; ++i) {
+                    VkPhysicalDeviceProperties device{};
+                    properties(devices[i], &device);
+                    found = device.deviceType != VK_PHYSICAL_DEVICE_TYPE_CPU && device.apiVersion >= VK_API_VERSION_1_1;
+                }
+            }
+        }
+        if (destroy != nullptr) destroy(instance, nullptr);
+    }
+    dlclose(loader);
+    return found;
+}
+
+}
+#endif
+
 bool vulkan_available() {
+#if __has_include(<vulkan/vulkan.h>)
+    static const bool present = vulkan_gpu_present();
+    return present;
+#else
     if (std::getenv("VK_DRIVER_FILES") != nullptr || std::getenv("VK_ICD_FILENAMES") != nullptr) return true;
     std::vector<std::string> dirs = {"/etc/vulkan/icd.d", "/run/host/usr/share/vulkan/icd.d"};
     for (const std::string& dir : data_dirs()) dirs.push_back(dir + "/vulkan/icd.d");
@@ -127,6 +182,7 @@ bool vulkan_available() {
         }
     }
     return false;
+#endif
 }
 
 std::vector<RenderNode> render_nodes() {

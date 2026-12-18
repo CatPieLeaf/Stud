@@ -43,7 +43,7 @@ add_library(stud_ui_gpu_enum STATIC
     src/gpu_enum.cpp
 )
 target_include_directories(stud_ui_gpu_enum PUBLIC src)
-target_link_libraries(stud_ui_gpu_enum PUBLIC stud_config)
+target_link_libraries(stud_ui_gpu_enum PUBLIC stud_config ${CMAKE_DL_LIBS})
 
 # The login cookies kept in the system keyring (login_keyring.cpp).
 find_package(PkgConfig REQUIRED)
