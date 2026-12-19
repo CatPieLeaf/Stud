@@ -246,18 +246,14 @@ QString nvidia_vulkan_driver() {
     return {};
 }
 
-// PCI vendor 0x10de, display class 0x03.
-bool has_nvidia_card() {
-    const QDir devices(QStringLiteral("/sys/bus/pci/devices"));
-    for (const QString& device : devices.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
-        QFile vendor(devices.filePath(device) + QStringLiteral("/vendor"));
-        QFile cls(devices.filePath(device) + QStringLiteral("/class"));
-        if (vendor.open(QIODevice::ReadOnly) && cls.open(QIODevice::ReadOnly) &&
-            vendor.readAll().trimmed() == "0x10de" && cls.readAll().trimmed().startsWith("0x03")) {
-            return true;
-        }
-    }
-    return false;
+// A card on NVIDIA's own kernel driver; under nouveau, Mesa's NVK is its Vulkan driver.
+bool on_nvidia_driver(const stud::ui::GpuInfo& gpu) {
+    return gpu.vendor_id == stud::ui::kVendorNvidia && gpu.kernel_driver == "nvidia";
+}
+
+bool has_nvidia_driver_card() {
+    const auto gpus = stud::ui::enumerate_gpus();
+    return std::any_of(gpus.begin(), gpus.end(), on_nvidia_driver);
 }
 
 // The chosen GPU on a machine with several: PRIME offload for NVIDIA; for a
@@ -270,7 +266,7 @@ void apply_gpu_selection(QProcessEnvironment& env, const stud::config::StudSetti
         if (gpu.device_index == settings.gpu.device_index) chosen = &gpu;
     }
     if (chosen == nullptr || gpus.size() < 2) return;
-    if (chosen->vendor_id == stud::ui::kVendorNvidia) {
+    if (on_nvidia_driver(*chosen)) {
         if (!chosen->discrete) return;
         env.insert(QStringLiteral("__NV_PRIME_RENDER_OFFLOAD"), QStringLiteral("1"));
         env.insert(QStringLiteral("__GLX_VENDOR_LIBRARY_NAME"), QStringLiteral("nvidia"));
@@ -1061,7 +1057,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
              stud::ui::client::prefix_dir() + QStringLiteral("/root"))) {
         std::printf("stud: removed what Roblox's own installer left: %s\n", qPrintable(leftover));
     }
-    if (has_nvidia_card() && nvidia_vulkan_driver().isEmpty()) {
+    if (has_nvidia_driver_card() && nvidia_vulkan_driver().isEmpty()) {
         std::printf("stud: an NVIDIA card without NVIDIA's Vulkan driver\n");
         stud::ui::send_notification(
             QCoreApplication::translate("stud::ui::Main", "NVIDIA's Vulkan driver is missing"),

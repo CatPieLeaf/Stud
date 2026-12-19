@@ -108,8 +108,10 @@ std::vector<GpuInfo> read_gpus() {
         }
         std::error_code error;
         const std::string slot = std::filesystem::canonical(device, error).filename().string();
+        const std::string driver =
+            std::filesystem::canonical(device + "/driver", error).filename().string();
         result.push_back(GpuInfo{card, std::string(maker) + " " + model, vendor_id,
-                                 read_word(device + "/boot_vga") == "0", "pci-" + slot});
+                                 read_word(device + "/boot_vga") == "0", "pci-" + slot, driver});
     }
     return result;
 }

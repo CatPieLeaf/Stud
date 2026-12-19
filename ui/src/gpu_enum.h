@@ -17,6 +17,8 @@ struct GpuInfo {
     bool discrete = false;
     // "pci-<address>", stable when card numbers change.
     std::string uuid;
+    // The kernel driver bound to the card: "nvidia" for NVIDIA's own, "nouveau" under NVK.
+    std::string kernel_driver;
 };
 
 // The kernel's GPUs, named from the PCI ID database; read once per process.
