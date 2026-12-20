@@ -110,8 +110,10 @@ std::vector<GpuInfo> read_gpus() {
         const std::string slot = std::filesystem::canonical(device, error).filename().string();
         const std::string driver =
             std::filesystem::canonical(device + "/driver", error).filename().string();
+        // The kernel gives boot_vga only to VGA-class cards; a laptop's NVIDIA is
+        // usually a 3D controller without one, and never the boot display.
         result.push_back(GpuInfo{card, std::string(maker) + " " + model, vendor_id,
-                                 read_word(device + "/boot_vga") == "0", "pci-" + slot, driver});
+                                 read_word(device + "/boot_vga") != "1", "pci-" + slot, driver});
     }
     return result;
 }
