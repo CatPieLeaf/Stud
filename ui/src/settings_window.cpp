@@ -1299,9 +1299,36 @@ void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
             return;
         }
         try {
+            // What runs at launch is taken only once it has been shown: a shared export
+            // could otherwise start any program with the next game.
+            const auto launch = stud::config::launch_settings_in(text);
+            stud::config::StudSettings current;
+            try {
+                current = stud::config::load_settings(stud::config::default_config_path());
+            } catch (const stud::config::SettingsError&) {
+            }
+            QStringList changes;
+            if (launch.wrapper != current.launch_wrapper && !launch.wrapper.empty()) {
+                changes << tr("Launch wrapper: %1").arg(QString::fromStdString(launch.wrapper));
+            }
+            if (launch.environment != current.environment && !launch.environment.empty()) {
+                changes << tr("Environment variables:\n%1").arg(QString::fromStdString(launch.environment));
+            }
+            bool take_launch = false;
+            if (!changes.isEmpty()) {
+                QMessageBox ask(QMessageBox::Warning, tr("Import settings"),
+                                tr("This file also sets what runs when Roblox starts. Only take it if you "
+                                   "trust where the file came from."),
+                                QMessageBox::Yes | QMessageBox::No, this);
+                ask.setInformativeText(changes.join(QStringLiteral("\n\n")) + QStringLiteral("\n\n") +
+                                       tr("Take these too?"));
+                ask.setTextInteractionFlags(Qt::TextSelectableByMouse);
+                ask.setDefaultButton(QMessageBox::No);
+                take_launch = ask.exec() == QMessageBox::Yes;
+            }
             stud::config::import_settings(text, stud::config::default_config_path(),
                                           stud::config::default_flag_overrides_path(),
-                                          stud::config::default_studio_flags_path());
+                                          stud::config::default_studio_flags_path(), take_launch);
             loadFromDisk();
             const auto settings = stud::config::load_settings(stud::config::default_config_path());
             theme::apply(theme::look_of(settings));
@@ -1791,6 +1818,8 @@ SettingsWindow* SettingsWindow::showSingleton(const QString& status) {
 }
 
 bool SettingsWindow::handOffToRunningInstance(const QString& link) {
+    // One request a line: a line break in the link would make the rest a request of its own.
+    if (link.contains(QLatin1Char('\n')) || link.contains(QLatin1Char('\r'))) return false;
     QLocalSocket socket;
     socket.connectToServer(settings_socket_name());
     if (!socket.waitForConnected(500)) return false;

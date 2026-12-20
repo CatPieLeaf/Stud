@@ -119,11 +119,40 @@ void fetch_newest(std::function<void(const std::optional<Release>& release, cons
                        });
 }
 
+namespace {
+
+void install_checked(const Release& release, std::function<void(const QString& error)> done);
+
+}
+
 void install_mako(const Release& release, std::function<void(const QString& error)> done) {
+    if (!release.sha256.isEmpty()) return install_checked(release, done);
+    // jsDelivr's list has no checksums; GitHub's release has one for each asset, and a
+    // download without one is never run.
+    const QString tag = QStringLiteral("render-v") + release.version;
+    const QUrl url(QStringLiteral("https://api.github.com/repos/eugeniosegala/MAKO/releases/tags/") + tag);
+    github::get(url, [release, done](const QByteArray& body, const QString& error) {
+        const QString name = release.archive.fileName();
+        for (const QJsonValue& value : QJsonDocument::fromJson(body).object().value(QStringLiteral("assets")).toArray()) {
+            const QJsonObject asset = value.toObject();
+            const QString digest = asset.value(QStringLiteral("digest")).toString();
+            if (asset.value(QStringLiteral("name")).toString() == name && digest.startsWith(QLatin1String("sha256:"))) {
+                Release checked = release;
+                checked.sha256 = digest.mid(7).toLower().toLatin1();
+                return install_checked(checked, done);
+            }
+        }
+        done(QStringLiteral("GitHub didn't give the checksum of MAKO %1, so it isn't installed%2")
+                 .arg(release.version, error.isEmpty() ? QString() : QStringLiteral(": ") + error));
+    });
+}
+
+namespace {
+
+void install_checked(const Release& release, std::function<void(const QString& error)> done) {
     github::get(release.archive, [release, done](const QByteArray& body, const QString& error) {
         if (!error.isEmpty()) return done(error);
-        if (!release.sha256.isEmpty() &&
-            QCryptographicHash::hash(body, QCryptographicHash::Sha256).toHex() != release.sha256) {
+        if (QCryptographicHash::hash(body, QCryptographicHash::Sha256).toHex() != release.sha256) {
             return done(QStringLiteral("the download of MAKO %1 does not match the checksum GitHub publishes for it")
                             .arg(release.version));
         }
@@ -158,8 +187,18 @@ void install_mako(const Release& release, std::function<void(const QString& erro
             }
             done(QString());
         });
+        // Without tar there is no finished(), so the start failure ends the install instead.
+        QObject::connect(tar, &QProcess::errorOccurred, tar, [tar, archive, staging, done](QProcess::ProcessError failure) {
+            if (failure != QProcess::FailedToStart) return;
+            tar->deleteLater();
+            QFile::remove(archive);
+            QDir(staging).removeRecursively();
+            done(QStringLiteral("could not run tar to unpack MAKO: %1").arg(tar->errorString()));
+        });
         tar->start(QStringLiteral("tar"), {QStringLiteral("-xJf"), archive, QStringLiteral("-C"), staging});
     });
+}
+
 }
 
 }

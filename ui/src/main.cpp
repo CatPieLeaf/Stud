@@ -1313,7 +1313,8 @@ void kill_stud_session() {
     }
     for (const pid_t pid : pids) ::kill(pid, SIGKILL);
     // Reaped, and its output read to the end, so the session log is complete.
-    g_client->waitForFinished(-1);
+    // Bounded: a process stuck in the kernel outlives SIGKILL, and this is the interface thread.
+    g_client->waitForFinished(2000);
 }
 
 void terminate_stud_session() {

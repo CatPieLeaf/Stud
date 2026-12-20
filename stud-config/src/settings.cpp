@@ -464,10 +464,12 @@ std::string export_settings(const std::string& config_path, const std::string& f
     return QJsonDocument(out).toJson(QJsonDocument::Indented).toStdString();
 }
 
-void import_settings(const std::string& text, const std::string& config_path, const std::string& flags_path,
-                     const std::string& studio_flags_path) {
-    QJsonParseError error{};
-    const QJsonDocument doc = QJsonDocument::fromJson(QByteArray::fromStdString(text), &error);
+namespace {
+const QString kLaunchKeys[] = {QStringLiteral("launchWrapper"), QStringLiteral("environment")};
+
+// An export's own document, checked for the mark and the shape of its parts.
+QJsonObject export_document(const std::string& text) {
+    const QJsonDocument doc = QJsonDocument::fromJson(QByteArray::fromStdString(text));
     if (!doc.isObject() || doc.object().value(QLatin1String(kExportMark)).toInt() != 1) {
         throw SettingsError("stud: this is not a Stud settings export");
     }
@@ -477,19 +479,69 @@ void import_settings(const std::string& text, const std::string& config_path, co
             throw SettingsError(std::string("stud: the export's \"") + key + "\" is not a JSON object");
         }
     }
-    // The settings are loaded once, from a scratch copy, so a value Stud would refuse is
-    // refused here, before anything is replaced.
+    return all;
+}
+}  // namespace
+
+LaunchSettings launch_settings_in(const std::string& text) {
+    const QJsonObject settings = export_document(text).value(QStringLiteral("settings")).toObject();
+    return {settings.value(QStringLiteral("launchWrapper")).toString().toStdString(),
+            settings.value(QStringLiteral("environment")).toString().toStdString()};
+}
+
+void import_settings(const std::string& text, const std::string& config_path, const std::string& flags_path,
+                     const std::string& studio_flags_path, bool take_launch) {
+    const QJsonObject all = export_document(text);
+    std::vector<std::pair<std::string, QJsonObject>> writes;
     if (all.contains(QStringLiteral("settings"))) {
+        QJsonObject settings = all.value(QStringLiteral("settings")).toObject();
+        // What runs at launch stays this machine's unless the caller has shown it and been told to take it.
+        if (!take_launch) {
+            QJsonObject current;
+            try {
+                current = object_in(config_path).value_or(QJsonObject());
+            } catch (const SettingsError&) {
+            }
+            for (const QString& key : kLaunchKeys) {
+                if (current.contains(key)) {
+                    settings.insert(key, current.value(key));
+                } else {
+                    settings.remove(key);
+                }
+            }
+        }
+        // Loaded once from a scratch copy, so a value Stud would refuse is refused here,
+        // before anything is replaced.
         QTemporaryDir scratch;
         if (!scratch.isValid()) throw SettingsError("stud: no scratch folder to check the export in");
         const std::string trial = scratch.filePath(QStringLiteral("config.json")).toStdString();
-        write_object(trial, all.value(QStringLiteral("settings")).toObject());
+        write_object(trial, settings);
         load_settings(trial);
+        writes.emplace_back(config_path, settings);
     }
-    if (all.contains(QStringLiteral("settings"))) write_object(config_path, all.value(QStringLiteral("settings")).toObject());
-    if (all.contains(QStringLiteral("flags"))) write_object(flags_path, all.value(QStringLiteral("flags")).toObject());
+    if (all.contains(QStringLiteral("flags"))) writes.emplace_back(flags_path, all.value(QStringLiteral("flags")).toObject());
     if (all.contains(QStringLiteral("studioFlags"))) {
-        write_object(studio_flags_path, all.value(QStringLiteral("studioFlags")).toObject());
+        writes.emplace_back(studio_flags_path, all.value(QStringLiteral("studioFlags")).toObject());
+    }
+    // All of them or none: a write that fails puts back what the earlier ones replaced.
+    std::vector<std::pair<std::string, std::optional<QByteArray>>> replaced;
+    try {
+        for (const auto& [path, object] : writes) {
+            QFile before(QString::fromStdString(path));
+            replaced.emplace_back(path, before.open(QIODevice::ReadOnly) ? std::optional(before.readAll()) : std::nullopt);
+            write_object(path, object);
+        }
+    } catch (const SettingsError&) {
+        for (const auto& [path, bytes] : replaced) {
+            const QString name = QString::fromStdString(path);
+            if (!bytes) {
+                QFile::remove(name);
+                continue;
+            }
+            QSaveFile back(name);
+            if (back.open(QIODevice::WriteOnly) && back.write(*bytes) == bytes->size()) back.commit();
+        }
+        throw;
     }
 }
 

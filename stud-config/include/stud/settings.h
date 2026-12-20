@@ -209,9 +209,16 @@ std::string default_studio_flags_path();
 std::string export_settings(const std::string& config_path, const std::string& flags_path,
                             const std::string& studio_flags_path);
 
-// Puts an exported document back. Throws SettingsError, having written nothing, unless
-// it is an export whose settings load and whose FFlags are JSON objects.
+// What an export would set to run at launch, empty where it sets nothing. Throws
+// SettingsError for a file that isn't an export.
+struct LaunchSettings {
+    std::string wrapper, environment;
+};
+LaunchSettings launch_settings_in(const std::string& text);
+// Puts an exported document back, all of it or none. Throws SettingsError, having written
+// nothing, unless it is an export whose settings load and whose FFlags are JSON objects.
+// The launch wrapper and environment stay as they are unless take_launch is set.
 void import_settings(const std::string& text, const std::string& config_path, const std::string& flags_path,
-                     const std::string& studio_flags_path);
+                     const std::string& studio_flags_path, bool take_launch = false);
 
 }  // namespace stud::config

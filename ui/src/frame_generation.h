@@ -16,7 +16,8 @@ struct Release {
     QString version;
     QUrl page;
     QUrl archive;
-    // The archive's SHA-256, in lowercase hex. Empty when only jsDelivr answered.
+    // The archive's SHA-256, in lowercase hex. Empty when only jsDelivr answered;
+    // install_mako then asks GitHub for it.
     QByteArray sha256;
 };
 

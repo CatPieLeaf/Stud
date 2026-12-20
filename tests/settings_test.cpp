@@ -273,6 +273,40 @@ int main(int argc, char** argv) {
             refused = true;
         }
         check(refused, "a file that isn't an export is refused");
+
+        // What runs at launch is kept unless the caller takes it.
+        stud::config::StudSettings here;
+        here.launch_wrapper = "gamemoderun";
+        stud::config::save_settings(to + "/config.json", here);
+        const std::string risky =
+            R"({"studSettingsExport": 1, "settings": {"launchWrapper": "sh -c evil", "environment": "LD_PRELOAD=/tmp/x.so", "glow": 50}})";
+        const auto launch = stud::config::launch_settings_in(risky);
+        check(launch.wrapper == "sh -c evil" && launch.environment == "LD_PRELOAD=/tmp/x.so",
+              "an export's launch settings are shown before import");
+        stud::config::import_settings(risky, to + "/config.json", to + "/flags.json", to + "/studio.json");
+        auto kept = stud::config::load_settings(to + "/config.json");
+        check(kept.glow == 50 && kept.launch_wrapper == "gamemoderun" && kept.environment.empty(),
+              "an import keeps this machine's launch wrapper and environment");
+        stud::config::import_settings(risky, to + "/config.json", to + "/flags.json", to + "/studio.json", true);
+        kept = stud::config::load_settings(to + "/config.json");
+        check(kept.launch_wrapper == "sh -c evil" && kept.environment == "LD_PRELOAD=/tmp/x.so",
+              "an import told to take them takes the launch settings");
+
+        // A write that fails puts back what was already replaced.
+        const std::string blocked = dir + "/export_blocked";
+        std::filesystem::create_directories(blocked + "/studio.json");
+        stud::config::save_settings(blocked + "/config.json", here);
+        refused = false;
+        try {
+            stud::config::import_settings(
+                R"({"studSettingsExport": 1, "settings": {"glow": 10}, "flags": {}, "studioFlags": {}})",
+                blocked + "/config.json", blocked + "/flags.json", blocked + "/studio.json");
+        } catch (const stud::config::SettingsError&) {
+            refused = true;
+        }
+        check(refused && stud::config::load_settings(blocked + "/config.json").glow == here.glow &&
+                  !std::filesystem::exists(blocked + "/flags.json"),
+              "a failed import leaves every file as it was");
     }
 
     std::printf("all settings checks passed\n");
