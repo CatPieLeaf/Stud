@@ -1842,6 +1842,8 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <source>%n PNG(s) in the textures folder.</source>
         <translation type="unfinished">
             <numerusform></numerusform>
+            <numerusform></numerusform>
+            <numerusform></numerusform>
         </translation>
     </message>
     <message>
