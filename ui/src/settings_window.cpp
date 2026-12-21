@@ -2051,7 +2051,7 @@ bool SettingsWindow::onSaveClicked() {
         const QScreen* screen = QGuiApplication::primaryScreen();
         if (pacing_changed && uncapped(settings)) {
             roblox_settings::set_frame_cap(QStringLiteral("9999"));
-        } else if (pacing_changed && screen != nullptr) {
+        } else if (pacing_changed && screen != nullptr && qRound(screen->refreshRate()) > 0) {
             roblox_settings::set_frame_cap(QString::number(qRound(screen->refreshRate())));
         }
         set_cube_look(cube_look(settings));
