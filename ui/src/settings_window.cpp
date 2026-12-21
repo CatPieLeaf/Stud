@@ -1636,8 +1636,9 @@ void SettingsWindow::loadFromDisk() {
     }
     presentationChoice_.clear();
     select_data(presentationCombo_, settings.presentation);
-    upscalerChoice_.clear();
+    // After the spin box: its change locks the upscaler for the renderer still shown, keeping the old choice.
     renderScaleSpin_->setValue(settings.render_scale);
+    upscalerChoice_.clear();
     select_data(upscalerCombo_, settings.upscaler);
     frameGenToolChoice_ = QString::fromStdString(settings.frame_generation_tool);
     frameGenStats_->setChecked(settings.frame_generation_stats);
