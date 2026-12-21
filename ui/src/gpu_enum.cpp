@@ -46,7 +46,10 @@ std::vector<std::string> data_dirs() {
 // without a database. Flatpak sees the host's under /run/host.
 std::string pci_model(uint32_t vendor, uint32_t device) {
     std::vector<std::string> databases;
-    for (const std::string& dir : data_dirs()) {
+    // A set XDG_DATA_DIRS replaces the default list, and some sessions leave /usr/share out of it.
+    std::vector<std::string> dirs = data_dirs();
+    dirs.push_back("/usr/share");
+    for (const std::string& dir : dirs) {
         for (const char* name : {"hwdata/pci.ids", "misc/pci.ids", "pci.ids"}) databases.push_back(dir + "/" + name);
     }
     databases.push_back("/run/host/usr/share/hwdata/pci.ids");
