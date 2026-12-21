@@ -31,6 +31,7 @@
 #include <QScreen>
 #include <QGuiApplication>
 #include <vector>
+#include <QScopeGuard>
 #include <QTimer>
 #include <QDateTime>
 #include <algorithm>
@@ -1202,10 +1203,20 @@ void fade(QWidget* widget, const char* property, double to, int ms) {
 }
 
 // Hover fades for every button, dropdown and field, and the slide of every switch.
+}  // namespace
+
+void restore_after_desktop_change();
+
+namespace {
+
 class Animator : public QObject {
 protected:
     bool eventFilter(QObject* object, QEvent* event) override {
         const QEvent::Type type = event->type();
+        if (object == qApp && (type == QEvent::ApplicationPaletteChange || type == QEvent::ApplicationFontChange)) {
+            restore_after_desktop_change();
+            return false;
+        }
         if (type == QEvent::Move || type == QEvent::Resize || type == QEvent::Show || type == QEvent::Hide) {
             // A shadow reaches past its widget, so its surface repaints with it.
             auto* widget = qobject_cast<QWidget*>(object);
@@ -1391,6 +1402,65 @@ void legacy_colours() {
     g_shadow_opacity = 0;
 }
 
+// The chosen fonts, or Stud's own; set again only when changed, since a new application
+// font lays every window out again.
+void apply_font(const Look& look, bool again = false) {
+    g_mono_family = look.mono_font.isEmpty() ? g_bundled_mono : look.mono_font;
+    const QString body = look.font.isEmpty() ? g_body_family : look.font;
+    if (!body.isEmpty() && (again || QApplication::font().family() != body)) {
+        QFont font = QApplication::font();
+        font.setFamily(body);
+        font.setPointSizeF(10);  // grid.css: 13.5 px, which is 10 pt at 96 dpi
+        QApplication::setFont(font);
+        // With a style sheet, a widget it has already polished keeps the family it had then;
+        // only polishing them again gives them the new one.
+        qApp->setStyleSheet(qApp->styleSheet());
+    }
+}
+
+bool g_style_replaced = false;
+
+// Qt deletes the application style when another replaces it, which is how the desktop's
+// own style taking over shows up.
+void install_grid_style() {
+    g_style_replaced = false;
+    auto* style = new GridStyle();
+    QObject::connect(style, &QObject::destroyed, [] {
+        if (QCoreApplication::closingDown()) return;
+        g_style_replaced = true;
+        restore_after_desktop_change();
+    });
+    QApplication::setStyle(style);
+    qApp->setStyleSheet(QString::fromLatin1(kStyleSheet));
+}
+
+// The desktop's platform theme puts its own palette, font and widget style back on the whole
+// application when the user changes theme; Stud's are set again over them, once per burst.
+void restore_after_desktop_change() {
+    // What this sets sends the same change events again, at once; those are its own.
+    static bool pending = false, restoring = false;
+    if (pending || restoring) return;
+    pending = true;
+    QTimer::singleShot(0, qApp, [] {
+        pending = false;
+        restoring = true;
+        const auto done = qScopeGuard([] { restoring = false; });
+        if (g_style_replaced) install_grid_style();
+        // A theme change keeps an application font that was set, but refills Qt's per-class
+        // fonts (buttons, menus) from the desktop's; setting it again clears those.
+        apply_font(g_look, true);
+        if (g_legacy) return legacy_colours();
+        const QPalette now = QApplication::palette(), ours = grid_palette();
+        for (int group = 0; group < QPalette::NColorGroups; ++group) {
+            for (int role = 0; role < QPalette::NColorRoles; ++role) {
+                const auto g = QPalette::ColorGroup(group);
+                const auto r = QPalette::ColorRole(role);
+                if (now.color(g, r) != ours.color(g, r)) return repaint();
+            }
+        }
+    });
+}
+
 void apply(const Look& look) {
     g_look = look;
     if (g_legacy) return legacy_colours();
@@ -1424,22 +1494,9 @@ void apply(const Look& look) {
         };
         g_body_family = load(":/fonts/Inter.ttf");
         g_bundled_mono = load(":/fonts/mononoki-Regular.otf");
-        QApplication::setStyle(new GridStyle());
-        qApp->setStyleSheet(QString::fromLatin1(kStyleSheet));
+        install_grid_style();
     }
-    // The chosen fonts, or Stud's own; set again only when changed, since a new application
-    // font lays every window out again.
-    g_mono_family = look.mono_font.isEmpty() ? g_bundled_mono : look.mono_font;
-    const QString body = look.font.isEmpty() ? g_body_family : look.font;
-    if (!body.isEmpty() && QApplication::font().family() != body) {
-        QFont font = QApplication::font();
-        font.setFamily(body);
-        font.setPointSizeF(10);  // grid.css: 13.5 px, which is 10 pt at 96 dpi
-        QApplication::setFont(font);
-        // With a style sheet, a widget it has already polished keeps the family it had then;
-        // only polishing them again gives them the new one.
-        qApp->setStyleSheet(qApp->styleSheet());
-    }
+    apply_font(look);
     compute(rainbow_hue());
     repaint();
     static Animator* animator = nullptr;
