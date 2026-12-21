@@ -38,12 +38,13 @@ int corner_of(const QWidget* window) {
     return (window->windowState() & (Qt::WindowMaximized | Qt::WindowFullScreen)) ? 0 : theme::window_radius();
 }
 
-// The window as the compositor shows it: at a fractional scale its size in pixels is rounded
-// up, so its last row and column of pixels can reach past rect(). Painted only up to rect(),
-// that half-covered row shows as a dark line under the window, uncut by its corners.
+// The window as the compositor shows it: at a fractional scale its buffer is its size in pixels
+// rounded to the nearest, so its edge is rarely where rect() ends. Painted only up to rect(),
+// a last row past it shows as a dark line under the window, uncut by its corners; drawn past
+// a buffer that rounded down, the bottom outline falls off it.
 QRectF surface_rect(const QWidget* window) {
     const double ratio = window->devicePixelRatioF();
-    return QRectF(0, 0, std::ceil(window->width() * ratio) / ratio, std::ceil(window->height() * ratio) / ratio);
+    return QRectF(0, 0, std::round(window->width() * ratio) / ratio, std::round(window->height() * ratio) / ratio);
 }
 
 QPainterPath window_shape(const QWidget* window) {
