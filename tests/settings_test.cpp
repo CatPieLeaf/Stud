@@ -43,6 +43,7 @@ int main(int argc, char** argv) {
     check(defaults.render_scale == 100 && defaults.upscaler == "ravu-ar",
           "the game renders at full size, with RAVU-Zoom ready");
     check(defaults.renderer == "vulkan", "the renderer defaults to Vulkan");
+    check(defaults.fast_mix, "fast shader blending defaults to on");
     check(defaults.title_bar == "native", "the title bar defaults to the desktop's own");
     check(defaults.notifications == "fullscreen", "notifications show in the client while it is fullscreen");
     check(defaults.display_backend == "wayland", "the display backend defaults to Wayland");
@@ -184,14 +185,14 @@ int main(int argc, char** argv) {
         look.loading_layout = "wide";
         look.theme_grid = false;
         look.logo_gradient_wave = true;
-        look.fast_mix = true;
+        look.fast_mix = false;
         look.frame_generation_stats = true;
         look.glow = 0;
         stud::config::save_settings(dir + "/look.json", look);
         const auto back = stud::config::load_settings(dir + "/look.json");
         check(back.theme_transparency == 35 && back.theme_blur && back.theme_element_opacity == 70 &&
                   back.stud_radius == 100 && back.loading_layout == "wide" && !back.theme_grid &&
-                  back.logo_gradient_wave && back.fast_mix && back.frame_generation_stats && back.glow == 0,
+                  back.logo_gradient_wave && !back.fast_mix && back.frame_generation_stats && back.glow == 0,
               "the appearance, stud and experimental settings survive a save");
     }
     check(throws_on(dir + "/bad_opacity.json", R"({"themeElementOpacity": 101})"), "an opacity over 100 throws");

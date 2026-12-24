@@ -50,7 +50,7 @@ struct StudSettings {
     // "ravu-ar" (RAVU-Zoom r2 with anti-ringing, then RCAS) or "sgsr-ed"
     // (Snapdragon GSR 1, edge-direction variant).
     // Rosemary's inexact but cheaper Metal mix() (ROSEMARY_METAL_MAP_MIX_TO_FMIX).
-    bool fast_mix = false;
+    bool fast_mix = true;
     std::string upscaler = "ravu-ar";
 
     // "off", "mako" or "openfg": the Vulkan layer that generates frames for Roblox (frame_generation.h).
