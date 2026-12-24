@@ -2,6 +2,7 @@
 #include "key_map.h"
 #include "sounds.h"
 #include "mono_icon.h"
+#include "parallax_editor.h"
 #include "settings_window.h"
 #include <QSignalBlocker>
 #include "grid_rows.h"
@@ -316,9 +317,9 @@ public:
         : QWidget(pages->parentWidget()), pages_(pages), slide_(slide), down_(index > pages->currentIndex()) {
         setAttribute(Qt::WA_TransparentForMouseEvents);
         setGeometry(pages->geometry());
-        before_ = pages->grab();
+        before_ = picture();
         pages->setCurrentIndex(index);
-        after_ = pages->grab();
+        after_ = picture();
         QSizePolicy keep = pages->sizePolicy();
         keep.setRetainSizeWhenHidden(true);
         pages->setSizePolicy(keep);
@@ -348,13 +349,29 @@ protected:
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
         const int away = slide_ ? (down_ ? -height() : height()) : 0;
-        p.setOpacity(1.0 - at_);
-        p.drawPixmap(0, int(away * at_), before_);
-        p.setOpacity(at_);
-        p.drawPixmap(0, int(-away * (1.0 - at_)), after_);
+        const auto draw = [this, &p](const QPixmap& page, double opacity, double by) {
+            const double ratio = devicePixelRatioF();
+            p.setOpacity(opacity);
+            p.drawPixmap(QPointF(-place()) + QPointF(0, std::round(by * ratio) / ratio), page);
+        };
+        draw(before_, 1.0 - at_, away * at_);
+        draw(after_, at_, -away * (1.0 - at_));
     }
 
 private:
+    QPoint place() const { return pages_->mapTo(pages_->window(), QPoint()); }
+
+    // The page where it is in the window: at a fractional scale its text would otherwise sit on
+    // other pixels than the page's own, and jump as that takes over.
+    QPixmap picture() const {
+        QPixmap all(pages_->window()->size() * devicePixelRatioF());
+        all.setDevicePixelRatio(devicePixelRatioF());
+        all.fill(Qt::transparent);
+        QPainter p(&all);
+        pages_->render(&p, place(), QRegion(), QWidget::DrawChildren);
+        return all;
+    }
+
     QStackedWidget* pages_;
     QPixmap before_, after_;
     double at_ = 0;
@@ -1818,6 +1835,13 @@ void SettingsWindow::loadFromDisk() {
     themeBackground_ = QString::fromStdString(settings.theme_background);
     themeGrid_ = settings.theme_grid;
     themeColours_ = settings.theme_colours;
+    themeGradients_ = settings.theme_gradients;
+    themeGradientCombo_->setCurrentIndex(std::max(0, themeGradientCombo_->findData(settings.theme_gradient_direction)));
+    {
+        const QSignalBlocker quiet_stud(studGradientCheck_), quiet_logo(logoGradientCheck_);
+        studGradientCheck_->setChecked(isGradient(QStringLiteral("stud")));
+        logoGradientCheck_->setChecked(isGradient(QStringLiteral("title")));
+    }
     themeButtonTexture_ = QString::fromStdString(settings.theme_button_texture);
     installedTheme_ = QString::fromStdString(settings.installed_theme);
     updateThemesCheck_->setChecked(settings.update_themes);
@@ -1849,10 +1873,9 @@ void SettingsWindow::loadFromDisk() {
             quiet_outlines(themeOutlinesCheck_);
         legacyUiCheck_->setChecked(settings.legacy_ui);
         themeOverlaySpin_->setValue(settings.theme_overlay);
-        const QSignalBlocker quiet_background(themeBackgroundBlurSpin_), quiet_parallax(themeParallaxSpin_),
-            quiet_texture(themeOverlayTextureSpin_);
+        const QSignalBlocker quiet_background(themeBackgroundBlurSpin_), quiet_texture(themeOverlayTextureSpin_);
         themeBackgroundBlurSpin_->setValue(settings.theme_background_blur);
-        themeParallaxSpin_->setValue(settings.theme_parallax);
+        themeParallax_->set(settings.theme_parallax);
         themeOverlayTextureSpin_->setValue(settings.theme_overlay_texture_opacity);
         themeOverlayTexture_ = QString::fromStdString(settings.theme_overlay_texture);
         themeSnow_ = settings.theme_snow;
@@ -2176,6 +2199,8 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_background = themeBackground_.toStdString();
     settings.theme_grid = themeGrid_;
     settings.theme_colours = themeColours_;
+    settings.theme_gradients = themeGradients_;
+    settings.theme_gradient_direction = themeGradientCombo_->currentData().toInt();
     settings.theme_button_texture = themeButtonTexture_.toStdString();
     settings.installed_theme = installedTheme_.toStdString();
     settings.update_themes = updateThemesCheck_->isChecked();
@@ -2192,7 +2217,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.legacy_ui = legacyUiCheck_->isChecked();
     settings.theme_overlay = themeOverlaySpin_->value();
     settings.theme_background_blur = themeBackgroundBlurSpin_->value();
-    settings.theme_parallax = themeParallaxSpin_->value();
+    settings.theme_parallax = themeParallax_->layers();
     settings.theme_overlay_texture = themeOverlayTexture_.toStdString();
     settings.theme_overlay_texture_opacity = themeOverlayTextureSpin_->value();
     settings.theme_border = selected_data(themeBorderCombo_);
@@ -2475,6 +2500,8 @@ void SettingsWindow::previewTheme() {
     }
     look.grid = themeGrid_;
     look.colours = themeColours_;
+    look.gradients = themeGradients_;
+    look.gradient_direction = themeGradientCombo_->currentData().toInt();
     look.button_texture = themeButtonTexture_;
     look.icons = themeIcons_;
     look.studs = themePattern_ == "studs";
@@ -2487,7 +2514,7 @@ void SettingsWindow::previewTheme() {
     look.overlay = themeOverlaySpin_->value();
     look.cubemap = themeBackgroundFitCombo_->currentData().toString() == QLatin1String("cubemap");
     look.background_blur = themeBackgroundBlurSpin_->value();
-    look.parallax = themeParallaxSpin_->value();
+    look.parallax = themeParallax_->layers();
     look.overlay_texture = themeOverlayTexture_;
     look.overlay_texture_opacity = themeOverlayTextureSpin_->value();
     look.border = themeBorderCombo_->currentData().toString();
@@ -2507,6 +2534,9 @@ void SettingsWindow::previewTheme() {
     look.outlines = themeOutlinesCheck_->isChecked();
     theme::apply(look);
     previewWelcome();
+    // Without their gradients these two follow the accent.
+    if (studGradientCheck_ != nullptr && !studGradientCheck_->isChecked()) previewStud();
+    if (logoGradientCheck_ != nullptr && !logoGradientCheck_->isChecked()) previewLogo();
     // Legacy keeps these as they are but does not apply them.
     const bool legacy = legacyUiCheck_->isChecked();
     for (QWidget* control : themeControls_) control->setEnabled(!legacy);
@@ -2522,24 +2552,33 @@ void SettingsWindow::previewTheme() {
         swatch.fill(colour);
         button->setIcon(QIcon(swatch));
     }
+    // Framed, so that a button's own colour shows on that button.
+    const auto framed = [side](const QColor& colour) {
+        QPixmap square(side, side);
+        square.fill(colour);
+        QPainter p(&square);
+        p.setPen(theme::kMuted);
+        p.drawRect(0, 0, side - 1, side - 1);
+        p.end();
+        return QIcon(square);
+    };
     for (const auto& swatch : elementSwatches_) {
         const auto it = themeColours_.find(swatch.key.toStdString());
         const bool chosen = it != themeColours_.end();
-        // Framed, so that a button's own colour shows on that button.
-        const auto framed = [side](const QColor& colour) {
-            QPixmap square(side, side);
-            square.fill(colour);
-            QPainter p(&square);
-            p.setPen(theme::kMuted);
-            p.drawRect(0, 0, side - 1, side - 1);
-            p.end();
-            return QIcon(square);
-        };
         swatch.from->setIcon(framed(*swatch.colour));
         swatch.reset->setEnabled(chosen && !legacy);
-        if (swatch.to == nullptr) continue;
-        const auto stops = chosen ? theme::parse_paint(QString::fromStdString(it->second)).stops : QList<QColor>();
-        swatch.to->setIcon(framed(stops.size() > 1 ? stops.last() : QColor(Qt::transparent)));
+    }
+    for (const auto& swatch : gradientSwatches_) {
+        const bool on = isGradient(swatch.key);
+        const QSignalBlocker quiet(swatch.on);
+        swatch.on->setChecked(on);
+        const auto it = themeColours_.find(swatch.key.toStdString());
+        const auto stops = it != themeColours_.end() ? theme::parse_paint(QString::fromStdString(it->second)).stops : QList<QColor>();
+        swatch.from->setIcon(framed(*swatch.colour));
+        swatch.to->setIcon(framed(stops.size() > 1 ? stops.last() : theme::gradient_end(*swatch.colour)));
+        swatch.from->setEnabled(on && !legacy);
+        swatch.to->setEnabled(on && !legacy);
+        swatch.reset->setEnabled(stops.size() > 1 && on && !legacy);
     }
     themeBackgroundState_->setText(themeBackground_.isEmpty() ? QString() : QFileInfo(themeBackground_).fileName());
     themeBackgroundState_->setToolTip(themeBackground_);
@@ -2672,6 +2711,74 @@ void SettingsWindow::buildSharedThemesCard(QVBoxLayout* tab) {
     tab->addWidget(card);
 }
 
+bool SettingsWindow::isGradient(const QString& key) const { return theme::is_gradient(key.toStdString(), themeColours_, themeGradients_); }
+
+void SettingsWindow::setGradient(const QString& key, bool on) {
+    themeGradients_[key.toStdString()] = on;
+    previewTheme();
+}
+
+// A switch for each surface, and the two colours it fades between.
+void SettingsWindow::buildGradientsCard(QVBoxLayout* tab) {
+    auto* card = new QGroupBox(tr("Gradients"), this);
+    auto* column = new QVBoxLayout(card);
+    auto* grid = new QGridLayout();
+    grid->setHorizontalSpacing(4);
+    column->addLayout(grid);
+    std::vector<theme::Element> surfaces = theme::elements();
+    std::erase_if(surfaces, [](const theme::Element& element) { return !element.surface; });
+    const int rows = (int(surfaces.size()) + 1) / 2;
+    for (int i = 0; i < int(surfaces.size()); ++i) {
+        const theme::Element& element = surfaces[size_t(i)];
+        const int row = i % rows, left = i / rows * 5;
+        auto* on = new QCheckBox(element.name, card);
+        connect(on, &QCheckBox::toggled, this, [this, key = element.key](bool checked) { setGradient(key, checked); });
+        grid->addWidget(on, row, left);
+        const auto swatch = [&](const QString& tip, bool second, int at) {
+            auto* button = new QToolButton(card);
+            button->setToolTip(tip);
+            connect(button, &QToolButton::clicked, this, [this, key = element.key, name = element.name, own = element.colour, second] {
+                pickElement(key, name, *own, second);
+            });
+            grid->addWidget(button, row, left + at);
+            return button;
+        };
+        auto* from = swatch(tr("Pick the first colour"), false, 1);
+        auto* to = swatch(tr("Pick the last colour"), true, 2);
+        auto* reset = new QToolButton(card);
+        reset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
+        reset->setToolTip(tr("Back to the default colours"));
+        connect(reset, &QToolButton::clicked, this, [this, key = element.key] {
+            themeColours_.erase(key.toStdString());
+            setGradient(key, true);
+        });
+        grid->addWidget(reset, row, left + 3);
+        gradientSwatches_.push_back({element.key, element.colour, on, from, to, reset});
+    }
+    grid->setColumnMinimumWidth(4, theme::layout_unit());
+    grid->setColumnStretch(0, 1);
+    grid->setColumnStretch(5, 1);
+    auto* form = new QFormLayout();
+    form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+    column->addLayout(form);
+    themeGradientCombo_ = new QComboBox(card);
+    for (const auto& [name, degrees] : {std::pair{tr("Down"), 90}, {tr("Right"), 0}, {tr("Diagonal"), 45}}) {
+        themeGradientCombo_->addItem(name, degrees);
+    }
+    connect(themeGradientCombo_, &QComboBox::activated, this, [this] {
+        const int degrees = themeGradientCombo_->currentData().toInt();
+        for (auto& [key, value] : themeColours_) {
+            theme::Paint paint = theme::parse_paint(QString::fromStdString(value));
+            paint.degrees = degrees;
+            value = theme::paint_text(paint).toStdString();
+        }
+        previewTheme();
+    });
+    form->addRow(tr("Direction"), themeGradientCombo_);
+    themeControls_.append(card);
+    tab->addWidget(card);
+}
+
 void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
     auto* card = new QGroupBox(tr("Colours"), this);
     auto* column = new QVBoxLayout(card);
@@ -2689,15 +2796,6 @@ void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
             pickElement(key, name, *own, false);
         });
         grid->addWidget(from, row, left + 1);
-        QToolButton* to = nullptr;
-        if (element.surface) {
-            to = new QToolButton(card);
-            to->setToolTip(tr("Fade into another colour"));
-            connect(to, &QToolButton::clicked, this, [this, key = element.key, name = element.name, own = element.colour] {
-                pickElement(key, name, *own, true);
-            });
-            grid->addWidget(to, row, left + 2);
-        }
         auto* reset = new QToolButton(card);
         reset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
         reset->setToolTip(tr("Back to the theme's own"));
@@ -2705,8 +2803,8 @@ void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
             themeColours_.erase(key.toStdString());
             previewTheme();
         });
-        grid->addWidget(reset, row, left + 3);
-        elementSwatches_.push_back({element.key, element.colour, from, to, reset});
+        grid->addWidget(reset, row, left + 2);
+        elementSwatches_.push_back({element.key, element.colour, from, reset});
     }
     grid->setColumnMinimumWidth(4, theme::layout_unit());
     grid->setColumnStretch(0, 1);
@@ -2715,20 +2813,6 @@ void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
     auto* form = new QFormLayout();
     form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
     column->addLayout(form);
-    themeGradientCombo_ = new QComboBox(card);
-    for (const auto& [name, degrees] : {std::pair{tr("Down"), 90}, {tr("Right"), 0}, {tr("Diagonal"), 45}}) {
-        themeGradientCombo_->addItem(name, degrees);
-    }
-    connect(themeGradientCombo_, &QComboBox::activated, this, [this] {
-        const int degrees = themeGradientCombo_->currentData().toInt();
-        for (auto& [key, value] : themeColours_) {
-            theme::Paint paint = theme::parse_paint(QString::fromStdString(value));
-            paint.degrees = degrees;
-            value = theme::paint_text(paint).toStdString();
-        }
-        previewTheme();
-    });
-    form->addRow(tr("Gradients go"), themeGradientCombo_);
     auto* textureRow = new QHBoxLayout();
     auto* texture = new QPushButton(mono_icon("document-open", QStyle::SP_DialogOpenButton), tr("Choose picture"), card);
     connect(texture, &QPushButton::clicked, this, [this] {
@@ -2763,7 +2847,7 @@ void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
     });
     iconsRow->addWidget(iconsReset);
     form->addRow(tr("Icon pack"), iconsRow);
-    same_width({themeGradientCombo_, texture, icons});
+    same_width({texture, icons});
     tab->addWidget(card);
     themeControls_.append(card);
 }
@@ -2775,7 +2859,8 @@ void SettingsWindow::pickElement(const QString& key, const QString& name, const 
     }
     if (paint.stops.isEmpty()) paint.stops = {own};
     paint.degrees = themeGradientCombo_->currentData().toInt();
-    const QColor picked = QColorDialog::getColor(paint.stops.last(), this, name, QColorDialog::ShowAlphaChannel);
+    const QColor now = !second ? paint.stops.first() : paint.stops.size() > 1 ? paint.stops.last() : theme::gradient_end(paint.stops.first());
+    const QColor picked = QColorDialog::getColor(now, this, name, QColorDialog::ShowAlphaChannel);
     if (!picked.isValid()) return;
     if (!second) {
         paint.stops.first() = picked;
@@ -2784,6 +2869,7 @@ void SettingsWindow::pickElement(const QString& key, const QString& name, const 
     } else {
         paint.stops.last() = picked;
     }
+    if (second) themeGradients_[key.toStdString()] = true;
     themeColours_[key.toStdString()] = theme::paint_text(paint).toStdString();
     previewTheme();
 }
@@ -2892,8 +2978,9 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     };
     appearanceRows->addRow(tr("Background blur"), amount(themeBackgroundBlurSpin_, std::numeric_limits<int>::max(), tr(" px"),
                                                          tr("Blurs the background picture")));
-    appearanceRows->addRow(tr("Parallax"), amount(themeParallaxSpin_, std::numeric_limits<int>::max(), tr(" px"),
-                                                  tr("How far the background moves against the pointer")));
+    themeParallax_ = new ParallaxEditor([this] { return choosePicture(tr("Parallax layer")); }, [this] { previewTheme(); }, appearance);
+    themeParallax_->setToolTip(tr("Pictures that scroll over the background, the farthest first"));
+    appearanceRows->addRow(tr("Parallax"), themeParallax_);
     appearanceRows->addRow(tr("Background overlay"), themeOverlaySpin_);
     auto* overlayTextureRow = new QHBoxLayout();
     overlayTextureRow->addWidget(amount(themeOverlayTextureSpin_, 100, tr(" %"), tr("How strongly the texture shows")));
@@ -2984,11 +3071,12 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     loadingLayoutCombo_->addItem(tr("Square"), QStringLiteral("square"));
     loadingLayoutCombo_->addItem(tr("Wide"), QStringLiteral("wide"));
     appearanceRows->addRow(tr("Loading screen"), loadingLayoutCombo_);
-    same_width({themeModeCombo_, themeOverlaySpin_, themeBackgroundBlurSpin_, themeParallaxSpin_, themeOverlayTextureSpin_, themeBackgroundCombo_, themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_,
+    same_width({themeModeCombo_, themeOverlaySpin_, themeBackgroundBlurSpin_, themeOverlayTextureSpin_, themeBackgroundCombo_, themeRadiusSpin_, themeTransparencySpin_,
                 themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_, welcomeLayoutCombo_});
     buildSharedThemesCard(parts[0]);
     parts[0]->addWidget(appearance);
     buildColoursCard(parts[1]);
+    buildGradientsCard(parts[1]);
 
     // ---- What moves in Stud's windows ------------------------------------
     auto* motion = new QGroupBox(tr("Animations"), this);
@@ -3090,13 +3178,13 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     themeControls_.append({themeModeCombo_, themeToneButton_, themeToneSystem_, themeToneRainbow_, themeAccentButton_,
                       themeAccentSystem_, themeAccentRainbow_, themeBackgroundCombo_, backgroundChoose,
                       themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_, themeBlurCheck_,
-                      themeElementOpacitySpin_, themeOverlaySpin_, themeParallaxSpin_, themeOverlayTextureSpin_, overlayTexture, overlayTextureReset, themeSnowCheck_, themeFontCombo_, themeMonoFontCombo_, motion, windows});
+                      themeElementOpacitySpin_, themeOverlaySpin_, themeParallax_, themeOverlayTextureSpin_, overlayTexture, overlayTextureReset, themeSnowCheck_, themeFontCombo_, themeMonoFontCombo_, motion, windows});
 
     // ---- The spinning stud (cube.h) -------------------------------------
     auto* stud = new QGroupBox(tr("Stud"), this);
     auto* studRow = new QHBoxLayout(stud);
     auto* preview = new CubeView(stud);
-    preview->setFixedSize(128, 128);
+    preview->setFixedSize(104, 104);
     studRow->addWidget(preview, 0, Qt::AlignTop);
     auto* studRows = new QFormLayout();
     studRows->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
@@ -3146,7 +3234,13 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     });
     corners->addWidget(ownColours);
     corners->addStretch();
-    studRows->addRow(tr("Gradient"), corners);
+    studGradientCheck_ = new QCheckBox(stud);
+    connect(studGradientCheck_, &QCheckBox::toggled, this, [this](bool on) {
+        themeGradients_["stud"] = on;
+        previewStud();
+    });
+    studRows->addRow(tr("Gradient"), studGradientCheck_);
+    studRows->addRow(tr("Colours"), corners);
 
     studAnimationCombo_ = new QComboBox(stud);
     studAnimationCombo_->addItem(tr("Spin"), QStringLiteral("spin"));
@@ -3252,7 +3346,13 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     outlineRow->addWidget(reset_button(tr("Back to the title's own"),
                                        [this] { std::fill(logoStops_.begin(), logoStops_.end(), QColor()); }));
     outlineRow->addStretch();
-    titleRows->addRow(tr("Outline gradient"), outlineRow);
+    logoGradientCheck_ = new QCheckBox(titleBox);
+    connect(logoGradientCheck_, &QCheckBox::toggled, this, [this](bool on) {
+        themeGradients_["title"] = on;
+        previewLogo();
+    });
+    titleRows->addRow(tr("Outline gradient"), logoGradientCheck_);
+    titleRows->addRow(tr("Outline colours"), outlineRow);
     logoWaveCheck_ = new QCheckBox(tr("Animate"), titleBox);
     connect(logoWaveCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewLogo);
     titleRows->addRow(QString(), logoWaveCheck_);
@@ -3321,6 +3421,7 @@ void SettingsWindow::previewLogo() {
     look.text = logoText_;
     look.outline = logoStops_;
     look.wave = logoWaveCheck_->isChecked();
+    look.gradient = logoGradientCheck_->isChecked();
     set_logo_look(look);
 
     const LogoLook own = default_logo_look();
@@ -3339,6 +3440,7 @@ void SettingsWindow::previewStud() {
     look.texture = studTextureCombo_->currentData().toString();
     if (!studTextureFile_.isEmpty()) look.file = stud_textures_dir() + QLatin1Char('/') + studTextureFile_;
     look.corners = studCorners_;
+    look.gradient = studGradientCheck_->isChecked();
     look.animation = studAnimationCombo_->currentData().toString();
     look.speed = studSpeedEdit_->value();
     look.blend = studBlendCombo_->currentData().toString();

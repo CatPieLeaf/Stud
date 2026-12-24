@@ -110,6 +110,7 @@ LogoLook logo_look(const stud::config::StudSettings& settings) {
     LogoLook look;
     if (!settings.logo_text.empty()) look.text = QColor(QString::fromStdString(settings.logo_text));
     look.wave = settings.logo_gradient_wave;
+    look.gradient = stud::ui::theme::is_gradient("title", settings.theme_colours, settings.theme_gradients);
     for (const std::string& colour : settings.logo_gradient) look.outline.emplace_back(QString::fromStdString(colour));
     return look;
 }
@@ -126,6 +127,12 @@ int g_wave_drawn = -1;
 
 void set_logo_look(const LogoLook& look) {
     g_look = look;
+    if (!look.gradient) {
+        const std::vector<QColor> own = default_logo_look().outline;
+        const bool chosen = !look.outline.empty() && look.outline.front().isValid() && look.outline.front() != own.front();
+        g_look.outline.assign(own.size(), chosen ? look.outline.front() : stud::ui::theme::kAccent);
+        g_look.wave = false;
+    }
     ++g_logo_generation;
 }
 

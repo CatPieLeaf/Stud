@@ -11,6 +11,7 @@
 struct LogoLook {
     QColor text;                  // invalid: the file's own
     std::vector<QColor> outline;  // empty: the file's own gradient
+    bool gradient = true;         // or one colour: the first of the outline's, or the accent
     bool wave = false;            // the outline's colours travel along it
 };
 

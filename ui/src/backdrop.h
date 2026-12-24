@@ -38,7 +38,7 @@ struct Effects {
     bool round = false;  // the pattern's cells hold studs
     int cell = 32;
     bool turning = false;  // the background is the inside of a cubemap
-    int parallax = 0;      // how far it moves against the pointer
+    std::vector<int> scrolling;  // the speeds of the parallax layers, in pixels a second
     QString border;        // "rainbow", "chase", "pulse" or "none"
     int radius = 0;        // of the windows' corners
 };
@@ -47,8 +47,8 @@ void set(const Effects& effects);
 
 // How far a drifting pattern has moved.
 QPoint drift();
-// How far the background stands from its place, away from the pointer.
-QPoint shift();
+// How far something at `speed` pixels a second has scrolled.
+double scrolled(int speed);
 // How many times a cubemap has gone round.
 double turns();
 // The animated edge of a window whose surface is `area`, with its corners' `radius`.

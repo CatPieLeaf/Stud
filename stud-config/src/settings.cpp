@@ -175,10 +175,19 @@ StudSettings load_settings(const std::string& path) {
     }
     for (const auto& [key, field] : {std::pair<const char*, int*>{"themeWindowRadius", &result.theme_window_radius},
                                      std::pair<const char*, int*>{"themeBackgroundBlur", &result.theme_background_blur},
-                                     std::pair<const char*, int*>{"themeParallax", &result.theme_parallax},
                                      std::pair<const char*, int*>{"themeShadowBlur", &result.theme_shadow_blur}}) {
         if (read_int(key, *field, "an integer") && *field < 0) {
             throw SettingsError("stud: config '" + path + "' has a \"" + key + "\" below 0");
+        }
+    }
+    if (const QJsonValue layers = doc.value(QStringLiteral("themeParallaxLayers")); !layers.isUndefined()) {
+        if (!layers.isArray()) throw SettingsError("stud: config '" + path + "' has a \"themeParallaxLayers\" that is not a list");
+        for (const QJsonValue& value : layers.toArray()) {
+            const QJsonValue picture = value[QStringLiteral("picture")], speed = value[QStringLiteral("speed")];
+            if (!picture.isString() || !speed.isDouble()) {
+                throw SettingsError("stud: config '" + path + "' has a \"themeParallaxLayers\" entry without a picture and a speed");
+            }
+            result.theme_parallax.push_back({picture.toString().toStdString(), speed.toInt()});
         }
     }
     read_text("installedTheme", result.installed_theme);
@@ -203,6 +212,14 @@ StudSettings load_settings(const std::string& path) {
             result.theme_colours[it.key().toStdString()] = it.value().toString().toStdString();
         }
     }
+    if (has("themeGradients")) {
+        const QJsonObject gradients = at("themeGradients").toObject();
+        for (auto it = gradients.begin(); it != gradients.end(); ++it) {
+            if (!it.value().isBool()) throw SettingsError("stud: config '" + path + "' has a \"themeGradients\" value that is not true or false");
+            result.theme_gradients[it.key().toStdString()] = it.value().toBool();
+        }
+    }
+    read_int("themeGradientDirection", result.theme_gradient_direction, "an integer");
     read_text("themeButtonTexture", result.theme_button_texture);
     read_text("themeIcons", result.theme_icons);
     read_string("themePattern", result.theme_pattern, {"grid", "studs"});
@@ -414,6 +431,10 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     QJsonObject colours;
     for (const auto& [element, paint] : settings.theme_colours) colours.insert(text(element), text(paint));
     doc.insert(QStringLiteral("themeColours"), colours);
+    QJsonObject gradients;
+    for (const auto& [element, on] : settings.theme_gradients) gradients.insert(text(element), on);
+    doc.insert(QStringLiteral("themeGradients"), gradients);
+    doc.insert(QStringLiteral("themeGradientDirection"), settings.theme_gradient_direction);
     doc.insert(QStringLiteral("themeButtonTexture"), text(settings.theme_button_texture));
     doc.insert(QStringLiteral("themeIcons"), text(settings.theme_icons));
     doc.insert(QStringLiteral("themePattern"), text(settings.theme_pattern));
@@ -423,7 +444,11 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeSnow"), text(settings.theme_snow));
     doc.insert(QStringLiteral("themeShadowBlur"), settings.theme_shadow_blur);
     doc.insert(QStringLiteral("themeBackgroundBlur"), settings.theme_background_blur);
-    doc.insert(QStringLiteral("themeParallax"), settings.theme_parallax);
+    QJsonArray layers;
+    for (const auto& layer : settings.theme_parallax) {
+        layers.append(QJsonObject{{QStringLiteral("picture"), text(layer.picture)}, {QStringLiteral("speed"), layer.speed}});
+    }
+    doc.insert(QStringLiteral("themeParallaxLayers"), layers);
     doc.insert(QStringLiteral("themeOverlayTexture"), text(settings.theme_overlay_texture));
     doc.insert(QStringLiteral("themeOverlayTextureOpacity"), settings.theme_overlay_texture_opacity);
     doc.insert(QStringLiteral("themeBorder"), text(settings.theme_border));

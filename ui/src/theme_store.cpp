@@ -10,6 +10,7 @@
 #include <QDir>
 #include <QFile>
 #include <QImageReader>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -30,6 +31,31 @@ const QStringList kPictures = {QStringLiteral("themeBackground"), QStringLiteral
                                QStringLiteral("themeButtonTexture")};
 const QString kIcons = QStringLiteral("themeIcons");
 const QString kThemeFile = QStringLiteral("theme.json");
+
+const QString kLayers = QStringLiteral("themeParallaxLayers");
+
+// Puts what `change` gives in place of each picture of `look`; it also gets the name the picture's
+// file has. One that is empty is left out.
+void each_picture(QJsonObject& look, const std::function<QString(const QString& name, const QString& picture)>& change) {
+    for (const QString& key : kPictures) {
+        const QString picture = look.value(key).toString();
+        if (picture.isEmpty()) {
+            look.remove(key);
+        } else {
+            look.insert(key, change(key, picture));
+        }
+    }
+    if (!look.contains(kLayers)) return;
+    QJsonArray layers;
+    for (const QJsonValue& value : look.value(kLayers).toArray()) {
+        QJsonObject layer = value.toObject();
+        const QString picture = layer.value(QStringLiteral("picture")).toString();
+        if (picture.isEmpty()) continue;
+        layer.insert(QStringLiteral("picture"), change(QStringLiteral("%1-%2").arg(kLayers).arg(layers.size()), picture));
+        layers.append(layer);
+    }
+    look.insert(kLayers, layers);
+}
 
 QString tr(const char* text) { return QCoreApplication::translate("stud::ui::themes", text); }
 
@@ -138,10 +164,10 @@ void next(const std::shared_ptr<Job>& job) {
 QJsonObject local_look(const Theme& theme) {
     const QDir dir(folder() + QLatin1Char('/') + theme.id);
     QJsonObject look = theme.look;
-    for (const QString& key : kPictures) {
-        const QStringList files = dir.entryList({key + QStringLiteral(".*")}, QDir::Files);
-        if (look.contains(key)) look.insert(key, files.isEmpty() ? QString() : dir.filePath(files.first()));
-    }
+    each_picture(look, [&dir](const QString& name, const QString&) {
+        const QStringList files = dir.entryList({name + QStringLiteral(".*")}, QDir::Files);
+        return files.isEmpty() ? QString() : dir.filePath(files.first());
+    });
     if (!theme.icons.isEmpty()) look.insert(kIcons, dir.filePath(QStringLiteral("icons")));
     return look;
 }
@@ -193,21 +219,17 @@ Theme parse(const QByteArray& json) {
     theme.look.remove(QStringLiteral("installedTheme"));
     theme.look.remove(QStringLiteral("studTextureFile"));
     if (theme.look.value(QStringLiteral("studTexture")).toString() == QLatin1String("custom")) theme.look.remove(QStringLiteral("studTexture"));
-    QJsonObject plain = theme.look;
-    for (const QString& key : kPictures) {
-        plain.remove(key);
-        if (theme.look.value(key).toString().isEmpty()) {
-            theme.look.remove(key);
-        } else {
-            link(key, theme.look.value(key));
-        }
-    }
+    // Before the pictures: it says what is wrong with a layer that isn't one.
+    stud::config::checked_look(text_of(theme.look));
+    each_picture(theme.look, [&link](const QString& name, const QString& picture) {
+        link(name, picture);
+        return picture;
+    });
     static const QRegularExpression icon_name(QStringLiteral("^[a-z0-9-]+$"));
     for (auto it = theme.icons.begin(); it != theme.icons.end(); ++it) {
         if (!icon_name.match(it.key()).hasMatch()) refuse(tr("\"%1\" is not an icon's name.").arg(it.key()));
         link(it.key(), it.value());
     }
-    stud::config::checked_look(text_of(plain));
 
     // The same theme again is the same folder, whatever its version.
     const QString from = theme.update_url.isEmpty() ? theme.name + QLatin1Char('\n') + theme.author : theme.update_url.toString();
@@ -240,9 +262,10 @@ void install(const QByteArray& json, const Done& done) {
     job->done = done;
     job->part = folder() + QStringLiteral("/.") + job->theme.id;
     QDir(job->part).removeRecursively();
-    for (const QString& key : kPictures) {
-        if (job->theme.look.contains(key)) job->links.emplace_back(QUrl(job->theme.look.value(key).toString()), key);
-    }
+    each_picture(job->theme.look, [&job](const QString& name, const QString& picture) {
+        job->links.emplace_back(QUrl(picture), name);
+        return picture;
+    });
     for (auto it = job->theme.icons.begin(); it != job->theme.icons.end(); ++it) {
         job->links.emplace_back(QUrl(it.value().toString()), QStringLiteral("icons/") + it.key());
     }
@@ -333,23 +356,26 @@ QByteArray exported(const QString& name, const QString& author, QStringList& mis
     QJsonObject look = QJsonDocument::fromJson(QByteArray::fromStdString(stud::config::look_in(config_file()))).object();
     QJsonObject icons;
     // Pictures that came with an installed theme still have their links.
+    QHash<QString, QString> links;
     const QString id = worn();
     for (const Theme& theme : installed()) {
         if (theme.id != id) continue;
         const QJsonObject local = local_look(theme);
-        for (const QString& key : kPictures) {
-            if (look.value(key) == local.value(key) && theme.look.contains(key)) look.insert(key, theme.look.value(key));
-        }
+        QJsonObject linked = theme.look;
+        const QDir dir(folder() + QLatin1Char('/') + theme.id);
+        each_picture(linked, [&links, &dir](const QString& name, const QString& picture) {
+            const QStringList files = dir.entryList({name + QStringLiteral(".*")}, QDir::Files);
+            if (!files.isEmpty()) links.insert(dir.filePath(files.first()), picture);
+            return picture;
+        });
         if (look.value(kIcons) == local.value(kIcons)) icons = theme.icons;
     }
-    for (const QString& key : kPictures) {
-        if (look.value(key).toString().isEmpty()) {
-            look.remove(key);
-        } else if (!allowed(QUrl(look.value(key).toString()), Link::Picture)) {
-            look.insert(key, QString());
-            missing.append(key);
-        }
-    }
+    each_picture(look, [&links, &missing](const QString& name, const QString& picture) {
+        const QString link = links.value(picture, picture);
+        if (allowed(QUrl(link), Link::Picture)) return link;
+        missing.append(name);
+        return QString();
+    });
     if (!look.value(kIcons).toString().isEmpty() && icons.isEmpty()) missing.append(QStringLiteral("icons"));
     look.remove(kIcons);
     look.remove(QStringLiteral("installedTheme"));

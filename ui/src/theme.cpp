@@ -101,6 +101,16 @@ bool windows_on_screen(bool update) {
     return any;
 }
 
+// The picture `reader` has, drawn large enough for any window: a vector picture's own size can be tiny.
+QImage still(QImageReader& reader) {
+    if (reader.format().startsWith("svg") && qApp->primaryScreen() != nullptr) {
+        const QScreen* screen = qApp->primaryScreen();
+        reader.setScaledSize(reader.size().scaled((QSizeF(screen->size()) * screen->devicePixelRatio()).toSize(),
+                                                  Qt::KeepAspectRatioByExpanding));
+    }
+    return reader.read();
+}
+
 // The chosen background picture, read once per file; null for the grid or a picture that can't be read.
 // An animated one is its current frame, and plays while a window is there to show it.
 const QImage& background_picture() {
@@ -121,13 +131,7 @@ const QImage& background_picture() {
             movie->start();
             picture = movie->currentImage();
         } else {
-            // Drawn large enough for any window: a vector picture's own size can be tiny.
-            if (reader.format().startsWith("svg") && qApp->primaryScreen() != nullptr) {
-                const QScreen* screen = qApp->primaryScreen();
-                reader.setScaledSize(reader.size().scaled((QSizeF(screen->size()) * screen->devicePixelRatio()).toSize(),
-                                                          Qt::KeepAspectRatioByExpanding));
-            }
-            picture = g_background.isEmpty() ? QImage() : reader.read();
+            picture = g_background.isEmpty() ? QImage() : still(reader);
         }
     }
     if (movie != nullptr && movie->state() == QMovie::Paused && windows_on_screen(false)) movie->setPaused(false);
@@ -314,13 +318,30 @@ std::vector<Element> elements() {
     };
 }
 
+bool is_gradient(const std::string& element, const std::map<std::string, std::string>& colours, const std::map<std::string, bool>& gradients) {
+    if (const auto it = gradients.find(element); it != gradients.end()) return it->second;
+    if (element == "stud" || element == "title") return true;
+    const auto it = colours.find(element);
+    return it != colours.end() && parse_paint(QString::fromStdString(it->second)).stops.size() > 1;
+}
+
+QColor gradient_end(const QColor& colour) {
+    QColor end = mix(colour, kAccent, 0.2);
+    if (colour.rgb() == kAccent.rgb()) {
+        // The accent has no accent to go to: a sixth of the colour wheel on.
+        end = QColor::fromHslF(std::fmod(std::max(0.0f, colour.hslHueF()) + 1.0f / 6, 1.0f), colour.hslSaturationF(), colour.lightnessF());
+    }
+    end.setAlphaF(colour.alphaF());
+    return end;
+}
+
 QBrush brush_of(const QColor& colour, const QRect& r) {
     // Which colour it is, not which value it has: two elements can share one.
     if (&colour == &kRaised && !g_button_picture.isNull() && !r.isEmpty()) {
         const QString key = QStringLiteral("stud-button-%1-%2x%3").arg(g_button_picture.cacheKey()).arg(r.width()).arg(r.height());
         QPixmap face;
         if (!QPixmapCache::find(key, &face)) {
-            face = QPixmap::fromImage(g_button_picture.scaled(r.size() * kTextureScale, Qt::KeepAspectRatioByExpanding,
+            face = QPixmap::fromImage(g_button_picture.scaled(r.size() * kTextureScale, Qt::IgnoreAspectRatio,
                                                               Qt::SmoothTransformation));
             QPixmapCache::insert(key, face);
         }
@@ -1570,7 +1591,6 @@ void recolour() {
         if (it == colours.end() || paint.stops.isEmpty()) continue;
         *it->second = paint.stops.first();
         chosen.insert(it->second);
-        if (paint.stops.size() > 1) g_gradients[it->second] = paint;
     }
     if (chosen.contains(&kRaised)) {
         for (QColor* follower : {&kHot, &kPressed}) {
@@ -1582,6 +1602,15 @@ void recolour() {
     if (chosen.contains(&kAccent)) {
         if (!chosen.contains(&kAccentHot)) kAccentHot = moved(kAccentHot, accent, kAccent);
         if (!chosen.contains(&kSelected)) kSelected = QColor(kAccent.red(), kAccent.green(), kAccent.blue(), kSelected.alpha());
+    }
+    // Last, as a gradient's own colours are made from the ones above.
+    for (const Element& element : elements()) {
+        const std::string key = element.key.toStdString();
+        if (!element.surface || !is_gradient(key, g_look.colours, g_look.gradients)) continue;
+        const auto it = g_look.colours.find(key);
+        Paint paint = it != g_look.colours.end() ? parse_paint(QString::fromStdString(it->second)) : Paint{};
+        if (paint.stops.size() < 2) paint = {{*element.colour, gradient_end(*element.colour)}, g_look.gradient_direction};
+        g_gradients[element.colour] = paint;
     }
 }
 
@@ -1764,11 +1793,31 @@ void restore_after_desktop_change() {
     });
 }
 
+namespace {
+
+// The parallax layers' pictures by file, and as high as each window they are in.
+std::map<QString, QImage> g_layers;
+std::map<std::pair<const QPaintDevice*, QString>, QPixmap> g_fitted_layers;
+
+// Lets go of the pictures that are no longer a layer.
+void forget_layers() {
+    const auto gone = [](const QString& file) {
+        return std::ranges::none_of(g_look.parallax, [&file](const auto& layer) { return QString::fromStdString(layer.picture) == file; });
+    };
+    std::erase_if(g_layers, [&gone](const auto& entry) { return gone(entry.first); });
+    std::erase_if(g_fitted_layers, [&gone](const auto& entry) { return gone(entry.first.second); });
+}
+
+}
+
 void apply(const Look& look) {
     g_look = look;
+    forget_layers();
+    std::vector<int> speeds;
+    for (const auto& layer : look.parallax) speeds.push_back(layer.speed);
     backdrop::set(g_legacy ? backdrop::Effects{}
                            : backdrop::Effects{look.snow, look.grid && look.background.isEmpty() ? look.motion : QString(),
-                                               look.studs, kGridCell, look.cubemap && !look.background.isEmpty(), look.parallax, look.border,
+                                               look.studs, kGridCell, look.cubemap && !look.background.isEmpty(), speeds, look.border,
                                                look.window_radius});
     g_sink = look.hover == QLatin1String("sink");
     g_sweep = look.hover == QLatin1String("sweep");
@@ -1832,6 +1881,8 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.stretch = settings.theme_background_fit == "stretch";
     look.grid = settings.theme_grid;
     look.colours = settings.theme_colours;
+    look.gradients = settings.theme_gradients;
+    look.gradient_direction = settings.theme_gradient_direction;
     look.button_texture = QString::fromStdString(settings.theme_button_texture);
     look.icons = QString::fromStdString(settings.theme_icons);
     look.cubemap = settings.theme_background_fit == "cubemap";
@@ -1882,6 +1933,46 @@ QImage blurred(const QImage& image, double radius) {
 }
 
 namespace {
+
+bool is_window(const QPaintDevice* device) {
+    return std::ranges::any_of(QApplication::topLevelWidgets(), [device](const QWidget* w) { return static_cast<const QPaintDevice*>(w) == device; });
+}
+
+const QPixmap& fitted_layer(const QPaintDevice* window, const QString& file, int height) {
+    const auto at = std::pair{window, file};
+    if (!g_fitted_layers.contains(at)) {
+        std::erase_if(g_fitted_layers, [](const auto& entry) { return !is_window(entry.first.first); });
+    }
+    QPixmap& fitted = g_fitted_layers[at];
+    if (fitted.height() == height) return fitted;
+    if (!g_layers.contains(file)) {
+        QImageReader reader(file);
+        g_layers[file] = still(reader);
+    }
+    const QImage& picture = g_layers[file];
+    if (!picture.isNull()) {
+        const int width = std::max(1, qRound(double(picture.width()) * height / picture.height()));
+        fitted = QPixmap::fromImage(picture.scaled(width, height, Qt::IgnoreAspectRatio, Qt::SmoothTransformation));
+    }
+    return fitted;
+}
+
+// Each side by side from edge to edge, on whole device pixels.
+void paint_layers(QPainter* p, const QRect& r) {
+    const QTransform to_device = p->deviceTransform();
+    const QTransform back = to_device.inverted();
+    const QRect all = device_rect(p, r);
+    for (const auto& layer : g_look.parallax) {
+        QPixmap picture = fitted_layer(p->device(), QString::fromStdString(layer.picture), all.height());
+        if (picture.isNull()) continue;
+        const int width = picture.width();
+        picture.setDevicePixelRatio(to_device.m11());
+        const qint64 moved = qRound64(backdrop::scrolled(layer.speed) * to_device.m11()) % width;
+        for (int x = all.left() + int(moved > 0 ? moved - width : moved); x <= all.right(); x += width) {
+            p->drawPixmap(back.map(QPointF(x, all.top())), picture);
+        }
+    }
+}
 
 // The page's grid or studs, moved by `by`. Each line and stud is put on whole device pixels: at a
 // fractional scale a line would otherwise be one or two of them wide, depending on where it is.
@@ -1946,19 +2037,18 @@ void paint_background(QPainter* p, const QRect& r) {
         p->drawTiledPixmap(r, tile);
         p->restore();
     };
-    const auto over = [&overlay, &texture] {
+    const auto over = [p, &r, &overlay, &texture] {
+        paint_layers(p, r);
         overlay();
         texture();
     };
     if (picture.isNull()) {
         p->fillRect(r, brush_of(kWindow, r));
-        if (g_grid) paint_pattern(p, r, backdrop::drift() + backdrop::shift());
+        if (g_grid) paint_pattern(p, r, backdrop::drift());
         over();
         p->restore();
         return;
     }
-    const int reach = std::max(0, g_look.parallax);
-    const QPoint lean = backdrop::shift();
     if (g_look.cubemap) {
         // Half the window's own pixels, and once for every part painted in one frame.
         static QString file;
@@ -1972,21 +2062,27 @@ void paint_background(QPainter* p, const QRect& r) {
             view = blurred(panorama.view(half, seen), g_look.background_blur / 2.0);
         }
         p->setRenderHint(QPainter::SmoothPixmapTransform);
-        p->drawImage(r.adjusted(-reach, -reach, reach, reach).translated(lean), view);
+        p->drawImage(r, view);
         over();
         p->restore();
         return;
     }
-    // One scaled copy, redone when the window's size, the picture or the fit changes.
-    // ponytail: a single cached size; two open windows of different sizes rescale in turn.
-    static QPixmap scaled;
-    static QSize scaled_for;
-    static qint64 picture_key = 0;
-    static bool scaled_stretch = false;
-    static QColor scaled_page;
+    // One scaled copy a window, redone when its size, the picture or the fit changes.
+    struct Fitted {
+        QPixmap scaled;
+        QSize scaled_for;
+        qint64 picture_key = 0;
+        bool scaled_stretch = false;
+        QColor scaled_page;
+        int scaled_blur = 0;
+    };
+    static std::map<const QPaintDevice*, Fitted> windows;
+    if (!windows.contains(p->device())) {
+        std::erase_if(windows, [](const auto& entry) { return !is_window(entry.first); });
+    }
+    auto& [scaled, scaled_for, picture_key, scaled_stretch, scaled_page, scaled_blur] = windows[p->device()];
     const qreal ratio = p->device()->devicePixelRatioF();
-    const QSize device = (QSizeF(r.adjusted(-reach, -reach, reach, reach).size()) * ratio).toSize();
-    static int scaled_blur = 0;
+    const QSize device = (QSizeF(r.size()) * ratio).toSize();
     if (scaled.isNull() || scaled_for != device || scaled_blur != g_look.background_blur || picture_key != picture.cacheKey() || scaled_stretch != g_stretch ||
         (picture.hasAlphaChannel() && scaled_page != kWindow)) {
         scaled_blur = g_look.background_blur;
@@ -2004,7 +2100,7 @@ void paint_background(QPainter* p, const QRect& r) {
         scaled_stretch = g_stretch;
     }
     const QSizeF size = scaled.deviceIndependentSize();
-    p->drawPixmap(QPointF(r.x() + (r.width() - size.width()) / 2.0, r.y() + (r.height() - size.height()) / 2.0) + lean, scaled);
+    p->drawPixmap(QPointF(r.x() + (r.width() - size.width()) / 2.0, r.y() + (r.height() - size.height()) / 2.0), scaled);
     over();
     p->restore();
 }

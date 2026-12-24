@@ -11,6 +11,8 @@
 #include <string>
 #include <vector>
 
+#include "stud/settings.h"
+
 class QPainter;
 class QRect;
 class QWidget;
@@ -20,10 +22,6 @@ class QWidget;
 // as today's has it (github.com/QuadraHQ/Quadra, src/styles/grid.css and grid_backdrop.rs), as a style sheet plus
 // the few pieces a style sheet cannot draw. Its pages are built from grid_rows.h's rows and cards,
 // which carry Komi Store's Manga hard square shadow. Fixed colours: Grid has one palette.
-namespace stud::config {
-struct StudSettings;
-}
-
 namespace stud::ui::theme {
 
 inline QColor kWindow{0x10, 0x14, 0x1b};     // the page, under the grid
@@ -66,6 +64,10 @@ struct Element {
     bool surface;
 };
 std::vector<Element> elements();
+// Whether `element` is a gradient, by theme_colours and theme_gradients in settings.h.
+bool is_gradient(const std::string& element, const std::map<std::string, std::string>& colours, const std::map<std::string, bool>& gradients);
+// What a gradient from `colour` ends in until the user picks a colour: closer to the accent.
+QColor gradient_end(const QColor& colour);
 
 // Stud's own look. A background is a picture shown in place of the grid.
 struct Look {
@@ -80,11 +82,13 @@ struct Look {
     bool studs = false;    // studs in place of the grid
     QString motion;        // theme_motion in settings.h
     std::map<std::string, std::string> colours;  // theme_colours in settings.h
+    std::map<std::string, bool> gradients;       // theme_gradients there
+    int gradient_direction = 90;
     QString button_texture;
     QString icons;  // the folder of an icon pack
     bool cubemap = false;  // the picture is one, seen from inside
     int background_blur = 0;
-    int parallax = 0;
+    std::vector<stud::config::StudSettings::ParallaxLayer> parallax;
     QString overlay_texture;
     int overlay_texture_opacity = 50;
     QString border;  // theme_border in settings.h

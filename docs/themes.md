@@ -48,6 +48,20 @@ settings are ignored.
 `themeBackground`, `themeOverlayTexture` and `themeButtonTexture` are links to
 PNG, JPEG, WebP, GIF or SVG pictures.
 
+`themeParallaxLayers` is a list of pictures that scroll sideways over the
+background, the farthest first. `speed` is in pixels a second, to the right, or
+below 0 to the left:
+
+```json
+"themeParallaxLayers": [
+    { "picture": "https://i.imgur.com/hills.png", "speed": -20 },
+    { "picture": "https://i.imgur.com/trees.png", "speed": -60 }
+]
+```
+
+Each is as high as the window and repeats sideways, so one that joins up with
+itself looks best, transparent where the ones behind should show.
+
 ## `themeColours`
 
 `#rrggbb` or `#aarrggbb`. Several with commas between them are a gradient, and
@@ -62,6 +76,11 @@ PNG, JPEG, WebP, GIF or SVG pictures.
 | `accent`, `accentHovered`, `selection` | what is chosen or active |
 | `lines`, `outlines`, `shadows` | edges |
 | `text`, `textSecondary`, `textMuted` | text |
+
+`themeGradients` switches each of these on or off as a gradient, and also
+`stud` and `title`, such as `{"buttons": true, "stud": false}`. A surface that is
+on with one colour or none fades towards the accent, `themeGradientDirection`
+degrees round. One left out is a gradient if it was given several colours.
 
 `grid`, `lists`, `accentHovered`, `lines`, `outlines`, `shadows` and the text
 colours take one colour.

@@ -21,6 +21,7 @@ struct CubeLook {
     double speed = 1.0;
     double radius = 0;  // how round it is: 0 the cube, 1 a ball
     bool depth = true;  // the close camera's perspective; off, it is nearly flat
+    bool gradient = true;  // or one colour: the first corner's, or the accent
     QString blend = QStringLiteral("overlay");  // how a picture meets the gradient
 };
 

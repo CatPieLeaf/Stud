@@ -29,6 +29,7 @@ class QToolButton;
 namespace stud::ui {
 
 class KeyMapEditor;
+class ParallaxEditor;
 
 // What the rest of Stud hears from the Settings window.
 class SettingsEvents : public QObject {
@@ -139,7 +140,7 @@ private:
     QComboBox* themeHoverCombo_ = nullptr;
     QComboBox* themeBorderCombo_ = nullptr;
     QSpinBox* themeBackgroundBlurSpin_ = nullptr;
-    QSpinBox* themeParallaxSpin_ = nullptr;
+    ParallaxEditor* themeParallax_ = nullptr;
     QSpinBox* themeOverlayTextureSpin_ = nullptr;
     QString themeOverlayTexture_;
     QPlainTextEdit* welcomeQuotesEdit_ = nullptr;
@@ -164,10 +165,24 @@ private:
         QString key;
         const QColor* colour;
         QToolButton* from;
-        QToolButton* to;  // null for what is not a surface
         QToolButton* reset;
     };
     std::vector<ElementSwatch> elementSwatches_;
+    struct GradientSwatch {
+        QString key;
+        const QColor* colour;
+        QCheckBox* on;
+        QToolButton* from;
+        QToolButton* to;
+        QToolButton* reset;
+    };
+    std::vector<GradientSwatch> gradientSwatches_;
+    std::map<std::string, bool> themeGradients_;
+    QCheckBox* studGradientCheck_ = nullptr;
+    QCheckBox* logoGradientCheck_ = nullptr;
+    bool isGradient(const QString& key) const;
+    void setGradient(const QString& key, bool on);
+    void buildGradientsCard(QVBoxLayout* tab);
     std::string themePattern_ = "grid";
     QComboBox* studBlendCombo_ = nullptr;
     std::vector<QToolButton*> logoStopButtons_;

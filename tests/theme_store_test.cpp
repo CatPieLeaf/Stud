@@ -3,6 +3,7 @@
 #include "stud/settings.h"
 #include "theme_store.h"
 
+#include <QJsonArray>
 #include <QCoreApplication>
 #include <QTemporaryDir>
 
@@ -44,6 +45,11 @@ int main(int argc, char** argv) {
     check(refused(R"({"name": "a", "look": {"themeBackground": "/etc/passwd"}})"), "a file here is refused as a picture");
     check(refused(R"({"name": "a", "look": {"themeRadius": 1}, "icons": {"../x": "https://i.imgur.com/x.png"}})"),
           "an icon can't leave its folder");
+    check(refused(R"({"name": "a", "look": {"themeParallaxLayers": [{"picture": "/etc/passwd", "speed": 5}]}})"), "nor as a parallax layer");
+    check(refused(R"({"name": "a", "look": {"themeParallaxLayers": [{"picture": "https://i.imgur.com/x.png"}]}})"), "a layer has a speed");
+    check(themes::parse(R"({"name": "a", "look": {"themeParallaxLayers": [{"picture": "", "speed": 5}, {"picture": "https://i.imgur.com/x.png", "speed": -9}]}})")
+                  .look.value(QStringLiteral("themeParallaxLayers")).toArray().size() == 1, "a layer without its picture is left out");
+    check(refused(R"({"name": "a", "look": {"themeGradients": {"page": "yes"}}})"), "a gradient is on or off");
     check(refused(R"({"name": "a", "look": {"themeRadius": "round"}})"), "a value Stud would refuse is refused");
     check(refused(R"({"name": "a", "look": {"themeRadius": 1}, "updateUrl": "https://example.com/t.json"})"),
           "updates come only from the allowed hosts");

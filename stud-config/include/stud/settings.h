@@ -111,10 +111,16 @@ struct StudSettings {
     int theme_element_opacity = 100;
     // Without a background picture: the grid, or the plain colour.
     bool theme_grid = true;
-    // How far the background picture is blurred, and how far the background moves against the
-    // pointer, in pixels.
+    // How far the background picture is blurred, in pixels.
     int theme_background_blur = 0;
-    int theme_parallax = 0;
+    // Pictures as high as the window that scroll sideways over the background, the farthest first,
+    // each at its own pixels a second: to the right, or below 0 to the left.
+    struct ParallaxLayer {
+        std::string picture;
+        int speed = 0;
+        bool operator==(const ParallaxLayer&) const = default;
+    };
+    std::vector<ParallaxLayer> theme_parallax;
     // A picture tiled over the background, "" for none, and how strongly, in percent.
     std::string theme_overlay_texture;
     int theme_overlay_texture_opacity = 50;
@@ -130,6 +136,11 @@ struct StudSettings {
     // Elements the user coloured, by the names in theme::elements(): "#rrggbb" or "#aarrggbb", or
     // several with commas between and "@degrees" after for a gradient.
     std::map<std::string, std::string> theme_colours;
+    // Whether each of those elements, "stud" and "title" is a gradient. One left out is if it was
+    // given several colours; the stud and the title are.
+    std::map<std::string, bool> theme_gradients;
+    // Which way a gradient goes that has none of its own, as in "@degrees".
+    int theme_gradient_direction = 90;
     // A picture on the face of every button; "" for none.
     std::string theme_button_texture;
     // A folder of icons to use in place of Stud's (mono_icon.h); "" for none.

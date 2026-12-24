@@ -2,7 +2,6 @@
 
 #include <QApplication>
 #include <QConicalGradient>
-#include <QCursor>
 #include <QElapsedTimer>
 #include <QLinearGradient>
 #include <QPainter>
@@ -36,22 +35,9 @@ double g_seconds = 0;  // the frame on screen; a partial repaint draws the same 
 
 bool is(const char* pattern) { return g_effects.pattern == QLatin1String(pattern); }
 bool bordered() { return !g_effects.border.isEmpty() && g_effects.border != QLatin1String("none"); }
+bool scrolling() { return std::ranges::any_of(g_effects.scrolling, [](int speed) { return speed != 0; }); }
 bool moving() {
-    return g_effects.snow || g_effects.turning || g_effects.parallax > 0 || bordered() || is("drift") || is("lights") || is("twinkle");
-}
-
-QPointF g_lean;  // where the pointer is in its window, -1 to 1 each way, followed smoothly
-
-void follow_pointer() {
-    if (g_effects.parallax <= 0) return;
-    QPointF to = g_lean;
-    if (const QWidget* window = QApplication::activeWindow()) {
-        const QPointF at = window->mapFromGlobal(QPointF(QCursor::pos()));
-        if (QRectF(window->rect()).contains(at)) {
-            to = {at.x() / window->width() * 2 - 1, at.y() / window->height() * 2 - 1};
-        }
-    }
-    g_lean += (to - g_lean) * 0.12;
+    return g_effects.snow || g_effects.turning || scrolling() || bordered() || is("drift") || is("lights") || is("twinkle");
 }
 
 // The frame `width` wide just inside `area`, and round its corners.
@@ -66,12 +52,9 @@ size_t count_for(const QRect& area, int each) { return size_t(area.width()) * si
 QRandomGenerator turn(size_t i, qint64 n) { return QRandomGenerator(quint32(i * 7919 + size_t(n) * 104729 + 1)); }
 
 std::vector<Light> lights(const QRect& area, double seconds) {
-    std::vector<Light> list = is("lights")    ? runners(area, g_effects.cell, seconds)
+    return is("lights")    ? runners(area, g_effects.cell, seconds)
                               : is("twinkle") ? twinkles(area, g_effects.cell, seconds)
                                               : std::vector<Light>();
-    // Where the pattern is, moved by the parallax.
-    for (Light& light : list) light.at.translate(shift());
-    return list;
 }
 
 QRegion touched(const QRect& area, double seconds) {
@@ -91,10 +74,11 @@ void step(QTimer* timer) {
     static QElapsedTimer clock;
     if (!clock.isValid()) clock.start();
     const double now = clock.elapsed() / 1000.0;
-    const QPoint before = drift() + shift();
-    follow_pointer();
+    const QPoint before = drift();
     const double last = std::exchange(g_seconds, now);
-    const bool moved = g_effects.turning || drift() + shift() != before;
+    const double ratio = qApp->devicePixelRatio();
+    const bool scrolled = std::ranges::any_of(g_effects.scrolling, [&](int speed) { return qRound64(last * speed * ratio) != qRound64(now * speed * ratio); });
+    const bool moved = g_effects.turning || scrolled || drift() != before;
     bool seen = false;
     for (QWidget* window : QApplication::topLevelWidgets()) {
         const QRect area = window->property(kArea).toRect();
@@ -188,7 +172,7 @@ QPoint drift() {
     return {by, by};
 }
 
-QPoint shift() { return (-g_lean * g_effects.parallax).toPoint(); }
+double scrolled(int speed) { return g_seconds * speed; }
 
 double turns() { return g_seconds / kTurnSeconds; }
 
