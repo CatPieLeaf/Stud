@@ -672,7 +672,9 @@ private:
     static constexpr int kArrow = 36;
     static constexpr int kRowIcon = 38;
     QFont name_font() const {
-        return scaled(font(), 1.1, shape_ == Tile || shape_ == Row);
+        // Larger beside a larger icon; a list's are all alike.
+        const int icon = shape_ == Row ? kRowIcon : std::min(iconSize().width(), 60);
+        return scaled(font(), 1 + icon / 100.0, shape_ == Tile || shape_ == Row);
     }
 
     QString about_;
@@ -860,10 +862,10 @@ private:
         return launch(client::Product::Studio, height, icon, shape);
     }
 
-    LaunchButton* settings(int height, Shape shape = Shape::Centred) {
-        auto* button = new LaunchButton(mono_icon("configure", QStyle::SP_FileDialogDetailedView), 18, Chooser::tr("Settings"), {}, shape, page_);
+    LaunchButton* settings(int height) {
+        auto* button = new LaunchButton(mono_icon("configure", QStyle::SP_FileDialogDetailedView), 18, Chooser::tr("Settings"), {}, Shape::Centred, page_);
         button->setMinimumHeight(height);
-        if (shape == Shape::Centred) button->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+        button->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
         QObject::connect(button, &QToolButton::clicked, page_, [] { SettingsWindow::showSingleton(); });
         return button;
     }
@@ -874,7 +876,10 @@ private:
     QPushButton* settings_icon(int side) {
         auto* button = new QPushButton(page_);
         button->setIcon(mono_icon("configure", QStyle::SP_FileDialogDetailedView));
+        const int icon = std::max(button->iconSize().width(), side * 2 / 5);
+        button->setIconSize({icon, icon});
         button->setToolTip(Chooser::tr("Settings"));
+        button->setAccessibleName(button->toolTip());
         QObject::connect(button, &QPushButton::clicked, page_, [] { SettingsWindow::showSingleton(); });
         return square(button, side);
     }
@@ -972,7 +977,7 @@ private:
         left->addWidget(emblem(114, true), 0, Qt::AlignHCenter);
         left->addWidget(player(56, 34, Shape::Left));
         left->addWidget(studio(56, 34, Shape::Left));
-        left->addWidget(settings(44, Shape::Left));
+        left->addWidget(settings_icon(44), 0, Qt::AlignLeft);
         left->addStretch();
         left->addWidget(quote(true));
         auto* foot = row();
@@ -1030,11 +1035,11 @@ private:
         over(grid, tools(), Qt::AlignRight | Qt::AlignTop, {0, 16, 20, 0});
         return grid;
     }
-    QHBoxLayout* launchers(int height, int icon, bool wide) {
+    QHBoxLayout* launchers(int height, int icon) {
         auto* line = row();
         line->addWidget(player(height, icon), 1);
         line->addWidget(studio(height, icon), 1);
-        wide ? line->addWidget(settings(height)) : line->addWidget(settings_icon(height));
+        line->addWidget(settings_icon(height));
         return line;
     }
     QHBoxLayout* foot() {
@@ -1050,7 +1055,7 @@ private:
         if (carousel_ != nullptr) over(top, chip(picture_number()), Qt::AlignRight | Qt::AlignBottom, {0, 0, 24, 24});
         page->addLayout(top, 1);
         auto* rows = column(nullptr, {32, 10, 32, 22}, 18);
-        rows->addLayout(launchers(64, 38, true));
+        rows->addLayout(launchers(64, 38));
         auto* told = row(28);
         told->addLayout(news(3), 3);
         told->addWidget(week(), 2, Qt::AlignTop);
@@ -1064,7 +1069,7 @@ private:
         auto* page = column(nullptr, {}, 0);
         page->addLayout(banner(100, 24, 0), 1);
         auto* rows = column(nullptr, {24, 18, 24, 18}, 14);
-        rows->addLayout(launchers(54, 32, false));
+        rows->addLayout(launchers(54, 32));
         rows->addWidget(quote());
         auto* last = row();
         last->addWidget(week(true), 1);
@@ -1149,7 +1154,7 @@ private:
         buttons_->addStretch();
         buttons_->addWidget(player(height, icon, Shape::Left));
         buttons_->addWidget(studio(height, icon, Shape::Left));
-        buttons_->addWidget(settings(height * 3 / 4, Shape::Left));
+        buttons_->addWidget(settings_icon(height * 3 / 4), 0, Qt::AlignRight);
         line->addWidget(right);
         return line;
     }
