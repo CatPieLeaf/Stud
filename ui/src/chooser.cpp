@@ -1,3 +1,4 @@
+#include "quotes.h"
 #include "theme.h"
 #include "title_bar.h"
 #include "project_links.h"
@@ -475,7 +476,7 @@ std::optional<client::Product> choose_product() {
     for (const char* quote : kQuotes) {
         quotes.append(QCoreApplication::translate("stud::ui::Chooser", quote));
     }
-    // One extra fact with an NVIDIA GPU, like the About cube.
+    // The user's own too, and one extra fact with an NVIDIA GPU, like the About cube.
     {
         stud::config::StudSettings settings;
         try {
@@ -488,6 +489,7 @@ std::optional<client::Product> choose_product() {
                 quotes.append(QString::fromLatin1(kNvidiaNote));
             }
         }
+        quotes = with_own_lines(quotes, settings.welcome_quotes, settings.only_own_quotes);
     }
     if (!quotes.isEmpty()) {
         auto* quote = new QLabel(&dialog);

@@ -137,6 +137,12 @@ struct StudSettings {
     // "square" (the stud over its text) or "wide" (a horizontal window).
     std::string loading_layout = "square";
 
+    // The user's own quotes, one a line, for the welcome page and while Roblox starts; beside
+    // Stud's, or in their place.
+    std::string welcome_quotes;
+    std::string loading_quotes;
+    bool only_own_quotes = false;
+
     // What a button does under the pointer: "fade", "sweep", "sink" or "none".
     std::string theme_hover = "fade";
 

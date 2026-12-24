@@ -193,6 +193,9 @@ StudSettings load_settings(const std::string& path) {
         throw SettingsError("stud: config '" + path + "' has a \"glow\" outside 0 to 200");
     }
     read_string("loadingLayout", result.loading_layout, {"square", "wide"});
+    read_text("welcomeQuotes", result.welcome_quotes);
+    read_text("loadingQuotes", result.loading_quotes);
+    read_bool("onlyOwnQuotes", result.only_own_quotes);
     read_string("themeHover", result.theme_hover, {"fade", "sweep", "sink", "none"});
     read_string("themeTransition", result.theme_transition, {"fade", "slide", "none"});
     read_string("themeProgress", result.theme_progress, {"sweep", "stripes", "blocks", "pulse"});
@@ -358,6 +361,9 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeBlur"), settings.theme_blur);
     doc.insert(QStringLiteral("themeElementOpacity"), settings.theme_element_opacity);
     doc.insert(QStringLiteral("loadingLayout"), text(settings.loading_layout));
+    doc.insert(QStringLiteral("welcomeQuotes"), text(settings.welcome_quotes));
+    doc.insert(QStringLiteral("loadingQuotes"), text(settings.loading_quotes));
+    doc.insert(QStringLiteral("onlyOwnQuotes"), settings.only_own_quotes);
     doc.insert(QStringLiteral("themeHover"), text(settings.theme_hover));
     doc.insert(QStringLiteral("themeTransition"), text(settings.theme_transition));
     doc.insert(QStringLiteral("themeProgress"), text(settings.theme_progress));

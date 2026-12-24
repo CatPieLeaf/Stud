@@ -118,6 +118,9 @@ private:
     QList<QWidget*> themeControls_;
     QComboBox* loadingLayoutCombo_ = nullptr;
     QComboBox* themeHoverCombo_ = nullptr;
+    QPlainTextEdit* welcomeQuotesEdit_ = nullptr;
+    QPlainTextEdit* loadingQuotesEdit_ = nullptr;
+    QCheckBox* onlyOwnQuotesCheck_ = nullptr;
     QComboBox* themeProgressCombo_ = nullptr;
     QComboBox* themeTransitionCombo_ = nullptr;
     QColor themeTone_;

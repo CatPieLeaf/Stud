@@ -1757,6 +1757,9 @@ void SettingsWindow::loadFromDisk() {
         themeOutlinesCheck_->setChecked(settings.theme_outlines);
     }
     select_data(loadingLayoutCombo_, settings.loading_layout);
+    welcomeQuotesEdit_->setPlainText(QString::fromStdString(settings.welcome_quotes));
+    loadingQuotesEdit_->setPlainText(QString::fromStdString(settings.loading_quotes));
+    onlyOwnQuotesCheck_->setChecked(settings.only_own_quotes);
     select_data(themeHoverCombo_, settings.theme_hover);
     select_data(themeProgressCombo_, settings.theme_progress);
     select_data(themeTransitionCombo_, settings.theme_transition);
@@ -2077,6 +2080,9 @@ bool SettingsWindow::onSaveClicked() {
         *field = colour.isValid() ? colour.name(QColor::HexRgb).toStdString() : std::string();
     }
     settings.loading_layout = selected_data(loadingLayoutCombo_);
+    settings.welcome_quotes = welcomeQuotesEdit_->toPlainText().toStdString();
+    settings.loading_quotes = loadingQuotesEdit_->toPlainText().toStdString();
+    settings.only_own_quotes = onlyOwnQuotesCheck_->isChecked();
     settings.theme_hover = selected_data(themeHoverCombo_);
     settings.theme_progress = selected_data(themeProgressCombo_);
     settings.theme_transition = selected_data(themeTransitionCombo_);
@@ -2766,6 +2772,24 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
         static_cast<QLabel*>(label->widget())->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     }
     tab->addWidget(titleBox);
+
+    // ---- Quotes ----------------------------------------------------------
+    auto* quotes = new QGroupBox(tr("Quotes"), this);
+    auto* quoteRows = new QFormLayout(quotes);
+    quoteRows->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
+    const auto own_quotes = [quotes](QPlainTextEdit*& edit) {
+        edit = new QPlainTextEdit(quotes);
+        edit->setPlaceholderText(tr("Your own, one a line"));
+        edit->setTabChangesFocus(true);
+        edit->setFixedHeight(edit->fontMetrics().lineSpacing() * 5);
+        return edit;
+    };
+    quoteRows->addRow(tr("Welcome screen"), own_quotes(welcomeQuotesEdit_));
+    quoteRows->addRow(tr("Loading screen"), own_quotes(loadingQuotesEdit_));
+    onlyOwnQuotesCheck_ = new QCheckBox(quotes);
+    onlyOwnQuotesCheck_->setToolTip(tr("Leave out Stud's own quotes"));
+    quoteRows->addRow(tr("Only mine"), onlyOwnQuotesCheck_);
+    tab->addWidget(quotes);
     tab->addStretch();
 
     connect(studTextureCombo_, &QComboBox::currentIndexChanged, this, &SettingsWindow::previewStud);

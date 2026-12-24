@@ -4,6 +4,7 @@
 #include "glow.h"
 #include "history.h"
 #include "logo.h"
+#include "quotes.h"
 #include "snow.h"
 
 #include <QGuiApplication>
@@ -117,6 +118,12 @@ int main(int argc, char** argv) {
     set_glow_strength(2);
     check(with_glow(square, 14).pixelColor(11, 34).alpha() > near.alpha(), "more glow at strength 2");
 
+    {
+        const auto lines = [](const char* own, bool only) { return stud::ui::with_own_lines({QStringLiteral("stud")}, own, only); };
+        check(lines(" a \n\n b\n", false) == QStringList({"stud", "a", "b"}), "own quotes join Stud's");
+        check(lines("a", true) == QStringList({"a"}), "own quotes replace Stud's");
+        check(lines(" \n ", true) == QStringList({"stud"}), "no quotes of one's own leaves Stud's");
+    }
     {
         // Ten minutes over midnight: five on each day.
         const QDate day(2026, 12, 24);

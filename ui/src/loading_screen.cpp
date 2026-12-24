@@ -1,4 +1,5 @@
 #include "loading_screen.h"
+#include "quotes.h"
 #include "theme.h"
 
 #include "cube_view.h"
@@ -88,6 +89,7 @@ void build() {
         const int side = s.wide ? 96 : 128;
         stud->setFixedSize(side, side);
         s.label = new QLabel(s.window.get());
+        s.label->setTextFormat(Qt::PlainText);
         s.label->setAlignment(s.wide ? Qt::AlignLeft | Qt::AlignVCenter : Qt::AlignCenter);
         s.label->setWordWrap(true);
         // A moving bar while nobody knows how far along it is; a progress bar
@@ -166,10 +168,14 @@ const char* const kLoadingLines[] = {
 void show_loading_lines(std::function<void()> on_cancel) {
     Screen& s = screen();
     s.on_cancel = std::move(on_cancel);
-    if (s.lines.isEmpty()) {
-        for (const char* line : kLoadingLines) {
-            s.lines.append(QCoreApplication::translate("stud::ui::LoadingScreen", line));
-        }
+    s.lines.clear();
+    for (const char* line : kLoadingLines) {
+        s.lines.append(QCoreApplication::translate("stud::ui::LoadingScreen", line));
+    }
+    try {
+        const auto settings = stud::config::load_settings(stud::config::default_config_path());
+        s.lines = with_own_lines(s.lines, settings.loading_quotes, settings.only_own_quotes);
+    } catch (const stud::config::SettingsError&) {
     }
     s.lines_on = true;
     build();
