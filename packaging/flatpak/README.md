@@ -27,17 +27,17 @@ Rosemary that release built.
 
 ## What the manifest builds
 
-- **SDL3.** Rosemary needs SDL 3.4 or newer, and the KDE runtime's SDL3
-  is older, so the manifest builds it. Rosemary opens SDL3 by name, and
+- **SDL3**, newer than the KDE runtime's. Rosemary opens SDL3 by name, and
   `/app/lib` is searched before the runtime's.
 - **wl-clipboard**, for copying a server link from the tray menu.
 - **Rosemary**, from the fork, offline, as above. The SDK's `glslc`
   compiles its upscalers' shaders, and CI counts them in the binary.
 - **The launcher**, with `STUD_BUILD_ROSEMARY=OFF`.
 
-FFmpeg comes from the `org.freedesktop.Platform.ffmpeg-full` extension,
-mounted at `/app/lib/ffmpeg`, because the runtime's own leaves H.264 out.
-Its `version` follows the freedesktop base under the KDE runtime.
+FFmpeg with H.264 comes from the `org.freedesktop.Platform.codecs-extra`
+extension, which the KDE runtime declares and installs by itself. The
+`VulkanLayer` extension's `version` follows the freedesktop base under the
+KDE runtime.
 
 ## What CI fills in
 
@@ -61,7 +61,7 @@ afterwards.
 ## Testing it locally
 
 ```sh
-flatpak install -y flathub org.kde.Sdk//6.11 org.kde.Platform//6.11
+flatpak install -y flathub org.kde.Sdk//6.12 org.kde.Platform//6.12
 flatpak-builder --force-clean --user --install build-flatpak \
   packaging/flatpak/io.github.catpieleaf.Stud.yml
 flatpak run io.github.catpieleaf.Stud
