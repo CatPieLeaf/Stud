@@ -299,14 +299,20 @@ StudSettings load_settings(const std::string& path) {
     read_bool("mangohud", result.mangohud);
     read_text("launchWrapper", result.launch_wrapper);
     read_text("environment", result.environment);
+    read_text("launchSound", result.launch_sound);
+    read_text("music", result.music);
+    if (int volume = 0; read_int("soundVolume", volume, "a percentage")) {
+        if (volume < 0 || volume > 100) throw SettingsError("stud: config '" + path + "' has a \"soundVolume\" that is not 0 to 100");
+        result.sound_volume = volume;
+    }
     if (const QJsonValue keys = doc.value(QStringLiteral("keyMap")); !keys.isUndefined()) {
-        if (!keys.isArray()) throw SettingsError("keyMap has to be a list");
+        if (!keys.isArray()) throw SettingsError("stud: config '" + path + "' has a \"keyMap\" that is not a list");
         for (const QJsonValue& value : keys.toArray()) {
             const QJsonObject key = value.toObject();
             const StudSettings::KeyMapping mapping{key.value(QStringLiteral("from")).toInt(), key.value(QStringLiteral("to")).toInt(),
                                                    key.value(QStringLiteral("fromName")).toString().toStdString(),
                                                    key.value(QStringLiteral("toName")).toString().toStdString()};
-            if (mapping.from <= 0 || mapping.to <= 0) throw SettingsError("keyMap needs a from and a to in each entry");
+            if (mapping.from <= 0 || mapping.to <= 0) throw SettingsError("stud: config '" + path + "' has a \"keyMap\" entry without a from and a to");
             result.key_map.push_back(mapping);
         }
     }
@@ -446,6 +452,9 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("mangohud"), settings.mangohud);
     doc.insert(QStringLiteral("launchWrapper"), text(settings.launch_wrapper));
     doc.insert(QStringLiteral("environment"), text(settings.environment));
+    doc.insert(QStringLiteral("launchSound"), text(settings.launch_sound));
+    doc.insert(QStringLiteral("music"), text(settings.music));
+    doc.insert(QStringLiteral("soundVolume"), settings.sound_volume);
     QJsonArray keys;
     for (const auto& key : settings.key_map) {
         keys.append(QJsonObject{{QStringLiteral("from"), key.from},

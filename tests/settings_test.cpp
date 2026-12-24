@@ -78,6 +78,8 @@ int main(int argc, char** argv) {
     settings.launch_wrapper = "gamescope -f --";
     settings.environment = "A=1\nB=two words";
     settings.key_map = {{18, 33, "E", "F"}};
+    settings.music = "/a.ogg";
+    settings.sound_volume = 0;
     settings.cleaner_days = 7;
     stud::config::save_settings(path, settings);
 
@@ -105,6 +107,7 @@ int main(int argc, char** argv) {
     check(loaded.launch_wrapper == "gamescope -f --", "the launch wrapper round-trips");
     check(loaded.environment == "A=1\nB=two words", "the environment round-trips");
     check(loaded.key_map == settings.key_map, "mapped keys round-trip");
+    check(loaded.music == "/a.ogg" && loaded.sound_volume == 0, "sounds round-trip");
     check(!stud::config::StudSettings{}.record_game_history && !stud::config::StudSettings{}.record_server_history,
           "games and servers are not recorded by default");
     check(loaded.cleaner_days == 7, "the cleaner's age round-trips");

@@ -149,7 +149,7 @@ The launcher stays for the whole session as the client's parent, so there is alw
 
 ```bash
 sudo dnf install cmake ninja-build clang mold git cargo glslc vulkan-headers \
-  qt6-qtbase-devel \
+  qt6-qtbase-devel qt6-qtmultimedia-devel \
   libcurl-devel openssl-devel libsecret-devel zlib-devel systemd-devel \
   libxkbcommon-devel SDL3-devel wpewebkit
 ```
@@ -161,7 +161,7 @@ sudo dnf install cmake ninja-build clang mold git cargo glslc vulkan-headers \
 
 ```bash
 sudo apt install cmake ninja-build build-essential clang mold git glslc libvulkan-dev \
-  qt6-base-dev \
+  qt6-base-dev qt6-multimedia-dev \
   libgles-dev libcurl4-openssl-dev libssl-dev libsecret-1-dev zlib1g-dev libudev-dev libxkbcommon-dev libsdl3-dev \
   libwpewebkit-2.0-1
 ```

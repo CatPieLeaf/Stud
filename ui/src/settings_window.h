@@ -193,6 +193,14 @@ private:
     QLineEdit* wrapperEdit_;
     QPlainTextEdit* environmentEdit_;
     KeyMapEditor* keyMapEditor_;
+    // The launch sound and the music: the file and the button that names it.
+    struct Sound {
+        QString file;
+        QPushButton* choose = nullptr;
+        void set(const QString& to);
+    };
+    Sound launchSound_, music_;
+    QSpinBox* soundVolumeSpin_;
     QCheckBox* trayCheck_;
     QCheckBox* playerDirectlyCheck_;
     QSlider* backgroundFpsSlider_;

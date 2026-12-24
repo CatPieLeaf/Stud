@@ -16,6 +16,7 @@ pkgbase = stud
 	makedepends = qt6-tools
 	depends = gamemode
 	depends = qt6-base
+	depends = qt6-multimedia
 	depends = wpewebkit
 	depends = sdl3
 	depends = vulkan-icd-loader

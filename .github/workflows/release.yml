@@ -87,7 +87,7 @@ jobs:
         run: |
           dnf install -y --setopt=install_weak_deps=False --setopt=max_parallel_downloads=10 \
             clang mold cmake ninja-build git pkgconf-pkg-config rpm-build gzip \
-            qt6-qtbase-devel qt6-qttools-devel \
+            qt6-qtbase-devel qt6-qtmultimedia-devel qt6-qttools-devel \
             rust cargo glslc vulkan-headers libcurl-devel openssl-devel libsecret-devel zlib-devel systemd-devel libxkbcommon-devel SDL3-devel \
             kf6-kwindowsystem-devel curl tar xz zstd python3 findutils cpio
 
@@ -319,7 +319,7 @@ jobs:
           set -eux
           # git for fetching miniz.
           pacman -Syu --noconfirm --needed base-devel clang mold cmake ninja git \
-              qt6-base qt6-tools openssl libsecret kwindowsystem
+              qt6-base qt6-multimedia qt6-tools openssl libsecret kwindowsystem
           cmake -S /work -B /tmp/qtonly -G Ninja -DCMAKE_BUILD_TYPE=Release \
               -DCMAKE_INSTALL_PREFIX=/usr -DSTUD_BUILD_ROSEMARY=OFF -DSTUD_BUILD_TESTS=OFF \
               -DSTUD_VERSION="$STUD_VERSION"
@@ -416,7 +416,7 @@ jobs:
           pacman -Syu --noconfirm --needed \
             base-devel clang mold cmake ninja git python curl zstd nasm vulkan-headers \
             rust shaderc sdl3 ffmpeg \
-            qt6-base qt6-svg qt6-tools breeze wpewebkit bubblewrap xdg-dbus-proxy openssl libsecret kwindowsystem \
+            qt6-base qt6-svg qt6-multimedia qt6-multimedia-ffmpeg qt6-tools breeze wpewebkit bubblewrap xdg-dbus-proxy openssl libsecret kwindowsystem \
             vulkan-icd-loader libglvnd mesa libx11 libxext libxi libxrandr \
             libxcursor libxfixes libxss wayland libxkbcommon libxkbcommon-x11 libdecor \
             systemd-libs pipewire pipewire-jack libpulse alsa-lib \
@@ -496,7 +496,7 @@ jobs:
           apt-get install -y --no-install-recommends \
             build-essential clang mold cmake ninja-build pkg-config git curl ca-certificates \
             file dpkg-dev tar xz-utils zstd python3 \
-            qt6-base-dev qt6-base-dev-tools qt6-tools-dev qt6-l10n-tools libgles-dev \
+            qt6-base-dev qt6-multimedia-dev qt6-base-dev-tools qt6-tools-dev qt6-l10n-tools libgles-dev \
             glslc libvulkan-dev libcurl4-openssl-dev libssl-dev libsecret-1-dev zlib1g-dev libudev-dev libxkbcommon-dev libsdl3-dev libkf6windowsystem-dev
 
       - uses: actions/checkout@v7

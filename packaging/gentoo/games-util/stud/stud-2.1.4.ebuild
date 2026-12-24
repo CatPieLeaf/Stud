@@ -31,6 +31,7 @@ RDEPEND="
 	app-crypt/libsecret
 	dev-libs/openssl:=
 	>=dev-qt/qtbase-6.10:6[dbus,gui,network,ssl,wayland,widgets,X]
+	>=dev-qt/qtmultimedia-6.10:6
 	games-util/gamemode
 	kde-frameworks/kwindowsystem:6[wayland,X]
 	>=media-libs/libsdl3-3.4[opengl,vulkan,wayland,X]

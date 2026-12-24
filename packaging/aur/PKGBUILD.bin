@@ -13,6 +13,7 @@ license=('AGPL-3.0-or-later')
 depends=(
   'gamemode'
   'qt6-base'
+  'qt6-multimedia'
   'wpewebkit'
   'sdl3'
   'vulkan-icd-loader'

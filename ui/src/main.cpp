@@ -25,6 +25,7 @@
 #include "client_notifications.h"
 #include "key_map.h"
 #include "screenshots.h"
+#include "sounds.h"
 #include "settings_window.h"
 #include "stud1_cleanup.h"
 #include "theme.h"
@@ -827,6 +828,7 @@ void start_session_log() {
 }
 
 void open_settings_for_launch_failure(const QString& reason) {
+    stud::ui::sounds::stop_music();
     stud::ui::close_loading_screen();
     stud::ui::SettingsWindow::listenForOpenRequests();
     stud::ui::SettingsWindow::showSingleton(reason);
@@ -1251,6 +1253,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
                 qPrintable(build->upload), deep_link ? " with a deep link" : "");
     std::fflush(stdout);
     g_client->start();
+    stud::ui::sounds::stop_music();
     // Close our copy so the reader sees EOF when the client and its children exit.
     if (g_output_write >= 0) {
         ::close(g_output_write);
@@ -1598,11 +1601,13 @@ int main(int argc, char** argv) {
     }
 
     const bool welcome_page = !product && !settings.open_player_directly;
+    stud::ui::sounds::start_music(settings);
     if (!product) {
         product = welcome_page ? stud::ui::choose_product() : std::optional(stud::ui::client::Product::Player);
     }
     if (!product) {
         // Closed without a choice. An open Settings stays until it is closed.
+        stud::ui::sounds::stop_music();
         const QWidgetList windows = QApplication::topLevelWidgets();
         if (std::any_of(windows.begin(), windows.end(), [](const QWidget* w) { return w->isVisible(); })) {
             return app.exec();
@@ -1617,6 +1622,7 @@ int main(int argc, char** argv) {
         } catch (const stud::config::SettingsError&) {
         }
     }
+    stud::ui::sounds::play_launch(settings);
     if (!launch_game(*product, deep_link, settings)) {
         const QWidgetList windows = QApplication::topLevelWidgets();
         if (std::none_of(windows.begin(), windows.end(),

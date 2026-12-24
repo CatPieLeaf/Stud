@@ -53,6 +53,7 @@
           qt6.qtbase
           qt6.qtwayland
           qt6.qtsvg
+          qt6.qtmultimedia
           openssl
           libsecret
           kdePackages.kwindowsystem

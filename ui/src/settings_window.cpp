@@ -1,5 +1,6 @@
 #include "project_links.h"
 #include "key_map.h"
+#include "sounds.h"
 #include "mono_icon.h"
 #include "settings_window.h"
 #include <QSignalBlocker>
@@ -518,6 +519,45 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     keyMapEditor_->setToolTip(tr("Keys that act as another in Roblox, except while typing."));
     keysRows->addWidget(keyMapEditor_);
     general->addWidget(keysBox);
+
+    auto* soundsBox = new QGroupBox(tr("Sounds"), this);
+    auto* soundRows = new QFormLayout(soundsBox);
+    const auto sound_row = [this, soundsBox, soundRows](const QString& label, const QString& tip, Sound& sound) {
+        auto* row = new QHBoxLayout();
+        sound.choose = new QPushButton(soundsBox);
+        sound.choose->setToolTip(tip);
+        connect(sound.choose, &QPushButton::clicked, this, [this, label, &sound] {
+            const QString file = QFileDialog::getOpenFileName(this, label, QString(), tr("Sounds (*.ogg *.opus *.mp3 *.flac *.wav *.m4a)"));
+            if (file.isEmpty()) return;
+            // Copied, so it stays if the original moves.
+            const QString kept = sounds::folder() + QLatin1Char('/') + QFileInfo(file).fileName();
+            if (QFileInfo(file) != QFileInfo(kept)) {
+                QDir().mkpath(sounds::folder());
+                QFile::remove(kept);
+                if (!QFile::copy(file, kept)) {
+                    QMessageBox::warning(this, label, tr("Could not copy %1 into %2.").arg(file, sounds::folder()));
+                    return;
+                }
+            }
+            sound.set(kept);
+        });
+        row->addWidget(sound.choose);
+        auto* none = new QToolButton(soundsBox);
+        none->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
+        none->setToolTip(tr("None"));
+        connect(none, &QToolButton::clicked, this, [&sound] { sound.set(QString()); });
+        row->addWidget(none);
+        row->addStretch();
+        soundRows->addRow(label, row);
+        sound.set(QString());
+    };
+    sound_row(tr("Launch sound"), tr("Plays as Roblox starts."), launchSound_);
+    sound_row(tr("Music"), tr("Plays on the welcome and loading screens."), music_);
+    soundVolumeSpin_ = new QSpinBox(soundsBox);
+    soundVolumeSpin_->setRange(0, 100);
+    soundVolumeSpin_->setSuffix(tr(" %"));
+    soundRows->addRow(tr("Volume"), soundVolumeSpin_);
+    general->addWidget(soundsBox);
 
     general->addWidget(new QLabel(tr("Launch Roblox through"), this));
     wrapperEdit_ = new QLineEdit(this);
@@ -1073,6 +1113,11 @@ void SettingsWindow::buildFlagsTab(QVBoxLayout* presets_tab, QVBoxLayout* tab) {
 
 // Roblox's in-game settings, edited in its file in the prefix. Graphics quality
 // is deliberately left to Roblox.
+void SettingsWindow::Sound::set(const QString& to) {
+    file = to;
+    choose->setText(to.isEmpty() ? tr("Choose a file") : QFileInfo(to).fileName());
+}
+
 void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
     enum class Kind { Toggle, Fraction, Number };
     struct Row {
@@ -1836,6 +1881,9 @@ void SettingsWindow::loadFromDisk() {
     wrapperEdit_->setText(QString::fromStdString(settings.launch_wrapper));
     environmentEdit_->setPlainText(QString::fromStdString(settings.environment));
     keyMapEditor_->set(settings.key_map);
+    launchSound_.set(QString::fromStdString(settings.launch_sound));
+    music_.set(QString::fromStdString(settings.music));
+    soundVolumeSpin_->setValue(settings.sound_volume);
     setBackgroundFps(settings.background_fps);
     discordCheck_->setChecked(settings.discord_rich_presence);
     discordJoinCheck_->setChecked(settings.discord_join_button);
@@ -2152,6 +2200,9 @@ bool SettingsWindow::onSaveClicked() {
     settings.launch_wrapper = wrapperEdit_->text().trimmed().toStdString();
     settings.environment = environmentEdit_->toPlainText().toStdString();
     settings.key_map = keyMapEditor_->map();
+    settings.launch_sound = launchSound_.file.toStdString();
+    settings.music = music_.file.toStdString();
+    settings.sound_volume = soundVolumeSpin_->value();
     settings.background_fps = backgroundFpsSlider_->value() > stud::config::kBackgroundFpsUnlimited
                                   ? stud::config::kBackgroundFpsNoLimit
                                   : backgroundFpsSlider_->value();

@@ -17,7 +17,7 @@ FROM fedora:44
 # itself. WPE WebKit is in Terra, not Fedora.
 RUN dnf install -y --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com/terra$releasever' terra-release \
     && dnf install -y --setopt=install_weak_deps=False \
-        qt6-qtbase-gui qt6-qtsvg wpewebkit \
+        qt6-qtbase-gui qt6-qtsvg qt6-qtmultimedia wpewebkit \
         SDL3 vulkan-loader mesa-vulkan-drivers mesa-libEGL mesa-libgbm \
         libcurl zlib libxkbcommon libxkbcommon-x11 systemd-libs \
         libX11 libXext libdecor \

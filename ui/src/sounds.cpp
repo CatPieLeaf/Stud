@@ -1,0 +1,66 @@
+#include "sounds.h"
+
+#include "stud/stud_paths.h"
+
+#include <QAudioOutput>
+#include <QCoreApplication>
+#include <QMediaPlayer>
+#include <QPointer>
+#include <QPropertyAnimation>
+#include <QUrl>
+
+#include <cstdio>
+
+namespace stud::ui::sounds {
+
+namespace {
+
+constexpr int kFadeMs = 800;
+
+QPointer<QMediaPlayer> g_music;
+
+// Plays `file` and deletes itself when it ends or can't be played.
+QMediaPlayer* play(const std::string& file, int volume, int loops) {
+    if (file.empty() || volume <= 0) return nullptr;
+    auto* player = new QMediaPlayer(qApp);
+    auto* output = new QAudioOutput(player);
+    // As loud as it sounds, not as the signal is scaled.
+    output->setVolume(QAudio::convertVolume(volume / 100.0f, QAudio::LogarithmicVolumeScale, QAudio::LinearVolumeScale));
+    player->setAudioOutput(output);
+    player->setLoops(loops);
+    QObject::connect(player, &QMediaPlayer::mediaStatusChanged, player, [player](QMediaPlayer::MediaStatus status) {
+        if (status == QMediaPlayer::EndOfMedia) player->deleteLater();
+    });
+    QObject::connect(player, &QMediaPlayer::errorOccurred, player, [player](QMediaPlayer::Error, const QString& error) {
+        std::fprintf(stderr, "stud: could not play a sound: %s\n", qPrintable(error));
+        player->deleteLater();
+    });
+    player->setSource(QUrl::fromLocalFile(QString::fromStdString(file)));
+    player->play();
+    return player;
+}
+
+}
+
+QString folder() { return QString::fromStdString(stud::paths::data_dir()) + QStringLiteral("/sounds"); }
+
+void play_launch(const stud::config::StudSettings& settings) {
+    play(settings.launch_sound, settings.sound_volume, QMediaPlayer::Once);
+}
+
+void start_music(const stud::config::StudSettings& settings) {
+    if (g_music == nullptr) g_music = play(settings.music, settings.sound_volume, QMediaPlayer::Infinite);
+}
+
+void stop_music() {
+    QMediaPlayer* const music = g_music;
+    if (music == nullptr) return;
+    g_music = nullptr;
+    auto* fade = new QPropertyAnimation(music->audioOutput(), "volume", music);
+    fade->setEndValue(0.0f);
+    fade->setDuration(kFadeMs);
+    QObject::connect(fade, &QPropertyAnimation::finished, music, &QObject::deleteLater);
+    fade->start();
+}
+
+}

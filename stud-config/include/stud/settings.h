@@ -213,6 +213,9 @@ struct StudSettings {
         bool operator==(const KeyMapping&) const = default;
     };
     std::vector<KeyMapping> key_map;
+    // The user's own sounds, empty for none: one as Roblox launches, and music until it has.
+    std::string launch_sound, music;
+    int sound_volume = 50;  // percent
 
     // Off in the Flatpak, which needs an override for Discord's socket.
     bool discord_rich_presence = !in_flatpak();

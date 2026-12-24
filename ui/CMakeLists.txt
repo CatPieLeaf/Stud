@@ -1,4 +1,4 @@
-find_package(Qt6 REQUIRED COMPONENTS Widgets DBus Network)
+find_package(Qt6 REQUIRED COMPONENTS Widgets DBus Network Multimedia)
 add_library(stud_ui_notifications STATIC
     src/notifications.cpp
 )
@@ -86,6 +86,7 @@ add_executable(stud-ui
     src/game_activity.cpp
     src/history.cpp
     src/screenshots.cpp
+    src/sounds.cpp
     src/key_map.cpp
     src/client_notifications.cpp
     src/carousel.cpp
@@ -112,7 +113,7 @@ add_executable(stud-ui
     src/login_keyring.cpp
     resources/resources.qrc
 )
-target_link_libraries(stud-ui PRIVATE Qt6::Widgets Qt6::Network Qt6::DBus
+target_link_libraries(stud-ui PRIVATE Qt6::Widgets Qt6::Network Qt6::DBus Qt6::Multimedia
                                        stud_ui_gpu_enum stud_ui_notifications stud_ui_mono_icon
                                        stud_ui_launch_uri stud_ui_open_location stud_ui_log_archive
                                        stud_ui_mac_client stud_ui_stud1_cleanup PkgConfig::LIBSECRET)

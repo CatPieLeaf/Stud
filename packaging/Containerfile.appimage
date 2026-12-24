@@ -13,7 +13,7 @@ FROM docker.io/library/archlinux:latest
 RUN pacman -Syu --noconfirm --needed \
         base-devel clang mold cmake ninja git python curl zstd nasm vulkan-headers \
         rust shaderc sdl3 ffmpeg \
-        qt6-base qt6-svg breeze wpewebkit bubblewrap xdg-dbus-proxy \
+        qt6-base qt6-svg qt6-multimedia qt6-multimedia-ffmpeg breeze wpewebkit bubblewrap xdg-dbus-proxy \
         vulkan-icd-loader libglvnd mesa libx11 libxext libxi libxrandr \
         libxcursor libxfixes libxss wayland libxkbcommon libxkbcommon-x11 libdecor \
         systemd-libs pipewire pipewire-jack libpulse alsa-lib libsecret \
