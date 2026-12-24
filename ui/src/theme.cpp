@@ -39,6 +39,7 @@
 
 #include <QScreen>
 #include <QGuiApplication>
+#include <tuple>
 #include <vector>
 #include <QScopeGuard>
 #include <QTimer>
@@ -174,7 +175,7 @@ QLabel#gridRowSubtitle { font-size: 11.5px; }
 )";
 
 // One cell of the page's pattern, `scale` times its size.
-QPixmap pattern_cell(double scale, const QColor& page) {
+QPixmap pattern_cell(double scale, const QColor& page, double by = 0) {
     const int side = qRound(kGridCell * scale);
     QPixmap grid(side, side);
     grid.fill(page);
@@ -182,14 +183,22 @@ QPixmap pattern_cell(double scale, const QColor& page) {
     QPainter p(&grid);
     p.scale(scale, scale);
     if (g_studs) {
+        p.translate(by / scale, by / scale);
         const QRectF stud = stud_in(QRectF(0, 0, kGridCell, kGridCell));
+        const auto lit = [&p](const QRectF& at, const QColor& from, const QColor& to) {
+            QLinearGradient light(at.topLeft(), at.bottomRight());
+            light.setColorAt(0, from);
+            light.setColorAt(1, to);
+            p.setBrush(light);
+            p.drawRoundedRect(at, stud_corner(at), stud_corner(at));
+        };
         p.setRenderHint(QPainter::Antialiasing);
         p.setPen(Qt::NoPen);
-        p.setBrush(QColor(0, 0, 0, kWindow.lightnessF() > 0.5 ? 28 : 70));
-        p.drawEllipse(stud.translated(1.5, 1.5));
-        p.setPen(QPen(mix(kWindow, kOutline, 0.6), 1));
-        p.setBrush(mix(kWindow, kRaised, 0.6));
-        p.drawEllipse(stud);
+        // The groove round the stud, lit from the top left, and the raised face in it.
+        const QColor bright = mix(kWindow, kOutline, 0.8), dark = mix(kWindow, Qt::black, 0.45), face = mix(kWindow, kRaised, 0.7);
+        lit(stud, dark, bright);
+        lit(stud.adjusted(2, 2, -2, -2), bright, dark);
+        lit(stud.adjusted(3.25, 3.25, -3.25, -3.25), mix(face, kOutline, 0.25), face);
     } else {
         p.setPen(kGridLine);
         p.drawLine(0, 0, kGridCell - 1, 0);
@@ -319,8 +328,8 @@ std::vector<Element> elements() {
 }
 
 bool is_gradient(const std::string& element, const std::map<std::string, std::string>& colours, const std::map<std::string, bool>& gradients) {
+    if (element == "stud" || element == "title") return is_logo_gradient(element, gradients);
     if (const auto it = gradients.find(element); it != gradients.end()) return it->second;
-    if (element == "stud" || element == "title") return true;
     const auto it = colours.find(element);
     return it != colours.end() && parse_paint(QString::fromStdString(it->second)).stops.size() > 1;
 }
@@ -1347,12 +1356,15 @@ public:
                 QRect face = face_of(r);
                 cast(painter, widget, option, face, enabled);
                 face.translate(sunk(hover), sunk(hover));
-                if (on || down) {
+                const int prominent = widget != nullptr && enabled ? widget->property(kProminent).toInt() : Plain;
+                if (prominent == Filled) {
+                    theme::fill(painter, face, mix(kAccent, kAccentHot, down ? 1.0 : hover));
+                } else if (on || down || (prominent == Tinted && hover <= 0)) {
                     theme::fill(painter, face, kPressed);
                 } else {
                     fill_hovered(painter, face, hover);
                 }
-                outline(painter, face, !enabled ? kLine : on ? kAccent : mix(kOutline, kAccent, hover));
+                outline(painter, face, !enabled ? kLine : on || prominent != Plain ? kAccent : mix(kOutline, kAccent, hover));
                 return;
             }
             case PE_FrameButtonTool:
@@ -1797,7 +1809,7 @@ namespace {
 
 // The parallax layers' pictures by file, and as high as each window they are in.
 std::map<QString, QImage> g_layers;
-std::map<std::pair<const QPaintDevice*, QString>, QPixmap> g_fitted_layers;
+std::map<std::tuple<const QPaintDevice*, QString, int>, QPixmap> g_fitted_layers;
 
 // Lets go of the pictures that are no longer a layer.
 void forget_layers() {
@@ -1805,7 +1817,7 @@ void forget_layers() {
         return std::ranges::none_of(g_look.parallax, [&file](const auto& layer) { return QString::fromStdString(layer.picture) == file; });
     };
     std::erase_if(g_layers, [&gone](const auto& entry) { return gone(entry.first); });
-    std::erase_if(g_fitted_layers, [&gone](const auto& entry) { return gone(entry.first.second); });
+    std::erase_if(g_fitted_layers, [&gone](const auto& entry) { return gone(std::get<QString>(entry.first)); });
 }
 
 }
@@ -1819,6 +1831,7 @@ void apply(const Look& look) {
                            : backdrop::Effects{look.snow, look.grid && look.background.isEmpty() ? look.motion : QString(),
                                                look.studs, kGridCell, look.cubemap && !look.background.isEmpty(), speeds, look.border,
                                                look.window_radius});
+    backdrop::set_scroll_speed(look.parallax_speed);
     g_sink = look.hover == QLatin1String("sink");
     g_sweep = look.hover == QLatin1String("sweep");
     g_fade = look.hover != QLatin1String("none");
@@ -1888,6 +1901,7 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.cubemap = settings.theme_background_fit == "cubemap";
     look.background_blur = settings.theme_background_blur;
     look.parallax = settings.theme_parallax;
+    look.parallax_speed = settings.theme_parallax_speed;
     look.overlay_texture = QString::fromStdString(settings.theme_overlay_texture);
     look.overlay_texture_opacity = settings.theme_overlay_texture_opacity;
     look.border = QString::fromStdString(settings.theme_border);
@@ -1938,13 +1952,30 @@ bool is_window(const QPaintDevice* device) {
     return std::ranges::any_of(QApplication::topLevelWidgets(), [device](const QWidget* w) { return static_cast<const QPaintDevice*>(w) == device; });
 }
 
-const QPixmap& fitted_layer(const QPaintDevice* window, const QString& file, int height) {
-    const auto at = std::pair{window, file};
+// How many places between two pixels a layer can be in, each drawn once and kept.
+constexpr int kLayerSteps = 4;
+
+const QPixmap& fitted_layer(const QPaintDevice* window, const QString& file, int height, int step) {
+    const auto at = std::tuple{window, file, step};
     if (!g_fitted_layers.contains(at)) {
-        std::erase_if(g_fitted_layers, [](const auto& entry) { return !is_window(entry.first.first); });
+        std::erase_if(g_fitted_layers, [](const auto& entry) { return !is_window(std::get<0>(entry.first)); });
     }
     QPixmap& fitted = g_fitted_layers[at];
     if (fitted.height() == height) return fitted;
+    if (step > 0) {
+        const QPixmap& whole = fitted_layer(window, file, height, 0);
+        if (whole.isNull()) return fitted;
+        fitted = QPixmap(whole.size());
+        fitted.fill(Qt::transparent);
+        QPainter p(&fitted);
+        p.setRenderHint(QPainter::SmoothPixmapTransform);
+        const double by = double(step) / kLayerSteps;
+        p.setCompositionMode(QPainter::CompositionMode_Plus);
+        // What leaves on the right comes back on the left.
+        p.drawPixmap(QPointF(by, 0), whole);
+        p.drawPixmap(QPointF(by - whole.width(), 0), whole);
+        return fitted;
+    }
     if (!g_layers.contains(file)) {
         QImageReader reader(file);
         g_layers[file] = still(reader);
@@ -1957,40 +1988,49 @@ const QPixmap& fitted_layer(const QPaintDevice* window, const QString& file, int
     return fitted;
 }
 
-// Each side by side from edge to edge, on whole device pixels.
+// Each side by side from edge to edge.
 void paint_layers(QPainter* p, const QRect& r) {
     const QTransform to_device = p->deviceTransform();
     const QTransform back = to_device.inverted();
     const QRect all = device_rect(p, r);
     for (const auto& layer : g_look.parallax) {
-        QPixmap picture = fitted_layer(p->device(), QString::fromStdString(layer.picture), all.height());
+        const qint64 steps = qint64(std::floor(backdrop::scrolled(layer.speed) * to_device.m11() * kLayerSteps));
+        const int step = int((steps % kLayerSteps + kLayerSteps) % kLayerSteps);
+        QPixmap picture = fitted_layer(p->device(), QString::fromStdString(layer.picture), all.height(), step);
         if (picture.isNull()) continue;
         const int width = picture.width();
         picture.setDevicePixelRatio(to_device.m11());
-        const qint64 moved = qRound64(backdrop::scrolled(layer.speed) * to_device.m11()) % width;
+        const qint64 moved = (steps - step) / kLayerSteps % width;
         for (int x = all.left() + int(moved > 0 ? moved - width : moved); x <= all.right(); x += width) {
             p->drawPixmap(back.map(QPointF(x, all.top())), picture);
         }
     }
 }
 
-// The page's grid or studs, moved by `by`. Each line and stud is put on whole device pixels: at a
-// fractional scale a line would otherwise be one or two of them wide, depending on where it is.
-void paint_pattern(QPainter* p, const QRect& r, const QPoint& by) {
+// The page's grid or studs, moved by `by`. At rest each line and stud is on whole device pixels: at
+// a fractional scale a line would otherwise be one or two of them wide, depending on where it is.
+// Between two pixels, one that moves is shared out over both.
+void paint_pattern(QPainter* p, const QRect& r, const QPointF& by) {
     const QTransform to_device = p->deviceTransform();
     const double scale = to_device.m11();
-    const QPointF start = to_device.map(QPointF(by));
+    const QPointF start = to_device.map(QPointF());
+    const double moved = by.x() * scale;
+    const int whole = int(std::floor(moved));
+    const double rest = moved - whole;
     const QRect all = device_rect(p, r);
     const QRect seen = device_rect(p, p->clipBoundingRect().toAlignedRect() & r);
     const double cell = kGridCell * scale;
-    const auto places = [cell](double from, int first, int last) {
+    const auto places = [cell, whole](double from, int first, int last) {
         std::vector<int> list;
-        for (int i = int(std::floor((first - from) / cell)) - 1; qRound(from + i * cell) <= last; ++i) list.push_back(qRound(from + i * cell));
-        return list;
+        for (int i = int(std::floor((first - from - whole) / cell)) - 1;; ++i) {
+            const int at = qRound(from + i * cell) + whole;
+            if (at > last) return list;
+            list.push_back(at);
+        }
     };
     const std::vector<int> columns = places(start.x(), seen.left(), seen.right()), rows = places(start.y(), seen.top(), seen.bottom());
     if (g_studs) {
-        QPixmap stud = pattern_cell(scale, Qt::transparent);
+        QPixmap stud = pattern_cell(scale, Qt::transparent, rest);
         stud.setDevicePixelRatio(scale);
         const QTransform back = to_device.inverted();
         for (const int y : rows) {
@@ -2001,8 +2041,19 @@ void paint_pattern(QPainter* p, const QRect& r, const QPoint& by) {
     const int px = std::max(1, qRound(scale));
     p->save();
     p->setRenderHint(QPainter::Antialiasing, false);
-    for (const int x : columns) fill_device(p, QRect(x, all.top(), px, all.height()), kGridLine);
-    for (const int y : rows) fill_device(p, QRect(all.left(), y, all.width(), px), kGridLine);
+    const auto line = [&](int at, int wide, double strength, bool down) {
+        if (wide <= 0 || strength <= 0) return;
+        QColor colour = kGridLine;
+        colour.setAlphaF(float(colour.alphaF() * strength));
+        fill_device(p, down ? QRect(at, all.top(), wide, all.height()) : QRect(all.left(), at, all.width(), wide), colour);
+    };
+    for (const bool down : {true, false}) {
+        for (const int at : down ? columns : rows) {
+            line(at, 1, 1 - rest, down);
+            line(at + 1, px - 1, 1, down);
+            line(at + px, 1, rest, down);
+        }
+    }
     p->restore();
 }
 
@@ -2114,6 +2165,12 @@ int layout_unit() {
     return QFontMetrics(font).height();
 }
 bool outlines() { return g_outlines; }
+QRect button_face(const QWidget* button) {
+    if (g_legacy) return button->rect();
+    const int by = button->isEnabled() ? sunk(button->property("gridHover").toDouble()) : 0;
+    return face_of(button->rect()).translated(by, by);
+}
+QColor on_accent() { return qGray(kAccent.rgb()) > 127 ? QColor(0x0c, 0x10, 0x16) : QColor(Qt::white); }
 bool compact_title() { return !g_legacy && g_look.compact_title; }
 int title_opacity() { return g_look.title_opacity; }
 bool legacy() { return g_legacy; }

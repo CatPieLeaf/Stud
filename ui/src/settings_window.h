@@ -141,6 +141,7 @@ private:
     QComboBox* themeBorderCombo_ = nullptr;
     QSpinBox* themeBackgroundBlurSpin_ = nullptr;
     ParallaxEditor* themeParallax_ = nullptr;
+    QSpinBox* themeParallaxSpeedSpin_ = nullptr;
     QSpinBox* themeOverlayTextureSpin_ = nullptr;
     QString themeOverlayTexture_;
     QPlainTextEdit* welcomeQuotesEdit_ = nullptr;

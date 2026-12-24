@@ -66,12 +66,12 @@ int main(int argc, char** argv) {
         for (double seconds = 0; seconds < 20; seconds += 0.1) {
             for (const auto& light : stud::ui::backdrop::runners(area, 32, seconds)) {
                 ++runners;
-                inside = inside && area.contains(light.at);
-                on_lines = on_lines && (light.at.height() == 1 ? light.at.y() : light.at.x()) % 32 == 0;
+                inside = inside && QRectF(area).contains(light.at);
+                on_lines = on_lines && std::fmod(light.at.height() == 1 ? light.at.y() : light.at.x(), 32) == 0;
             }
             for (const auto& light : stud::ui::backdrop::twinkles(area, 32, seconds)) {
                 ++twinkles;
-                inside = inside && area.contains(light.at);
+                inside = inside && QRectF(area).contains(light.at);
             }
         }
         check(runners > 0 && twinkles > 0 && inside, "lights stay on the background");

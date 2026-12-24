@@ -175,7 +175,8 @@ StudSettings load_settings(const std::string& path) {
     }
     for (const auto& [key, field] : {std::pair<const char*, int*>{"themeWindowRadius", &result.theme_window_radius},
                                      std::pair<const char*, int*>{"themeBackgroundBlur", &result.theme_background_blur},
-                                     std::pair<const char*, int*>{"themeShadowBlur", &result.theme_shadow_blur}}) {
+                                     std::pair<const char*, int*>{"themeShadowBlur", &result.theme_shadow_blur},
+                                     std::pair<const char*, int*>{"themeParallaxSpeed", &result.theme_parallax_speed}}) {
         if (read_int(key, *field, "an integer") && *field < 0) {
             throw SettingsError("stud: config '" + path + "' has a \"" + key + "\" below 0");
         }
@@ -232,7 +233,13 @@ StudSettings load_settings(const std::string& path) {
         throw SettingsError("stud: config '" + path + "' has a \"glow\" outside 0 to 200");
     }
     read_string("loadingLayout", result.loading_layout, {"square", "wide"});
-    read_string("welcomeLayout", result.welcome_layout, {"compact", "large"});
+    if (read_text("welcomeLayout", result.welcome_layout)) {
+        // As builds before the designs wrote it.
+        if (result.welcome_layout == "large") result.welcome_layout = "large-sidebar";
+        if (result.welcome_layout != "compact" && std::ranges::find(kWelcomeLayouts, result.welcome_layout) == std::end(kWelcomeLayouts)) {
+            throw SettingsError("stud: config '" + path + "' has an unknown \"welcomeLayout\"");
+        }
+    }
     read_text("welcomeQuotes", result.welcome_quotes);
     read_text("loadingQuotes", result.loading_quotes);
     read_bool("onlyOwnQuotes", result.only_own_quotes);
@@ -449,6 +456,7 @@ void save_settings(const std::string& path, const StudSettings& settings) {
         layers.append(QJsonObject{{QStringLiteral("picture"), text(layer.picture)}, {QStringLiteral("speed"), layer.speed}});
     }
     doc.insert(QStringLiteral("themeParallaxLayers"), layers);
+    doc.insert(QStringLiteral("themeParallaxSpeed"), settings.theme_parallax_speed);
     doc.insert(QStringLiteral("themeOverlayTexture"), text(settings.theme_overlay_texture));
     doc.insert(QStringLiteral("themeOverlayTextureOpacity"), settings.theme_overlay_texture_opacity);
     doc.insert(QStringLiteral("themeBorder"), text(settings.theme_border));

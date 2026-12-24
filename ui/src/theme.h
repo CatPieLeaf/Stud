@@ -66,6 +66,11 @@ struct Element {
 std::vector<Element> elements();
 // Whether `element` is a gradient, by theme_colours and theme_gradients in settings.h.
 bool is_gradient(const std::string& element, const std::map<std::string, std::string>& colours, const std::map<std::string, bool>& gradients);
+// The stud's and the title's, which are gradients until switched off.
+inline bool is_logo_gradient(const std::string& element, const std::map<std::string, bool>& gradients) {
+    const auto it = gradients.find(element);
+    return it == gradients.end() || it->second;
+}
 // What a gradient from `colour` ends in until the user picks a colour: closer to the accent.
 QColor gradient_end(const QColor& colour);
 
@@ -89,6 +94,7 @@ struct Look {
     bool cubemap = false;  // the picture is one, seen from inside
     int background_blur = 0;
     std::vector<stud::config::StudSettings::ParallaxLayer> parallax;
+    int parallax_speed = 100;  // theme_parallax_speed in settings.h
     QString overlay_texture;
     int overlay_texture_opacity = 50;
     QString border;  // theme_border in settings.h
@@ -128,6 +134,13 @@ int window_radius();
 // a chosen font changes the text and not the layout around it.
 int layout_unit();
 bool outlines();
+// Where what is on a button goes: its face, which can move under the pointer.
+QRect button_face(const QWidget* button);
+// A tool button's kProminent: Filled with the accent, or only Tinted and outlined in it.
+inline constexpr char kProminent[] = "studProminent";
+enum Prominence { Plain, Tinted, Filled };
+// Black or white, whichever reads on the accent.
+QColor on_accent();
 // How far past an element its shadow's blur spreads.
 int shadow_reach();
 bool compact_title();
@@ -175,11 +188,12 @@ QColor popup_fill();
 // A border inside `r`, one device-pixel thickness on every side at any display scale.
 void outline(QPainter* p, const QRect& r, const QColor& colour, bool round = true);
 
-// The stud in one cell of the studs background.
+// The stud in one cell of the studs background: a square with round corners, as on Stud's logo.
 inline QRectF stud_in(const QRectF& cell) {
-    const double in = cell.width() / 6;
+    const double in = cell.width() * 0.2;
     return cell.adjusted(in, in, -in, -in);
 }
+inline double stud_corner(const QRectF& stud) { return stud.width() * 0.2; }
 
 // A window's background over its whole `r`: the chosen picture or the grid, as see-through as set.
 void paint_background(QPainter* p, const QRect& r);

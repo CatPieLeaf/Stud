@@ -23,7 +23,7 @@ std::vector<Flake> flakes(const QRect& area, double seconds);
 
 // A piece of the pattern that lights up: a stretch of a grid line, or one cell.
 struct Light {
-    QRect at;
+    QRectF at;
     bool backwards = false;  // the bright end of a stretch is its start
     double opacity = 0;
 };
@@ -35,7 +35,7 @@ std::vector<Light> twinkles(const QRect& area, int cell, double seconds);
 struct Effects {
     bool snow = false;
     QString pattern;  // "drift", "lights", "twinkle" or "none"
-    bool round = false;  // the pattern's cells hold studs
+    bool studs = false;  // the pattern's cells hold studs
     int cell = 32;
     bool turning = false;  // the background is the inside of a cubemap
     std::vector<int> scrolling;  // the speeds of the parallax layers, in pixels a second
@@ -45,10 +45,16 @@ struct Effects {
 
 void set(const Effects& effects);
 
+// `widget` hides the background behind `face` (its own coordinates; empty for nothing) but for
+// its corners of `radius`, so what moves there need not be painted.
+void mark_solid(QWidget* widget, const QRect& face, int radius = 0);
+
 // How far a drifting pattern has moved.
-QPoint drift();
-// How far something at `speed` pixels a second has scrolled.
+QPointF drift();
+// How far a parallax layer at `speed` pixels a second has scrolled, by set_scroll_speed().
 double scrolled(int speed);
+// Of the layers' own speeds, in percent: from now on, so none of them jumps.
+void set_scroll_speed(int percent);
 // How many times a cubemap has gone round.
 double turns();
 // The animated edge of a window whose surface is `area`, with its corners' `radius`.

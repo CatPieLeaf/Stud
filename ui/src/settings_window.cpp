@@ -1876,6 +1876,8 @@ void SettingsWindow::loadFromDisk() {
         const QSignalBlocker quiet_background(themeBackgroundBlurSpin_), quiet_texture(themeOverlayTextureSpin_);
         themeBackgroundBlurSpin_->setValue(settings.theme_background_blur);
         themeParallax_->set(settings.theme_parallax);
+        const QSignalBlocker quiet_parallax(themeParallaxSpeedSpin_);
+        themeParallaxSpeedSpin_->setValue(settings.theme_parallax_speed);
         themeOverlayTextureSpin_->setValue(settings.theme_overlay_texture_opacity);
         themeOverlayTexture_ = QString::fromStdString(settings.theme_overlay_texture);
         themeSnow_ = settings.theme_snow;
@@ -2218,6 +2220,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_overlay = themeOverlaySpin_->value();
     settings.theme_background_blur = themeBackgroundBlurSpin_->value();
     settings.theme_parallax = themeParallax_->layers();
+    settings.theme_parallax_speed = themeParallaxSpeedSpin_->value();
     settings.theme_overlay_texture = themeOverlayTexture_.toStdString();
     settings.theme_overlay_texture_opacity = themeOverlayTextureSpin_->value();
     settings.theme_border = selected_data(themeBorderCombo_);
@@ -2515,6 +2518,7 @@ void SettingsWindow::previewTheme() {
     look.cubemap = themeBackgroundFitCombo_->currentData().toString() == QLatin1String("cubemap");
     look.background_blur = themeBackgroundBlurSpin_->value();
     look.parallax = themeParallax_->layers();
+    look.parallax_speed = themeParallaxSpeedSpin_->value();
     look.overlay_texture = themeOverlayTexture_;
     look.overlay_texture_opacity = themeOverlayTextureSpin_->value();
     look.border = themeBorderCombo_->currentData().toString();
@@ -2981,6 +2985,9 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     themeParallax_ = new ParallaxEditor([this] { return choosePicture(tr("Parallax layer")); }, [this] { previewTheme(); }, appearance);
     themeParallax_->setToolTip(tr("Pictures that scroll over the background, the farthest first"));
     appearanceRows->addRow(tr("Parallax"), themeParallax_);
+    appearanceRows->addRow(tr("Parallax speed"), amount(themeParallaxSpeedSpin_, std::numeric_limits<int>::max(), tr(" %"),
+                                                        tr("Of every layer's own speed")));
+    themeParallaxSpeedSpin_->setValue(100);
     appearanceRows->addRow(tr("Background overlay"), themeOverlaySpin_);
     auto* overlayTextureRow = new QHBoxLayout();
     overlayTextureRow->addWidget(amount(themeOverlayTextureSpin_, 100, tr(" %"), tr("How strongly the texture shows")));
@@ -3064,14 +3071,29 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     appearanceRows->addRow(tr("Logo glow"), glowSpin_);
     welcomeLayoutCombo_ = new QComboBox(appearance);
     welcomeLayoutCombo_->addItem(tr("Compact"), QStringLiteral("compact"));
-    welcomeLayoutCombo_->addItem(tr("Large"), QStringLiteral("large"));
-    welcomeLayoutCombo_->setToolTip(tr("Large shows the release notes, your play time and your screenshots"));
+    for (const auto& [name, layout] : {std::pair{tr("Large: Sidebar"), "large-sidebar"},
+                                       {tr("Large: Banner"), "large-banner"},
+                                       {tr("Large: Tiles"), "large-tiles"},
+                                       {tr("Large: Full picture"), "large-picture"},
+                                       {tr("Medium: Split"), "medium-split"},
+                                       {tr("Medium: Banner"), "medium-banner"},
+                                       {tr("Medium: Tiles"), "medium-tiles"},
+                                       {tr("Medium: Full picture"), "medium-picture"},
+                                       {tr("Medium: List"), "medium-list"},
+                                       {tr("Small: Tower"), "small-tower"},
+                                       {tr("Small: Card"), "small-card"},
+                                       {tr("Small: Strip"), "small-strip"},
+                                       {tr("Small: Tiles"), "small-tiles"},
+                                       {tr("Small: Side by side"), "small-side"}}) {
+        welcomeLayoutCombo_->addItem(name, QString::fromLatin1(layout));
+    }
+    welcomeLayoutCombo_->setToolTip(tr("The design of Stud's welcome screen"));
     appearanceRows->addRow(tr("Welcome screen"), welcomeLayoutCombo_);
     loadingLayoutCombo_ = new QComboBox(appearance);
     loadingLayoutCombo_->addItem(tr("Square"), QStringLiteral("square"));
     loadingLayoutCombo_->addItem(tr("Wide"), QStringLiteral("wide"));
     appearanceRows->addRow(tr("Loading screen"), loadingLayoutCombo_);
-    same_width({themeModeCombo_, themeOverlaySpin_, themeBackgroundBlurSpin_, themeOverlayTextureSpin_, themeBackgroundCombo_, themeRadiusSpin_, themeTransparencySpin_,
+    same_width({themeModeCombo_, themeParallaxSpeedSpin_, themeOverlaySpin_, themeBackgroundBlurSpin_, themeOverlayTextureSpin_, themeBackgroundCombo_, themeRadiusSpin_, themeTransparencySpin_,
                 themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_, welcomeLayoutCombo_});
     buildSharedThemesCard(parts[0]);
     parts[0]->addWidget(appearance);
@@ -3178,7 +3200,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     themeControls_.append({themeModeCombo_, themeToneButton_, themeToneSystem_, themeToneRainbow_, themeAccentButton_,
                       themeAccentSystem_, themeAccentRainbow_, themeBackgroundCombo_, backgroundChoose,
                       themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_, themeBlurCheck_,
-                      themeElementOpacitySpin_, themeOverlaySpin_, themeParallax_, themeOverlayTextureSpin_, overlayTexture, overlayTextureReset, themeSnowCheck_, themeFontCombo_, themeMonoFontCombo_, motion, windows});
+                      themeElementOpacitySpin_, themeOverlaySpin_, themeParallax_, themeParallaxSpeedSpin_, themeOverlayTextureSpin_, overlayTexture, overlayTextureReset, themeSnowCheck_, themeFontCombo_, themeMonoFontCombo_, motion, windows});
 
     // ---- The spinning stud (cube.h) -------------------------------------
     auto* stud = new QGroupBox(tr("Stud"), this);

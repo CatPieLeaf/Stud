@@ -24,7 +24,7 @@ constexpr int kShownMs = 6000, kFadeMs = 400, kFrameMs = 33;
 constexpr int kArrow = 36;  // how wide each side's part is
 }
 
-Carousel::Carousel(const QStringList& files, QWidget* parent) : QWidget(parent), files_(files) {
+Carousel::Carousel(const QStringList& files, bool framed, QWidget* parent) : QWidget(parent), files_(files), framed_(framed) {
     setMouseTracking(true);
     setCursor(Qt::PointingHandCursor);
     setAccessibleName(QCoreApplication::translate("stud::ui::Carousel", "Screenshots"));
@@ -49,7 +49,13 @@ void Carousel::go(int by) {
 }
 
 // Read and scaled on another thread: a screenshot of a large display takes a while.
+void Carousel::on_shown(std::function<void(int, int)> shown) {
+    told_ = std::move(shown);
+    told_(shown_ + 1, int(files_.size()));
+}
+
 void Carousel::load() {
+    if (told_) told_(shown_ + 1, int(files_.size()));
     if (files_.isEmpty() || size().isEmpty()) return;
     const int request = ++request_;
     const QSize room = (QSizeF(size()) * devicePixelRatioF()).toSize();
@@ -84,9 +90,10 @@ int Carousel::side_at(const QPointF& at) const {
 void Carousel::paintEvent(QPaintEvent*) {
     QPainter p(this);
     p.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
-    const double radius = std::min<double>(theme::element_radius(), std::min(width(), height()) / 2.0);
+    const double radius = framed_ ? std::min<double>(theme::element_radius(), std::min(width(), height()) / 2.0) : 0;
     QPainterPath shape;
-    shape.addRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), radius, radius);
+    const double in = framed_ ? 0.5 : 0;
+    shape.addRoundedRect(QRectF(rect()).adjusted(in, in, -in, -in), radius, radius);
     p.fillPath(shape, theme::kPanel);
     p.setClipPath(shape);
     const auto draw = [&](const QPixmap& picture, double opacity) {
@@ -105,6 +112,7 @@ void Carousel::paintEvent(QPaintEvent*) {
         const QPointF tip = side.center() + QPointF(over_ * 4, 0);
         p.drawPolyline(QPolygonF({tip + QPointF(-over_ * 8, -8), tip, tip + QPointF(-over_ * 8, 8)}));
     }
+    if (!framed_) return;
     p.setClipping(false);
     p.setPen(theme::kOutline);
     p.drawPath(shape);

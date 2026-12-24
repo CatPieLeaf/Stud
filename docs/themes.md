@@ -59,6 +59,8 @@ below 0 to the left:
 ]
 ```
 
+`themeParallaxSpeed` is a percentage of all their speeds.
+
 Each is as high as the window and repeats sideways, so one that joins up with
 itself looks best, transparent where the ones behind should show.
 

@@ -110,7 +110,7 @@ LogoLook logo_look(const stud::config::StudSettings& settings) {
     LogoLook look;
     if (!settings.logo_text.empty()) look.text = QColor(QString::fromStdString(settings.logo_text));
     look.wave = settings.logo_gradient_wave;
-    look.gradient = stud::ui::theme::is_gradient("title", settings.theme_colours, settings.theme_gradients);
+    look.gradient = stud::ui::theme::is_logo_gradient("title", settings.theme_gradients);
     for (const std::string& colour : settings.logo_gradient) look.outline.emplace_back(QString::fromStdString(colour));
     return look;
 }

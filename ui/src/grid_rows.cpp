@@ -1,5 +1,6 @@
 #include "grid_rows.h"
 
+#include "backdrop.h"
 #include "theme.h"
 
 #include <QAbstractSpinBox>
@@ -52,6 +53,7 @@ protected:
         theme::mark_shadow_surface(this);
         if (!theme::cast_shadow(this, face(), kShadow)) theme::shadow(&p, face(), kShadow);
         theme::fill(&p, face(), theme::kPanel);
+        backdrop::mark_solid(this, theme::brush_of(theme::kPanel, face()).isOpaque() ? face() : QRect(), theme::element_radius());
         theme::paint_shadows(&p, this, event->rect());
         theme::outline(&p, face(), theme::kOutline);
         // A divider under every visible row but the last.

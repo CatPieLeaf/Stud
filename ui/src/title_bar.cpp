@@ -351,7 +351,9 @@ protected:
         QPainterPath area;
         area.addRect(QRectF(rect()));
         p.setOpacity(theme::title_opacity() / 100.0);
-        p.fillPath(area.intersected(inside.translated(-pos())), theme::brush_of(theme::kBar, rect()));
+        const QBrush fill = theme::brush_of(theme::kBar, rect());
+        p.fillPath(area.intersected(inside.translated(-pos())), fill);
+        backdrop::mark_solid(this, fill.isOpaque() && corner <= 0 && theme::title_opacity() == 100 ? rect() : QRect());
         p.setOpacity(1.0);
         p.setClipPath(inside.translated(-pos()));
         if (theme::outlines()) theme::line(&p, 0, height() - 1, width(), line);

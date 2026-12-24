@@ -479,7 +479,7 @@ CubeLook cube_look(const stud::config::StudSettings& settings) {
     for (size_t i = 0; i < settings.stud_gradient.size() && i < look.corners.size(); ++i) {
         look.corners[i] = QColor(QString::fromStdString(settings.stud_gradient[i]));
     }
-    look.gradient = theme::is_gradient("stud", settings.theme_colours, settings.theme_gradients);
+    look.gradient = theme::is_logo_gradient("stud", settings.theme_gradients);
     look.animation = QString::fromStdString(settings.stud_animation);
     look.speed = settings.stud_speed;
     look.depth = settings.stud_depth;

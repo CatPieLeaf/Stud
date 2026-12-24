@@ -7,6 +7,7 @@
 #include <QPainter>
 #include <QRandomGenerator>
 #include <QRegion>
+#include <QScreen>
 #include <QTimer>
 #include <QVariant>
 #include <QWidget>
@@ -20,22 +21,24 @@ namespace stud::ui::backdrop {
 
 namespace {
 
-constexpr int kFrameMs = 33;
 constexpr double kSway = 14.0;       // how far a flake drifts to either side
 constexpr double kTurnSeconds = 120;  // a cubemap once round
 constexpr double kBorderSeconds = 4;  // and what runs round a window
 constexpr int kBorderWidth = 2;
-constexpr double kDriftSpeed = 8.0;  // pixels a second, moved a whole one at a time
+constexpr double kDriftSpeed = 8.0;  // pixels a second
 // Logical pixels of window for each flake, running light and lit cell.
 constexpr int kAreaPerFlake = 6000, kAreaPerRunner = 60000, kAreaPerTwinkle = 25000;
 const char kArea[] = "studBackdropArea";
+const char kSolid[] = "studBackdropSolid";
 
 Effects g_effects;
 double g_seconds = 0;  // the frame on screen; a partial repaint draws the same one
+double g_scroll_seconds = 0;  // and how long the parallax layers have scrolled
+int g_scroll_percent = 100;
 
 bool is(const char* pattern) { return g_effects.pattern == QLatin1String(pattern); }
 bool bordered() { return !g_effects.border.isEmpty() && g_effects.border != QLatin1String("none"); }
-bool scrolling() { return std::ranges::any_of(g_effects.scrolling, [](int speed) { return speed != 0; }); }
+bool scrolling() { return g_scroll_percent > 0 && std::ranges::any_of(g_effects.scrolling, [](int speed) { return speed != 0; }); }
 bool moving() {
     return g_effects.snow || g_effects.turning || scrolling() || bordered() || is("drift") || is("lights") || is("twinkle");
 }
@@ -65,38 +68,50 @@ QRegion touched(const QRect& area, double seconds) {
             region += QRectF(flake.at.x() - r, flake.at.y() - r, 2 * r, 2 * r).toAlignedRect();
         }
     }
-    for (const Light& light : lights(area, seconds)) region += light.at.adjusted(-1, -1, 1, 1);
+    for (const Light& light : lights(area, seconds)) region += light.at.adjusted(-1, -1, 1, 1).toAlignedRect();
     return region;
+}
+
+// What of `window` nothing solid covers.
+QRegion open_part(QWidget* window, const QRect& area) {
+    QRegion open(area);
+    for (QWidget* widget : window->findChildren<QWidget*>()) {
+        const QRect face = widget->property(kSolid).toRect();
+        if (!face.isEmpty() && widget->isVisible()) open -= (widget->visibleRegion() & face).translated(widget->mapTo(window, QPoint()));
+    }
+    return open;
 }
 
 void step(QTimer* timer) {
     if (!moving()) return timer->stop();
     static QElapsedTimer clock;
     if (!clock.isValid()) clock.start();
-    const double now = clock.elapsed() / 1000.0;
-    const QPoint before = drift();
+    const double now = double(clock.nsecsElapsed()) / 1e9;
     const double last = std::exchange(g_seconds, now);
-    const double ratio = qApp->devicePixelRatio();
-    const bool scrolled = std::ranges::any_of(g_effects.scrolling, [&](int speed) { return qRound64(last * speed * ratio) != qRound64(now * speed * ratio); });
-    const bool moved = g_effects.turning || scrolled || drift() != before;
-    bool seen = false;
+    g_scroll_seconds += (now - last) * g_scroll_percent / 100.0;
+    const bool moved = g_effects.turning || scrolling() || is("drift");
+    double rate = 0;
     for (QWidget* window : QApplication::topLevelWidgets()) {
         const QRect area = window->property(kArea).toRect();
         if (area.isEmpty() || !window->isVisible() || window->isMinimized()) continue;
-        seen = true;
+        rate = std::max(rate, double(window->screen()->refreshRate()));
         // Only where something was or is now: the rest of the window is not painted again.
-        QRegion region = moved ? QRegion(area) : touched(area, last) + touched(area, now);
+        QRegion region = (moved ? QRegion(area) : touched(area, last) + touched(area, now)) & open_part(window, area);
         if (bordered()) region += edge(area);
-        if (!region.isEmpty()) window->update(region);
+        if (!region.isEmpty()) window->repaint(region);
     }
     // Nothing to do until a window paints again.
-    if (!seen) timer->stop();
+    if (rate <= 0) return timer->stop();
+    // Each frame of the screen, but at least half the time stays free for everything else.
+    const double took = double(clock.nsecsElapsed()) / 1e6 - now * 1e3;
+    timer->setInterval(std::max(1, qRound(std::max(1000.0 / rate, 2 * took))));
 }
 
 QTimer* timer() {
     static QTimer* const timer = [] {
         auto* t = new QTimer(qApp);
-        t->setInterval(kFrameMs);
+        t->setTimerType(Qt::PreciseTimer);
+        t->setInterval(qRound(1000 / QGuiApplication::primaryScreen()->refreshRate()));
         QObject::connect(t, &QTimer::timeout, t, [t] { step(t); });
         return t;
     }();
@@ -138,8 +153,8 @@ std::vector<Light> runners(const QRect& area, int cell, double seconds) {
         const int line = (first / cell + 1 + random.bounded(std::max(1, room / cell))) * cell;
         const int length = 2 * cell, run = (across ? area.width() : area.height()) + length;
         const double part = turns - std::floor(turns);
-        const int at = (across ? area.left() : area.top()) - length + int(run * (backwards ? 1.0 - part : part));
-        const QRect rect = (across ? QRect(at, line, length, 1) : QRect(line, at, 1, length)).intersected(area);
+        const double at = (across ? area.left() : area.top()) - length + run * (backwards ? 1.0 - part : part);
+        const QRectF rect = (across ? QRectF(at, line, length, 1) : QRectF(line, at, 1, length)).intersected(QRectF(area));
         if (!rect.isEmpty()) result.push_back({rect, backwards, 0.8});
     }
     return result;
@@ -166,13 +181,21 @@ void set(const Effects& effects) {
     // The theme repaints every window after this; the first of them starts the timer.
 }
 
-QPoint drift() {
+QPointF drift() {
     if (!is("drift")) return {};
-    const int by = int(std::fmod(g_seconds * kDriftSpeed, g_effects.cell));
+    const double by = std::fmod(g_seconds * kDriftSpeed, g_effects.cell);
     return {by, by};
 }
 
-double scrolled(int speed) { return g_seconds * speed; }
+void mark_solid(QWidget* widget, const QRect& face, int radius) {
+    // The square inside a round corner starts 1 - 1/sqrt(2) of its radius in.
+    const int in = 1 + int(std::ceil(radius * (1 - M_SQRT1_2)));
+    const QRect inside = face.adjusted(in, in, -in, -in);
+    if (widget->property(kSolid).toRect() != inside) widget->setProperty(kSolid, inside);
+}
+
+double scrolled(int speed) { return g_scroll_seconds * speed; }
+void set_scroll_speed(int percent) { g_scroll_percent = percent; }
 
 double turns() { return g_seconds / kTurnSeconds; }
 
@@ -227,8 +250,10 @@ void paint(QPainter* p, QWidget* window, const QRect& area) {
         colour.setAlphaF(float(light.opacity));
         if (is("twinkle")) {
             p->setBrush(colour);
-            if (g_effects.round) {
-                p->drawEllipse(theme::stud_in(QRect(light.at.topLeft(), QSize(g_effects.cell, g_effects.cell))));
+            if (g_effects.studs) {
+                // A light is a pixel into its cell.
+                const QRectF stud = theme::stud_in(QRectF(light.at.topLeft() - QPointF(1, 1), QSizeF(g_effects.cell, g_effects.cell)));
+                p->drawRoundedRect(stud, theme::stud_corner(stud), theme::stud_corner(stud));
             } else {
                 p->drawRect(light.at);
             }

@@ -211,6 +211,7 @@ int main(int argc, char** argv) {
         windows.theme_font = "Noto Sans";
         windows.theme_mono_font = "Fira Code";
         windows.theme_shadow_blur = 8;
+        windows.theme_parallax_speed = 250;
         windows.theme_shadow_opacity = 0;
         windows.theme_outlines = false;
         windows.theme_title_bar = "compact";
@@ -224,6 +225,7 @@ int main(int argc, char** argv) {
                   back.theme_title_bar_close == "#ff0000" && back.theme_title_bar_minimise.empty() &&
                   back.theme_title_bar_opacity == 60 && back.legacy_ui,
               "the window, title bar and legacy settings survive a save");
+        check(back.theme_parallax_speed == 250, "the parallax speed survives a save");
     }
     check(throws_on(dir + "/bad_overlay.json", R"({"themeOverlay": 101})"), "an overlay over 100 throws");
     {
@@ -255,6 +257,13 @@ int main(int argc, char** argv) {
     check(throws_on(dir + "/bad_blur.json", R"({"themeShadowBlur": -1})"), "a negative shadow blur throws");
     check(throws_on(dir + "/bad_title_bar.json", R"({"themeTitleBar": "round"})"), "an unknown title bar throws");
     check(throws_on(dir + "/bad_button.json", R"({"themeTitleBarClose": "red"})"), "a button colour that isn't #rrggbb throws");
+    check(throws_on(dir + "/bad_welcome.json", R"({"welcomeLayout": "large-round"})"), "an unknown welcome screen throws");
+    for (const char* name : stud::config::kWelcomeLayouts) {
+        stud::config::StudSettings one;
+        one.welcome_layout = name;
+        stud::config::save_settings(dir + "/welcome.json", one);
+        check(stud::config::load_settings(dir + "/welcome.json").welcome_layout == name, "every welcome screen survives a save");
+    }
     check(throws_on(dir + "/bad_layout.json", R"({"loadingLayout": "round"})"), "an unknown loading layout throws");
     check(throws_on(dir + "/bad_vsync.json", R"({"vsync": "yes"})"), "a non-boolean vsync throws");
     check(throws_on(dir + "/bad_presentation.json", R"({"presentation": "triple"})"),

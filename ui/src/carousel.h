@@ -5,13 +5,21 @@
 #include <QTimer>
 #include <QWidget>
 
+#include <functional>
+
 namespace stud::ui {
 
 // Pictures one after another, each fading into the next. A click opens the one shown; the arrows
 // at its sides, or the wheel, go to another.
 class Carousel : public QWidget {
 public:
-    explicit Carousel(const QStringList& files, QWidget* parent = nullptr);
+    // `framed`: with an outline, and rounded as everything is; otherwise edge to edge.
+    Carousel(const QStringList& files, bool framed, QWidget* parent = nullptr);
+
+    // The one after, or with -1 before, the one shown.
+    void go(int by);
+    // Told which one is shown, from 1, of how many: now, and at each change.
+    void on_shown(std::function<void(int, int)> shown);
 
     QSize sizeHint() const override { return {320, 180}; }
 
@@ -26,11 +34,12 @@ protected:
     void wheelEvent(QWheelEvent* event) override;
 
 private:
-    void go(int by);
     void load();
     int side_at(const QPointF& at) const;  // -1 or 1 over an arrow, 0 between them
 
     QStringList files_;
+    bool framed_;
+    std::function<void(int, int)> told_;
     int shown_ = 0;
     int request_ = 0;
     QPixmap before_, now_;

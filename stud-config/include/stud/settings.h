@@ -36,6 +36,12 @@ inline bool in_flatpak() {
     return std::filesystem::exists("/.flatpak-info", error);
 }
 
+// The welcome screen's designs besides "compact".
+inline constexpr const char* kWelcomeLayouts[] = {
+    "large-sidebar", "large-banner", "large-tiles", "large-picture", "medium-split", "medium-banner", "medium-tiles",
+    "medium-picture", "medium-list", "small-tower", "small-card", "small-strip", "small-tiles", "small-side",
+};
+
 struct StudSettings {
     GpuSelection gpu;
 
@@ -121,6 +127,7 @@ struct StudSettings {
         bool operator==(const ParallaxLayer&) const = default;
     };
     std::vector<ParallaxLayer> theme_parallax;
+    int theme_parallax_speed = 100;  // percent of each layer's own
     // A picture tiled over the background, "" for none, and how strongly, in percent.
     std::string theme_overlay_texture;
     int theme_overlay_texture_opacity = 50;
@@ -173,7 +180,7 @@ struct StudSettings {
     // "square" (the stud over its text) or "wide" (a horizontal window).
     std::string loading_layout = "square";
     // The welcome screen: "compact", or "large" with the release notes, play time and screenshots.
-    std::string welcome_layout = "compact";
+    std::string welcome_layout = "compact";  // or one of kWelcomeLayouts
 
     // The user's own quotes, one a line, for the welcome page and while Roblox starts; beside
     // Stud's, or in their place.
