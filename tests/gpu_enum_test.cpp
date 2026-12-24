@@ -38,6 +38,9 @@ int main() {
         }
     }
 
+    // A driver that didn't start leaves its vendor out, however many others work.
+    check(!stud::ui::vulkan_available(0xffffffff), "a vendor with no working driver has no Vulkan");
+
     // The UUID decides; the index stands in without one.
     using stud::config::GpuSelection;
     using stud::ui::chosen_gpu_index;

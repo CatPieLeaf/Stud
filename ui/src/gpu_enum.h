@@ -25,7 +25,9 @@ struct GpuInfo {
 std::vector<GpuInfo> enumerate_gpus();
 
 // Whether any Vulkan driver is installed; without one Roblox runs on OpenGL.
-bool vulkan_available();
+// Whether Vulkan runs on a real GPU; with a vendor, on one of that vendor's. A
+// driver that doesn't start leaves its GPU out while the others still work.
+bool vulkan_available(uint32_t vendor_id = 0);
 
 // A /dev/dri render node and whether this user can open it.
 struct RenderNode {

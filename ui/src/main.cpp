@@ -259,13 +259,18 @@ bool has_nvidia_driver_card() {
 // The chosen GPU on a machine with several: PRIME offload for NVIDIA; for a
 // Mesa GPU its PCI slot, which tells two cards of one model apart, with every
 // other device hidden, since Rosemary would otherwise prefer a discrete one.
-void apply_gpu_selection(QProcessEnvironment& env, const stud::config::StudSettings& settings) {
+// The GPU Roblox is sent to; none when there is only one to run on.
+std::optional<stud::ui::GpuInfo> selected_gpu(const stud::config::StudSettings& settings) {
     const auto gpus = stud::ui::enumerate_gpus();
-    const stud::ui::GpuInfo* chosen = nullptr;
-    for (const auto& gpu : gpus) {
-        if (gpu.device_index == settings.gpu.device_index) chosen = &gpu;
-    }
-    if (chosen == nullptr || gpus.size() < 2) return;
+    if (gpus.size() < 2) return std::nullopt;
+    const auto chosen = std::ranges::find(gpus, settings.gpu.device_index, &stud::ui::GpuInfo::device_index);
+    if (chosen == gpus.end()) return std::nullopt;
+    return *chosen;
+}
+
+void apply_gpu_selection(QProcessEnvironment& env, const stud::config::StudSettings& settings) {
+    const auto chosen = selected_gpu(settings);
+    if (!chosen) return;
     if (on_nvidia_driver(*chosen)) {
         if (!chosen->discrete) return;
         env.insert(QStringLiteral("__NV_PRIME_RENDER_OFFLOAD"), QStringLiteral("1"));
@@ -1004,7 +1009,11 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
 
     // With no Vulkan device Roblox's Metal renderer can't start, and Mesa's
     // software fallback can't compile its shaders, leaving an empty window.
-    if (!stud::ui::vulkan_available()) {
+    // Roblox gets only NVIDIA's driver on an NVIDIA GPU, so another GPU's Vulkan doesn't count.
+    const auto gpu_for_roblox = selected_gpu(settings);
+    const bool nvidia_only = gpu_for_roblox && on_nvidia_driver(*gpu_for_roblox) && gpu_for_roblox->discrete &&
+                             !nvidia_vulkan_driver().isEmpty();
+    if (!stud::ui::vulkan_available(nvidia_only ? stud::ui::kVendorNvidia : 0)) {
         if (const KernelGpu gpu = kernel_gpu(); !gpu.usable) {
             open_settings_for_launch_failure(gpu.blocked.isEmpty() ? no_gpu_reason() : no_gpu_access_reason(gpu));
             return false;
@@ -1012,6 +1021,11 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
         if (settings.renderer != "opengl") {
             settings.renderer = "opengl";
             std::printf("stud: no Vulkan device; Roblox runs on OpenGL this time\n");
+            stud::ui::send_notification(
+                QCoreApplication::translate("stud::ui::Main", "Vulkan didn't start"),
+                QCoreApplication::translate("stud::ui::Main",
+                                            "Roblox runs on OpenGL this time, so textures can look blurry. "
+                                            "Restarting your computer may fix it."));
         }
     }
 

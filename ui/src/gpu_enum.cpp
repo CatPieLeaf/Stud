@@ -134,7 +134,7 @@ namespace {
 // Rosemary draws Roblox's Metal on a Vulkan 1.1 GPU. A CPU device does not
 // count: Mesa installs lavapipe's manifest everywhere, and Roblox drawn by it
 // is far slower than the real GPU's OpenGL.
-bool vulkan_gpu_present() {
+bool vulkan_gpu_present(uint32_t vendor_id) {
     void* loader = dlopen("libvulkan.so.1", RTLD_NOW | RTLD_LOCAL);
     if (loader == nullptr) return false;
     const auto get = reinterpret_cast<PFN_vkGetInstanceProcAddr>(dlsym(loader, "vkGetInstanceProcAddr"));
@@ -161,7 +161,8 @@ bool vulkan_gpu_present() {
                 for (uint32_t i = 0; i < count && !found; ++i) {
                     VkPhysicalDeviceProperties device{};
                     properties(devices[i], &device);
-                    found = device.deviceType != VK_PHYSICAL_DEVICE_TYPE_CPU && device.apiVersion >= VK_API_VERSION_1_1;
+                    found = device.deviceType != VK_PHYSICAL_DEVICE_TYPE_CPU && device.apiVersion >= VK_API_VERSION_1_1 &&
+                            (vendor_id == 0 || device.vendorID == vendor_id);
                 }
             }
         }
@@ -174,10 +175,9 @@ bool vulkan_gpu_present() {
 }
 #endif
 
-bool vulkan_available() {
+bool vulkan_available([[maybe_unused]] uint32_t vendor_id) {
 #if __has_include(<vulkan/vulkan.h>)
-    static const bool present = vulkan_gpu_present();
-    return present;
+    return vulkan_gpu_present(vendor_id);
 #else
     if (std::getenv("VK_DRIVER_FILES") != nullptr || std::getenv("VK_ICD_FILENAMES") != nullptr) return true;
     std::vector<std::string> dirs = {"/etc/vulkan/icd.d", "/run/host/usr/share/vulkan/icd.d"};
