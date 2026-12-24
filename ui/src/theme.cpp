@@ -54,8 +54,6 @@
 namespace stud::ui::theme {
 namespace {
 
-// grid_backdrop.rs: a one-pixel line every 32 px.
-constexpr int kGridCell = 32;
 QColor kGridLine = QColor::fromRgbF(128 / 255.0, 158 / 255.0, 197 / 255.0, 0.09);
 // Manga's hard square shadow, under buttons.
 constexpr int kButtonShadow = 3;
@@ -193,20 +191,11 @@ QPixmap pattern_cell(double scale, const QColor& page, double by = 0) {
     if (g_studs) {
         p.translate(by / scale, by / scale);
         const QRectF stud = stud_in(QRectF(0, 0, kGridCell, kGridCell));
-        const auto lit = [&p](const QRectF& at, const QColor& from, const QColor& to) {
-            QLinearGradient light(at.topLeft(), at.bottomRight());
-            light.setColorAt(0, from);
-            light.setColorAt(1, to);
-            p.setBrush(light);
-            p.drawRoundedRect(at, stud_corner(at), stud_corner(at));
-        };
         p.setRenderHint(QPainter::Antialiasing);
         p.setPen(Qt::NoPen);
         // The groove round the stud, lit from the top left, and the raised face in it.
         const QColor bright = mix(kWindow, kOutline, 0.8), dark = mix(kWindow, Qt::black, 0.45), face = mix(kWindow, kRaised, 0.7);
-        lit(stud, dark, bright);
-        lit(stud.adjusted(2, 2, -2, -2), bright, dark);
-        lit(stud.adjusted(3.25, 3.25, -3.25, -3.25), mix(face, kOutline, 0.25), face);
+        paint_stud(&p, stud, 1, bright, dark, mix(face, kOutline, 0.25), face);
     } else {
         p.setPen(kGridLine);
         p.drawLine(0, 0, kGridCell - 1, 0);
@@ -228,7 +217,7 @@ QPalette grid_palette() {
     pal.setColor(QPalette::BrightText, kAccent);
     pal.setColor(QPalette::Highlight, kOutline);
     pal.setColor(QPalette::HighlightedText, kText);
-    pal.setColor(QPalette::ToolTipBase, kBar);
+    pal.setColor(QPalette::ToolTipBase, kMenu);
     pal.setColor(QPalette::ToolTipText, kSecondary);
     pal.setColor(QPalette::PlaceholderText, kMuted);
     pal.setColor(QPalette::Light, kOutline);
@@ -323,7 +312,8 @@ std::vector<Element> elements() {
     return {
         {"page", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Page")), &kWindow, true},
         {"grid", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Grid lines")), &kGridLine, false},
-        {"titleBar", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Title bar and menus")), &kBar, true},
+        {"titleBar", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Title bar")), &kBar, true},
+        {"menus", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Menus")), &kMenu, true},
         {"cards", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Cards")), &kPanel, true},
         {"categories", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Categories")), &kCard, true},
         {"lists", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Lists")), &kView, false},
@@ -595,10 +585,11 @@ int element_radius() { return g_radius; }
 
 // A menu's or a dropdown list's background: the bar's colour, as see-through as a window's
 // background, not as an element's.
-QColor popup_fill() {
-    QColor colour = kBar;
-    colour.setAlphaF(1.0f - float(g_transparency) / 100.0f);
-    return colour;
+void fill_popup(QPainter* p, const QRect& r) {
+    p->save();
+    p->setOpacity(p->opacity() * (1.0 - g_transparency / 100.0));
+    fill(p, r, kMenu);
+    p->restore();
 }
 
 void outline(QPainter* p, const QRect& r, const QColor& colour, bool round) {
@@ -824,7 +815,7 @@ void tint(QWidget* w) {
     if (auto* view = qobject_cast<QAbstractItemView*>(w)) {
         const bool popup = in_popup(view);
         QPalette p = view->palette();
-        p.setColor(QPalette::Base, popup ? kBar : kView);
+        p.setColor(QPalette::Base, popup ? kMenu : kView);
         p.setColor(QPalette::Text, popup ? kSecondary : kText);
         view->setPalette(p);
         // What the list is seen through keeps the colours it was first given, unless told too.
@@ -1486,14 +1477,14 @@ public:
             case PE_PanelMenu:
                 // A dropdown's list fills in its frame, below, once.
                 if (widget != nullptr && widget->inherits("QComboBoxPrivateContainer")) return;
-                theme::fill(painter, r, popup_fill());
+                theme::fill_popup(painter, r);
                 return outline(painter, r, kOutline);
             case PE_FrameMenu:
                 return outline(painter, r, kOutline);
             case PE_Frame:
                 // A dropdown's list: a window of its own, as see-through and rounded as Stud's windows' backgrounds.
                 if (widget != nullptr && widget->inherits("QComboBoxPrivateContainer")) {
-                    theme::fill(painter, r, popup_fill());
+                    theme::fill_popup(painter, r);
                     return outline(painter, r, kOutline);
                 }
                 if (const QAbstractScrollArea* box = field_box(widget)) theme::fill(painter, r, box->palette().color(QPalette::Base));
@@ -1647,7 +1638,7 @@ struct Base {
 const std::vector<Base>& bases() {
     static const std::vector<Base> all = [] {
         std::vector<Base> list;
-        for (QColor* tone : {&kWindow, &kView, &kCard, &kRaised, &kBar, &kLine, &kOutline, &kText, &kSecondary,
+        for (QColor* tone : {&kWindow, &kView, &kCard, &kRaised, &kBar, &kMenu, &kLine, &kOutline, &kText, &kSecondary,
                              &kMuted, &kPanel, &kField, &kPressed, &kHot, &kClear, &kDisabled, &kGridLine}) {
             list.push_back({tone, *tone, Base::Tone});
         }
@@ -1702,6 +1693,7 @@ void recolour() {
         *it->second = paint.stops.first();
         chosen.insert(it->second);
     }
+    if (!chosen.contains(&kMenu)) kMenu = kBar;
     if (chosen.contains(&kRaised)) {
         for (QColor* follower : {&kHot, &kPressed}) {
             if (!chosen.contains(follower)) *follower = moved(*follower, raised, kRaised);
@@ -1833,7 +1825,7 @@ double rainbow_hue() {
 // leaves in place.
 void legacy_colours() {
     const QPalette system = QApplication::palette();
-    kWindow = kBar = kPanel = system.color(QPalette::Window);
+    kWindow = kBar = kMenu = kPanel = system.color(QPalette::Window);
     kView = kCard = system.color(QPalette::Base);
     kRaised = system.color(QPalette::Button);
     kLine = kOutline = system.color(QPalette::Mid);

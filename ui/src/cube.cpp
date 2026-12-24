@@ -9,16 +9,11 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
-#include <cstdint>
 #include <cstdio>
-#include <cstring>
-#include <fstream>
-#include <iterator>
 #include <numbers>
 #include <vector>
 
 #include "loading_screen.h"
-#include "mac_client.h"
 #include "stud/stud_paths.h"
 
 #include <QDir>
@@ -30,72 +25,16 @@ namespace theme = stud::ui::theme;
 
 namespace {
 
-// One stud from the installed Player's DXT1 studs texture: the top-left quarter of
-// the first tile. Empty when it's missing or another format.
-std::vector<unsigned char> load_one_stud(int& size) {
-    const auto build = stud::ui::client::installed(stud::ui::client::Product::Player);
-    if (!build) {
-        std::printf("stud: no Roblox Player installed yet, the cube has no stud\n");
-        return {};
-    }
-    const QString path = build->app + "/Contents/Resources/PlatformContent/pc/textures/studs.dds";
-    std::printf("stud: the cube's stud is from Roblox Player %s, %s\n", qPrintable(build->version),
-                qPrintable(path));
-    std::ifstream in(path.toStdString(), std::ios::binary);
-    const std::vector<unsigned char> d((std::istreambuf_iterator<char>(in)),
-                                       std::istreambuf_iterator<char>());
-    auto u32 = [&d](size_t at) {
-        uint32_t v = 0;
-        std::memcpy(&v, d.data() + at, sizeof v);
-        return v;
-    };
-    constexpr size_t kHeader = 128;
-    constexpr uint32_t kFourCc = 0x4;
-    constexpr int kBlock = 4;
-    constexpr size_t kBlockBytes = 8;
-    if (d.size() < kHeader || std::memcmp(d.data(), "DDS ", 4) != 0) return {};
-    const uint32_t height = u32(12);
-    const uint32_t width = u32(16);
-    const size_t blocks_across = width / kBlock;
-    if ((u32(80) & kFourCc) == 0 || std::memcmp(d.data() + 84, "DXT1", 4) != 0 || width < 2 * kBlock ||
-        height < width || d.size() < kHeader + blocks_across * (width / kBlock) * kBlockBytes) {
-        return {};
-    }
-    size = static_cast<int>(width / 2);
-    std::vector<unsigned char> stud(static_cast<size_t>(size) * size);
-    // 5:6:5 luminance at 8 bits.
-    auto luminance = [](uint16_t c, int weight_of_other = 0, uint16_t other = 0, int parts = 1) {
-        auto channel = [](uint16_t v, int shift, int bits) { return ((v >> shift) & ((1 << bits) - 1)) * 255 / ((1 << bits) - 1); };
-        auto lum = [&](uint16_t v) { return (channel(v, 11, 5) * 77 + channel(v, 5, 6) * 150 + channel(v, 0, 5) * 29) >> 8; };
-        return (lum(c) * (parts - weight_of_other) + lum(other) * weight_of_other) / parts;
-    };
-    for (int by = 0; by < size / kBlock; ++by) {
-        for (int bx = 0; bx < size / kBlock; ++bx) {
-            const unsigned char* block = d.data() + kHeader + (by * blocks_across + bx) * kBlockBytes;
-            uint16_t c0 = 0, c1 = 0;
-            uint32_t indices = 0;
-            std::memcpy(&c0, block, 2);
-            std::memcpy(&c1, block + 2, 2);
-            std::memcpy(&indices, block + 4, 4);
-            int palette[4];
-            palette[0] = luminance(c0);
-            palette[1] = luminance(c1);
-            if (c0 > c1) {
-                palette[2] = luminance(c0, 1, c1, 3);
-                palette[3] = luminance(c0, 2, c1, 3);
-            } else {
-                palette[2] = luminance(c0, 1, c1, 2);
-                palette[3] = 0;
-            }
-            for (int y = 0; y < kBlock; ++y) {
-                for (int x = 0; x < kBlock; ++x) {
-                    const int index = (indices >> (2 * (y * kBlock + x))) & 0x3;
-                    stud[static_cast<size_t>(by * kBlock + y) * size + bx * kBlock + x] =
-                        static_cast<unsigned char>(palette[index]);
-                }
-            }
-        }
-    }
+// The Studs background's stud, one to a face, in greys: the middle one leaves the face's colour as it is.
+QImage drawn_stud() {
+    constexpr int kSide = 256;
+    QImage stud(kSide, kSide, QImage::Format_RGB32);
+    stud.fill(QColor::fromRgbF(0.5f, 0.5f, 0.5f));
+    QPainter p(&stud);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(Qt::NoPen);
+    const auto grey = [](float light) { return QColor::fromRgbF(light, light, light); };
+    theme::paint_stud(&p, theme::stud_in(stud.rect()), double(kSide) / theme::kGridCell, grey(0.8f), grey(0.22f), grey(0.6f), grey(0.5f));
     return stud;
 }
 
@@ -164,7 +103,7 @@ void pick_random_texture() {
     ++g_generation;
 }
 
-// The picture on every face, square; null for Roblox's stud.
+// The picture on every face, square; null for the drawn stud.
 QImage chosen_texture() {
     const QString file = g_look.texture == QLatin1String("custom")   ? g_look.file
                          : g_look.texture == QLatin1String("random") ? g_random_file
@@ -186,7 +125,7 @@ const std::array<QImage, 6>& face_images() {
     static std::array<QImage, 6> faces;
     if (generation == g_generation) return faces;
     generation = g_generation;
-    // A custom or random picture is blended into the gradient the same way Roblox's stud is,
+    // A custom or random picture is blended into the gradient the same way the drawn stud is,
     // and where it is transparent the gradient-coloured stud shows instead.
     const QImage picture = chosen_texture();
     std::array<Vec3, 8> colours = kColors;
@@ -195,9 +134,8 @@ const std::array<QImage, 6>& face_images() {
             colours[i] = {g_look.corners[i].redF(), g_look.corners[i].greenF(), g_look.corners[i].blueF()};
         }
     }
-    int size = 0;
-    const std::vector<unsigned char> stud = load_one_stud(size);
-    const int n = !picture.isNull() ? picture.width() : stud.empty() ? 64 : size;
+    static const QImage stud = drawn_stud();
+    const int n = picture.isNull() ? stud.width() : picture.width();
     const auto overlay = [](double base, double t) { return base < 0.5 ? 2 * base * t : 1 - 2 * (1 - base) * (1 - t); };
     // The picture over the gradient, by the chosen blend mode (the usual formulas, picture on top).
     const QString mode = g_look.blend;
@@ -226,9 +164,9 @@ const std::array<QImage, 6>& face_images() {
                     rgb[2] += w * col.z;
                 }
                 const double gradient[3] = {rgb[0], rgb[1], rgb[2]};
-                // A chosen picture replaces Roblox's stud: where it is transparent, the gradient shows.
-                if (!stud.empty() && picture.isNull()) {
-                    const double t = stud[static_cast<size_t>(y * size / n) * size + x * size / n] / 255.0;
+                // A chosen picture replaces the stud: where it is transparent, the gradient shows.
+                if (picture.isNull()) {
+                    const double t = qGray(stud.pixel(x, y)) / 255.0;
                     for (double& c : rgb) c = overlay(c, t);
                 }
                 if (!picture.isNull()) {
@@ -544,5 +482,3 @@ void draw_cube(QPainter& painter, const QRectF& area, double seconds) {
     }
     paint(painter, quads);
 }
-
-void cube_client_changed() { ++g_generation; }

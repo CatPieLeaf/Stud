@@ -1089,16 +1089,12 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
     std::printf("stud: rosemary %s\n", qPrintable(rosemary));
 
     QString error;
-    const auto had = stud::ui::client::installed(stud::ui::client::Product::Player);
     const auto build = stud::ui::client::ensure_current(product, progress, &error);
     if (stud::ui::loading_cancelled()) return false;
     if (!build) {
         open_settings_for_launch_failure(error);
         return false;
     }
-    // The loading cubes use the installed Player's stud texture.
-    const auto has = stud::ui::client::installed(stud::ui::client::Product::Player);
-    if (has && (!had || had->upload != has->upload)) cube_client_changed();
     if (!stud::ui::client::ensure_prefix(rosemary, progress, &error)) {
         if (stud::ui::loading_cancelled()) return false;
         open_settings_for_launch_failure(error);

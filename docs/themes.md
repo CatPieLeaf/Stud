@@ -72,7 +72,8 @@ itself looks best, transparent where the ones behind should show.
 | Name | |
 |---|---|
 | `page`, `grid` | the background and its grid lines |
-| `titleBar` | title bars, menus and tooltips |
+| `titleBar` | title bars |
+| `menus` | menus and tooltips, as the title bars until given a colour |
 | `cards`, `categories`, `lists`, `fields` | surfaces |
 | `buttons`, `buttonsHovered`, `buttonsPressed` | buttons |
 | `accent`, `accentHovered`, `selection` | what is chosen or active |

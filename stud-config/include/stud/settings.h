@@ -78,7 +78,7 @@ struct StudSettings {
     // MAKO's own overlay: real and generated frames, and what it is doing.
     bool frame_generation_stats = false;
 
-    // The spinning stud (ui/src/cube.h). Texture: "default" (Roblox's stud), "theme" (the theme's
+    // The spinning stud (ui/src/cube.h). Texture: "default" (the Studs background's), "theme" (the theme's
     // own stud; no theme has one yet, so it is the default), "custom" (stud_texture_file from the
     // textures folder) or "random" (a PNG from that folder, changed with each loading quote).
     std::string stud_texture = "default";

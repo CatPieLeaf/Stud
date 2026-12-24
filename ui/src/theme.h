@@ -2,6 +2,7 @@
 
 #include <QBrush>
 #include <QColor>
+#include <QPainter>
 #include <QImage>
 #include <QList>
 #include <QFont>
@@ -30,6 +31,7 @@ inline QColor kView{0x12, 0x18, 0x20};       // lists and panels
 inline QColor kCard{0x18, 0x21, 0x2c};       // group boxes and dialogs
 inline QColor kRaised{0x20, 0x2b, 0x38};     // buttons, and anything hovered
 inline QColor kBar{0x0c, 0x0e, 0x12};        // title bars, menus, tooltips
+inline QColor kMenu = kBar;  // and tooltips
 inline QColor kLine{0x26, 0x33, 0x43};       // separators
 inline QColor kOutline{0x34, 0x44, 0x58};    // borders
 inline QColor kText{0xed, 0xf2, 0xf8};
@@ -197,8 +199,8 @@ const Look& current();
 QImage blurred(const QImage& image, double radius);
 // The corner radius of elements, menus and dropdown lists.
 int element_radius();
-// A menu's or a dropdown list's background colour.
-QColor popup_fill();
+// A menu's, a dropdown list's or a tooltip's background.
+void fill_popup(QPainter* p, const QRect& r);
 
 // A border inside `r`, one device-pixel thickness on every side at any display scale.
 void outline(QPainter* p, const QRect& r, const QColor& colour, bool round = true);
@@ -209,6 +211,23 @@ inline QRectF stud_in(const QRectF& cell) {
     return cell.adjusted(in, in, -in, -in);
 }
 inline double stud_corner(const QRectF& stud) { return stud.width() * 0.2; }
+// grid_backdrop.rs: a one-pixel line every 32 px.
+inline constexpr int kGridCell = 32;
+// The background's stud and the cube's: a rim lit from the top left, `unit` a pixel of the grid's.
+inline void paint_stud(QPainter* p, const QRectF& stud, double unit, const QColor& bright, const QColor& dark,
+                       const QColor& face_from, const QColor& face_to) {
+    const auto lit = [&](double in, const QColor& from, const QColor& to) {
+        const QRectF at = stud.adjusted(in * unit, in * unit, -in * unit, -in * unit);
+        QLinearGradient light(at.topLeft(), at.bottomRight());
+        light.setColorAt(0, from);
+        light.setColorAt(1, to);
+        p->setBrush(light);
+        p->drawRoundedRect(at, stud_corner(at), stud_corner(at));
+    };
+    lit(0, dark, bright);
+    lit(2, bright, dark);
+    lit(3.25, face_from, face_to);
+}
 // One stud as a control's part, over all of `r`: lit in the accent, or `on` false for its place.
 void draw_stud(QPainter* p, const QRectF& r, bool on, double strength = 1);
 

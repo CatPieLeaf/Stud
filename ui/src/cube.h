@@ -39,6 +39,3 @@ QString stud_textures_dir();
 
 // `seconds` is the time since this view started; the Rubik's cube uses one clock for every view.
 void draw_cube(QPainter& painter, const QRectF& area, double seconds);
-
-// Call after a client download: the cube reloads Roblox's stud texture on its next frame.
-void cube_client_changed();
