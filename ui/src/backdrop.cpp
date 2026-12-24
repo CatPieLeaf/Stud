@@ -192,7 +192,7 @@ QPoint shift() { return (-g_lean * g_effects.parallax).toPoint(); }
 
 double turns() { return g_seconds / kTurnSeconds; }
 
-void paint_border(QPainter* p, const QRect& area, double radius) {
+void paint_border(QPainter* p, const QRectF& area, double radius) {
     if (!bordered() || area.isEmpty()) return;
     const double t = std::fmod(g_seconds / kBorderSeconds, 1.0);
     QColor colour = theme::kAccent;
@@ -201,7 +201,7 @@ void paint_border(QPainter* p, const QRect& area, double radius) {
         colour.setAlphaF(float(0.55 + 0.45 * std::sin(2 * M_PI * t)));
         brush = colour;
     } else {
-        QConicalGradient round(QRectF(area).center(), -360.0 * t);
+        QConicalGradient round(area.center(), -360.0 * t);
         if (g_effects.border == QLatin1String("rainbow")) {
             constexpr int kHues = 12;
             for (int i = 0; i <= kHues; ++i) round.setColorAt(double(i) / kHues, QColor::fromHsvF(float(i % kHues) / kHues, 0.65f, 1.0f));
@@ -221,10 +221,12 @@ void paint_border(QPainter* p, const QRect& area, double radius) {
     p->save();
     p->setRenderHint(QPainter::Antialiasing);
     p->setBrush(Qt::NoBrush);
-    p->setPen(QPen(brush, kBorderWidth));
-    constexpr double kHalf = kBorderWidth / 2.0;
-    const double corner = std::max(0.0, radius - kHalf);
-    p->drawRoundedRect(QRectF(area).adjusted(kHalf, kHalf, -kHalf, -kHalf), corner, corner);
+    // Whole device pixels, so that every side is as wide.
+    const double scale = p->deviceTransform().m11();
+    const double width = std::max(1, qRound(kBorderWidth * scale)) / scale, half = width / 2;
+    p->setPen(QPen(brush, width));
+    const double corner = std::max(0.0, radius - half);
+    p->drawRoundedRect(area.adjusted(half, half, -half, -half), corner, corner);
     p->restore();
 }
 

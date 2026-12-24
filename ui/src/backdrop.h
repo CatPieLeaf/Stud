@@ -52,7 +52,7 @@ QPoint shift();
 // How many times a cubemap has gone round.
 double turns();
 // The animated edge of a window whose surface is `area`, with its corners' `radius`.
-void paint_border(QPainter* p, const QRect& area, double radius);
+void paint_border(QPainter* p, const QRectF& area, double radius);
 
 // Draws this frame on `window`, whose background covers `area`, and keeps it going while such a
 // window is on screen.

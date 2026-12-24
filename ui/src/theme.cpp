@@ -170,8 +170,9 @@ QLabel#gridRowSubtitle { font-size: 11.5px; }
 )";
 
 // One cell of the page's pattern, `scale` times its size.
-QPixmap pattern_cell(int scale, const QColor& page) {
-    QPixmap grid(kGridCell * scale, kGridCell * scale);
+QPixmap pattern_cell(double scale, const QColor& page) {
+    const int side = qRound(kGridCell * scale);
+    QPixmap grid(side, side);
     grid.fill(page);
     if (!g_grid || !background_picture().isNull()) return grid;
     QPainter p(&grid);
@@ -1880,6 +1881,42 @@ QImage blurred(const QImage& image, double radius) {
 
 }
 
+namespace {
+
+// The page's grid or studs, moved by `by`. Each line and stud is put on whole device pixels: at a
+// fractional scale a line would otherwise be one or two of them wide, depending on where it is.
+void paint_pattern(QPainter* p, const QRect& r, const QPoint& by) {
+    const QTransform to_device = p->deviceTransform();
+    const double scale = to_device.m11();
+    const QPointF start = to_device.map(QPointF(by));
+    const QRect all = device_rect(p, r);
+    const QRect seen = device_rect(p, p->clipBoundingRect().toAlignedRect() & r);
+    const double cell = kGridCell * scale;
+    const auto places = [cell](double from, int first, int last) {
+        std::vector<int> list;
+        for (int i = int(std::floor((first - from) / cell)) - 1; qRound(from + i * cell) <= last; ++i) list.push_back(qRound(from + i * cell));
+        return list;
+    };
+    const std::vector<int> columns = places(start.x(), seen.left(), seen.right()), rows = places(start.y(), seen.top(), seen.bottom());
+    if (g_studs) {
+        QPixmap stud = pattern_cell(scale, Qt::transparent);
+        stud.setDevicePixelRatio(scale);
+        const QTransform back = to_device.inverted();
+        for (const int y : rows) {
+            for (const int x : columns) p->drawPixmap(back.map(QPointF(x, y)), stud);
+        }
+        return;
+    }
+    const int px = std::max(1, qRound(scale));
+    p->save();
+    p->setRenderHint(QPainter::Antialiasing, false);
+    for (const int x : columns) fill_device(p, QRect(x, all.top(), px, all.height()), kGridLine);
+    for (const int y : rows) fill_device(p, QRect(all.left(), y, all.width(), px), kGridLine);
+    p->restore();
+}
+
+}
+
 void paint_background(QPainter* p, const QRect& r) {
     const QImage& picture = background_picture();
     if (r.isEmpty()) return;
@@ -1914,18 +1951,8 @@ void paint_background(QPainter* p, const QRect& r) {
         texture();
     };
     if (picture.isNull()) {
-        QBrush page = QApplication::palette().brush(QPalette::Window);
-        const int scale = int(std::ceil(p->device()->devicePixelRatioF()));
-        const bool gradient = g_gradients.contains(&kWindow);
-        if (gradient) p->fillRect(r, brush_of(kWindow, r));
-        if (gradient || (g_studs && g_grid && scale > 1)) {
-            // Round at every display scale, where the palette's has one size.
-            page = QBrush(kWindow, pattern_cell(scale, gradient ? QColor(Qt::transparent) : kWindow));
-            page.setTransform(QTransform::fromScale(1.0 / scale, 1.0 / scale));
-            p->setRenderHint(QPainter::SmoothPixmapTransform);
-        }
-        p->setBrushOrigin(backdrop::drift() + backdrop::shift());
-        p->fillRect(r, page);
+        p->fillRect(r, brush_of(kWindow, r));
+        if (g_grid) paint_pattern(p, r, backdrop::drift() + backdrop::shift());
         over();
         p->restore();
         return;

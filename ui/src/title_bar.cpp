@@ -358,7 +358,7 @@ protected:
         // The part of the window's animated edge this covers.
         p.setClipping(false);
         p.translate(-pos());
-        backdrop::paint_border(&p, surface_rect(window_).toAlignedRect(), corner_of(window_));
+        backdrop::paint_border(&p, surface_rect(window_), corner_of(window_));
     }
 
     // Centred on the whole bar, under the icon and the controls.
@@ -491,14 +491,17 @@ protected:
                         p.setCompositionMode(QPainter::CompositionMode_SourceOver);
                     }
                     if (installed && theme::outlines()) {
-                        const double r = std::max(0.0, corner_of(window) - 0.5);
+                        // Whole device pixels, so that every side is as wide.
+                        const double ratio = window->devicePixelRatioF();
+                        const double width = std::max(1, qRound(ratio)) / ratio, half = width / 2;
+                        const double r = std::max(0.0, corner_of(window) - half);
                         p.setClipping(false);
-                        p.setPen(QPen(theme::kOutline, 1));
+                        p.setPen(QPen(theme::kOutline, width));
                         p.setBrush(Qt::NoBrush);
-                        p.drawRoundedRect(surface.adjusted(0.5, 0.5, -0.5, -0.5), r, r);
+                        p.drawRoundedRect(surface.adjusted(half, half, -half, -half), r, r);
                     }
                     p.setClipping(false);
-                    backdrop::paint_border(&p, surface.toAlignedRect(), corner_of(window));
+                    backdrop::paint_border(&p, surface, corner_of(window));
                 }
                 break;
             case QEvent::MouseButtonPress:
