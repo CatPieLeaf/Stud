@@ -14,8 +14,8 @@ Two checks:
   * with --tree, which package owns each library the built binaries link.
     A soname no package owns is a real error: it would not resolve on a
     user's machine either. One whose owner is undeclared is reported and
-    does not fail, because Arch satisfies it transitively (libstdc++ and
-    libgcc through gcc-libs) and namcap accepts exactly that. Read the list when adding a dependency;
+    does not fail, because Arch satisfies it transitively
+    and namcap accepts exactly that. Read the list when adding a dependency;
     declaring what is linked directly is still better packaging.
 
 Resolving a soname needs Arch's own file database, so that half runs only

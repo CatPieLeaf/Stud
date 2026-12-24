@@ -26,7 +26,8 @@ depends=(
   'libxkbcommon'
   'systemd-libs'
   'glibc'
-  'gcc-libs'
+  'libgcc'
+  'libstdc++'
   'hicolor-icon-theme'
   'ffmpeg'
 )
