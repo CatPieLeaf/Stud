@@ -78,6 +78,7 @@ private slots:
 protected:
     // Right-click resets the control under the pointer.
     bool eventFilter(QObject* watched, QEvent* event) override;
+    void showEvent(QShowEvent* event) override;
     void closeEvent(QCloseEvent* event) override;
     void changeEvent(QEvent* event) override;
 

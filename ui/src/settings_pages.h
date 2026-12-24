@@ -36,8 +36,11 @@ public:
     void arrange(const QString& layout);
     // Goes to where `widget` is, and with `mark` points it out.
     void reveal(QWidget* widget, bool mark);
-    // Widens the window, where the screen has room, to what the layout needs.
-    void fit_window();
+    // How wide the window has to be for the layout.
+    int fitting_width() const;
+    // Widens the window to that where the screen has room. `before`: what the layout before this
+    // one needed; a window just that wide first goes back to `usual`.
+    void fit_window(int usual, int before = 0);
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
@@ -75,6 +78,7 @@ private:
     QWidget* chrome_ = nullptr;
     QStackedWidget* stack_ = nullptr;  // null with everything on one page
     QScrollArea* outer_ = nullptr;     // that page
+    int beside_ = 0;                   // the width of what is beside the pages
     int open_ = 0;                     // -1: the tiles
     bool scrolling_ = false;
 };

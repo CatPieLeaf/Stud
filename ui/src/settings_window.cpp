@@ -306,6 +306,7 @@ QFrame* permission_box(QWidget* parent, QCheckBox* toggle, const QString& what,
     return box;
 }
 
+constexpr QSize kUsualSize{866, 599};
 }  // namespace
 
 SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
@@ -747,8 +748,9 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     // Once the dropdown is done with, as it moves too.
     connect(settingsLayoutCombo_, &QComboBox::currentIndexChanged, this, [this, arrange] {
         QTimer::singleShot(0, this, [this, arrange] {
+            const int before = pages_->fitting_width();
             arrange();
-            pages_->fit_window();
+            pages_->fit_window(kUsualSize.width(), before);
             pages_->reveal(settingsLayoutCombo_, false);
         });
     });
@@ -1882,6 +1884,12 @@ void SettingsWindow::changeEvent(QEvent* event) {
     QWidget::changeEvent(event);
 }
 
+void SettingsWindow::showEvent(QShowEvent* event) {
+    // Not before: Stud's own title bar, and the frame that comes with it, are only on it by now.
+    if (!event->spontaneous()) pages_->fit_window(kUsualSize.width());
+    QWidget::showEvent(event);
+}
+
 void SettingsWindow::closeEvent(QCloseEvent* event) {
     stop_loading_preview();
     saveWindowGeometry();
@@ -1900,11 +1908,10 @@ SettingsWindow* SettingsWindow::showSingleton(const QString& status) {
     if (g_open_window.isNull()) {
         g_open_window = new SettingsWindow();
         g_open_window->setAttribute(Qt::WA_DeleteOnClose);
-        g_open_window->resize(866, 599);  // until the player has a size of their own
+        g_open_window->resize(kUsualSize);  // until the player has a size of their own
         if (QFile file(window_geometry_path()); file.open(QIODevice::ReadOnly)) {
             g_open_window->restoreGeometry(file.readAll());
         }
-        g_open_window->pages_->fit_window();
         // Quitting Stud doesn't close its windows, so the one still open saves too.
         QObject::connect(qApp, &QCoreApplication::aboutToQuit, g_open_window, [window = g_open_window] {
             if (window != nullptr && window->isVisible()) window->saveWindowGeometry();

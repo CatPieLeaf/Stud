@@ -443,6 +443,7 @@ void SettingsPages::arrange(const QString& layout) {
     }
     stack_ = nullptr;
     outer_ = nullptr;
+    beside_ = 0;
     delete chrome_;
     chrome_ = new QWidget(this);
     auto* names = new QButtonGroup(chrome_);
@@ -464,6 +465,7 @@ void SettingsPages::arrange(const QString& layout) {
             for (int i = 0; i < count; ++i) index->addWidget(nav(i, NavButton::Index, chrome_));
             index->addStretch();
             line->addLayout(index);
+            beside_ = 20 + index->sizeHint().width();
         }
         line->addWidget(long_page(chrome_, folds), 1);
     } else if (layout == QLatin1String("tabs")) {
@@ -478,6 +480,7 @@ void SettingsPages::arrange(const QString& layout) {
         under->setContentsMargins(10, 16, 0, 0);
         under->addWidget(fill_stack());
         rows->addLayout(under, 1);
+        beside_ = 10;
     } else if (layout == QLatin1String("tiles")) {
         stack_ = new QStackedWidget(chrome_);
         stack_->addWidget(home(stack_));
@@ -505,7 +508,9 @@ void SettingsPages::arrange(const QString& layout) {
         line->setContentsMargins(grouped ? 0 : 16, grouped ? 0 : 16, 0, 0);
         line->setSpacing(8);
         if (grouped) {
-            line->addWidget(sidebar(chrome_));
+            QWidget* side = sidebar(chrome_);
+            line->addWidget(side);
+            beside_ = side->width() + line->spacing();
             auto* right = new QVBoxLayout();
             right->setContentsMargins(0, 16, 0, 0);
             right->addWidget(fill_stack());
@@ -524,6 +529,7 @@ void SettingsPages::arrange(const QString& layout) {
             }
             column->addStretch();
             line->addLayout(column);
+            beside_ = 16 + column->sizeHint().width() + line->spacing();
             line->addWidget(fill_stack(), 1);
         }
     }
@@ -540,25 +546,26 @@ void SettingsPages::arrange(const QString& layout) {
     if (stack_ != nullptr) open(open_, true);
 }
 
-void SettingsPages::fit_window() {
-    int needed = 0;
+int SettingsPages::fitting_width() const {
+    int cards = 0;
     for (const Category& category : categories_) {
         for (const Part& part : category.parts) {
-            const int cards = part.rows->minimumSize().width();
+            const int own = part.rows->minimumSize().width();
             const QMargins round = part.content->layout()->contentsMargins();
-            needed = std::max(needed, round.left() + round.right() + (part.rows->two() ? 2 * cards + PageLayout::kGap : cards));
+            cards = std::max(cards, round.left() + round.right() + (part.rows->two() ? 2 * own + PageLayout::kGap : own));
         }
     }
-    needed += style()->pixelMetric(QStyle::PM_ScrollBarExtent);
-    // What is beside the pages.
-    chrome_->ensurePolished();
-    window()->layout()->activate();
-    chrome_->layout()->activate();
-    needed += width() - (stack_ != nullptr ? stack_->width() : outer_->width());
+    const QMargins frame = window()->contentsMargins();
+    return frame.left() + beside_ + cards + style()->pixelMetric(QStyle::PM_ScrollBarExtent) + frame.right();
+}
+
+void SettingsPages::fit_window(int usual, int before) {
     QWidget* const all = window();
-    if (all->isMaximized() || all->isFullScreen() || needed <= width()) return;
-    const int room = std::min(all->width() + needed - width(), all->screen()->availableGeometry().width());
-    if (room > all->width()) all->resize(room, all->height());
+    if (all->isMaximized() || all->isFullScreen()) return;
+    // A width only the last layout asked for goes with it.
+    const int from = before > usual && all->width() == before ? usual : all->width();
+    const int to = std::max(from, std::min(fitting_width(), all->screen()->availableGeometry().width()));
+    if (to != all->width()) all->resize(to, all->height());
 }
 
 NavButton* SettingsPages::nav(int category, int look, QWidget* parent) {
