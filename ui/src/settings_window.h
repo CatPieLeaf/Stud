@@ -258,6 +258,7 @@ private:
     void buildHistoryTab(QVBoxLayout* tab);
     void buildThemesTab(const std::vector<QVBoxLayout*>& parts);
     void buildSharedThemesCard(QVBoxLayout* tab);
+    void buildSoundsCard(QVBoxLayout* tab);
     void refreshSharedThemes();
     void wearTheme(const QString& id);
     void buildColoursCard(QVBoxLayout* tab);

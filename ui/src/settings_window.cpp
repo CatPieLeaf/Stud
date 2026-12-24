@@ -325,7 +325,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     const QString of_stud = tr("Stud"), of_roblox = tr("Roblox"), of_help = tr("Help");
 
     // ---- General -------------------------------------------------------
-    auto* general = add_tab(tr("General"), ":/icons/general.png", tr("Language, tray, keymapping and sounds"), of_stud);
+    auto* general = add_tab(tr("General"), ":/icons/general.png", tr("Language, tray and notifications"), of_stud);
     general->addWidget(new QLabel(tr("Language"), this));
     languageCombo_ = new QComboBox(this);
     languageCombo_->addItem(tr("System language"), QStringLiteral("system"));
@@ -379,9 +379,6 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     notificationsCombo_->setToolTip(
         tr("Where Stud's notifications show while Roblox or Studio is open."));
     general->addWidget(notificationsCombo_);
-    robloxNotificationsCheck_ = new QCheckBox(tr("Notifications from Roblox"), this);
-    robloxNotificationsCheck_->setToolTip(tr("Friends' invitations and the like, on the desktop."));
-    general->addWidget(robloxNotificationsCheck_);
 
     // Only offered on Wayland desktops that also run XWayland.
     auto* displayBackendLabel = new QLabel(tr("Display server"), this);
@@ -394,56 +391,6 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
                                 !qEnvironmentVariableIsEmpty("DISPLAY");
     displayBackendLabel->setVisible(backend_choice);
     displayBackendCombo_->setVisible(backend_choice);
-
-    auto* keysBox = new QGroupBox(tr("Keymapping"), this);
-    auto* keysRows = new QVBoxLayout(keysBox);
-    keyMapEditor_ = new KeyMapEditor(keysBox);
-    keyMapEditor_->setToolTip(tr("Keys that act as another in Roblox, except while typing."));
-    keysRows->addWidget(keyMapEditor_);
-    general->addWidget(keysBox);
-
-    auto* soundsBox = new QGroupBox(tr("Sounds"), this);
-    auto* soundRows = new QFormLayout(soundsBox);
-    const auto sound_row = [this, soundsBox, soundRows](const QString& label, const QString& tip, Sound& sound) {
-        auto* row = new QHBoxLayout();
-        sound.choose = new QPushButton(soundsBox);
-        sound.choose->setToolTip(tip);
-        connect(sound.choose, &QPushButton::clicked, this, [this, label, &sound] {
-            const QString file = QFileDialog::getOpenFileName(this, label, QString(), tr("Sounds (*.ogg *.opus *.mp3 *.flac *.wav *.m4a)"));
-            if (file.isEmpty()) return;
-            // Copied, so it stays if the original moves.
-            const QString kept = sounds::folder() + QLatin1Char('/') + QFileInfo(file).fileName();
-            if (QFileInfo(file) != QFileInfo(kept)) {
-                QDir().mkpath(sounds::folder());
-                QFile::remove(kept);
-                if (!QFile::copy(file, kept)) {
-                    QMessageBox::warning(this, label, tr("Could not copy %1 into %2.").arg(file, sounds::folder()));
-                    return;
-                }
-            }
-            sound.set(kept);
-            previewWelcome();
-        });
-        row->addWidget(sound.choose);
-        auto* none = new QToolButton(soundsBox);
-        none->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-        none->setToolTip(tr("None"));
-        connect(none, &QToolButton::clicked, this, [this, &sound] {
-            sound.set(QString());
-            previewWelcome();
-        });
-        row->addWidget(none);
-        row->addStretch();
-        soundRows->addRow(label, row);
-        sound.set(QString());
-    };
-    sound_row(tr("Launch sound"), tr("Plays as Roblox starts."), launchSound_);
-    sound_row(tr("Music"), tr("Plays on the welcome and loading screens."), music_);
-    soundVolumeSpin_ = new QSpinBox(soundsBox);
-    soundVolumeSpin_->setRange(0, 100);
-    soundVolumeSpin_->setSuffix(tr(" %"));
-    soundRows->addRow(tr("Volume"), soundVolumeSpin_);
-    general->addWidget(soundsBox);
 
     general->addWidget(new QLabel(tr("Launch Roblox through"), this));
     wrapperEdit_ = new QLineEdit(this);
@@ -629,13 +576,13 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     // ---- Customizations ----------------------------------------------------------
 
     {
-        const auto parts = pages_->add(tr("Themes"), mono_resource_icon(QStringLiteral(":/icons/themes.png")), tr("Looks, colours, animations and the stud"), of_stud,
-                                     {tr("Appearance"), tr("Colours"), tr("Animations"), tr("Windows"), tr("Stud")});
+        const auto parts = pages_->add(tr("Themes"), mono_resource_icon(QStringLiteral(":/icons/themes.png")), tr("Looks, colours, animations and sounds"), of_stud,
+                                     {tr("Appearance"), tr("Colours"), tr("Animations"), tr("Windows"), tr("Stud"), tr("Sounds")});
         buildThemesTab(parts);
     }
 
     // ---- FFlags --------------------------------------------------------
-    buildRobloxTab(add_tab(tr("Roblox"), ":/icons/roblox.png", tr("Fonts, cursors and sounds in Roblox"), of_roblox));
+    buildRobloxTab(add_tab(tr("Roblox"), ":/icons/roblox.png", tr("Keymapping, notifications and in-game settings"), of_roblox));
     buildHistoryTab(add_tab(tr("History"), ":/icons/history.png", tr("The games and servers you played"), of_roblox));
     {
         const auto parts = pages_->add(tr("FFlags"), mono_resource_icon(QStringLiteral(":/icons/fflags.png")), tr("Presets and the FFlag editor"), of_roblox, {tr("Presets"), tr("FFlag editor")});
@@ -1058,7 +1005,19 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
         {"PreferredTransparency", "Background transparency", Kind::Fraction, "preferences-desktop-theme", QStyle::SP_DesktopIcon},
     };
 
-    auto* note = new QLabel(tr("Roblox's in-game settings. Close Roblox before changing them."), this);
+    robloxNotificationsCheck_ = new QCheckBox(tr("Notifications from Roblox"), this);
+    robloxNotificationsCheck_->setToolTip(tr("Friends' invitations and the like, on the desktop."));
+    tab->addWidget(robloxNotificationsCheck_);
+
+    auto* keysBox = new QGroupBox(tr("Keymapping"), this);
+    auto* keysRows = new QVBoxLayout(keysBox);
+    keyMapEditor_ = new KeyMapEditor(keysBox);
+    keyMapEditor_->setToolTip(tr("Keys that act as another in Roblox, except while typing."));
+    keysRows->addWidget(keyMapEditor_);
+    tab->addWidget(keysBox);
+
+    tab->addWidget(section_title(tr("In-game settings"), this));
+    auto* note = new QLabel(tr("Close Roblox before changing them."), this);
     note->setWordWrap(true);
     tab->addWidget(note);
     struct Control {
@@ -2782,6 +2741,51 @@ void SettingsWindow::pickElement(const QString& key, const QString& name, const 
     previewTheme();
 }
 
+void SettingsWindow::buildSoundsCard(QVBoxLayout* tab) {
+    auto* soundsBox = new QGroupBox(tr("Sounds"), this);
+    auto* soundRows = new QFormLayout(soundsBox);
+    const auto sound_row = [this, soundsBox, soundRows](const QString& label, const QString& tip, Sound& sound) {
+        auto* row = new QHBoxLayout();
+        sound.choose = new QPushButton(soundsBox);
+        sound.choose->setToolTip(tip);
+        connect(sound.choose, &QPushButton::clicked, this, [this, label, &sound] {
+            const QString file = QFileDialog::getOpenFileName(this, label, QString(), tr("Sounds (*.ogg *.opus *.mp3 *.flac *.wav *.m4a)"));
+            if (file.isEmpty()) return;
+            // Copied, so it stays if the original moves.
+            const QString kept = sounds::folder() + QLatin1Char('/') + QFileInfo(file).fileName();
+            if (QFileInfo(file) != QFileInfo(kept)) {
+                QDir().mkpath(sounds::folder());
+                QFile::remove(kept);
+                if (!QFile::copy(file, kept)) {
+                    QMessageBox::warning(this, label, tr("Could not copy %1 into %2.").arg(file, sounds::folder()));
+                    return;
+                }
+            }
+            sound.set(kept);
+            previewWelcome();
+        });
+        row->addWidget(sound.choose);
+        auto* none = new QToolButton(soundsBox);
+        none->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
+        none->setToolTip(tr("None"));
+        connect(none, &QToolButton::clicked, this, [this, &sound] {
+            sound.set(QString());
+            previewWelcome();
+        });
+        row->addWidget(none);
+        row->addStretch();
+        soundRows->addRow(label, row);
+        sound.set(QString());
+    };
+    sound_row(tr("Launch sound"), tr("Plays as Roblox starts."), launchSound_);
+    sound_row(tr("Music"), tr("Plays on the welcome and loading screens."), music_);
+    soundVolumeSpin_ = new QSpinBox(soundsBox);
+    soundVolumeSpin_->setRange(0, 100);
+    soundVolumeSpin_->setSuffix(tr(" %"));
+    soundRows->addRow(tr("Volume"), soundVolumeSpin_);
+    tab->addWidget(soundsBox);
+}
+
 void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     // ---- Stud's own look (theme.h) --------------------------------------
     auto* appearance = new QGroupBox(tr("Appearance"), this);
@@ -3096,6 +3100,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     same_width({themeModeCombo_, themeParallaxSpeedSpin_, themeOverlaySpin_, themeBackgroundBlurSpin_, themeOverlayTextureSpin_, themeBackgroundCombo_, themeRadiusSpin_, themeTransparencySpin_,
                 themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_, loadingPositionCombo_, themeScrollbarCombo_, welcomeLayoutCombo_, settingsLayoutCombo_, slideshowBlurSpin_, slideshowGradientCombo_});
     buildSharedThemesCard(parts[0]);
+    buildSoundsCard(parts[5]);
     parts[0]->addWidget(appearance);
     buildColoursCard(parts[1]);
     buildGradientsCard(parts[1]);
