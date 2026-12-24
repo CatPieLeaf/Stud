@@ -205,7 +205,7 @@ struct StudSettings {
     std::string loading_quotes;
     bool only_own_quotes = false;
 
-    // What a button does under the pointer: "fade", "sweep", "sink", "outline" or "none".
+    // What a button does under the pointer: "fade", "sweep", "sink", "outline", "outline-still" or "none".
     std::string theme_hover = "fade";
 
     // How a progress bar fills: "sweep", "stripes", "blocks" or "pulse".

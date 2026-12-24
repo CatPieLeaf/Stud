@@ -677,7 +677,7 @@ void paint_hover(QPainter* p, const QRect& r, const QColor& to, double t, const 
     if (g_trace) {
         // An outline going round, in whole pixels.
         const double scale = p->deviceTransform().m11();
-        const double width = std::max(1, qRound(2 * scale)) / scale, half = width / 2;
+        const double width = std::max(1, qRound(2 * scale) - 1) / scale, half = width / 2;
         const double radius = std::max(0.0, (round ? radius_for(r) : 0.0) - half);
         QPainterPath path;
         path.addRoundedRect(snapped(p, r).adjusted(half, half, -half, -half), radius, radius);
@@ -1933,8 +1933,8 @@ void apply(const Look& look) {
     backdrop::set_scroll_speed(look.parallax_speed);
     g_sink = look.hover == QLatin1String("sink");
     g_sweep = look.hover == QLatin1String("sweep");
-    g_trace = look.hover == QLatin1String("outline");
-    g_fade = look.hover != QLatin1String("none");
+    g_trace = look.hover.startsWith(QLatin1String("outline"));
+    g_fade = look.hover != QLatin1String("none") && look.hover != QLatin1String("outline-still");
     g_progress = look.progress;
     if (std::exchange(g_scrollbar, look.scrollbar) != look.scrollbar) {
         // Scroll areas make room for the bars' new width.

@@ -3127,6 +3127,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
                                                                      {tr("Sweep"), QStringLiteral("sweep")},
                                                                      {tr("Sink"), QStringLiteral("sink")},
                                                                      {tr("Outline"), QStringLiteral("outline")},
+                                                                     {tr("Still outline"), QStringLiteral("outline-still")},
                                                                      {tr("None"), QStringLiteral("none")}}));
     motionRows->addRow(tr("Progress bar"), choice(themeProgressCombo_, {{tr("Sweep"), QStringLiteral("sweep")},
                                                                         {tr("Stripes"), QStringLiteral("stripes")},
