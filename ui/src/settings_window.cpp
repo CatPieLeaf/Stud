@@ -2555,6 +2555,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     studAnimationCombo_->addItem(tr("Down spin"), QStringLiteral("down-spin"));
     studAnimationCombo_->addItem(tr("Diagonal spin"), QStringLiteral("diagonal-spin"));
     studAnimationCombo_->addItem(tr("Rubik's cube"), QStringLiteral("rubiks-cube"));
+    studAnimationCombo_->addItem(tr("Swing"), QStringLiteral("swing"));
     studRows->addRow(tr("Animation"), studAnimationCombo_);
 
     // No maximum: a spin box needs one, a validator doesn't.

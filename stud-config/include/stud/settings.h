@@ -76,7 +76,7 @@ struct StudSettings {
     std::vector<std::string> logo_gradient;
     // The outline's colours travel along it.
     bool logo_gradient_wave = false;
-    // "spin", "side-spin", "inverted-spin", "up-spin", "down-spin", "diagonal-spin" or "rubiks-cube".
+    // "spin", "side-spin", "inverted-spin", "up-spin", "down-spin", "diagonal-spin", "rubiks-cube" or "swing".
     std::string stud_animation = "spin";
     // Times the default speed; no upper limit.
     double stud_speed = 1.0;

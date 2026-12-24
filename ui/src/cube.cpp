@@ -415,6 +415,8 @@ Mat3 model(const QString& animation, double turns) {
     }
     // Like Roblox's loading screen: the face turning in place, head-on.
     if (animation == QLatin1String("side-spin")) return rotation(kZ, -angle);
+    // From side to side like a sign on a hook, never showing its back.
+    if (animation == QLatin1String("swing")) return tilt * rotation(kY, pi / 3 * std::sin(angle));
     return tilt * rotation(kY, angle);
 }
 

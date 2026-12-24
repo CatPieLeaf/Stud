@@ -207,7 +207,7 @@ StudSettings load_settings(const std::string& path) {
     }
     read_text("studTextureFile", result.stud_texture_file);
     read_string("studAnimation", result.stud_animation,
-                {"spin", "side-spin", "inverted-spin", "up-spin", "down-spin", "diagonal-spin", "rubiks-cube"});
+                {"spin", "side-spin", "inverted-spin", "up-spin", "down-spin", "diagonal-spin", "rubiks-cube", "swing"});
     if (has("studSpeed")) {
         if (!at("studSpeed").isDouble() || at("studSpeed").toDouble() < 0) {
             throw SettingsError("stud: config '" + path + "' has a \"studSpeed\" that is not a number of 0 or more");
