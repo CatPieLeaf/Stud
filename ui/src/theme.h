@@ -142,9 +142,13 @@ int layout_unit();
 bool outlines();
 // Where what is on a button goes: its face, which can move under the pointer.
 QRect button_face(const QWidget* button);
-// A tool button's kProminent: Filled with the accent, or only Tinted and outlined in it.
-inline constexpr char kProminent[] = "studProminent";
-enum Prominence { Plain, Tinted, Filled };
+// The chosen hover animation, for what draws itself: how far `widget` is towards hovered (0 to 1),
+// `r` on its way to `to`, over `from` if it has a colour of its own, and what is painted next
+// moving with the button's face.
+double hovered(const QWidget* widget);
+void paint_hover(QPainter* p, const QRect& r, const QColor& to, double t, const QColor& from = {}, bool round = true);
+void sink(QPainter* p, const QWidget* button);
+QColor blend(const QColor& a, const QColor& b, double t);
 // Black or white, whichever reads on the accent.
 QColor on_accent();
 // How far past an element its shadow's blur spreads.

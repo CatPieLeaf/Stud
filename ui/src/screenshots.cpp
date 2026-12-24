@@ -25,7 +25,8 @@ void move_pictures(const QString& from, const QString& to) {
 
 }
 
-QString folder() {
+QString folder(const std::string& chosen) {
+    if (const QFileInfo own(QString::fromStdString(chosen)); !chosen.empty() && own.isDir() && own.isWritable()) return own.absoluteFilePath();
     // In a Flatpak without access to it, what is written to Pictures is lost with the sandbox.
     const QString sandbox = QStringLiteral("/.flatpak-info");
     if (QFileInfo::exists(sandbox)) {

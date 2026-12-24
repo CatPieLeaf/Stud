@@ -212,7 +212,7 @@ void embolden(QLabel* label, double by) {
 }
 
 // Puts the parts of `s` where `design` has them.
-void arrange(Screen& s, const std::string& design) {
+void arrange(Screen& s, const std::string& design, const stud::config::StudSettings& settings) {
     QWidget* window = s.window.get();
     auto* layout = new QVBoxLayout(window);
     const int gap = theme::layout_unit();
@@ -309,7 +309,7 @@ void arrange(Screen& s, const std::string& design) {
         margins(0, 0, 0, 0, 0);
         auto* over = new QGridLayout();
         over->setContentsMargins(0, 0, 0, 0);
-        if (const QStringList files = screenshots::all(); !files.isEmpty()) {
+        if (const QStringList files = screenshots::all(screenshots::folder(settings.screenshots_folder)); !files.isEmpty()) {
             auto* picture = new Carousel(files, false, window);
             picture->setAttribute(Qt::WA_TransparentForMouseEvents);
             picture->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
@@ -413,12 +413,12 @@ void build(std::string design = {}) {
     s.window = std::make_unique<QWidget>(nullptr, Qt::Dialog);
     s.window->setWindowTitle(QStringLiteral("Stud"));
     s.window->setProperty(title_bar::kBarlessProperty, true);
-    if (design.empty()) {
-        try {
-            design = stud::config::load_settings(stud::config::default_config_path()).loading_layout;
-        } catch (const stud::config::SettingsError&) {
-        }
+    stud::config::StudSettings settings;
+    try {
+        settings = stud::config::load_settings(stud::config::default_config_path());
+    } catch (const stud::config::SettingsError&) {
     }
+    if (design.empty()) design = settings.loading_layout;
     s.label = new QLabel(s.window.get());
     s.label->setTextFormat(Qt::PlainText);
     s.label->setAlignment(Qt::AlignCenter);
@@ -442,7 +442,7 @@ void build(std::string design = {}) {
             if (on_cancel) on_cancel();
         });
     });
-    arrange(s, design);
+    arrange(s, design, settings);
     for (QWidget* part : s.window->findChildren<QWidget*>()) {
         if (part != s.cancel && part != s.percent) part->show();
     }

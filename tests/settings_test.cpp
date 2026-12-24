@@ -212,11 +212,12 @@ int main(int argc, char** argv) {
         stud::config::StudSettings look;
         look.settings_layout = layout;
         look.theme_slideshow_blur = 12;
+        look.screenshots_folder = "/tmp/Föld er";
         look.theme_slideshow_gradient = "bottom-left";
         look.theme_slideshow_gradient_opacity = 35;
         stud::config::save_settings(dir + "/window.json", look);
         const auto back = stud::config::load_settings(dir + "/window.json");
-        check(back.settings_layout == layout && back.theme_slideshow_blur == 12 && back.theme_slideshow_gradient == "bottom-left" &&
+        check(back.settings_layout == layout && back.theme_slideshow_blur == 12 && back.screenshots_folder == look.screenshots_folder && back.theme_slideshow_gradient == "bottom-left" &&
                   back.theme_slideshow_gradient_opacity == 35,
               "the Settings layout and the screenshots' blur and gradient survive a save");
     }

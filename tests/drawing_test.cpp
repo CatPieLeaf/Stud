@@ -180,6 +180,13 @@ int main(int argc, char** argv) {
         const auto stats = stud::ui::history::stats(days, entries, today);
         check(stats.week_seconds == 125 && stats.month_games == 2 && stats.most_played == QLatin1String("B"),
               "the week, the month and the most played game are counted");
+
+        // Place 1 is already kept, 3 was played before play time was.
+        const qint64 noon = today.startOfDay().toSecsSinceEpoch() + 43200;
+        entries[0].place = QStringLiteral("1"), entries[0].servers = {{{}, {}, noon, 5}};
+        entries[1].place = QStringLiteral("3"), entries[1].servers = {{{}, {}, noon, 60}}, entries[1].last_played = noon + 60;
+        const auto older = stud::ui::history::stats(days, entries, today);
+        check(older.week_seconds == 185 && older.month_games == 3, "play time from before it was kept by day is counted, once");
     }
     {
         // Roblox's Pictures/Roblox becomes the user's folder, with what it saved before.
@@ -195,6 +202,12 @@ int main(int argc, char** argv) {
         for (int i = 0; i < 2; ++i) stud::ui::screenshots::prepare(dir.filePath(QStringLiteral("home")), to);
         put(QStringLiteral("home/Pictures/Roblox/new.png"));
         check(stud::ui::screenshots::all(to).size() == 3, "every screenshot is in the user's folder");
+    }
+    {
+        QTemporaryDir dir;
+        check(stud::ui::screenshots::folder(dir.path().toStdString()) == dir.path(), "the chosen screenshots folder is used");
+        check(stud::ui::screenshots::folder(dir.filePath(QStringLiteral("gone")).toStdString()) == stud::ui::screenshots::folder({}),
+              "a folder that is gone is not");
     }
     using stud::ui::history::flag_of_location;
     check(flag_of_location(QStringLiteral("São Paulo, Brazil")) == QStringLiteral("🇧🇷"), "Brazil's flag");

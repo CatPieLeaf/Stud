@@ -34,7 +34,9 @@
 #include <QStyleOption>
 #include <QTabBar>
 #include <QToolButton>
-#include <QVariantAnimation>
+#include <QEasingCurve>
+#include <QElapsedTimer>
+#include <QHoverEvent>
 #include <QWindow>
 
 #include <QScreen>
@@ -61,6 +63,7 @@ constexpr int kCategoryGap = 8;  // between a category's icon and its name
 constexpr int kControlHeight = 30;
 // grid.css: transition: border-color 140ms, color 140ms, background-color 140ms.
 constexpr int kHoverMs = 140;
+constexpr int kMoveMs = 240;  // a hover that moves something: sweep and sink
 constexpr int kSwitchMs = 160;
 
 QColor kField{0x09, 0x0b, 0x0f};    // grid.css entry: rgba(0, 0, 0, 0.45) on the page
@@ -244,6 +247,14 @@ QPalette grid_palette() {
 // How far a widget is through its hover fade (0 to 1), from the Animator below; a widget it
 // doesn't follow is simply hovered or not.
 double hover_of(const QStyleOption* option, const QWidget* widget) {
+    if (const auto* bar = qobject_cast<const QTabBar*>(widget)) {
+        // The tab under the pointer fades in while the one before it fades out.
+        const int tab = bar->tabAt(option->rect.center());
+        const double t = bar->property("gridHover").toDouble();
+        if (tab < 0) return 0.0;
+        if (tab == bar->property("gridTab").toInt() - 1) return t;
+        return tab == bar->property("gridTabBefore").toInt() - 1 ? bar->property("gridTabFrom").toDouble() * (1.0 - t) : 0.0;
+    }
     if (widget != nullptr) {
         const QVariant v = widget->property("gridHover");
         if (v.isValid()) return v.toDouble();
@@ -627,20 +638,24 @@ void line(QPainter* p, int x, int y, int width, const QColor& colour) {
 
 namespace {
 
-// How far a hovered button has moved onto its own shadow, which then no longer shows.
-int sunk(double hover) { return g_sink ? int(std::lround(kButtonShadow * hover)) : 0; }
+// How far a hovered button has moved onto its own shadow, which then no longer shows. In whole
+// device pixels, or its edges and its text would jitter against each other on the way.
+double sunk(const QPainter* p, double hover) {
+    const double scale = p->deviceTransform().m11();
+    return g_sink ? std::round(kButtonShadow * hover * scale) / scale : 0;
+}
 
 // Everything painted while this lives, moved with the button's face.
 class Shifted {
 public:
-    Shifted(QPainter* p, int by) : p_(p), by_(by) { p_->translate(by_, by_); }
+    Shifted(QPainter* p, double hover) : p_(p), by_(sunk(p, hover)) { p_->translate(by_, by_); }
     ~Shifted() { p_->translate(-by_, -by_); }
     Shifted(const Shifted&) = delete;
     Shifted& operator=(const Shifted&) = delete;
 
 private:
     QPainter* p_;
-    int by_;
+    double by_;
 };
 
 // `from` on its way to `to`. Under a gradient or a picture only a veil of `to` is laid over it.
@@ -654,14 +669,31 @@ void fill_between(QPainter* p, const QRect& r, const QColor& from, const QColor&
     p->restore();
 }
 
-// A button's face on its way to hovered: the whole face changes, or the new colour sweeps across.
-void fill_hovered(QPainter* p, const QRect& face, double hover) {
-    if (!g_sweep) return fill_between(p, face, kRaised, kHot, hover);
-    theme::fill(p, face, kRaised);
-    QPainterPath shape;
-    shape.addRoundedRect(snapped(p, face), radius_for(face), radius_for(face));
-    fill_within(p, QRect(face.left(), face.top(), int(std::lround(face.width() * hover)), face.height()), shape, kHot);
+}  // namespace
+
+void paint_hover(QPainter* p, const QRect& r, const QColor& to, double t, const QColor& from, bool round) {
+    if (from.isValid() && !g_sweep) return fill_between(p, r, from, to, t);
+    if (from.isValid()) theme::fill(p, r, from, round);
+    if (t <= 0) return;
+    if (g_sweep) {
+        const double radius = round ? radius_for(r) : 0.0;
+        QPainterPath shape;
+        shape.addRoundedRect(snapped(p, r), radius, radius);
+        return fill_within(p, QRect(r.left(), r.top(), int(std::lround(r.width() * t)), r.height()), shape, to);
+    }
+    p->save();
+    p->setOpacity(p->opacity() * t);
+    theme::fill(p, r, to, round);
+    p->restore();
 }
+double hovered(const QWidget* widget) { return widget->isEnabled() ? widget->property("gridHover").toDouble() : 0.0; }
+void sink(QPainter* p, const QWidget* button) {
+    const double by = g_legacy ? 0 : sunk(p, hovered(button));
+    p->translate(by, by);
+}
+QColor blend(const QColor& a, const QColor& b, double t) { return mix(a, b, t); }
+
+namespace {
 
 // What a progress bar over `r` shows: `done` of it filled, or `busy` for no known end.
 void draw_progress(QPainter* p, const QRect& r, double done, bool busy) {
@@ -1064,7 +1096,8 @@ public:
             const bool open = option->state & State_On;
             const QRect face = face_of(option->rect);
             cast(painter, widget, option, face, enabled);
-            open ? theme::fill(painter, face, kPressed) : fill_between(painter, face, kField, kHot, hover);
+            const Shifted moved(painter, hover);
+            open ? theme::fill(painter, face, kPressed) : paint_hover(painter, face, kHot, hover, kField);
             outline(painter, face, !enabled ? kLine : open ? kAccent : mix(kOutline, kAccent, hover));
             chevron(painter, subControlRect(control, option, SC_ComboBoxArrow, widget), true,
                     enabled ? mix(kSecondary, kAccent, open ? 1.0 : hover) : kMuted);
@@ -1105,6 +1138,7 @@ public:
                 label.rect = inside.adjusted(2, 0, -16, 0);
                 label.palette.setColor(QPalette::ButtonText, enabled ? mix(kText, kAccent, hover) : kMuted);
                 drawControl(CE_ToolButtonLabel, &label, painter, widget);
+                const Shifted moved(painter, hover);
                 chevron(painter, QRect(inside.right() - 19, inside.top(), 16, inside.height()), true,
                         enabled ? mix(kSecondary, kAccent, hover) : kMuted);
                 return;
@@ -1162,8 +1196,8 @@ public:
                      const QWidget* widget) const override {
         const bool enabled = option->state & State_Enabled;
         const double hover = enabled ? hover_of(option, widget) : 0.0;
-        const bool label = element == CE_ToolButtonLabel || element == CE_PushButtonLabel;
-        const Shifted with_face(painter, label && !is_category(widget) ? sunk(hover) : 0);
+        const bool label = element == CE_ToolButtonLabel || element == CE_PushButtonLabel || element == CE_ComboBoxLabel;
+        const Shifted with_face(painter, label && !is_category(widget) ? hover : 0);
         switch (element) {
             case CE_ToolButtonLabel: {
                 // Icon and text beside it, as one group centred both ways: Qt's own starts at the
@@ -1262,7 +1296,7 @@ public:
                     theme::fill(painter, r, kSelected);
                     outline(painter, r, kAccent);
                 } else {
-                    theme::fill(painter, r, mix(kClear, kRaised, hover));
+                    paint_hover(painter, r, kRaised, hover, kClear);
                     outline(painter, r, mix(kLine, kOutline, hover));
                 }
                 return;
@@ -1360,7 +1394,7 @@ public:
                 if (is_category(widget)) {
                     // A category: outlined; the open one filled and outlined in the accent.
                     const bool on = option->state & State_On;
-                    on ? theme::fill(painter, r, kPressed) : fill_between(painter, r, kCard, kHot, hover);
+                    on ? theme::fill(painter, r, kPressed) : paint_hover(painter, r, kHot, hover, kCard);
                     outline(painter, r, on ? kAccent : mix(kOutline, kAccent, hover * 0.6));
                     if (on) {
                         // A thick left border: the button's own left edge, in its own shape, a little
@@ -1373,13 +1407,13 @@ public:
                     return;
                 }
                 // A face with its hard shadow down and to the right. Pressed, it darkens in place.
-                QRect face = r.adjusted(0, 0, -kButtonShadow, -kButtonShadow);
+                const QRect face = r.adjusted(0, 0, -kButtonShadow, -kButtonShadow);
                 cast(painter, widget, option, face, enabled);
-                face.translate(sunk(hover), sunk(hover));
+                const Shifted moved(painter, hover);
                 QColor border = mix(kOutline, kAccent, down ? 1.0 : hover);
                 if (!enabled) border = kLine;
                 if (enabled && !down) {
-                    fill_hovered(painter, face, hover);
+                    paint_hover(painter, face, kHot, hover, kRaised);
                 } else {
                     theme::fill(painter, face, enabled ? kPressed : kClear);
                 }
@@ -1388,18 +1422,15 @@ public:
             }
             case PE_PanelButtonTool: {
                 const bool on = option->state & State_On;
-                QRect face = face_of(r);
+                const QRect face = face_of(r);
                 cast(painter, widget, option, face, enabled);
-                face.translate(sunk(hover), sunk(hover));
-                const int prominent = widget != nullptr && enabled ? widget->property(kProminent).toInt() : Plain;
-                if (prominent == Filled) {
-                    theme::fill(painter, face, mix(kAccent, kAccentHot, down ? 1.0 : hover));
-                } else if (on || down || (prominent == Tinted && hover <= 0)) {
+                const Shifted moved(painter, hover);
+                if (on || down) {
                     theme::fill(painter, face, kPressed);
                 } else {
-                    fill_hovered(painter, face, hover);
+                    paint_hover(painter, face, kHot, hover, kRaised);
                 }
-                outline(painter, face, !enabled ? kLine : on || prominent != Plain ? kAccent : mix(kOutline, kAccent, hover));
+                outline(painter, face, !enabled ? kLine : on ? kAccent : mix(kOutline, kAccent, hover));
                 return;
             }
             case PE_FrameButtonTool:
@@ -1487,28 +1518,30 @@ public:
 // Fades a property of a widget to `to`, replacing a fade already running on it.
 void fade(QWidget* widget, const char* property, double to, int ms) {
     const QString name = QString::fromLatin1(property);
-    for (auto* running : widget->findChildren<QVariantAnimation*>(name, Qt::FindDirectChildrenOnly)) {
-        running->stop();
-        running->deleteLater();
-    }
+    delete widget->findChild<QTimer*>(name, Qt::FindDirectChildrenOnly);
     if (ms <= 0) {
         widget->setProperty(property, to);
         return widget->update();
     }
     const QVariant now = widget->property(property);
-    auto* animation = new QVariantAnimation(widget);
-    animation->setObjectName(name);
-    animation->setStartValue(now.isValid() ? now.toDouble() : 1.0 - to);
-    animation->setEndValue(to);
-    animation->setDuration(ms);
-    animation->setEasingCurve(QEasingCurve::OutCubic);
-    QPointer<QWidget> target(widget);
-    QObject::connect(animation, &QVariantAnimation::valueChanged, widget, [target, property](const QVariant& v) {
-        if (!target) return;
-        target->setProperty(property, v);
-        target->update();
+    const double from = now.isValid() ? now.toDouble() : 1.0 - to;
+    if (from == to) return;
+    // As often as the display shows a frame; Qt's own animations keep to 60 a second.
+    auto* frames = new QTimer(widget);
+    frames->setObjectName(name);
+    frames->setTimerType(Qt::PreciseTimer);
+    frames->setInterval(std::max(1, int(1000 / widget->screen()->refreshRate())));
+    QElapsedTimer clock;
+    clock.start();
+    QObject::connect(frames, &QTimer::timeout, widget, [=] {
+        const double t = std::min(1.0, double(clock.elapsed()) / ms);
+        widget->setProperty(property, t < 1 ? from + (to - from) * QEasingCurve(QEasingCurve::OutCubic).valueForProgress(t) : to);
+        widget->update();
+        if (t < 1) return;
+        frames->stop();
+        frames->deleteLater();
     });
-    animation->start(QAbstractAnimation::DeleteWhenStopped);
+    frames->start();
 }
 
 // Hover fades for every button, dropdown and field, and the slide of every switch.
@@ -1529,9 +1562,15 @@ protected:
         if (type == QEvent::Move || type == QEvent::Resize || type == QEvent::Show || type == QEvent::Hide) {
             // A shadow reaches past its widget, so its surface repaints with it.
             auto* widget = qobject_cast<QWidget*>(object);
+            // Hidden under the pointer, it would come back still lit.
+            if (type == QEvent::Hide && widget != nullptr && widget->property("gridHover").toDouble() > 0) fade(widget, "gridHover", 0, 0);
             if (widget != nullptr && !widget->isWindow() && shadow_reach() > 0 && widget->property(kCastFace).isValid()) {
                 if (QWidget* surface = surface_of(widget)) surface->update();
             }
+            return false;
+        }
+        if (type == QEvent::HoverMove || type == QEvent::HoverLeave) {
+            if (auto* bar = qobject_cast<QTabBar*>(object)) hover_tab(bar, type == QEvent::HoverLeave ? -1 : bar->tabAt(static_cast<QHoverEvent*>(event)->position().toPoint()));
             return false;
         }
         if (type != QEvent::Enter && type != QEvent::Leave && type != QEvent::Polish) return false;
@@ -1565,8 +1604,21 @@ protected:
             }
             return false;
         }
-        fade(widget, "gridHover", type == QEvent::Enter ? 1.0 : 0.0, g_fade ? kHoverMs : 0);
+        fade(widget, "gridHover", type == QEvent::Enter ? 1.0 : 0.0, hover_ms());
         return false;
+    }
+
+private:
+    static int hover_ms() { return !g_fade ? 0 : g_sweep || g_sink ? kMoveMs : kHoverMs; }
+    // Tabs counted from 1, as an unset property reads 0.
+    static void hover_tab(QTabBar* bar, int tab) {
+        const int before = bar->property("gridTab").toInt();
+        if (before == tab + 1) return;
+        bar->setProperty("gridTabFrom", bar->property("gridHover").toDouble());
+        bar->setProperty("gridTabBefore", before);
+        bar->setProperty("gridTab", tab + 1);
+        bar->setProperty("gridHover", 0.0);
+        fade(bar, "gridHover", 1.0, hover_ms());
     }
 };
 
@@ -2234,8 +2286,7 @@ void draw_stud(QPainter* p, const QRectF& r, bool on, double strength) {
 }
 QRect button_face(const QWidget* button) {
     if (g_legacy) return button->rect();
-    const int by = button->isEnabled() ? sunk(button->property("gridHover").toDouble()) : 0;
-    return face_of(button->rect()).translated(by, by);
+    return face_of(button->rect());
 }
 QColor on_accent() { return qGray(kAccent.rgb()) > 127 ? QColor(0x0c, 0x10, 0x16) : QColor(Qt::white); }
 bool compact_title() { return !g_legacy && g_look.compact_title; }

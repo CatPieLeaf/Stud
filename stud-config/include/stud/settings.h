@@ -232,6 +232,9 @@ struct StudSettings {
     bool mangohud = false;
     bool gamemode = true;
 
+    // Where Roblox's screenshots go and the slideshow's come from. Empty for <Pictures>/Roblox.
+    std::string screenshots_folder;
+
     // e.g. gamescope -f --, prime-run; split as a shell would. Empty for none.
     std::string launch_wrapper;
     // One NAME=value per line, set last so they win.

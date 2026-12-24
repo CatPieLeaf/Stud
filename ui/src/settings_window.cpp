@@ -1,5 +1,6 @@
 #include "project_links.h"
 #include "key_map.h"
+#include "screenshots.h"
 #include "settings_pages.h"
 #include "sounds.h"
 #include "mono_icon.h"
@@ -306,7 +307,6 @@ QFrame* permission_box(QWidget* parent, QCheckBox* toggle, const QString& what,
     return box;
 }
 
-constexpr QSize kUsualSize{866, 599};
 }  // namespace
 
 SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
@@ -445,6 +445,24 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     soundRows->addRow(tr("Volume"), soundVolumeSpin_);
     general->addWidget(soundsBox);
 
+    auto* screenshotsBox = new QGroupBox(tr("Screenshots"), this);
+    auto* screenshotsRows = new QFormLayout(screenshotsBox);
+    auto* screenshotsRow = new QHBoxLayout();
+    screenshotsButton_ = new QPushButton(mono_icon("folder-open", QStyle::SP_DirOpenIcon), QString(), screenshotsBox);
+    connect(screenshotsButton_, &QPushButton::clicked, this, [this] {
+        const QString folder = QFileDialog::getExistingDirectory(this, tr("Screenshots folder"), screenshots::folder(screenshotsFolder_.toStdString()));
+        if (!folder.isEmpty()) setScreenshotsFolder(folder);
+    });
+    screenshotsRow->addWidget(screenshotsButton_);
+    auto* screenshotsReset = new QToolButton(screenshotsBox);
+    screenshotsReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
+    screenshotsReset->setToolTip(tr("Pictures/Roblox"));
+    connect(screenshotsReset, &QToolButton::clicked, this, [this] { setScreenshotsFolder(QString()); });
+    screenshotsRow->addWidget(screenshotsReset);
+    screenshotsRow->addStretch();
+    screenshotsRows->addRow(tr("Screenshots folder"), screenshotsRow);
+    general->addWidget(screenshotsBox);
+
     general->addWidget(new QLabel(tr("Launch Roblox through"), this));
     wrapperEdit_ = new QLineEdit(this);
     wrapperEdit_->setPlaceholderText(tr("gamescope -f --"));
@@ -537,6 +555,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     frameGenVersion_ = new QLabel(frameGenBody_);
     frameGenVersion_->setObjectName(QStringLiteral("gridRowSubtitle"));
     frameGenVersion_->setTextFormat(Qt::PlainText);
+    frameGenVersion_->setWordWrap(true);
     frameGenText->addWidget(frameGenVersion_);
     frameGenRow->addLayout(frameGenText, 1);
     frameGenTool_ = new QToolButton(frameGenBody_);
@@ -748,9 +767,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     // Once the dropdown is done with, as it moves too.
     connect(settingsLayoutCombo_, &QComboBox::currentIndexChanged, this, [this, arrange] {
         QTimer::singleShot(0, this, [this, arrange] {
-            const int before = pages_->fitting_width();
             arrange();
-            pages_->fit_window(kUsualSize.width(), before);
             pages_->reveal(settingsLayoutCombo_, false);
         });
     });
@@ -813,6 +830,7 @@ void SettingsWindow::installResets() {
     add(languageCombo_, [this, d] { select_data(languageCombo_, d.language); });
     add(gamemodeCheck_, [this, d] { gamemodeCheck_->setChecked(d.gamemode); });
     add(mangohudCheck_, [this, d] { mangohudCheck_->setChecked(d.mangohud); });
+    add(screenshotsButton_, [this] { setScreenshotsFolder(QString()); });
     add(wrapperEdit_, [this, d] { wrapperEdit_->setText(QString::fromStdString(d.launch_wrapper)); });
     add(environmentEdit_,
         [this, d] { environmentEdit_->setPlainText(QString::fromStdString(d.environment)); });
@@ -1812,6 +1830,7 @@ void SettingsWindow::loadFromDisk() {
     select_data(languageCombo_, settings.language);
     mangohudCheck_->setChecked(settings.mangohud);
     wrapperEdit_->setText(QString::fromStdString(settings.launch_wrapper));
+    setScreenshotsFolder(QString::fromStdString(settings.screenshots_folder));
     environmentEdit_->setPlainText(QString::fromStdString(settings.environment));
     keyMapEditor_->set(settings.key_map);
     launchSound_.set(QString::fromStdString(settings.launch_sound));
@@ -1884,12 +1903,6 @@ void SettingsWindow::changeEvent(QEvent* event) {
     QWidget::changeEvent(event);
 }
 
-void SettingsWindow::showEvent(QShowEvent* event) {
-    // Not before: Stud's own title bar, and the frame that comes with it, are only on it by now.
-    if (!event->spontaneous()) pages_->fit_window(kUsualSize.width());
-    QWidget::showEvent(event);
-}
-
 void SettingsWindow::closeEvent(QCloseEvent* event) {
     stop_loading_preview();
     saveWindowGeometry();
@@ -1908,7 +1921,7 @@ SettingsWindow* SettingsWindow::showSingleton(const QString& status) {
     if (g_open_window.isNull()) {
         g_open_window = new SettingsWindow();
         g_open_window->setAttribute(Qt::WA_DeleteOnClose);
-        g_open_window->resize(kUsualSize);  // until the player has a size of their own
+        g_open_window->resize(866, 599);  // until the player has a size of their own
         if (QFile file(window_geometry_path()); file.open(QIODevice::ReadOnly)) {
             g_open_window->restoreGeometry(file.readAll());
         }
@@ -2148,6 +2161,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.display_backend = selected_data(displayBackendCombo_);
     settings.language = selected_data(languageCombo_);
     settings.mangohud = mangohudCheck_->isChecked();
+    settings.screenshots_folder = screenshotsFolder_.toStdString();
     settings.launch_wrapper = wrapperEdit_->text().trimmed().toStdString();
     settings.environment = environmentEdit_->toPlainText().toStdString();
     settings.key_map = keyMapEditor_->map();
@@ -2197,6 +2211,7 @@ bool SettingsWindow::onSaveClicked() {
         }
         set_cube_look(cube_look(settings));
         set_logo_look(logo_look(settings));
+        screenshots::prepare(client::prefix_home(), screenshots::folder(settings.screenshots_folder));
         announceSaved();
         if (settings.language != language_before) {
             statusLabel_->setText(tr("Language saved. Restart Stud to apply it."));
@@ -2369,6 +2384,13 @@ void SettingsWindow::announceSaved() {
         emit SettingsEvents::instance()->shown(settings);
     } catch (const stud::config::SettingsError&) {
     }
+}
+
+void SettingsWindow::setScreenshotsFolder(const QString& folder) {
+    screenshotsFolder_ = folder;
+    screenshotsButton_->setText(folder.isEmpty() ? tr("Choose folder") : QFileInfo(folder).fileName());
+    screenshotsButton_->setToolTip(tr("Where Roblox saves screenshots: %1").arg(screenshots::folder(folder.toStdString())));
+    previewWelcome();
 }
 
 void SettingsWindow::previewWelcome() {
@@ -2843,8 +2865,9 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
         previewTheme();
     });
     backgroundRow->addWidget(themeBackgroundCombo_);
-    auto* backgroundChoose = new QPushButton(mono_icon("document-open", QStyle::SP_DialogOpenButton),
-                                             tr("Choose picture"), appearance);
+    auto* backgroundChoose = new QPushButton(mono_icon("document-open", QStyle::SP_DialogOpenButton), QString(), appearance);
+    backgroundChoose->setToolTip(tr("Choose picture"));
+    backgroundChoose->setAccessibleName(backgroundChoose->toolTip());
     connect(backgroundChoose, &QPushButton::clicked, this, &SettingsWindow::chooseBackground);
     backgroundRow->addWidget(backgroundChoose);
     themeBackgroundFitCombo_ = new QComboBox(appearance);

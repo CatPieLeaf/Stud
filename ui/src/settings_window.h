@@ -78,7 +78,6 @@ private slots:
 protected:
     // Right-click resets the control under the pointer.
     bool eventFilter(QObject* watched, QEvent* event) override;
-    void showEvent(QShowEvent* event) override;
     void closeEvent(QCloseEvent* event) override;
     void changeEvent(QEvent* event) override;
 
@@ -238,6 +237,9 @@ private:
         void set(const QString& to);
     };
     Sound launchSound_, music_;
+    QString screenshotsFolder_;
+    QPushButton* screenshotsButton_;
+    void setScreenshotsFolder(const QString& folder);
     QSpinBox* soundVolumeSpin_;
     QCheckBox* trayCheck_;
     QCheckBox* playerDirectlyCheck_;

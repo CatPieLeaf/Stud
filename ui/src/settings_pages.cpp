@@ -22,15 +22,16 @@
 #include <QLineEdit>
 #include <QPainter>
 #include <QPushButton>
-#include <QScreen>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QStackedWidget>
 #include <QStandardItemModel>
 #include <QTabWidget>
 #include <QTimer>
+#include <QToolButton>
 #include <QVBoxLayout>
 #include <QVariantAnimation>
+#include <QWheelEvent>
 
 #include <algorithm>
 #include <cmath>
@@ -161,20 +162,22 @@ public:
 protected:
     void paintEvent(QPaintEvent* event) override {
         QPainter p(this);
-        const bool hot = underMouse() || isDown(), on = isChecked();
+        const bool on = isChecked();
+        const double hot = isDown() ? 1.0 : theme::hovered(this);
         const int line = fontMetrics().height();
         const bool card = look_ == Tile || look_ == Fold;
         const QRect face = rect().adjusted(0, 0, card ? -kShadow : 0, card ? -kShadow : 0);
-        p.setPen(on || hot || card ? theme::kText : theme::kSecondary);
+        p.setPen(theme::blend(theme::kSecondary, theme::kText, on || card ? 1.0 : hot));
         if (card) {
             theme::mark_shadow_surface(this);
             if (!theme::cast_shadow(this, face, kShadow)) theme::shadow(&p, face, kShadow);
-            theme::fill(&p, face, hot || (on && look_ == Fold) ? theme::kRaised : theme::kPanel);
-            backdrop::mark_solid(this, theme::brush_of(theme::kPanel, face).isOpaque() ? face : QRect(), theme::element_radius());
+            theme::sink(&p, this);
+            theme::paint_hover(&p, face, theme::kRaised, on && look_ == Fold ? 1.0 : hot, theme::kPanel);
+            backdrop::mark_solid(this, theme::brush_of(theme::kPanel, face).isOpaque() && hot <= 0 ? face : QRect(), theme::element_radius());
             theme::paint_shadows(&p, this, event->rect());
-            theme::outline(&p, face, hasFocus() || hot ? theme::kAccent : theme::kOutline);
-        } else if (look_ != Index && (on || hot)) {
-            theme::fill(&p, face, theme::kRaised);
+            theme::outline(&p, face, hasFocus() ? theme::kAccent : theme::blend(theme::kOutline, theme::kAccent, hot));
+        } else if (look_ != Index) {
+            theme::paint_hover(&p, face, theme::kRaised, on ? 1.0 : hot);
         }
         if (!card && (hasFocus() || (on && look_ == Flat))) theme::outline(&p, face, theme::kAccent);
         switch (look_) {
@@ -398,7 +401,7 @@ std::vector<QVBoxLayout*> SettingsPages::add(const QString& title, const QIcon& 
         auto* scroll = scroll_area(this);
         auto* content = new QWidget();
         auto* centre = new QHBoxLayout(content);
-        centre->setContentsMargins(16, 0, 20, 24);
+        centre->setContentsMargins(16, 0, 12, 24);
         auto* column = new QWidget(content);
         auto* rows = new PageLayout(column);
         rows->setContentsMargins(0, 0, 0, 0);
@@ -424,6 +427,10 @@ void SettingsPages::arrange(const QString& layout) {
         }
     }
     layout_ = layout;
+    // Before anything moves: a page losing the keyboard's focus scrolls its area.
+    stack_ = nullptr;
+    outer_ = nullptr;
+    tabs_ = nullptr;
     // Every page back where it was made, then the old layout goes.
     for (Category& category : categories_) {
         category.button = nullptr;
@@ -441,9 +448,6 @@ void SettingsPages::arrange(const QString& layout) {
         category.holder()->hide();
         category.holder()->setParent(this);
     }
-    stack_ = nullptr;
-    outer_ = nullptr;
-    beside_ = 0;
     delete chrome_;
     chrome_ = new QWidget(this);
     auto* names = new QButtonGroup(chrome_);
@@ -465,22 +469,15 @@ void SettingsPages::arrange(const QString& layout) {
             for (int i = 0; i < count; ++i) index->addWidget(nav(i, NavButton::Index, chrome_));
             index->addStretch();
             line->addLayout(index);
-            beside_ = 20 + index->sizeHint().width();
         }
         line->addWidget(long_page(chrome_, folds), 1);
     } else if (layout == QLatin1String("tabs")) {
         auto* rows = rows_of(chrome_, {}, 0);
-        auto* bar = new Surface(chrome_, Surface::Panel, Qt::BottomEdge);
-        auto* line = new QHBoxLayout(bar);
-        line->setContentsMargins(8, 0, 8, 1);
-        line->setSpacing(0);
-        for (int i = 0; i < count; ++i) line->addWidget(nav(i, NavButton::Tab, bar));
-        rows->addWidget(bar);
+        rows->addWidget(tab_bar(chrome_));
         auto* under = new QHBoxLayout();
         under->setContentsMargins(10, 16, 0, 0);
         under->addWidget(fill_stack());
         rows->addLayout(under, 1);
-        beside_ = 10;
     } else if (layout == QLatin1String("tiles")) {
         stack_ = new QStackedWidget(chrome_);
         stack_->addWidget(home(stack_));
@@ -488,7 +485,7 @@ void SettingsPages::arrange(const QString& layout) {
             auto* page = new QWidget(stack_);
             auto* rows = rows_of(page, {}, 12);
             auto* line = new QHBoxLayout();
-            line->setContentsMargins(16, 0, 20, 0);
+            line->setContentsMargins(16, 0, 12, 0);
             line->setSpacing(14);
             auto* back = new QPushButton(mono_icon("go-previous", QStyle::SP_ArrowBack), Pages::tr("All settings"), page);
             connect(back, &QPushButton::clicked, this, [this] { open(-1); });
@@ -510,7 +507,6 @@ void SettingsPages::arrange(const QString& layout) {
         if (grouped) {
             QWidget* side = sidebar(chrome_);
             line->addWidget(side);
-            beside_ = side->width() + line->spacing();
             auto* right = new QVBoxLayout();
             right->setContentsMargins(0, 16, 0, 0);
             right->addWidget(fill_stack());
@@ -529,7 +525,6 @@ void SettingsPages::arrange(const QString& layout) {
             }
             column->addStretch();
             line->addLayout(column);
-            beside_ = 16 + column->sizeHint().width() + line->spacing();
             line->addWidget(fill_stack(), 1);
         }
     }
@@ -546,37 +541,58 @@ void SettingsPages::arrange(const QString& layout) {
     if (stack_ != nullptr) open(open_, true);
 }
 
-int SettingsPages::fitting_width() const {
-    int cards = 0;
-    for (const Category& category : categories_) {
-        for (const Part& part : category.parts) {
-            const int own = part.rows->minimumSize().width();
-            const QMargins round = part.content->layout()->contentsMargins();
-            cards = std::max(cards, round.left() + round.right() + (part.rows->two() ? 2 * own + PageLayout::kGap : own));
-        }
-    }
-    const QMargins frame = window()->contentsMargins();
-    return frame.left() + beside_ + cards + style()->pixelMetric(QStyle::PM_ScrollBarExtent) + frame.right();
-}
-
-void SettingsPages::fit_window(int usual, int before) {
-    QWidget* const all = window();
-    if (all->isMaximized() || all->isFullScreen()) return;
-    // A width only the last layout asked for goes with it.
-    const int from = before > usual && all->width() == before ? usual : all->width();
-    const int to = std::max(from, std::min(fitting_width(), all->screen()->availableGeometry().width()));
-    if (to != all->width()) all->resize(to, all->height());
-}
-
 NavButton* SettingsPages::nav(int category, int look, QWidget* parent) {
     Category& of = categories_[size_t(category)];
     return of.button = new NavButton(NavButton::Look(look), of.title, of.icon, of.about, parent);
 }
 
+// The tabs, which scroll where they do not all fit, with an arrow at each end.
+QWidget* SettingsPages::tab_bar(QWidget* parent) {
+    auto* bar = new Surface(parent, Surface::Panel, Qt::BottomEdge);
+    auto* line = new QHBoxLayout(bar);
+    line->setContentsMargins(8, 0, 8, 1);
+    line->setSpacing(4);
+    tabs_ = scroll_area(bar);
+    tabs_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    tabs_->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    auto* all = new Surface(nullptr, Surface::Panel);
+    auto* names = new QHBoxLayout(all);
+    names->setContentsMargins(0, 0, 0, 0);
+    names->setSpacing(0);
+    for (int i = 0; i < int(categories_.size()); ++i) names->addWidget(nav(i, NavButton::Tab, all));
+    tabs_->setWidget(all);
+    tabs_->setFixedHeight(all->sizeHint().height());
+    tabs_->viewport()->installEventFilter(this);
+    QScrollBar* at = tabs_->horizontalScrollBar();
+    const auto arrow = [&](const char* icon, QStyle::StandardPixmap fallback, const QString& name, int by) {
+        auto* button = new QToolButton(bar);
+        button->setIcon(mono_icon(icon, fallback));
+        button->setToolTip(name);
+        button->setAutoRepeat(true);
+        const auto show = [button, at, by] {
+            button->setVisible(at->maximum() > 0);
+            button->setEnabled(by < 0 ? at->value() > 0 : at->value() < at->maximum());
+        };
+        // Queued: the range changes inside a layout pass, which a button shown then would miss.
+        connect(at, &QScrollBar::rangeChanged, button, show, Qt::QueuedConnection);
+        connect(at, &QScrollBar::valueChanged, button, show);
+        // By a tab at a time.
+        connect(button, &QToolButton::clicked, at, [this, at, by] { at->setValue(at->value() + by * categories_.front().button->width()); });
+        button->hide();
+        return button;
+    };
+    line->addWidget(arrow("go-previous", QStyle::SP_ArrowBack, Pages::tr("Previous tabs"), -1));
+    line->addWidget(tabs_, 1);
+    line->addWidget(arrow("go-next", QStyle::SP_ArrowForward, Pages::tr("Next tabs"), 1));
+    return bar;
+}
+
 QWidget* SettingsPages::sidebar(QWidget* parent) {
     auto* panel = new Surface(parent, Surface::Panel, Qt::RightEdge);
     auto* rows = rows_of(panel, {12, 16, 13, 12}, 2);
-    rows->addWidget(search(panel));
+    QLineEdit* field = search(panel);
+    field->setMinimumWidth(0);
+    rows->addWidget(field);
     QStringList groups;
     for (const Category& category : categories_) {
         if (!groups.contains(category.group)) groups.append(category.group);
@@ -591,8 +607,7 @@ QWidget* SettingsPages::sidebar(QWidget* parent) {
         }
     }
     rows->addStretch();
-    // The search's width, that of a longer name than any here.
-    panel->setFixedWidth(panel->fontMetrics().horizontalAdvance(QLatin1Char('0')) * 28);
+    panel->setFixedWidth(panel->fontMetrics().horizontalAdvance(QLatin1Char('0')) * 20);
     // A low window scrolls the names.
     auto* scroll = scroll_area(parent);
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -647,7 +662,7 @@ QWidget* SettingsPages::long_page(QWidget* parent, bool folds) {
     const auto centred = [](QWidget* widget) {
         widget->setMaximumWidth(kColumn);
         auto* line = new QHBoxLayout();
-        line->setContentsMargins(16, 0, 20, 0);
+        line->setContentsMargins(16, 0, 12, 0);
         line->addStretch();
         line->addWidget(widget, 1000);
         line->addStretch();
@@ -698,6 +713,12 @@ bool SettingsPages::eventFilter(QObject* watched, QEvent* event) {
             }
         }
     }
+    if (tabs_ != nullptr && watched == tabs_->viewport() && event->type() == QEvent::Wheel) {
+        const QPoint turned = static_cast<QWheelEvent*>(event)->angleDelta();
+        QScrollBar* at = tabs_->horizontalScrollBar();
+        at->setValue(at->value() - (turned.y() != 0 ? turned.y() : turned.x()));
+        return true;
+    }
     return QWidget::eventFilter(watched, event);
 }
 
@@ -716,6 +737,7 @@ void SettingsPages::follow_scroll() {
 
 void SettingsPages::open(int category, bool at_once) {
     open_ = category;
+    if (tabs_ != nullptr) tabs_->ensureWidgetVisible(categories_[size_t(category)].button);
     if (stack_ != nullptr) {
         turn_page(stack_, layout_ == QLatin1String("tiles") ? category + 1 : category, at_once ? QStringLiteral("none") : transition_());
         return;

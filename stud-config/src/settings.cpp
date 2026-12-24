@@ -334,6 +334,7 @@ StudSettings load_settings(const std::string& path) {
     }
     read_bool("mangohud", result.mangohud);
     read_text("launchWrapper", result.launch_wrapper);
+    read_text("screenshotsFolder", result.screenshots_folder);
     read_text("environment", result.environment);
     read_text("launchSound", result.launch_sound);
     read_text("music", result.music);
@@ -501,6 +502,7 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("backgroundFps"), settings.background_fps);
     doc.insert(QStringLiteral("mangohud"), settings.mangohud);
     doc.insert(QStringLiteral("launchWrapper"), text(settings.launch_wrapper));
+    doc.insert(QStringLiteral("screenshotsFolder"), text(settings.screenshots_folder));
     doc.insert(QStringLiteral("environment"), text(settings.environment));
     doc.insert(QStringLiteral("launchSound"), text(settings.launch_sound));
     doc.insert(QStringLiteral("music"), text(settings.music));

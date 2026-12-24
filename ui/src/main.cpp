@@ -1148,7 +1148,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
     }
 
     if (settings.roblox_notifications) stud::ui::client_notifications::listen(!player);
-    stud::ui::screenshots::prepare(stud::ui::client::prefix_home());
+    stud::ui::screenshots::prepare(stud::ui::client::prefix_home(), stud::ui::screenshots::folder(settings.screenshots_folder));
 
     end_leftover_session();
     QStringList wrapper = QProcess::splitCommand(QString::fromStdString(settings.launch_wrapper));

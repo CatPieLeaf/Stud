@@ -134,7 +134,17 @@ void add_to_days(Days& days, const QString& place, int64_t start, int64_t end) {
     }
 }
 
-Stats stats(const Days& days, const std::vector<Entry>& entries, const QDate& today) {
+Stats stats(const Days& kept, const std::vector<Entry>& entries, const QDate& today) {
+    Days days = kept;
+    for (const Entry& entry : entries) {
+        Days known;
+        for (const Server& s : entry.servers) add_to_days(known, entry.place, s.joined, s.joined + s.seconds);
+        // Played then, however long.
+        if (entry.last_played > 0) known[QDateTime::fromSecsSinceEpoch(entry.last_played).date()][entry.place];
+        for (const auto& [day, places] : known) {
+            for (const auto& [place, seconds] : places) days[day][place] = std::max(days[day][place], seconds);
+        }
+    }
     Stats result;
     const QDate week = today.addDays(-((today.dayOfWeek() - QLocale().firstDayOfWeek() + 7) % 7));
     const QDate month(today.year(), today.month(), 1);

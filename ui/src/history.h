@@ -49,6 +49,7 @@ struct Stats {
     int month_games = 0;       // different ones since the first of this month
     QString most_played;       // of all time; empty when nothing was
 };
+// Also counts what `days` has not: played before it was kept, as far as the servers played on say.
 Stats stats(const Days& days, const std::vector<Entry>& entries, const QDate& today);
 
 // The history and the days.

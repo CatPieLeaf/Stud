@@ -593,15 +593,13 @@ class LaunchButton : public QToolButton {
 public:
     enum Shape { Centred, Left, Tile, Row };
 
-    LaunchButton(const QIcon& icon, int icon_size, const QString& name, const QString& about, Shape shape, theme::Prominence prominence,
-                 QWidget* parent)
+    LaunchButton(const QIcon& icon, int icon_size, const QString& name, const QString& about, Shape shape, QWidget* parent)
         : QToolButton(parent), about_(about), shape_(shape) {
         setIcon(icon);
         setIconSize({icon_size, icon_size});
         setText(name);
         setToolButtonStyle(shape == Tile ? Qt::ToolButtonTextUnderIcon : Qt::ToolButtonTextBesideIcon);
         setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-        setProperty(theme::kProminent, int(prominence));
         setAttribute(Qt::WA_Hover);
     }
 
@@ -620,19 +618,21 @@ protected:
         QStylePainter p(this);
         QStyleOptionToolButton option;
         initStyleOption(&option);
-        const int prominent = property(theme::kProminent).toInt();
+        // Lit by the keyboard's focus only once it is moved with the keyboard: the first has it from the start.
+        const bool keyed = hasFocus() && window()->testAttribute(Qt::WA_KeyboardFocusChange);
+        const double hover = keyed && shape_ == Row ? 1.0 : theme::hovered(this);
         QRect face = theme::button_face(this);
         if (shape_ == Row) {
             // Part of a card: only its colour, and a line to the next one.
             face = rect();
-            const bool hot = underMouse() || hasFocus();
-            if (hot || prominent != theme::Plain) theme::fill(&p, face, hot ? theme::kRaised : theme::kCard, false);
+            theme::paint_hover(&p, face, theme::kRaised, hover, {}, false);
             if (y() + height() < parentWidget()->contentsRect().bottom()) theme::line(&p, 0, height() - 1, width(), theme::kLine);
         } else {
             p.drawPrimitive(QStyle::PE_PanelButtonTool, option);
+            theme::sink(&p, this);
         }
-        const bool on_accent = prominent == theme::Filled && !theme::legacy();
-        const QColor colour = on_accent ? theme::on_accent() : palette().color(QPalette::ButtonText);
+        QColor colour = palette().color(QPalette::ButtonText);
+        if (!theme::legacy()) colour = theme::blend(colour, theme::kAccent, hover);
         const QFontMetrics name(name_font()), about(font());
         const int gap = theme::layout_unit() / 2;
         const int lines = name.height() + (about_.isEmpty() ? 0 : about.height());
@@ -658,7 +658,7 @@ protected:
         p.setFont(name_font());
         p.drawText(text, int(align | Qt::AlignTop), this->text());
         p.setFont(font());
-        p.setPen(on_accent ? colour : palette().color(QPalette::PlaceholderText));
+        p.setPen(palette().color(QPalette::PlaceholderText));
         if (!about_.isEmpty()) p.drawText(text, int(align | Qt::AlignBottom), about.elidedText(about_, Qt::ElideRight, text.width()));
         if (shape_ != Row) return;
         p.setRenderHint(QPainter::Antialiasing);
@@ -671,8 +671,7 @@ private:
     static constexpr int kArrow = 36;
     static constexpr int kRowIcon = 38;
     QFont name_font() const {
-        const bool strong = shape_ == Tile || shape_ == Row || property(theme::kProminent).toInt() != theme::Plain;
-        return scaled(font(), 1.1, strong);
+        return scaled(font(), 1.1, shape_ == Tile || shape_ == Row);
     }
 
     QString about_;
@@ -795,7 +794,7 @@ class Welcome {
 public:
     Welcome(QDialog& dialog, const stud::config::StudSettings& settings, std::optional<client::Product>& chosen, QWidget* page,
             const QStringList& quotes)
-        : dialog_(dialog), chosen_(chosen), page_(page), quotes_(quotes), history_(settings.record_game_history) {
+        : dialog_(dialog), chosen_(chosen), page_(page), quotes_(quotes), history_(settings.record_game_history), screenshots_(settings.screenshots_folder) {
         if (history_) stats_ = history::stats(history::load_days(), history::load(), QDate::currentDate());
     }
 
@@ -843,10 +842,9 @@ private:
     QWidget* emblem(int cube, int title, bool stacked = false) { return emblem_ = new Emblem(cube, title, 8, page_, stacked); }
     QLabel* quote(bool bar = false) { return quote_ = new QuoteLabel(quotes_, bar, page_); }
 
-    LaunchButton* launch(client::Product product, int height, int icon, Shape shape, theme::Prominence prominence, const QString& name = {},
+    LaunchButton* launch(client::Product product, int height, int icon, Shape shape, const QString& name = {},
                          const QString& about = {}) {
-        auto* button = new LaunchButton(icon_of(product), icon, name.isEmpty() ? client::display_name(product) : name, about, shape,
-                                        prominence, page_);
+        auto* button = new LaunchButton(icon_of(product), icon, name.isEmpty() ? client::display_name(product) : name, about, shape, page_);
         button->setMinimumHeight(height);
         QObject::connect(button, &QToolButton::clicked, page_, [this_chosen = &chosen_, dialog = &dialog_, product] {
             *this_chosen = product;
@@ -855,14 +853,14 @@ private:
         return button;
     }
     LaunchButton* player(int height, int icon, Shape shape = Shape::Centred) {
-        return launch(client::Product::Player, height, icon, shape, theme::Filled);
+        return launch(client::Product::Player, height, icon, shape);
     }
     LaunchButton* studio(int height, int icon, Shape shape = Shape::Centred) {
-        return launch(client::Product::Studio, height, icon, shape, theme::Plain);
+        return launch(client::Product::Studio, height, icon, shape);
     }
 
     LaunchButton* settings(int height, Shape shape = Shape::Centred) {
-        auto* button = new LaunchButton(mono_icon("configure", QStyle::SP_FileDialogDetailedView), 18, Chooser::tr("Settings"), {}, shape, theme::Plain, page_);
+        auto* button = new LaunchButton(mono_icon("configure", QStyle::SP_FileDialogDetailedView), 18, Chooser::tr("Settings"), {}, shape, page_);
         button->setMinimumHeight(height);
         if (shape == Shape::Centred) button->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
         QObject::connect(button, &QToolButton::clicked, page_, [] { SettingsWindow::showSingleton(); });
@@ -925,7 +923,7 @@ private:
 
     // The screenshots, or where they will be.
     QWidget* picture(bool framed, Qt::Alignment none = Qt::AlignCenter) {
-        const QStringList files = screenshots::all();
+        const QStringList files = screenshots::all(screenshots::folder(screenshots_));
         QWidget* shown = nullptr;
         if (files.isEmpty()) {
             auto* label = new QLabel(Chooser::tr("Screenshots you take in Roblox show here."), page_);
@@ -1088,9 +1086,9 @@ private:
         if (about && history_) {
             if (const auto entries = history::load(); !entries.empty()) last = Chooser::tr("Last played: %1").arg(entries.front().name);
         }
-        line->addWidget(launch(client::Product::Player, height, icon, Shape::Tile, theme::Tinted, short_names ? QStringLiteral("Player") : QString(),
+        line->addWidget(launch(client::Product::Player, height, icon, Shape::Tile, short_names ? QStringLiteral("Player") : QString(),
                                about ? last : QString()), 1);
-        line->addWidget(launch(client::Product::Studio, height, icon, Shape::Tile, theme::Plain, short_names ? QStringLiteral("Studio") : QString(),
+        line->addWidget(launch(client::Product::Studio, height, icon, Shape::Tile, short_names ? QStringLiteral("Studio") : QString(),
                                about ? Chooser::tr("Build and publish your games") : QString()), 1);
         return line;
     }
@@ -1181,10 +1179,10 @@ private:
         auto* card = new Surface(page_, Surface::Card);
         auto* rows = column(card, {1, 1, 1, 1}, 0);
         const QString played = history_ ? Chooser::tr("%1 played this week").arg(history::duration(stats_.week_seconds)) : Chooser::tr("Find and play games");
-        rows->addWidget(launch(client::Product::Player, 64, 38, Shape::Row, theme::Tinted, {}, played));
-        rows->addWidget(launch(client::Product::Studio, 64, 38, Shape::Row, theme::Plain, {}, Chooser::tr("Build and publish your games")));
+        rows->addWidget(launch(client::Product::Player, 64, 38, Shape::Row, {}, played));
+        rows->addWidget(launch(client::Product::Studio, 64, 38, Shape::Row, {}, Chooser::tr("Build and publish your games")));
         const auto other = [&](const char* icon, QStyle::StandardPixmap fallback, const QString& name, const QString& about, auto clicked) {
-            auto* button = new LaunchButton(mono_icon(icon, fallback), 24, name, about, Shape::Row, theme::Plain, page_);
+            auto* button = new LaunchButton(mono_icon(icon, fallback), 24, name, about, Shape::Row, page_);
             button->setMinimumHeight(64);
             QObject::connect(button, &QToolButton::clicked, page_, clicked);
             rows->addWidget(button);
@@ -1217,8 +1215,8 @@ private:
         auto* page = column(nullptr, {24, 6, 24, 16}, 8);
         page->addWidget(emblem(84, 176), 0, Qt::AlignLeft);
         auto* line = row(14);
-        line->addWidget(launch(client::Product::Player, 48, 30, Shape::Centred, theme::Filled, QStringLiteral("Player")), 1);
-        line->addWidget(launch(client::Product::Studio, 48, 30, Shape::Centred, theme::Plain, QStringLiteral("Studio")), 1);
+        line->addWidget(launch(client::Product::Player, 48, 30, Shape::Centred, QStringLiteral("Player")), 1);
+        line->addWidget(launch(client::Product::Studio, 48, 30, Shape::Centred, QStringLiteral("Studio")), 1);
         page->addLayout(line);
         auto* last = row(10);
         last->addWidget(quote(), 1);
@@ -1233,8 +1231,8 @@ private:
         page->setContentsMargins(12, 0, 20, 0);
         page->addWidget(emblem(66, 118));
         page->addStretch();
-        page->addWidget(launch(client::Product::Player, 48, 30, Shape::Centred, theme::Filled, QStringLiteral("Player")));
-        page->addWidget(launch(client::Product::Studio, 48, 30, Shape::Centred, theme::Plain, QStringLiteral("Studio")));
+        page->addWidget(launch(client::Product::Player, 48, 30, Shape::Centred, QStringLiteral("Player")));
+        page->addWidget(launch(client::Product::Studio, 48, 30, Shape::Centred, QStringLiteral("Studio")));
         page->addWidget(settings_icon(48));
         return page;
     }
@@ -1245,6 +1243,7 @@ private:
     QStringList quotes_;
     bool history_;
     history::Stats stats_;
+    std::string screenshots_;
     Emblem* emblem_ = nullptr;
     QuoteLabel* quote_ = nullptr;
     Carousel* carousel_ = nullptr;
@@ -1297,7 +1296,7 @@ std::optional<client::Product> choose_product() {
     stud::config::StudSettings now;
     const auto show = [&](const stud::config::StudSettings& settings) {
         const auto parts = [](const stud::config::StudSettings& s) {
-            return std::tie(s.welcome_layout, s.welcome_quotes, s.only_own_quotes, s.record_game_history, s.gpu.device_index, s.theme_icons);
+            return std::tie(s.welcome_layout, s.welcome_quotes, s.only_own_quotes, s.record_game_history, s.gpu.device_index, s.theme_icons, s.screenshots_folder);
         };
         if (page != nullptr && parts(settings) == parts(now)) return;
         const bool resize = page == nullptr || settings.welcome_layout != now.welcome_layout;

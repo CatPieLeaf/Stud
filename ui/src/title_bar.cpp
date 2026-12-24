@@ -211,10 +211,10 @@ public:
 protected:
     void paintEvent(QPaintEvent*) override {
         QPainter p(this);
-        const bool hot = underMouse();
+        const double hot = theme::hovered(this);
         if (round_) return paint_round(p, hot);
-        if (hot) p.fillRect(rect(), theme::kRaised);
-        p.setPen(QPen(hot ? theme::kText : theme::kSecondary, 2, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
+        theme::paint_hover(&p, rect(), theme::kRaised, hot, {}, false);
+        p.setPen(QPen(theme::blend(theme::kSecondary, theme::kText, hot), 2, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
         p.setRenderHint(QPainter::Antialiasing);
         const QRectF g = QRectF(0, 0, 10, 10).translated(QPointF(width() - 10, height() - 10) / 2);
         if (kind_ == Minimise) {
@@ -231,7 +231,7 @@ protected:
 
 private:
     // A filled circle in its chosen colour; its glyph shows while the pointer is on it.
-    void paint_round(QPainter& p, bool hot) {
+    void paint_round(QPainter& p, double hot) {
         p.setRenderHint(QPainter::Antialiasing);
         const QRectF circle = QRectF(0, 0, kCircle, kCircle).translated(QPointF(width() - kCircle, height() - kCircle) / 2);
         p.setPen(Qt::NoPen);
@@ -239,7 +239,8 @@ private:
                                        : kind_ == Minimise ? theme::TitleButton::Minimise
                                                            : theme::TitleButton::Maximise));
         p.drawEllipse(circle);
-        if (!hot) return;
+        if (hot <= 0) return;
+        p.setOpacity(hot);
         p.setPen(QPen(theme::kBar, 1.5, Qt::SolidLine, Qt::RoundCap));
         const QRectF g = circle.adjusted(3.5, 3.5, -3.5, -3.5);
         if (kind_ == Close) {
