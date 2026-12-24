@@ -94,6 +94,27 @@
   </content_rating>
 
   <releases>
+    <release version="2.1.4" date="2026-12-24">
+      <description>
+        <ul>
+          <li>Fixed: opening the Servers page froze Roblox on some NVIDIA GPUs</li>
+          <li>Fixed: on AZERTY keyboards, holding Ctrl while strafing left quit Roblox (#82)</li>
+          <li>Fixed: Studio crashed after inserting a model from the Toolbox (#80)</li>
+          <li>Fixed: Studio's dropdowns couldn't be clicked (#77)</li>
+          <li>Fixed: going into first person during or just after a right-click drag turned the camera</li>
+          <li>Fixed: on X11, the cursor could wander and snap back while dragging the camera</li>
+          <li>Fixed: voice chat could stay delayed after a single hiccup in the microphone's audio</li>
+          <li>Fixed: A and B, and X and Y, were swapped on Switch Pro controllers and paired Joy-Cons</li>
+          <li>Fixed: letters typed quickly in chat could go missing</li>
+          <li>Fixed: a frame rate limit chosen in Roblox's menu was lost after changing the renderer, presentation or frame generation in Settings</li>
+          <li>Fixed: an NVIDIA GPU on nouveau was refused with "Couldn't find the NVIDIA Vulkan driver" (#78)</li>
+          <li>New: Render resolution works on OpenGL too</li>
+          <li>New: when Stud is already running, it can close that one and reopen in a new session</li>
+          <li>Changed: fast shader blending is on by default</li>
+          <li>Changed: importing settings shows any launch wrapper and environment variables in the file, and asks before taking them</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.1.3" date="2026-12-18">
       <description>
         <ul>

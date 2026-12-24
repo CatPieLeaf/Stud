@@ -3,7 +3,7 @@
 %global debug_package %{nil}
 
 Name:           stud
-Version:        2.1.3
+Version:        2.1.4
 Release:        1%{?dist}
 Summary:        Play and create games on Roblox
 
@@ -73,6 +73,23 @@ cp -a usr %{buildroot}/
 %{_mandir}/man1/%{name}.1*
 
 %changelog
+* Thu Dec 24 2026 CatPieLeaf <catpieleaf@proton.me> - 2.1.4-1
+- Fixed: opening the Servers page froze Roblox on some NVIDIA GPUs
+- Fixed: on AZERTY keyboards, holding Ctrl while strafing left quit Roblox (#82)
+- Fixed: Studio crashed after inserting a model from the Toolbox (#80)
+- Fixed: Studio's dropdowns couldn't be clicked (#77)
+- Fixed: going into first person during or just after a right-click drag turned the camera
+- Fixed: on X11, the cursor could wander and snap back while dragging the camera
+- Fixed: voice chat could stay delayed after a single hiccup in the microphone's audio
+- Fixed: A and B, and X and Y, were swapped on Switch Pro controllers and paired Joy-Cons
+- Fixed: letters typed quickly in chat could go missing
+- Fixed: a frame rate limit chosen in Roblox's menu was lost after changing the renderer, presentation or frame generation in Settings
+- Fixed: an NVIDIA GPU on nouveau was refused with "Couldn't find the NVIDIA Vulkan driver" (#78)
+- New: Render resolution works on OpenGL too
+- New: when Stud is already running, it can close that one and reopen in a new session
+- Changed: fast shader blending is on by default
+- Changed: importing settings shows any launch wrapper and environment variables in the file, and asks before taking them
+
 * Fri Dec 18 2026 CatPieLeaf <catpieleaf@proton.me> - 2.1.3-1
 - Fixed: Roblox 0.751 crashed about a second after joining a game (#74)
 - Fixed: web pages like the Servers tab, sign-in checks and Studio's Toolbox stayed black or frozen on some NVIDIA GPUs (#66, #67)
