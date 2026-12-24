@@ -11,10 +11,16 @@
 #include "title_bar.h"
 #include "stud/settings.h"
 
+#ifdef STUD_HAS_LAYERSHELL
+#include <LayerShellQt/window.h>
+#include <wayland-client.h>
+#endif
+
 #include <QCoreApplication>
 #include <QDateTime>
 #include <QElapsedTimer>
 #include <QGridLayout>
+#include <QGuiApplication>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPainter>
@@ -28,12 +34,14 @@
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
+#include <QWindow>
 
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <functional>
 #include <memory>
+#include <string_view>
 
 namespace stud::ui {
 namespace {
@@ -171,6 +179,49 @@ Screen& screen() {
     static Screen s;
     return s;
 }
+
+#ifdef STUD_HAS_LAYERSHELL
+// Asked on a queue of its own, so none of Qt's events are handled meanwhile.
+bool desktop_has_layers() {
+    static const bool has = [] {
+        auto* app = qApp->nativeInterface<QNativeInterface::QWaylandApplication>();
+        if (app == nullptr || app->display() == nullptr) return false;
+        wl_event_queue* queue = wl_display_create_queue(app->display());
+        auto* display = static_cast<wl_display*>(wl_proxy_create_wrapper(app->display()));
+        wl_proxy_set_queue(reinterpret_cast<wl_proxy*>(display), queue);
+        wl_registry* registry = wl_display_get_registry(display);
+        wl_proxy_wrapper_destroy(display);
+        static const wl_registry_listener listener = {
+            [](void* found, wl_registry*, uint32_t, const char* name, uint32_t) {
+                if (std::string_view(name) == "zwlr_layer_shell_v1") *static_cast<bool*>(found) = true;
+            },
+            [](void*, wl_registry*, uint32_t) {}};
+        bool found = false;
+        wl_registry_add_listener(registry, &listener, &found);
+        wl_display_roundtrip_queue(app->display(), queue);
+        wl_registry_destroy(registry);
+        wl_event_queue_destroy(queue);
+        return found;
+    }();
+    return has;
+}
+
+// The window, not shown yet, made a layer held to its sides of the display.
+void place_layer(QWidget* window, const QString& at) {
+    using Layer = LayerShellQt::Window;
+    window->winId();
+    Layer* layer = Layer::get(window->windowHandle());
+    Layer::Anchors sides = at.startsWith(QLatin1String("top")) ? Layer::AnchorTop : Layer::AnchorBottom;
+    if (at.endsWith(QLatin1String("left"))) sides |= Layer::AnchorLeft;
+    if (at.endsWith(QLatin1String("right"))) sides |= Layer::AnchorRight;
+    layer->setAnchors(sides);
+    const int away = theme::layout_unit();
+    layer->setMargins({away, away, away, away});
+    layer->setLayer(Layer::LayerTop);
+    layer->setKeyboardInteractivity(Layer::KeyboardInteractivityOnDemand);
+    layer->setScope(QStringLiteral("stud-loading"));
+}
+#endif
 
 // Puts the window at its place on the display, `size` big, a line's height off the edges.
 void place(const QSize& size) {
@@ -460,6 +511,9 @@ void build(std::string design = {}, const std::string& position = {}) {
         });
     });
     arrange(s, design, settings);
+#ifdef STUD_HAS_LAYERSHELL
+    if (s.position != "center" && desktop_has_layers()) place_layer(s.window.get(), QString::fromStdString(s.position));
+#endif
     for (QWidget* part : s.window->findChildren<QWidget*>()) {
         if (part != s.cancel && part != s.percent) part->show();
     }
@@ -504,6 +558,15 @@ const char* const kLoadingLines[] = {
     QT_TRANSLATE_NOOP("stud::ui::LoadingScreen", "Almost there..."),
 };
 }  // namespace
+
+bool can_place_loading_screen() {
+    if (!QGuiApplication::platformName().startsWith(QLatin1String("wayland"))) return true;
+#ifdef STUD_HAS_LAYERSHELL
+    return desktop_has_layers();
+#else
+    return false;
+#endif
+}
 
 void show_loading_lines(std::function<void()> on_cancel) {
     Screen& s = screen();

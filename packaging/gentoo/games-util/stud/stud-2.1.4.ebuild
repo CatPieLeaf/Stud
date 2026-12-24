@@ -34,6 +34,7 @@ RDEPEND="
 	>=dev-qt/qtmultimedia-6.10:6
 	games-util/gamemode
 	kde-frameworks/kwindowsystem:6[wayland,X]
+	kde-plasma/layer-shell-qt:6
 	>=media-libs/libsdl3-3.4[opengl,vulkan,wayland,X]
 	media-libs/vulkan-loader[wayland,X]
 	media-video/ffmpeg:=

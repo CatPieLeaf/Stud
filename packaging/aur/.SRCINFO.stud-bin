@@ -21,6 +21,7 @@ pkgbase = stud-bin
 	depends = openssl
 	depends = libsecret
 	depends = kwindowsystem
+	depends = layer-shell-qt
 	depends = zlib
 	depends = libxkbcommon
 	depends = systemd-libs

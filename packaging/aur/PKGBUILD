@@ -23,6 +23,7 @@ depends=(
   'openssl'
   'libsecret'
   'kwindowsystem'
+  'layer-shell-qt'
   'zlib'
   'libxkbcommon'
   'systemd-libs'

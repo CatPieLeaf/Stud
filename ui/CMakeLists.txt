@@ -143,6 +143,14 @@ if(KF6WindowSystem_FOUND)
     target_link_libraries(stud-ui PRIVATE KF6::WindowSystem)
     target_compile_definitions(stud-ui PRIVATE STUD_HAS_KWINDOWSYSTEM)
 endif()
+# Puts the loading screen at an edge of the display on Wayland (loading_screen.cpp).
+# Optional: without it that setting is hidden there.
+find_package(LayerShellQt QUIET)
+pkg_check_modules(WAYLAND_CLIENT QUIET IMPORTED_TARGET wayland-client)
+if(LayerShellQt_FOUND AND WAYLAND_CLIENT_FOUND)
+    target_link_libraries(stud-ui PRIVATE LayerShellQt::Interface PkgConfig::WAYLAND_CLIENT)
+    target_compile_definitions(stud-ui PRIVATE STUD_HAS_LAYERSHELL)
+endif()
 
 set_target_properties(stud-ui PROPERTIES
     AUTOMOC ON

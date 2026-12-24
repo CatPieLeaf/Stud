@@ -787,7 +787,7 @@ void SettingsPages::reveal(QWidget* widget, bool mark) {
 // Finds a setting by its name or by what is said of it, and goes to it.
 QLineEdit* SettingsPages::search(QWidget* parent) {
     auto* field = new QLineEdit(parent);
-    field->setPlaceholderText(Pages::tr("Find a setting"));
+    field->setPlaceholderText(Pages::tr("Search"));
     field->setAccessibleName(field->placeholderText());
     field->setClearButtonEnabled(true);
     field->addAction(mono_icon("edit-find", QStyle::SP_FileDialogContentsView), QLineEdit::LeadingPosition);

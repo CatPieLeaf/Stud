@@ -524,15 +524,15 @@
         <translation>Você não está no grupo gamemode, então a CPU fica no modo de energia e o Roblox fica lento como consequência. Execute &quot;sudo usermode -aG gamemode $USER&quot;, e então deslogue do usuário atual e entre novamente.</translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and your account cannot open it. Without it, Roblox only shows an empty window. On a Chromebook, restart Linux: right-click the Terminal app and choose Shut down Linux.</source>
+        <source>Roblox needs the graphics card at %1, and this account cannot open it. Without it, Roblox only shows an empty window. On a Chromebook, restart Linux: right-click the Terminal app and choose Shut down Linux.</source>
         <translation>Roblox precisa da placa gráfica no %1 e a sua conta não pode ser aberta sem ela. Sem ela, o Roblox irá apenas mostrar uma janela vazia. Em um Chromebook, reinicie o Linux: Clique no botão direito no Terminal e escolha desligar o Linux.</translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and your account cannot open it. Without it, Roblox only shows an empty window.</source>
+        <source>Roblox needs the graphics card at %1, and this account cannot open it. Without it, Roblox only shows an empty window.</source>
         <translation>Roblox precisa da placa gráfica no %1, e sua conta não pode ser aberta sem ela. Sem ela, o Roblox apenas mostrará uma janela vazia.</translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and your account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
+        <source>Roblox needs the graphics card at %1, and this account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
 
 Join the group with
 
@@ -548,7 +548,7 @@ Entre no grupo executando o seguinte comando
 E então deslogue e entre novamente (em um Chromebook, reinicie o Linux: clicando com o botão direito no Terminal e escolher desligar o Linux), e então inicie o Stud novamente.</translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and your account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
+        <source>Roblox needs the graphics card at %1, and this account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
 
 Join the group with
 
@@ -1115,7 +1115,7 @@ O log para essa sessão pode ser escrita e exportada.</translation>
         <translation>Algumas partes do cache do Stud não poderam ser removidos.</translation>
     </message>
     <message>
-        <source>Remove the Roblox client and Studio, the macOS environment, your Roblox login and your game history?
+        <source>Remove the Roblox client and Studio, the macOS environment, the Roblox login and the game history?
 
 The next launch downloads and sets up everything again, and you sign in to Roblox again. Settings, FastFlags, customizations and logs are kept.</source>
         <translation>Remover o cliente do Roblox e Studio, o ambiente macOS, seu login do roblox e seu histórico de jogos?
@@ -1131,7 +1131,7 @@ A próxima inicialização irá baixar e configurar tudo de novo, e você terá 
         <translation>Algumas partes da data do Stud não poderam ser removidas.</translation>
     </message>
     <message>
-        <source>Remove the installed Roblox and Studio? The next launch downloads them again. Your Roblox login stays.</source>
+        <source>Remove the installed Roblox and Studio? The next launch downloads them again. The Roblox login stays.</source>
         <translation>Remover o Roblox e o Studio instalados? A próxima inicialização irá os baixar denovo. Seu login se manterá.</translation>
     </message>
     <message>
@@ -1143,7 +1143,7 @@ A próxima inicialização irá baixar e configurar tudo de novo, e você terá 
         <translation>Algumas partes do Roblox não poderam ser removidas.</translation>
     </message>
     <message>
-        <source>Remove the macOS environment Roblox runs in? The next launch sets it up again. You sign in to Roblox again, and Roblox&apos;s own settings (volume, sensitivity and the like) go back to its defaults.</source>
+        <source>Remove the macOS environment Roblox runs in? The next launch sets it up again. You sign in to Roblox again, and Roblox&apos;s settings (volume, sensitivity and the like) go back to its defaults.</source>
         <translation>Remover o ambiente macOS onde o Roblox roda? A próxima inicialização irá o configurar de novo. Você terá de entrar no Roblox novamente, e as configurações do própio Roblox (volume, sensibilidade e os gostos) irão voltar ao padrão.</translation>
     </message>
     <message>
@@ -1307,7 +1307,7 @@ A próxima inicialização irá baixar e configurar tudo de novo, e você terá 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Shows the game you are playing on your Discord profile.</source>
+        <source>Shows the current game on Discord.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1323,7 +1323,7 @@ A próxima inicialização irá baixar e configurar tudo de novo, e você terá 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Studio&apos;s own FastFlags, separate from the Player&apos;s.</source>
+        <source>Studio&apos;s FastFlags, separate from the Player&apos;s.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1511,7 +1511,7 @@ A próxima inicialização irá baixar e configurar tudo de novo, e você terá 
         <translation>Falhou em carregar as configurações: %1</translation>
     </message>
     <message>
-        <source>Your Stud version is outdated!</source>
+        <source>This Stud version is outdated!</source>
         <translation>Sua versão do Stud está desatualizada!</translation>
     </message>
     <message>
@@ -1547,11 +1547,11 @@ A próxima inicialização irá baixar e configurar tudo de novo, e você terá 
         <translation>Falhou em salvar as configurações:%1</translation>
     </message>
     <message>
-        <source>Draws extra frames between the game&apos;s own. MAKO FG by Eugenio Segala, CC BY-NC 4.0.</source>
+        <source>Draws extra frames between the real ones. MAKO FG by Eugenio Segala, CC BY-NC 4.0.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Draws extra frames between the game&apos;s own. OpenFG by sky-is-green, MIT.</source>
+        <source>Draws extra frames between the real ones. OpenFG by sky-is-green, MIT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1623,7 +1623,7 @@ A próxima inicialização irá baixar e configurar tudo de novo, e você terá 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Back to the grid&apos;s own</source>
+        <source>Back to the default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1743,7 +1743,7 @@ A próxima inicialização irá baixar e configurar tudo de novo, e você terá 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Back to the stud&apos;s own colours</source>
+        <source>Default colours</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1823,7 +1823,7 @@ A próxima inicialização irá baixar e configurar tudo de novo, e você terá 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Back to the title&apos;s own</source>
+        <source>Back to the default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1870,7 +1870,7 @@ A próxima inicialização irá baixar e configurar tudo de novo, e você terá 
         </translation>
     </message>
     <message>
-        <source>No theme brings its own stud yet.</source>
+        <source>No theme includes a stud yet.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

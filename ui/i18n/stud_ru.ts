@@ -524,15 +524,15 @@
         <translation>Вы не входите в группу gamemode, поэтому процессор остаётся в режиме энергосбережения, и Roblox работает медленнее. Выполните команду &quot;sudo usermod -aG gamemode $USER&quot;, затем выйдите из системы и войдите снова.</translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and your account cannot open it. Without it, Roblox only shows an empty window. On a Chromebook, restart Linux: right-click the Terminal app and choose Shut down Linux.</source>
+        <source>Roblox needs the graphics card at %1, and this account cannot open it. Without it, Roblox only shows an empty window. On a Chromebook, restart Linux: right-click the Terminal app and choose Shut down Linux.</source>
         <translation>Roblox нужен доступ к видеокарте (%1), но ваша учётная запись не может её открыть. Без этого Roblox показывает только пустое окно. На Chromebook перезапустите Linux: щёлкните правой кнопкой мыши по приложению &quot;Терминал&quot; и выберите &quot;Завершить работу Linux&quot;.</translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and your account cannot open it. Without it, Roblox only shows an empty window.</source>
+        <source>Roblox needs the graphics card at %1, and this account cannot open it. Without it, Roblox only shows an empty window.</source>
         <translation>Roblox нужен доступ к видеокарте (%1), но ваша учётная запись не может её открыть. Без этого Roblox показывает только пустое окно.</translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and your account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
+        <source>Roblox needs the graphics card at %1, and this account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
 
 Join the group with
 
@@ -548,7 +548,7 @@ then sign out and back in (on a Chromebook, restart Linux: right-click the Termi
 затем выйдите из системы и войдите снова (на Chromebook перезапустите Linux: щёлкните правой кнопкой мыши по приложению &quot;&quot;Терминал&quot;&quot; и выберите &quot;&quot;Завершить работу Linux&quot;&quot;), а после этого снова запустите Stud.</translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and your account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
+        <source>Roblox needs the graphics card at %1, and this account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
 
 Join the group with
 
@@ -1115,7 +1115,7 @@ The log for this session has been written and can be exported.</source>
         <translation>Не удалось удалить часть кеша Stud.</translation>
     </message>
     <message>
-        <source>Remove the Roblox client and Studio, the macOS environment, your Roblox login and your game history?
+        <source>Remove the Roblox client and Studio, the macOS environment, the Roblox login and the game history?
 
 The next launch downloads and sets up everything again, and you sign in to Roblox again. Settings, FastFlags, customizations and logs are kept.</source>
         <translation>Удалить клиент Roblox и Studio, среду macOS, вашу сессию в Roblox и историю ваших игр?
@@ -1131,7 +1131,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation>Не удалось удалить часть данных Stud.</translation>
     </message>
     <message>
-        <source>Remove the installed Roblox and Studio? The next launch downloads them again. Your Roblox login stays.</source>
+        <source>Remove the installed Roblox and Studio? The next launch downloads them again. The Roblox login stays.</source>
         <translation>Удалить установленные Roblox и Studio? При следующем запуске они будут загружены снова. Ваш вход в Roblox сохраняется.</translation>
     </message>
     <message>
@@ -1143,7 +1143,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation>Не удалось удалить часть Roblox.</translation>
     </message>
     <message>
-        <source>Remove the macOS environment Roblox runs in? The next launch sets it up again. You sign in to Roblox again, and Roblox&apos;s own settings (volume, sensitivity and the like) go back to its defaults.</source>
+        <source>Remove the macOS environment Roblox runs in? The next launch sets it up again. You sign in to Roblox again, and Roblox&apos;s settings (volume, sensitivity and the like) go back to its defaults.</source>
         <translation>Удалить среду macOS, в которой работает Roblox? При следующем запуске она будет настроена заново. Вам придётся снова войти в Roblox, а собственные настройки Roblox (громкость, чувствительность и т. п.) вернутся к значениям по умолчанию.</translation>
     </message>
     <message>
@@ -1307,7 +1307,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation>Немного снижает нагрузку от шейдеров. В некоторых играх цвет тумана может отображаться некорректно. Только для Vulkan.</translation>
     </message>
     <message>
-        <source>Shows the game you are playing on your Discord profile.</source>
+        <source>Shows the current game on Discord.</source>
         <translation>Отображает в вашем профиле Discord игру, в которую вы сейчас играете.</translation>
     </message>
     <message>
@@ -1323,7 +1323,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation>Внутриигровые настройки Roblox. Закройте Roblox перед их изменением.</translation>
     </message>
     <message>
-        <source>Studio&apos;s own FastFlags, separate from the Player&apos;s.</source>
+        <source>Studio&apos;s FastFlags, separate from the Player&apos;s.</source>
         <translation>FastFlags для Studio, отдельные от FastFlags для Roblox.</translation>
     </message>
     <message>
@@ -1511,7 +1511,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation>Не удалось загрузить настройки: %1</translation>
     </message>
     <message>
-        <source>Your Stud version is outdated!</source>
+        <source>This Stud version is outdated!</source>
         <translation>Ваша версия Stud устарела!</translation>
     </message>
     <message>
@@ -1547,11 +1547,11 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation>Не удалось сохранить настройки: %1</translation>
     </message>
     <message>
-        <source>Draws extra frames between the game&apos;s own. MAKO FG by Eugenio Segala, CC BY-NC 4.0.</source>
+        <source>Draws extra frames between the real ones. MAKO FG by Eugenio Segala, CC BY-NC 4.0.</source>
         <translation>Генерирует промежуточные кадры между кадрами игры. MAKO FG от Eugenio Segala, CC BY-NC 4.0.</translation>
     </message>
     <message>
-        <source>Draws extra frames between the game&apos;s own. OpenFG by sky-is-green, MIT.</source>
+        <source>Draws extra frames between the real ones. OpenFG by sky-is-green, MIT.</source>
         <translation>Генерирует промежуточные кадры между кадрами игры. OpenFG от sky-is-green, MIT.</translation>
     </message>
     <message>
@@ -1623,7 +1623,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation>Выбрать цвет</translation>
     </message>
     <message>
-        <source>Back to the grid&apos;s own</source>
+        <source>Back to the default</source>
         <translation>Вернуть исходное оформление сетки</translation>
     </message>
     <message>
@@ -1743,7 +1743,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation>Угол %1</translation>
     </message>
     <message>
-        <source>Back to the stud&apos;s own colours</source>
+        <source>Default colours</source>
         <translation>Вернуть исходные цвета Stud</translation>
     </message>
     <message>
@@ -1823,7 +1823,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation>Цвет текста</translation>
     </message>
     <message>
-        <source>Back to the title&apos;s own</source>
+        <source>Back to the default</source>
         <translation>Вернуть исходный цвет заголовка</translation>
     </message>
     <message>
@@ -1871,7 +1871,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         </translation>
     </message>
     <message>
-        <source>No theme brings its own stud yet.</source>
+        <source>No theme includes a stud yet.</source>
         <translation>Пока ни одна тема не содержит собственной текстуры Stud.</translation>
     </message>
 </context>

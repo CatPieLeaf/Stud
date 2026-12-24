@@ -57,6 +57,8 @@
           openssl
           libsecret
           kdePackages.kwindowsystem
+          kdePackages.layer-shell-qt
+          wayland
           vulkan-headers
         ];
 

@@ -524,15 +524,15 @@
         <translation>Nie jesteś w grupie gamemode, więc procesor pozostaje w trybie oszczędzania energii, a Roblox działa wolniej. Wpisz &quot;sudo usermod -aG gamemode $USER&quot;, następnie przeloguj się.</translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and your account cannot open it. Without it, Roblox only shows an empty window. On a Chromebook, restart Linux: right-click the Terminal app and choose Shut down Linux.</source>
+        <source>Roblox needs the graphics card at %1, and this account cannot open it. Without it, Roblox only shows an empty window. On a Chromebook, restart Linux: right-click the Terminal app and choose Shut down Linux.</source>
         <translation>Roblox wymaga karty graficznej na %1, a twoje konto nie ma do niego dostępu. Bez tego Roblox jest pustym oknem. Na Chromebooku, zrestartuj Linuxa: kliknij aplikację Terminala prawym przyciskiem myszy i wybierz Wyłącz Linuxa.</translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and your account cannot open it. Without it, Roblox only shows an empty window.</source>
+        <source>Roblox needs the graphics card at %1, and this account cannot open it. Without it, Roblox only shows an empty window.</source>
         <translation>Roblox wymaga karty graficznej na %1, a twoje konto nie ma do niego dostępu. Bez tego Roblox jest pustym oknem.</translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and your account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
+        <source>Roblox needs the graphics card at %1, and this account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
 
 Join the group with
 
@@ -548,7 +548,7 @@ Dołącz do grupy za pomocą
 następnie przeloguj się (na Chromebooku, zrestartuj Linuxa: kliknij aplikację Terminala prawym przyciskiem myszy i wybierz Wyłącz Linuxa), a następnie zrestartuj Studa.</translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and your account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
+        <source>Roblox needs the graphics card at %1, and this account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
 
 Join the group with
 
@@ -1115,7 +1115,7 @@ Log dla tej sesji został zapisany i można go wyeksportować.</translation>
         <translation>Niektóre pliki cache Studa nie mogły zostać usunięte.</translation>
     </message>
     <message>
-        <source>Remove the Roblox client and Studio, the macOS environment, your Roblox login and your game history?
+        <source>Remove the Roblox client and Studio, the macOS environment, the Roblox login and the game history?
 
 The next launch downloads and sets up everything again, and you sign in to Roblox again. Settings, FastFlags, customizations and logs are kept.</source>
         <translation>Usunąć klienta Roblox i Studio, środowisko macOSa, swój login do Robloxa i historię gier?
@@ -1131,7 +1131,7 @@ Następne uruchomienie pobierze i nastawi wszystko od nowa, a ty zalogujesz się
         <translation>Nie udało się usunąć niektórych danych Studa.</translation>
     </message>
     <message>
-        <source>Remove the installed Roblox and Studio? The next launch downloads them again. Your Roblox login stays.</source>
+        <source>Remove the installed Roblox and Studio? The next launch downloads them again. The Roblox login stays.</source>
         <translation>Usunąć zainstalowanego Robloxa i Studio? Następne uruchomienie pobierze to ponownie. Twój login zostaje.</translation>
     </message>
     <message>
@@ -1143,7 +1143,7 @@ Następne uruchomienie pobierze i nastawi wszystko od nowa, a ty zalogujesz się
         <translation>Niektóre części Robloxa nie mogły zostać usunięte.</translation>
     </message>
     <message>
-        <source>Remove the macOS environment Roblox runs in? The next launch sets it up again. You sign in to Roblox again, and Roblox&apos;s own settings (volume, sensitivity and the like) go back to its defaults.</source>
+        <source>Remove the macOS environment Roblox runs in? The next launch sets it up again. You sign in to Roblox again, and Roblox&apos;s settings (volume, sensitivity and the like) go back to its defaults.</source>
         <translation>Usunąć środowisko macOSa w którym działa Roblox? Po przeładowaniu wszystko nastawi się od nowa. Ty zalogujesz się do Robloxa, a ustawienia Robloxa (np. głośność, czułość itp.) wracają do ustawień fabrycznych.</translation>
     </message>
     <message>
@@ -1307,7 +1307,7 @@ Następne uruchomienie pobierze i nastawi wszystko od nowa, a ty zalogujesz się
         <translation>Troszkę gorsze shadery. Mgła może mieć niepoprawny kolor w niektórych grach. Tylko Vulkan.</translation>
     </message>
     <message>
-        <source>Shows the game you are playing on your Discord profile.</source>
+        <source>Shows the current game on Discord.</source>
         <translation>Pokazuje grę w którą grasz na swoim profilu Discord.</translation>
     </message>
     <message>
@@ -1323,7 +1323,7 @@ Następne uruchomienie pobierze i nastawi wszystko od nowa, a ty zalogujesz się
         <translation>Ustawienia Robloxa w grze. Zamknij Robloxa zanim je zmienisz.</translation>
     </message>
     <message>
-        <source>Studio&apos;s own FastFlags, separate from the Player&apos;s.</source>
+        <source>Studio&apos;s FastFlags, separate from the Player&apos;s.</source>
         <translation>Własne FastFlagi Studia, osobne od Playera.</translation>
     </message>
     <message>
@@ -1511,7 +1511,7 @@ Następne uruchomienie pobierze i nastawi wszystko od nowa, a ty zalogujesz się
         <translation>Nie można wczytać ustawień: %1</translation>
     </message>
     <message>
-        <source>Your Stud version is outdated!</source>
+        <source>This Stud version is outdated!</source>
         <translation>Twoja wersja Studa jest nieaktualna!</translation>
     </message>
     <message>
@@ -1547,11 +1547,11 @@ Następne uruchomienie pobierze i nastawi wszystko od nowa, a ty zalogujesz się
         <translation>Nie można zapisać ustawień: %1</translation>
     </message>
     <message>
-        <source>Draws extra frames between the game&apos;s own. MAKO FG by Eugenio Segala, CC BY-NC 4.0.</source>
+        <source>Draws extra frames between the real ones. MAKO FG by Eugenio Segala, CC BY-NC 4.0.</source>
         <translation>Rysuje dodatkowe klatki między tymi od gry. MAKO FG przez Eugenio Segala, CC BY-NC 4.0.</translation>
     </message>
     <message>
-        <source>Draws extra frames between the game&apos;s own. OpenFG by sky-is-green, MIT.</source>
+        <source>Draws extra frames between the real ones. OpenFG by sky-is-green, MIT.</source>
         <translation>Rysuje dodatkowe klatki między tymi od gry. OpenFG przez sky-is-green, MIT.</translation>
     </message>
     <message>
@@ -1619,7 +1619,7 @@ Następne uruchomienie pobierze i nastawi wszystko od nowa, a ty zalogujesz się
         <translation>Wybierz kolor</translation>
     </message>
     <message>
-        <source>Back to the grid&apos;s own</source>
+        <source>Back to the default</source>
         <translation>Z powrotem do własnej siatki</translation>
     </message>
     <message>
@@ -1747,7 +1747,7 @@ Następne uruchomienie pobierze i nastawi wszystko od nowa, a ty zalogujesz się
         <translation>Róg %1</translation>
     </message>
     <message>
-        <source>Back to the stud&apos;s own colours</source>
+        <source>Default colours</source>
         <translation>Wróć do kolorów studa</translation>
     </message>
     <message>
@@ -1831,7 +1831,7 @@ Następne uruchomienie pobierze i nastawi wszystko od nowa, a ty zalogujesz się
         <translation>Kolor tekstu</translation>
     </message>
     <message>
-        <source>Back to the title&apos;s own</source>
+        <source>Back to the default</source>
         <translation>Powrót do własnego tytułu</translation>
     </message>
     <message>
@@ -1875,7 +1875,7 @@ Następne uruchomienie pobierze i nastawi wszystko od nowa, a ty zalogujesz się
         </translation>
     </message>
     <message>
-        <source>No theme brings its own stud yet.</source>
+        <source>No theme includes a stud yet.</source>
         <translation>Brak motywu który by zmieniał study.</translation>
     </message>
 </context>

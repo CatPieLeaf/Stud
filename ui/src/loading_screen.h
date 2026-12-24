@@ -31,5 +31,7 @@ void close_loading_screen();
 // Goes through a launch in a few seconds, in `design` (loading_layout in settings.h), unless one is on.
 void preview_loading_screen(const std::string& design, const std::string& position);
 void stop_loading_preview();
+// Whether loading_position is up to Stud on this desktop.
+bool can_place_loading_screen();
 
 }  // namespace stud::ui

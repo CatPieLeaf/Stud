@@ -15,7 +15,7 @@ FROM fedora:44 AS build
 RUN dnf install -y --setopt=install_weak_deps=False \
         clang mold cmake ninja-build git pkgconf-pkg-config gzip \
         qt6-qtbase-devel qt6-qtmultimedia-devel \
-        rust cargo glslc vulkan-headers libcurl-devel openssl-devel libsecret-devel zlib-devel systemd-devel libxkbcommon-devel SDL3-devel kf6-kwindowsystem-devel \
+        rust cargo glslc vulkan-headers libcurl-devel openssl-devel libsecret-devel zlib-devel systemd-devel libxkbcommon-devel SDL3-devel kf6-kwindowsystem-devel layer-shell-qt-devel wayland-devel \
     && dnf clean all
 
 COPY . /src
@@ -36,7 +36,7 @@ RUN dnf install -y --nogpgcheck --repofrompath 'terra,https://repos.fyralabs.com
         libX11 libXext libdecor \
         pipewire-libs pulseaudio-libs alsa-lib \
         libavcodec-free libavutil-free \
-        dbus-libs libnotify wl-clipboard libsecret kf6-kwindowsystem hwdata \
+        dbus-libs libnotify wl-clipboard libsecret kf6-kwindowsystem layer-shell-qt hwdata \
         plasma-breeze-qt6 \
     && dnf clean all
 

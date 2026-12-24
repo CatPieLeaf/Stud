@@ -524,15 +524,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and your account cannot open it. Without it, Roblox only shows an empty window. On a Chromebook, restart Linux: right-click the Terminal app and choose Shut down Linux.</source>
+        <source>Roblox needs the graphics card at %1, and this account cannot open it. Without it, Roblox only shows an empty window. On a Chromebook, restart Linux: right-click the Terminal app and choose Shut down Linux.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and your account cannot open it. Without it, Roblox only shows an empty window.</source>
+        <source>Roblox needs the graphics card at %1, and this account cannot open it. Without it, Roblox only shows an empty window.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and your account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
+        <source>Roblox needs the graphics card at %1, and this account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
 
 Join the group with
 
@@ -542,7 +542,7 @@ then sign out and back in (on a Chromebook, restart Linux: right-click the Termi
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and your account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
+        <source>Roblox needs the graphics card at %1, and this account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
 
 Join the group with
 
@@ -1093,7 +1093,7 @@ The log for this session has been written and can be exported.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Remove the Roblox client and Studio, the macOS environment, your Roblox login and your game history?
+        <source>Remove the Roblox client and Studio, the macOS environment, the Roblox login and the game history?
 
 The next launch downloads and sets up everything again, and you sign in to Roblox again. Settings, FastFlags, customizations and logs are kept.</source>
         <translation type="unfinished"></translation>
@@ -1107,7 +1107,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Remove the installed Roblox and Studio? The next launch downloads them again. Your Roblox login stays.</source>
+        <source>Remove the installed Roblox and Studio? The next launch downloads them again. The Roblox login stays.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1119,7 +1119,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Remove the macOS environment Roblox runs in? The next launch sets it up again. You sign in to Roblox again, and Roblox&apos;s own settings (volume, sensitivity and the like) go back to its defaults.</source>
+        <source>Remove the macOS environment Roblox runs in? The next launch sets it up again. You sign in to Roblox again, and Roblox&apos;s settings (volume, sensitivity and the like) go back to its defaults.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1283,7 +1283,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Shows the game you are playing on your Discord profile.</source>
+        <source>Shows the current game on Discord.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1299,7 +1299,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Studio&apos;s own FastFlags, separate from the Player&apos;s.</source>
+        <source>Studio&apos;s FastFlags, separate from the Player&apos;s.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1487,7 +1487,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Your Stud version is outdated!</source>
+        <source>This Stud version is outdated!</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1523,11 +1523,11 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Draws extra frames between the game&apos;s own. MAKO FG by Eugenio Segala, CC BY-NC 4.0.</source>
+        <source>Draws extra frames between the real ones. MAKO FG by Eugenio Segala, CC BY-NC 4.0.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Draws extra frames between the game&apos;s own. OpenFG by sky-is-green, MIT.</source>
+        <source>Draws extra frames between the real ones. OpenFG by sky-is-green, MIT.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1599,7 +1599,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Back to the grid&apos;s own</source>
+        <source>Back to the default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1719,7 +1719,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Back to the stud&apos;s own colours</source>
+        <source>Default colours</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1799,7 +1799,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Back to the title&apos;s own</source>
+        <source>Back to the default</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1846,7 +1846,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         </translation>
     </message>
     <message>
-        <source>No theme brings its own stud yet.</source>
+        <source>No theme includes a stud yet.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

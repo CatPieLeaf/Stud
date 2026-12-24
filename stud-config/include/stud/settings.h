@@ -196,8 +196,8 @@ struct StudSettings {
     // Where on the display it comes up: "center" or one of kLoadingPositions.
     std::string loading_position = "center";
 
-    std::string settings_layout = "classic";  // or "grouped", "tabs", "tiles", "page" or "folds"
-    std::string welcome_layout = "compact";  // or one of kWelcomeLayouts
+    std::string settings_layout = "grouped";  // or "classic", "tabs", "tiles", "page" or "folds"
+    std::string welcome_layout = "medium-split";  // or "compact", or another of kWelcomeLayouts
 
     // The user's own quotes, one a line, for the welcome page and while Roblox starts; beside
     // Stud's, or in their place.

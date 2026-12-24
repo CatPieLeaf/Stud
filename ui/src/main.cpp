@@ -737,7 +737,7 @@ QString no_gpu_access_reason(const KernelGpu& gpu) {
     if (gpu.group.isEmpty() && chromebook) {
         return QCoreApplication::translate(
                    "stud::ui::Main",
-                   "Roblox needs the graphics card at %1, and your account cannot open it. Without it, "
+                   "Roblox needs the graphics card at %1, and this account cannot open it. Without it, "
                    "Roblox only shows an empty window. On a Chromebook, restart Linux: right-click the "
                    "Terminal app and choose Shut down Linux.")
             .arg(gpu.blocked);
@@ -745,14 +745,14 @@ QString no_gpu_access_reason(const KernelGpu& gpu) {
     if (gpu.group.isEmpty()) {
         return QCoreApplication::translate(
                    "stud::ui::Main",
-                   "Roblox needs the graphics card at %1, and your account cannot open it. Without it, "
+                   "Roblox needs the graphics card at %1, and this account cannot open it. Without it, "
                    "Roblox only shows an empty window.")
             .arg(gpu.blocked);
     }
     if (chromebook) {
         return QCoreApplication::translate(
                    "stud::ui::Main",
-                   "Roblox needs the graphics card at %1, and your account cannot open it: it belongs to "
+                   "Roblox needs the graphics card at %1, and this account cannot open it: it belongs to "
                    "the group \"%2\", which you are not in. Without it, Roblox only shows an empty "
                    "window.\n\nJoin the group with\n\n    sudo usermod -aG %2 $USER\n\nthen sign out and "
                    "back in (on a Chromebook, restart Linux: right-click the Terminal app and choose "
@@ -761,7 +761,7 @@ QString no_gpu_access_reason(const KernelGpu& gpu) {
     }
     return QCoreApplication::translate(
                "stud::ui::Main",
-               "Roblox needs the graphics card at %1, and your account cannot open it: it belongs to the "
+               "Roblox needs the graphics card at %1, and this account cannot open it: it belongs to the "
                "group \"%2\", which you are not in. Without it, Roblox only shows an empty window.\n\n"
                "Join the group with\n\n    sudo usermod -aG %2 $USER\n\nthen sign out and back in, and "
                "start Stud again.")
@@ -781,7 +781,7 @@ QString no_gpu_reason() {
             "and start Stud again.");
     } else {
         reason += QStringLiteral(
-            "\n\nCheck that your graphics driver is installed. In a virtual machine, turn on its 3D "
+            "\n\nCheck that the graphics driver is installed. In a virtual machine, turn on its 3D "
             "acceleration.");
     }
     return reason;
@@ -1062,7 +1062,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
                 QCoreApplication::translate("stud::ui::Main", "Vulkan didn't start"),
                 QCoreApplication::translate("stud::ui::Main",
                                             "Roblox runs on OpenGL this time, so textures can look blurry. "
-                                            "Restarting your computer may fix it."));
+                                            "Restarting the computer may fix it."));
         }
     }
 
@@ -1552,7 +1552,7 @@ int main(int argc, char** argv) {
             stud::ui::send_notification(
                 QCoreApplication::translate("stud::ui::Main", "Welcome to Stud 2.0"),
                 QCoreApplication::translate("stud::ui::Main",
-                                            "Stud 1.x's Android files are gone (%1 freed). Your settings and FFlags "
+                                            "Stud 1.x's Android files are gone (%1 freed). Settings and FFlags "
                                             "were kept. Log in to Roblox again in the new "
                                             "client.")
                     .arg(size));

@@ -80,7 +80,10 @@ QIcon icon_of(client::Product product) {
 // occasional shine.
 class Emblem : public QWidget {
 public:
-    Emblem(int cube, int title, int overlap, QWidget* parent, bool stacked = false) : QWidget(parent), cube_size_(cube) {
+    // The title is as wide beside every cube, and as far from it.
+    Emblem(int cube, QWidget* parent, bool stacked = false) : QWidget(parent), cube_size_(cube) {
+        const int title = qRound(cube * 138 / 96.0);
+        const double overlap = cube / 12.0;
         // One scale, fixed at creation, so later DPI changes don't resize the images.
         const qreal ratio = devicePixelRatioF();
         logo_ = logo_image(title, ratio);
@@ -491,10 +494,8 @@ QWidget* compact_page(QDialog& dialog, const stud::config::StudSettings& setting
     layout->setContentsMargins(0, 0, 0, 0);
 
     constexpr int kCube = 96;
-    constexpr int kTitle = 138;
-    constexpr int kOverlap = 8;
     constexpr int kGap = 40 - kGlowReach;
-    auto* header = new Emblem(kCube, kTitle, kOverlap, page);
+    auto* header = new Emblem(kCube, page);
 
     auto* about = new QVBoxLayout();
     about->addStretch();
@@ -839,7 +840,7 @@ private:
         return rows;
     }
 
-    QWidget* emblem(int cube, int title, bool stacked = false) { return emblem_ = new Emblem(cube, title, 8, page_, stacked); }
+    QWidget* emblem(int cube, bool stacked = false) { return emblem_ = new Emblem(cube, page_, stacked); }
     QLabel* quote(bool bar = false) { return quote_ = new QuoteLabel(quotes_, bar, page_); }
 
     LaunchButton* launch(client::Product product, int height, int icon, Shape shape, const QString& name = {},
@@ -910,7 +911,7 @@ private:
 
     QLabel* week(bool beside = false) {
         if (history_) return new StatLabel(history::duration(stats_.week_seconds), Chooser::tr("played this week"), beside, page_);
-        auto* off = new QLabel(Chooser::tr("Turn on game history in Settings to see your play time here."), page_);
+        auto* off = new QLabel(Chooser::tr("Turn on game history in Settings to see play time here."), page_);
         off->setWordWrap(true);
         return off;
     }
@@ -941,9 +942,9 @@ private:
     QLabel* picture_number() {
         auto* label = new QLabel(page_);
         if (carousel_ != nullptr) {
-            carousel_->on_shown([label](int shown, int of) { label->setText(Chooser::tr("Your screenshots, %1 of %2").arg(shown).arg(of)); });
+            carousel_->on_shown([label](int shown, int of) { label->setText(Chooser::tr("%1 out of %2").arg(shown).arg(of)); });
         } else {
-            label->setText(Chooser::tr("Your screenshots"));
+            label->setText(Chooser::tr("Screenshots"));
         }
         return label;
     }
@@ -968,7 +969,7 @@ private:
         auto* side = new Surface(page_, Surface::Panel, Qt::RightEdge);
         side->setFixedWidth(268);
         auto* left = column(side, {24, 12, 24, 20}, 12);
-        left->addWidget(emblem(112, 168, true), 0, Qt::AlignHCenter);
+        left->addWidget(emblem(114, true), 0, Qt::AlignHCenter);
         left->addWidget(player(56, 34, Shape::Left));
         left->addWidget(studio(56, 34, Shape::Left));
         left->addWidget(settings(44, Shape::Left));
@@ -1017,13 +1018,13 @@ private:
 
     // The picture along the top, the logo low in it and in line with what is `side` from the left.
     // `down`: how far the room round the logo, for its glow and sway, goes past the picture.
-    QGridLayout* banner(int cube, int title, int side, int down) {
+    QGridLayout* banner(int cube, int side, int down) {
         auto* grid = new QGridLayout();
         grid->setContentsMargins(0, 0, 0, 0);
         grid->setSpacing(0);
         grid->addWidget(picture(false, Qt::AlignRight | Qt::AlignBottom), 0, 0);
         // The turning cube fills about four fifths of its square.
-        over(grid, emblem(cube, title), Qt::AlignLeft | Qt::AlignBottom, {std::max(0, side - kGlowReach - cube / 10), 0, 0, 0}, 2);
+        over(grid, emblem(cube), Qt::AlignLeft | Qt::AlignBottom, {std::max(0, side - kGlowReach - cube / 10), 0, 0, 0}, 2);
         grid->setRowStretch(0, 1);
         grid->setRowMinimumHeight(1, down);
         over(grid, tools(), Qt::AlignRight | Qt::AlignTop, {0, 16, 20, 0});
@@ -1045,7 +1046,7 @@ private:
 
     QLayout* large_banner() {
         auto* page = column(nullptr, {}, 0);
-        auto* top = banner(132, 220, 32, 14);
+        auto* top = banner(142, 32, 14);
         if (carousel_ != nullptr) over(top, chip(picture_number()), Qt::AlignRight | Qt::AlignBottom, {0, 0, 24, 24});
         page->addLayout(top, 1);
         auto* rows = column(nullptr, {32, 10, 32, 22}, 18);
@@ -1061,7 +1062,7 @@ private:
     }
     QLayout* medium_banner() {
         auto* page = column(nullptr, {}, 0);
-        page->addLayout(banner(92, 154, 24, 0), 1);
+        page->addLayout(banner(100, 24, 0), 1);
         auto* rows = column(nullptr, {24, 18, 24, 18}, 14);
         rows->addLayout(launchers(54, 32, false));
         rows->addWidget(quote());
@@ -1073,9 +1074,9 @@ private:
         return page;
     }
 
-    QHBoxLayout* header(int cube, int title, std::initializer_list<QWidget*> right) {
+    QHBoxLayout* header(int cube, std::initializer_list<QWidget*> right) {
         auto* line = row(10);
-        line->addWidget(emblem(cube, title));
+        line->addWidget(emblem(cube));
         line->addStretch();
         for (QWidget* widget : right) line->addWidget(widget);
         return line;
@@ -1089,12 +1090,12 @@ private:
         line->addWidget(launch(client::Product::Player, height, icon, Shape::Tile, short_names ? QStringLiteral("Player") : QString(),
                                about ? last : QString()), 1);
         line->addWidget(launch(client::Product::Studio, height, icon, Shape::Tile, short_names ? QStringLiteral("Studio") : QString(),
-                               about ? Chooser::tr("Build and publish your games") : QString()), 1);
+                               about ? Chooser::tr("Build and publish games") : QString()), 1);
         return line;
     }
     QLayout* large_tiles() {
         auto* page = column(nullptr, {36, 10, 36, 20}, 14);
-        page->addLayout(header(76, 168, {tools()}));
+        page->addLayout(header(92, {tools()}));
         page->addLayout(tiles(214, 104, 24, true, false));
         auto* told = new Surface(page_, Surface::Card);
         auto* parts = new QHBoxLayout(told);
@@ -1120,7 +1121,7 @@ private:
     }
     QLayout* medium_tiles() {
         auto* page = column(nullptr, {28, 8, 28, 20}, 10);
-        page->addLayout(header(60, 132, {tools()}));
+        page->addLayout(header(74, {tools()}));
         page->addLayout(tiles(168, 78, 20, false, false));
         page->addStretch();
         auto* last = row();
@@ -1131,7 +1132,7 @@ private:
     }
     QLayout* small_tiles() {
         auto* page = column(nullptr, {22, 4, 22, 14}, 8);
-        page->addLayout(header(46, 100, {discord(), settings_icon(36)}));
+        page->addLayout(header(56, {discord(), settings_icon(36)}));
         page->addLayout(tiles(124, 60, 14, false, true));
         page->addWidget(quote());
         quote_->setAlignment(Qt::AlignCenter);
@@ -1139,9 +1140,9 @@ private:
     }
 
     // The logo at the left, the buttons on a panel at the right.
-    QHBoxLayout* halves(int cube, int title, int panel, int margin, int height, int icon) {
+    QHBoxLayout* halves(int cube, int panel, int margin, int height, int icon) {
         auto* line = row(0);
-        line->addWidget(emblem(cube, title, true), 1, Qt::AlignCenter);
+        line->addWidget(emblem(cube, true), 1, Qt::AlignCenter);
         auto* right = new Surface(page_, Surface::Panel, Qt::LeftEdge);
         right->setFixedWidth(panel);
         buttons_ = column(right, {margin, 0, margin, 0}, 12);
@@ -1154,7 +1155,7 @@ private:
     }
     QLayout* split() {
         auto* page = column(nullptr, {}, 0);
-        auto* top = halves(138, 208, 320, 28, 60, 36);
+        auto* top = halves(142, 320, 28, 60, 36);
         auto* last = row();
         last->setContentsMargins(0, 8, 0, 0);
         last->addWidget(version(true), 1);
@@ -1168,26 +1169,26 @@ private:
         return page;
     }
     QLayout* side_by_side() {
-        auto* page = halves(92, 122, 236, 20, 46, 30);
+        auto* page = halves(90, 236, 20, 46, 30);
         buttons_->addStretch();
         return page;
     }
 
     QLayout* list() {
         auto* page = column(nullptr, {28, 6, 28, 16}, 8);
-        page->addLayout(header(56, 122, {version()}));
+        page->addLayout(header(68, {version()}));
         auto* card = new Surface(page_, Surface::Card);
         auto* rows = column(card, {1, 1, 1, 1}, 0);
         const QString played = history_ ? Chooser::tr("%1 played this week").arg(history::duration(stats_.week_seconds)) : Chooser::tr("Find and play games");
         rows->addWidget(launch(client::Product::Player, 64, 38, Shape::Row, {}, played));
-        rows->addWidget(launch(client::Product::Studio, 64, 38, Shape::Row, {}, Chooser::tr("Build and publish your games")));
+        rows->addWidget(launch(client::Product::Studio, 64, 38, Shape::Row, {}, Chooser::tr("Build and publish games")));
         const auto other = [&](const char* icon, QStyle::StandardPixmap fallback, const QString& name, const QString& about, auto clicked) {
             auto* button = new LaunchButton(mono_icon(icon, fallback), 24, name, about, Shape::Row, page_);
             button->setMinimumHeight(64);
             QObject::connect(button, &QToolButton::clicked, page_, clicked);
             rows->addWidget(button);
         };
-        other("configure", QStyle::SP_FileDialogDetailedView, Chooser::tr("Settings"), Chooser::tr("Themes, graphics, sounds and keys"), [] { SettingsWindow::showSingleton(); });
+        other("configure", QStyle::SP_FileDialogDetailedView, Chooser::tr("Settings"), Chooser::tr("Themes, graphics, sounds and keymapping"), [] { SettingsWindow::showSingleton(); });
         other("help-about", QStyle::SP_MessageBoxInformation, Chooser::tr("What's new in %1").arg(QString::fromLatin1(STUD_VERSION)), Chooser::tr("Release notes"),
               [dialog = &dialog_] { show_release_notes(dialog); });
         page->addWidget(card);
@@ -1198,7 +1199,7 @@ private:
 
     QLayout* tower() {
         auto* page = column(nullptr, {28, 8, 28, 18}, 12);
-        page->addWidget(emblem(96, 150, true), 0, Qt::AlignHCenter);
+        page->addWidget(emblem(100, true), 0, Qt::AlignHCenter);
         page->addStretch();
         page->addWidget(player(48, 30, Shape::Left));
         page->addWidget(studio(48, 30, Shape::Left));
@@ -1213,7 +1214,7 @@ private:
     }
     QLayout* card_design() {
         auto* page = column(nullptr, {24, 6, 24, 16}, 8);
-        page->addWidget(emblem(84, 176), 0, Qt::AlignLeft);
+        page->addWidget(emblem(100), 0, Qt::AlignLeft);
         auto* line = row(14);
         line->addWidget(launch(client::Product::Player, 48, 30, Shape::Centred, QStringLiteral("Player")), 1);
         line->addWidget(launch(client::Product::Studio, 48, 30, Shape::Centred, QStringLiteral("Studio")), 1);
@@ -1229,7 +1230,7 @@ private:
     QLayout* strip() {
         auto* page = row(12);
         page->setContentsMargins(12, 0, 20, 0);
-        page->addWidget(emblem(66, 118));
+        page->addWidget(emblem(74));
         page->addStretch();
         page->addWidget(launch(client::Product::Player, 48, 30, Shape::Centred, QStringLiteral("Player")));
         page->addWidget(launch(client::Product::Studio, 48, 30, Shape::Centred, QStringLiteral("Studio")));

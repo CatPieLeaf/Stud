@@ -325,7 +325,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     const QString of_stud = tr("Stud"), of_roblox = tr("Roblox"), of_help = tr("Help");
 
     // ---- General -------------------------------------------------------
-    auto* general = add_tab(tr("General"), ":/icons/general.png", tr("Language, tray, notifications, keys and sounds"), of_stud);
+    auto* general = add_tab(tr("General"), ":/icons/general.png", tr("Language, tray, notifications, keymapping and sounds"), of_stud);
     general->addWidget(new QLabel(tr("Language"), this));
     languageCombo_ = new QComboBox(this);
     languageCombo_->addItem(tr("System language"), QStringLiteral("system"));
@@ -380,7 +380,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
         tr("Where Stud's notifications show while Roblox or Studio is open."));
     general->addWidget(notificationsCombo_);
     robloxNotificationsCheck_ = new QCheckBox(tr("Notifications from Roblox"), this);
-    robloxNotificationsCheck_->setToolTip(tr("Friends' invitations and the like, on your desktop."));
+    robloxNotificationsCheck_->setToolTip(tr("Friends' invitations and the like, on the desktop."));
     general->addWidget(robloxNotificationsCheck_);
 
     // Only offered on Wayland desktops that also run XWayland.
@@ -395,7 +395,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     displayBackendLabel->setVisible(backend_choice);
     displayBackendCombo_->setVisible(backend_choice);
 
-    auto* keysBox = new QGroupBox(tr("Keys"), this);
+    auto* keysBox = new QGroupBox(tr("Keymapping"), this);
     auto* keysRows = new QVBoxLayout(keysBox);
     keyMapEditor_ = new KeyMapEditor(keysBox);
     keyMapEditor_->setToolTip(tr("Keys that act as another in Roblox, except while typing."));
@@ -444,24 +444,6 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     soundVolumeSpin_->setSuffix(tr(" %"));
     soundRows->addRow(tr("Volume"), soundVolumeSpin_);
     general->addWidget(soundsBox);
-
-    auto* screenshotsBox = new QGroupBox(tr("Screenshots"), this);
-    auto* screenshotsRows = new QFormLayout(screenshotsBox);
-    auto* screenshotsRow = new QHBoxLayout();
-    screenshotsButton_ = new QPushButton(mono_icon("folder-open", QStyle::SP_DirOpenIcon), QString(), screenshotsBox);
-    connect(screenshotsButton_, &QPushButton::clicked, this, [this] {
-        const QString folder = QFileDialog::getExistingDirectory(this, tr("Screenshots folder"), screenshots::folder(screenshotsFolder_.toStdString()));
-        if (!folder.isEmpty()) setScreenshotsFolder(folder);
-    });
-    screenshotsRow->addWidget(screenshotsButton_);
-    auto* screenshotsReset = new QToolButton(screenshotsBox);
-    screenshotsReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-    screenshotsReset->setToolTip(tr("Pictures/Roblox"));
-    connect(screenshotsReset, &QToolButton::clicked, this, [this] { setScreenshotsFolder(QString()); });
-    screenshotsRow->addWidget(screenshotsReset);
-    screenshotsRow->addStretch();
-    screenshotsRows->addRow(tr("Screenshots folder"), screenshotsRow);
-    general->addWidget(screenshotsBox);
 
     general->addWidget(new QLabel(tr("Launch Roblox through"), this));
     wrapperEdit_ = new QLineEdit(this);
@@ -634,7 +616,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     // ---- Discord RPC ---------------------------------------------------
     auto* discord = add_tab(tr("Discord RPC"), ":/discord.png", tr("What Discord shows while you play"), of_stud);
     discordCheck_ = new QCheckBox(tr("Discord Rich Presence"), this);
-    discordCheck_->setToolTip(tr("Shows the game you are playing on your Discord profile."));
+    discordCheck_->setToolTip(tr("Shows the current game on Discord."));
     discord->addWidget(discordCheck_);
     discordJoinCheck_ = new QCheckBox(tr("Show a Join server button"), this);
     discord->addWidget(discordJoinCheck_);
@@ -661,7 +643,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     }
 
     buildStudioTab(add_tab(tr("Studio"), ":/icons/studio.png", tr("Roblox Studio and its FFlags"), of_roblox));
-    buildDebugTab(add_tab(tr("Debug"), ":/icons/debug.png", tr("Logs, storage and your settings file"), of_help));
+    buildDebugTab(add_tab(tr("Debug"), ":/icons/debug.png", tr("Logs, storage and the settings file"), of_help));
 
     // ---- About ---------------------------------------------------------
     auto* about = add_tab(tr("About"), ":/icons/about.png", tr("Version, credits and links"), of_help);
@@ -1178,7 +1160,7 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
 void SettingsWindow::buildStudioTab(QVBoxLayout* tab) {
     tab->addWidget(new QLabel(tr("<b>FastFlags</b>"), this));
     auto* note = new QLabel(
-        tr("Studio's own FastFlags, separate from the Player's."), this);
+        tr("Studio's FastFlags, separate from the Player's."), this);
     note->setWordWrap(true);
     tab->addWidget(note);
     auto* editor = new QPlainTextEdit(this);
@@ -1357,7 +1339,7 @@ void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
         }
         const std::string text = in.readAll().toStdString();
         if (QMessageBox::question(this, tr("Import settings"),
-                                  tr("Replace your settings and FFlags with the ones in %1?").arg(QFileInfo(path).fileName())) !=
+                                  tr("Replace the settings and FFlags with the ones in %1?").arg(QFileInfo(path).fileName())) !=
             QMessageBox::Yes) {
             return;
         }
@@ -1425,8 +1407,8 @@ void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
         if (refuse_while_running()) return;
         if (QMessageBox::question(
                 this, tr("Clear Stud's data"),
-                tr("Remove the Roblox client and Studio, the macOS environment, your Roblox login "
-                   "and your game history?\n\nThe next launch downloads and sets up everything "
+                tr("Remove the Roblox client and Studio, the macOS environment, the Roblox login "
+                   "and the game history?\n\nThe next launch downloads and sets up everything "
                    "again, and you sign in to Roblox again. Settings, FastFlags and logs are kept.")) != QMessageBox::Yes) {
             return;
         }
@@ -1439,7 +1421,7 @@ void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
         if (refuse_while_running()) return;
         if (QMessageBox::question(this, tr("Repair Roblox"),
                                   tr("Remove the installed Roblox and Studio? The next launch "
-                                     "downloads them again. Your Roblox login stays.")) !=
+                                     "downloads them again. The Roblox login stays.")) !=
             QMessageBox::Yes) {
             return;
         }
@@ -1456,7 +1438,7 @@ void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
         if (QMessageBox::question(
                 this, tr("Reset the macOS environment"),
                 tr("Remove the macOS environment Roblox runs in? The next launch sets it up "
-                   "again. You sign in to Roblox again, and Roblox's own settings (volume, "
+                   "again. You sign in to Roblox again, and Roblox's settings (volume, "
                    "sensitivity and the like) go back to its defaults.")) != QMessageBox::Yes) {
             return;
         }
@@ -2009,7 +1991,7 @@ void SettingsWindow::showIdleStatus() {
         "<a href=\"%1\" style=\"color:#2f7fd6; text-decoration:underline;\">%2</a>");
     QStringList lines;
     if (UpdateCheck::updateAvailable()) {
-        lines << link.arg(UpdateCheck::releasesUrl(), tr("Your Stud version is outdated!"));
+        lines << link.arg(UpdateCheck::releasesUrl(), tr("This Stud version is outdated!"));
     }
     statusLabel_->setText(lines.join(QStringLiteral("<br>")));
 }
@@ -2219,7 +2201,7 @@ bool SettingsWindow::onSaveClicked() {
             statusLabel_->setText(tr("Language saved. Restart Stud to apply it."));
         } else {
             statusLabel_->setText(stud_session_is_running()
-                                      ? tr("Settings saved. Roblox's own apply the next time it starts.")
+                                      ? tr("Settings saved. Roblox settings apply the next time it starts.")
                                       : tr("Settings saved."));
         }
         return true;
@@ -2284,8 +2266,8 @@ void SettingsWindow::refreshFrameGeneration() {
     frameGenName_->setText(name);
     frameGenTool_->setText(name);
     frameGenAbout_->setText(mako
-                                ? tr("Draws extra frames between the game's own. MAKO FG by Eugenio Segala, GPL-3.0-or-later.")
-                                : tr("Draws extra frames between the game's own. OpenFG by sky-is-green, MIT."));
+                                ? tr("Draws extra frames between the real ones. MAKO FG by Eugenio Segala, GPL-3.0-or-later.")
+                                : tr("Draws extra frames between the real ones. OpenFG by sky-is-green, MIT."));
     const int side = frameGenPreview_->width();
     const QPixmap icon(stud::ui::framegen::mako_icon());
     frameGenPreview_->setPixmap(mako && !icon.isNull()
@@ -2517,7 +2499,7 @@ void SettingsWindow::previewTheme() {
 void SettingsWindow::refreshSharedThemes() {
     const QSignalBlocker quiet(sharedThemeCombo_);
     sharedThemeCombo_->clear();
-    sharedThemeCombo_->addItem(tr("Your own"), QString());
+    sharedThemeCombo_->addItem(tr("Custom"), QString());
     for (const themes::Theme& theme : themes::installed()) {
         sharedThemeCombo_->addItem(theme.author.isEmpty() ? theme.name : tr("%1 by %2").arg(theme.name, theme.author), theme.id);
     }
@@ -2625,7 +2607,7 @@ void SettingsWindow::buildSharedThemesCard(QVBoxLayout* tab) {
     });
     connect(sharedThemeRemove_, &QPushButton::clicked, this, [this] {
         const QString id = sharedThemeCombo_->currentData().toString();
-        if (QMessageBox::question(this, tr("Remove theme"), tr("Remove %1 and go back to your own look?").arg(sharedThemeCombo_->currentText())) !=
+        if (QMessageBox::question(this, tr("Remove theme"), tr("Remove %1 and go back to the custom look?").arg(sharedThemeCombo_->currentText())) !=
             QMessageBox::Yes) {
             return;
         }
@@ -2723,7 +2705,7 @@ void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
         grid->addWidget(from, row, left + 1);
         auto* reset = new QToolButton(card);
         reset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-        reset->setToolTip(tr("Back to the theme's own"));
+        reset->setToolTip(tr("Back to the default"));
         connect(reset, &QToolButton::clicked, this, [this, key = element.key] {
             themeColours_.erase(key.toStdString());
             previewTheme();
@@ -2765,7 +2747,7 @@ void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
     iconsRow->addWidget(icons);
     auto* iconsReset = new QToolButton(card);
     iconsReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-    iconsReset->setToolTip(tr("Stud's own icons"));
+    iconsReset->setToolTip(tr("Default icons"));
     connect(iconsReset, &QToolButton::clicked, this, [this] {
         themeIcons_.clear();
         previewTheme();
@@ -2827,7 +2809,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
         row->addWidget(button);
         auto* reset = new QToolButton(appearance);
         reset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-        reset->setToolTip(tr("Back to the grid's own"));
+        reset->setToolTip(tr("Back to the default"));
         themeControls_.append(reset);
         connect(reset, &QToolButton::clicked, this, [this, &value] {
             value = QColor();
@@ -2892,7 +2874,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     themeOverlaySpin_ = new QSpinBox(appearance);
     themeOverlaySpin_->setRange(0, 100);
     themeOverlaySpin_->setSuffix(tr(" %"));
-    themeOverlaySpin_->setToolTip(tr("The page's own colour laid over the background"));
+    themeOverlaySpin_->setToolTip(tr("The page colour over the background"));
     connect(themeOverlaySpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
     const auto amount = [this, appearance](QSpinBox*& spin, int top, const QString& suffix, const QString& tip) {
         spin = new QSpinBox(appearance);
@@ -2908,7 +2890,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     themeParallax_->setToolTip(tr("Pictures that scroll over the background, the farthest first"));
     appearanceRows->addRow(tr("Parallax"), themeParallax_);
     appearanceRows->addRow(tr("Parallax speed"), amount(themeParallaxSpeedSpin_, std::numeric_limits<int>::max(), tr(" %"),
-                                                        tr("Of every layer's own speed")));
+                                                        tr("Relative to each layer's speed")));
     {
         const QSignalBlocker quiet(themeParallaxSpeedSpin_);  // what a preview reads is not all there yet
         themeParallaxSpeedSpin_->setValue(100);
@@ -2953,11 +2935,11 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
         }
         return combo;
     };
-    themeFontCombo_ = font_list(tr("Stud's own (Inter)"), false);
+    themeFontCombo_ = font_list(tr("Default (Inter)"), false);
     themeFontCombo_->setToolTip(tr("The font of Stud's windows"));
     connect(themeFontCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
     appearanceRows->addRow(tr("Font"), themeFontCombo_);
-    themeMonoFontCombo_ = font_list(tr("Stud's own (mononoki)"), true);
+    themeMonoFontCombo_ = font_list(tr("Default (mononoki)"), true);
     themeMonoFontCombo_->setToolTip(tr("The monospaced font of title bars"));
     connect(themeMonoFontCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
     appearanceRows->addRow(tr("Monospaced font"), themeMonoFontCombo_);
@@ -3031,7 +3013,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
                                      {tr("From every edge"), "edges"}}) {
         slideshowGradientCombo_->addItem(name, QString::fromLatin1(from));
     }
-    slideshowGradientCombo_->setToolTip(tr("The page's own colour over the screenshots"));
+    slideshowGradientCombo_->setToolTip(tr("The page colour over the screenshots"));
     connect(slideshowGradientCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
     slideshowGradientSpin_ = new QSpinBox(appearance);
     slideshowGradientSpin_->setRange(0, 100);
@@ -3043,6 +3025,20 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     gradientRow->addWidget(slideshowGradientCombo_);
     gradientRow->addWidget(slideshowGradientSpin_);
     gradientRow->addStretch();
+    auto* screenshotsRow = new QHBoxLayout();
+    screenshotsButton_ = new QPushButton(mono_icon("folder-open", QStyle::SP_DirOpenIcon), QString(), appearance);
+    connect(screenshotsButton_, &QPushButton::clicked, this, [this] {
+        const QString folder = QFileDialog::getExistingDirectory(this, tr("Screenshots folder"), screenshots::folder(screenshotsFolder_.toStdString()));
+        if (!folder.isEmpty()) setScreenshotsFolder(folder);
+    });
+    screenshotsRow->addWidget(screenshotsButton_);
+    auto* screenshotsReset = new QToolButton(appearance);
+    screenshotsReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
+    screenshotsReset->setToolTip(tr("Pictures/Roblox"));
+    connect(screenshotsReset, &QToolButton::clicked, this, [this] { setScreenshotsFolder(QString()); });
+    screenshotsRow->addWidget(screenshotsReset);
+    screenshotsRow->addStretch();
+    appearanceRows->addRow(tr("Screenshots folder"), screenshotsRow);
     appearanceRows->addRow(tr("Screenshot blur"), slideshowBlurSpin_);
     appearanceRows->addRow(tr("Screenshot gradient"), gradientRow);
     loadingLayoutCombo_ = new QComboBox(appearance);
@@ -3053,7 +3049,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
                                        {tr("Tall card"), "tall"},
                                        {tr("Baseplate"), "baseplate"},
                                        {tr("Splash"), "splash"},
-                                       {tr("Your screenshot"), "picture"},
+                                       {tr("Screenshot"), "picture"},
                                        {tr("Steps"), "steps"},
                                        {tr("Strip"), "strip"},
                                        {tr("Corner note"), "corner"}}) {
@@ -3073,11 +3069,11 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     }
     loadingPositionCombo_->setToolTip(tr("Where on the display the loading screen shows"));
     appearanceRows->addRow(tr("Loading screen position"), loadingPositionCombo_);
-    // Wayland places windows itself.
-    appearanceRows->setRowVisible(loadingPositionCombo_, !QGuiApplication::platformName().startsWith(QLatin1String("wayland")));
+    // Wayland has no place for a window to choose, unless the desktop offers layers (GNOME does not).
+    appearanceRows->setRowVisible(loadingPositionCombo_, can_place_loading_screen());
     settingsLayoutCombo_ = new QComboBox(appearance);
-    for (const auto& [name, layout] : {std::pair{tr("Classic"), "classic"},
-                                       {tr("Grouped sidebar"), "grouped"},
+    for (const auto& [name, layout] : {std::pair{tr("Grouped sidebar"), "grouped"},
+                                       {tr("Classic"), "classic"},
                                        {tr("Tabs and two columns"), "tabs"},
                                        {tr("Tiles"), "tiles"},
                                        {tr("One long page"), "page"},
@@ -3173,7 +3169,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     }
     auto* buttonsReset = themeTitleReset_ = new QToolButton(windows);
     buttonsReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-    buttonsReset->setToolTip(tr("Back to the palette's own"));
+    buttonsReset->setToolTip(tr("Back to the default"));
     connect(buttonsReset, &QToolButton::clicked, this, [this] {
         for (QColor& colour : themeTitleColours_) colour = QColor();
         previewTheme();
@@ -3252,7 +3248,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     }
     auto* ownColours = new QToolButton(stud);
     ownColours->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-    ownColours->setToolTip(tr("Back to the stud's own colours"));
+    ownColours->setToolTip(tr("Default colours"));
     connect(ownColours, &QToolButton::clicked, this, [this] {
         studCorners_ = {};
         previewStud();
@@ -3347,7 +3343,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
         previewLogo();
     });
     textRow->addWidget(logoTextButton_);
-    textRow->addWidget(reset_button(tr("Back to the title's own"), [this] { logoText_ = QColor(); }));
+    textRow->addWidget(reset_button(tr("Back to the default"), [this] { logoText_ = QColor(); }));
     textRow->addStretch();
     titleRows->addRow(tr("Text colour"), textRow);
 
@@ -3368,7 +3364,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
         logoStopButtons_.push_back(button);
         outlineRow->addWidget(button);
     }
-    outlineRow->addWidget(reset_button(tr("Back to the title's own"),
+    outlineRow->addWidget(reset_button(tr("Back to the default"),
                                        [this] { std::fill(logoStops_.begin(), logoStops_.end(), QColor()); }));
     outlineRow->addStretch();
     logoGradientCheck_ = new QCheckBox(titleBox);
@@ -3396,7 +3392,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     quoteRows->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
     const auto own_quotes = [quotes](QPlainTextEdit*& edit) {
         edit = new QPlainTextEdit(quotes);
-        edit->setPlaceholderText(tr("Your own, one a line"));
+        edit->setPlaceholderText(tr("One a line"));
         edit->setTabChangesFocus(true);
         edit->setFixedHeight(edit->fontMetrics().lineSpacing() * 5);
         return edit;
@@ -3404,8 +3400,8 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     quoteRows->addRow(tr("Welcome screen"), own_quotes(welcomeQuotesEdit_));
     quoteRows->addRow(tr("Loading screen"), own_quotes(loadingQuotesEdit_));
     onlyOwnQuotesCheck_ = new QCheckBox(quotes);
-    onlyOwnQuotesCheck_->setToolTip(tr("Leave out Stud's own quotes"));
-    quoteRows->addRow(tr("Only mine"), onlyOwnQuotesCheck_);
+    onlyOwnQuotesCheck_->setToolTip(tr("Leave out the default quotes"));
+    quoteRows->addRow(tr("Only custom quotes"), onlyOwnQuotesCheck_);
     parts[4]->addWidget(quotes);
     for (QVBoxLayout* part : parts) part->addStretch();
 
@@ -3489,7 +3485,7 @@ void SettingsWindow::previewStud() {
         studTextureState_->setText(pngs == 0 ? tr("No PNG in the textures folder yet.")
                                              : tr("%n PNG(s) in the textures folder.", nullptr, pngs));
     } else if (look.texture == QLatin1String("theme")) {
-        studTextureState_->setText(tr("No theme brings its own stud yet."));
+        studTextureState_->setText(tr("No theme includes a stud yet."));
     } else {
         studTextureState_->clear();
     }
