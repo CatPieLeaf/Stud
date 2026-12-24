@@ -95,6 +95,7 @@ add_executable(stud-ui
     src/logo.cpp
     src/logo_view.cpp
     src/backdrop.cpp
+    src/panorama.cpp
     src/theme.cpp
     src/title_bar.cpp
     src/grid_rows.cpp

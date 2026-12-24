@@ -120,6 +120,11 @@ private:
     QComboBox* loadingLayoutCombo_ = nullptr;
     QComboBox* themeMotionCombo_ = nullptr;
     QComboBox* themeHoverCombo_ = nullptr;
+    QComboBox* themeBorderCombo_ = nullptr;
+    QSpinBox* themeBackgroundBlurSpin_ = nullptr;
+    QSpinBox* themeParallaxSpin_ = nullptr;
+    QSpinBox* themeOverlayTextureSpin_ = nullptr;
+    QString themeOverlayTexture_;
     QPlainTextEdit* welcomeQuotesEdit_ = nullptr;
     QPlainTextEdit* loadingQuotesEdit_ = nullptr;
     QCheckBox* onlyOwnQuotesCheck_ = nullptr;

@@ -37,12 +37,22 @@ struct Effects {
     QString pattern;  // "drift", "lights", "twinkle" or "none"
     bool round = false;  // the pattern's cells hold studs
     int cell = 32;
+    bool turning = false;  // the background is the inside of a cubemap
+    int parallax = 0;      // how far it moves against the pointer
+    QString border;        // "rainbow", "chase", "pulse" or "none"
+    int radius = 0;        // of the windows' corners
 };
 
 void set(const Effects& effects);
 
 // How far a drifting pattern has moved.
 QPoint drift();
+// How far the background stands from its place, away from the pointer.
+QPoint shift();
+// How many times a cubemap has gone round.
+double turns();
+// The animated edge of a window whose surface is `area`, with its corners' `radius`.
+void paint_border(QPainter* p, const QRect& area, double radius);
 
 // Draws this frame on `window`, whose background covers `area`, and keeps it going while such a
 // window is on screen.

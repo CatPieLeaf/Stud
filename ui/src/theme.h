@@ -82,6 +82,12 @@ struct Look {
     std::map<std::string, std::string> colours;  // theme_colours in settings.h
     QString button_texture;
     QString icons;  // the folder of an icon pack
+    bool cubemap = false;  // the picture is one, seen from inside
+    int background_blur = 0;
+    int parallax = 0;
+    QString overlay_texture;
+    int overlay_texture_opacity = 50;
+    QString border;  // theme_border in settings.h
     int radius = 0;        // corner radius of every surface, in logical pixels
     int transparency = 0;       // percent of the desktop seen through a window's background
     bool blur = false;          // whether that is blurred, where the compositor can

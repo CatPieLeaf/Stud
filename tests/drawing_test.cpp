@@ -4,10 +4,13 @@
 #include "glow.h"
 #include "history.h"
 #include "logo.h"
+#include "panorama.h"
 #include "quotes.h"
 #include "backdrop.h"
 
 #include <QGuiApplication>
+#include <QDir>
+#include <QFile>
 #include <QImage>
 #include <QPainter>
 #include <QThread>
@@ -138,6 +141,22 @@ int main(int argc, char** argv) {
         check(lines(" a \n\n b\n", false) == QStringList({"stud", "a", "b"}), "own quotes join Stud's");
         check(lines("a", true) == QStringList({"a"}), "own quotes replace Stud's");
         check(lines(" \n ", true) == QStringList({"stud"}), "no quotes of one's own leaves Stud's");
+    }
+    {
+        // A strip whose six faces each have their own colour: ahead, then a quarter turn at a time.
+        const QColor right(Qt::red), left(Qt::green), up(Qt::blue), down(Qt::cyan), front(Qt::white), back(Qt::black);
+        QImage strip(6 * 16, 16, QImage::Format_RGB32);
+        QPainter p(&strip);
+        int at = 0;
+        for (const QColor& face : {right, left, up, down, front, back}) p.fillRect(16 * at++, 0, 16, 16, face);
+        p.end();
+        const QString file = QDir::temp().filePath(QStringLiteral("stud-strip-%1.png").arg(QCoreApplication::applicationPid()));
+        strip.save(file);
+        const auto cube = stud::ui::Panorama::load(file);
+        QFile::remove(file);
+        const auto seen = [&cube](double turns) { return cube.view({20, 20}, turns).pixelColor(10, 10); };
+        check(cube.valid() && seen(0) == front && seen(0.25) == right && seen(0.5) == back && seen(0.75) == left,
+              "a cubemap turns past its four sides");
     }
     {
         // Ten minutes over midnight: five on each day.

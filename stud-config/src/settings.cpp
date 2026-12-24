@@ -158,7 +158,7 @@ StudSettings load_settings(const std::string& path) {
     read_string("themeAccentSource", result.theme_accent_source, {"chosen", "system", "rainbow"});
     if (!has("themeAccentSource") && at("themeSystemAccent").toBool()) result.theme_accent_source = "system";
     read_text("themeBackground", result.theme_background);
-    read_string("themeBackgroundFit", result.theme_background_fit, {"fit", "stretch"});
+    read_string("themeBackgroundFit", result.theme_background_fit, {"fit", "stretch", "cubemap"});
     if (read_int("themeRadius", result.theme_radius, "an integer") && result.theme_radius < 0) {
         throw SettingsError("stud: config '" + path + "' has a \"themeRadius\" below 0");
     }
@@ -166,6 +166,7 @@ StudSettings load_settings(const std::string& path) {
                                      std::pair<const char*, int*>{"themeElementOpacity", &result.theme_element_opacity},
                                      std::pair<const char*, int*>{"studRadius", &result.stud_radius},
                                      std::pair<const char*, int*>{"themeOverlay", &result.theme_overlay},
+                                     std::pair<const char*, int*>{"themeOverlayTextureOpacity", &result.theme_overlay_texture_opacity},
                                      std::pair<const char*, int*>{"themeShadowOpacity", &result.theme_shadow_opacity},
                                      std::pair<const char*, int*>{"themeTitleBarOpacity", &result.theme_title_bar_opacity}}) {
         if (read_int(key, *field, "an integer") && (*field < 0 || *field > 100)) {
@@ -173,11 +174,15 @@ StudSettings load_settings(const std::string& path) {
         }
     }
     for (const auto& [key, field] : {std::pair<const char*, int*>{"themeWindowRadius", &result.theme_window_radius},
+                                     std::pair<const char*, int*>{"themeBackgroundBlur", &result.theme_background_blur},
+                                     std::pair<const char*, int*>{"themeParallax", &result.theme_parallax},
                                      std::pair<const char*, int*>{"themeShadowBlur", &result.theme_shadow_blur}}) {
         if (read_int(key, *field, "an integer") && *field < 0) {
             throw SettingsError("stud: config '" + path + "' has a \"" + key + "\" below 0");
         }
     }
+    read_text("themeOverlayTexture", result.theme_overlay_texture);
+    read_string("themeBorder", result.theme_border, {"none", "rainbow", "chase", "pulse"});
     read_bool("themeOutlines", result.theme_outlines);
     read_string("themeTitleBar", result.theme_title_bar, {"standard", "compact"});
     read_text("themeFont", result.theme_font);
@@ -395,6 +400,11 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeOverlay"), settings.theme_overlay);
     doc.insert(QStringLiteral("themeSnow"), text(settings.theme_snow));
     doc.insert(QStringLiteral("themeShadowBlur"), settings.theme_shadow_blur);
+    doc.insert(QStringLiteral("themeBackgroundBlur"), settings.theme_background_blur);
+    doc.insert(QStringLiteral("themeParallax"), settings.theme_parallax);
+    doc.insert(QStringLiteral("themeOverlayTexture"), text(settings.theme_overlay_texture));
+    doc.insert(QStringLiteral("themeOverlayTextureOpacity"), settings.theme_overlay_texture_opacity);
+    doc.insert(QStringLiteral("themeBorder"), text(settings.theme_border));
     doc.insert(QStringLiteral("themeShadowOpacity"), settings.theme_shadow_opacity);
     doc.insert(QStringLiteral("themeOutlines"), settings.theme_outlines);
     doc.insert(QStringLiteral("themeTitleBar"), text(settings.theme_title_bar));

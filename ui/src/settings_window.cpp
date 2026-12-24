@@ -1760,6 +1760,12 @@ void SettingsWindow::loadFromDisk() {
             quiet_outlines(themeOutlinesCheck_);
         legacyUiCheck_->setChecked(settings.legacy_ui);
         themeOverlaySpin_->setValue(settings.theme_overlay);
+        const QSignalBlocker quiet_background(themeBackgroundBlurSpin_), quiet_parallax(themeParallaxSpin_),
+            quiet_texture(themeOverlayTextureSpin_);
+        themeBackgroundBlurSpin_->setValue(settings.theme_background_blur);
+        themeParallaxSpin_->setValue(settings.theme_parallax);
+        themeOverlayTextureSpin_->setValue(settings.theme_overlay_texture_opacity);
+        themeOverlayTexture_ = QString::fromStdString(settings.theme_overlay_texture);
         themeSnow_ = settings.theme_snow;
         const QSignalBlocker quiet_snow(themeSnowCheck_);
         themeSnowCheck_->setChecked(theme::look_of(settings).snow);
@@ -1774,6 +1780,7 @@ void SettingsWindow::loadFromDisk() {
     loadingQuotesEdit_->setPlainText(QString::fromStdString(settings.loading_quotes));
     onlyOwnQuotesCheck_->setChecked(settings.only_own_quotes);
     select_data(themeHoverCombo_, settings.theme_hover);
+    select_data(themeBorderCombo_, settings.theme_border);
     select_data(themeMotionCombo_, settings.theme_motion);
     select_data(themeProgressCombo_, settings.theme_progress);
     select_data(themeTransitionCombo_, settings.theme_transition);
@@ -2084,6 +2091,11 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_element_opacity = themeElementOpacitySpin_->value();
     settings.legacy_ui = legacyUiCheck_->isChecked();
     settings.theme_overlay = themeOverlaySpin_->value();
+    settings.theme_background_blur = themeBackgroundBlurSpin_->value();
+    settings.theme_parallax = themeParallaxSpin_->value();
+    settings.theme_overlay_texture = themeOverlayTexture_.toStdString();
+    settings.theme_overlay_texture_opacity = themeOverlayTextureSpin_->value();
+    settings.theme_border = selected_data(themeBorderCombo_);
     settings.theme_snow = themeSnow_;
     settings.theme_window_radius = themeWindowRadiusSpin_->value();
     settings.theme_title_bar = selected_data(themeTitleBarCombo_);
@@ -2343,6 +2355,12 @@ void SettingsWindow::previewTheme() {
     look.blur = themeBlurCheck_->isChecked();
     look.element_opacity = themeElementOpacitySpin_->value();
     look.overlay = themeOverlaySpin_->value();
+    look.cubemap = themeBackgroundFitCombo_->currentData().toString() == QLatin1String("cubemap");
+    look.background_blur = themeBackgroundBlurSpin_->value();
+    look.parallax = themeParallaxSpin_->value();
+    look.overlay_texture = themeOverlayTexture_;
+    look.overlay_texture_opacity = themeOverlayTextureSpin_->value();
+    look.border = themeBorderCombo_->currentData().toString();
     look.snow = themeSnowCheck_->isChecked();
     look.hover = themeHoverCombo_->currentData().toString();
     look.progress = themeProgressCombo_->currentData().toString();
@@ -2361,6 +2379,7 @@ void SettingsWindow::previewTheme() {
     // Legacy keeps these as they are but does not apply them.
     const bool legacy = legacyUiCheck_->isChecked();
     for (QWidget* control : themeControls_) control->setEnabled(!legacy);
+    themeBackgroundBlurSpin_->setEnabled(!themeBackground_.isEmpty() && !legacy);
     themeBlurCheck_->setEnabled(look.transparency > 0 && !legacy);
     themeMotionCombo_->setEnabled(look.background.isEmpty() && look.grid && !legacy);
     themeBackgroundFitCombo_->setEnabled(!themeBackground_.isEmpty() && !legacy);
@@ -2591,6 +2610,8 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     themeBackgroundFitCombo_ = new QComboBox(appearance);
     themeBackgroundFitCombo_->addItem(tr("Fit"), QStringLiteral("fit"));
     themeBackgroundFitCombo_->addItem(tr("Stretch"), QStringLiteral("stretch"));
+    themeBackgroundFitCombo_->addItem(tr("Cubemap"), QStringLiteral("cubemap"));
+    themeBackgroundFitCombo_->setItemData(2, tr("Looks round inside a cross, a strip, a 360° picture or six pictures numbered 0 to 5"), Qt::ToolTipRole);
     connect(themeBackgroundFitCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
     backgroundRow->addWidget(themeBackgroundFitCombo_);
     themeBackgroundState_ = new QLabel(appearance);
@@ -2608,7 +2629,37 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     themeOverlaySpin_->setSuffix(tr(" %"));
     themeOverlaySpin_->setToolTip(tr("The page's own colour laid over the background"));
     connect(themeOverlaySpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
+    const auto amount = [this, appearance](QSpinBox*& spin, int top, const QString& suffix, const QString& tip) {
+        spin = new QSpinBox(appearance);
+        spin->setRange(0, top);
+        spin->setSuffix(suffix);
+        spin->setToolTip(tip);
+        connect(spin, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
+        return spin;
+    };
+    appearanceRows->addRow(tr("Background blur"), amount(themeBackgroundBlurSpin_, std::numeric_limits<int>::max(), tr(" px"),
+                                                         tr("Blurs the background picture")));
+    appearanceRows->addRow(tr("Parallax"), amount(themeParallaxSpin_, std::numeric_limits<int>::max(), tr(" px"),
+                                                  tr("How far the background moves against the pointer")));
     appearanceRows->addRow(tr("Background overlay"), themeOverlaySpin_);
+    auto* overlayTextureRow = new QHBoxLayout();
+    overlayTextureRow->addWidget(amount(themeOverlayTextureSpin_, 100, tr(" %"), tr("How strongly the texture shows")));
+    auto* overlayTexture = new QPushButton(mono_icon("document-open", QStyle::SP_DialogOpenButton), tr("Choose picture"), appearance);
+    connect(overlayTexture, &QPushButton::clicked, this, [this] {
+        if (const QString file = choosePicture(tr("Overlay texture")); !file.isEmpty()) themeOverlayTexture_ = file;
+        previewTheme();
+    });
+    overlayTextureRow->addWidget(overlayTexture);
+    auto* overlayTextureReset = new QToolButton(appearance);
+    overlayTextureReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
+    overlayTextureReset->setToolTip(tr("No texture"));
+    connect(overlayTextureReset, &QToolButton::clicked, this, [this] {
+        themeOverlayTexture_.clear();
+        previewTheme();
+    });
+    overlayTextureRow->addWidget(overlayTextureReset);
+    overlayTextureRow->addStretch();
+    appearanceRows->addRow(tr("Overlay texture"), overlayTextureRow);
     themeSnowCheck_ = new QCheckBox(appearance);
     themeSnowCheck_->setToolTip(tr("Snow falling over the background"));
     connect(themeSnowCheck_, &QCheckBox::toggled, this, [this](bool on) {
@@ -2675,7 +2726,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     loadingLayoutCombo_->addItem(tr("Square"), QStringLiteral("square"));
     loadingLayoutCombo_->addItem(tr("Wide"), QStringLiteral("wide"));
     appearanceRows->addRow(tr("Loading screen"), loadingLayoutCombo_);
-    same_width({themeModeCombo_, themeOverlaySpin_, themeBackgroundCombo_, themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_,
+    same_width({themeModeCombo_, themeOverlaySpin_, themeBackgroundBlurSpin_, themeParallaxSpin_, themeOverlayTextureSpin_, themeBackgroundCombo_, themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_,
                 themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_});
     parts[0]->addWidget(appearance);
     buildColoursCard(parts[1]);
@@ -2694,6 +2745,10 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
                                                                         {tr("Drift"), QStringLiteral("drift")},
                                                                         {tr("Lights"), QStringLiteral("lights")},
                                                                         {tr("Twinkle"), QStringLiteral("twinkle")}}));
+    motionRows->addRow(tr("Window border"), choice(themeBorderCombo_, {{tr("None"), QStringLiteral("none")},
+                                                                       {tr("Rainbow"), QStringLiteral("rainbow")},
+                                                                       {tr("Chase"), QStringLiteral("chase")},
+                                                                       {tr("Pulse"), QStringLiteral("pulse")}}));
     motionRows->addRow(tr("Button hover"), choice(themeHoverCombo_, {{tr("Fade"), QStringLiteral("fade")},
                                                                      {tr("Sweep"), QStringLiteral("sweep")},
                                                                      {tr("Sink"), QStringLiteral("sink")},
@@ -2710,7 +2765,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     motionRows->addRow(tr("Settings pages"), choice(themeTransitionCombo_, {{tr("Fade"), QStringLiteral("fade")},
                                                                             {tr("Slide"), QStringLiteral("slide")},
                                                                             {tr("None"), QStringLiteral("none")}}));
-    same_width({themeMotionCombo_, themeHoverCombo_, themeProgressCombo_, themeTransitionCombo_, example});
+    same_width({themeMotionCombo_, themeBorderCombo_, themeHoverCombo_, themeProgressCombo_, themeTransitionCombo_, example});
     parts[2]->addWidget(motion);
 
     // ---- Stud's own windows: corners, title bar, shadows, outlines ------
@@ -2776,7 +2831,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     themeControls_.append({themeModeCombo_, themeToneButton_, themeToneSystem_, themeToneRainbow_, themeAccentButton_,
                       themeAccentSystem_, themeAccentRainbow_, themeBackgroundCombo_, backgroundChoose,
                       themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_, themeBlurCheck_,
-                      themeElementOpacitySpin_, themeOverlaySpin_, themeSnowCheck_, themeFontCombo_, themeMonoFontCombo_, motion, windows});
+                      themeElementOpacitySpin_, themeOverlaySpin_, themeParallaxSpin_, themeOverlayTextureSpin_, overlayTexture, overlayTextureReset, themeSnowCheck_, themeFontCombo_, themeMonoFontCombo_, motion, windows});
 
     // ---- The spinning stud (cube.h) -------------------------------------
     auto* stud = new QGroupBox(tr("Stud"), this);

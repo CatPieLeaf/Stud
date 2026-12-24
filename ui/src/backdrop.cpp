@@ -1,6 +1,8 @@
 #include "backdrop.h"
 
 #include <QApplication>
+#include <QConicalGradient>
+#include <QCursor>
 #include <QElapsedTimer>
 #include <QLinearGradient>
 #include <QPainter>
@@ -21,6 +23,9 @@ namespace {
 
 constexpr int kFrameMs = 33;
 constexpr double kSway = 14.0;       // how far a flake drifts to either side
+constexpr double kTurnSeconds = 120;  // a cubemap once round
+constexpr double kBorderSeconds = 4;  // and what runs round a window
+constexpr int kBorderWidth = 2;
 constexpr double kDriftSpeed = 8.0;  // pixels a second, moved a whole one at a time
 // Logical pixels of window for each flake, running light and lit cell.
 constexpr int kAreaPerFlake = 6000, kAreaPerRunner = 60000, kAreaPerTwinkle = 25000;
@@ -30,7 +35,30 @@ Effects g_effects;
 double g_seconds = 0;  // the frame on screen; a partial repaint draws the same one
 
 bool is(const char* pattern) { return g_effects.pattern == QLatin1String(pattern); }
-bool moving() { return g_effects.snow || is("drift") || is("lights") || is("twinkle"); }
+bool bordered() { return !g_effects.border.isEmpty() && g_effects.border != QLatin1String("none"); }
+bool moving() {
+    return g_effects.snow || g_effects.turning || g_effects.parallax > 0 || bordered() || is("drift") || is("lights") || is("twinkle");
+}
+
+QPointF g_lean;  // where the pointer is in its window, -1 to 1 each way, followed smoothly
+
+void follow_pointer() {
+    if (g_effects.parallax <= 0) return;
+    QPointF to = g_lean;
+    if (const QWidget* window = QApplication::activeWindow()) {
+        const QPointF at = window->mapFromGlobal(QPointF(QCursor::pos()));
+        if (QRectF(window->rect()).contains(at)) {
+            to = {at.x() / window->width() * 2 - 1, at.y() / window->height() * 2 - 1};
+        }
+    }
+    g_lean += (to - g_lean) * 0.12;
+}
+
+// The frame `width` wide just inside `area`, and round its corners.
+QRegion edge(const QRect& area) {
+    const int in = kBorderWidth + 1 + int(std::ceil(g_effects.radius * 0.3));
+    return QRegion(area) - QRegion(area.adjusted(in, in, -in, -in));
+}
 
 size_t count_for(const QRect& area, int each) { return size_t(area.width()) * size_t(area.height()) / size_t(each); }
 
@@ -38,9 +66,12 @@ size_t count_for(const QRect& area, int each) { return size_t(area.width()) * si
 QRandomGenerator turn(size_t i, qint64 n) { return QRandomGenerator(quint32(i * 7919 + size_t(n) * 104729 + 1)); }
 
 std::vector<Light> lights(const QRect& area, double seconds) {
-    if (is("lights")) return runners(area, g_effects.cell, seconds);
-    if (is("twinkle")) return twinkles(area, g_effects.cell, seconds);
-    return {};
+    std::vector<Light> list = is("lights")    ? runners(area, g_effects.cell, seconds)
+                              : is("twinkle") ? twinkles(area, g_effects.cell, seconds)
+                                              : std::vector<Light>();
+    // Where the pattern is, moved by the parallax.
+    for (Light& light : list) light.at.translate(shift());
+    return list;
 }
 
 QRegion touched(const QRect& area, double seconds) {
@@ -60,16 +91,19 @@ void step(QTimer* timer) {
     static QElapsedTimer clock;
     if (!clock.isValid()) clock.start();
     const double now = clock.elapsed() / 1000.0;
-    const QPoint before = drift();
+    const QPoint before = drift() + shift();
+    follow_pointer();
     const double last = std::exchange(g_seconds, now);
-    const bool moved = drift() != before;
+    const bool moved = g_effects.turning || drift() + shift() != before;
     bool seen = false;
     for (QWidget* window : QApplication::topLevelWidgets()) {
         const QRect area = window->property(kArea).toRect();
         if (area.isEmpty() || !window->isVisible() || window->isMinimized()) continue;
         seen = true;
         // Only where something was or is now: the rest of the window is not painted again.
-        window->update(moved ? QRegion(area) : touched(area, last) + touched(area, now));
+        QRegion region = moved ? QRegion(area) : touched(area, last) + touched(area, now);
+        if (bordered()) region += edge(area);
+        if (!region.isEmpty()) window->update(region);
     }
     // Nothing to do until a window paints again.
     if (!seen) timer->stop();
@@ -152,6 +186,46 @@ QPoint drift() {
     if (!is("drift")) return {};
     const int by = int(std::fmod(g_seconds * kDriftSpeed, g_effects.cell));
     return {by, by};
+}
+
+QPoint shift() { return (-g_lean * g_effects.parallax).toPoint(); }
+
+double turns() { return g_seconds / kTurnSeconds; }
+
+void paint_border(QPainter* p, const QRect& area, double radius) {
+    if (!bordered() || area.isEmpty()) return;
+    const double t = std::fmod(g_seconds / kBorderSeconds, 1.0);
+    QColor colour = theme::kAccent;
+    QBrush brush(colour);
+    if (g_effects.border == QLatin1String("pulse")) {
+        colour.setAlphaF(float(0.55 + 0.45 * std::sin(2 * M_PI * t)));
+        brush = colour;
+    } else {
+        QConicalGradient round(QRectF(area).center(), -360.0 * t);
+        if (g_effects.border == QLatin1String("rainbow")) {
+            constexpr int kHues = 12;
+            for (int i = 0; i <= kHues; ++i) round.setColorAt(double(i) / kHues, QColor::fromHsvF(float(i % kHues) / kHues, 0.65f, 1.0f));
+        } else {
+            // Two lights across from each other, each with a tail.
+            QColor clear = colour;
+            clear.setAlpha(0);
+            for (const double at : {0.0, 0.5}) {
+                round.setColorAt(at, colour);
+                round.setColorAt(at + 0.25, clear);
+                round.setColorAt(at + 0.499, clear);
+            }
+            round.setColorAt(1.0, colour);
+        }
+        brush = round;
+    }
+    p->save();
+    p->setRenderHint(QPainter::Antialiasing);
+    p->setBrush(Qt::NoBrush);
+    p->setPen(QPen(brush, kBorderWidth));
+    constexpr double kHalf = kBorderWidth / 2.0;
+    const double corner = std::max(0.0, radius - kHalf);
+    p->drawRoundedRect(QRectF(area).adjusted(kHalf, kHalf, -kHalf, -kHalf), corner, corner);
+    p->restore();
 }
 
 void paint(QPainter* p, QWidget* window, const QRect& area) {

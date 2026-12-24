@@ -98,7 +98,8 @@ struct StudSettings {
     std::string theme_accent;
     std::string theme_accent_source = "chosen";
     std::string theme_background;
-    // How the background picture meets the window: "fit" fills it keeping its shape (cropped), "stretch" fills it squashed.
+    // How the background picture meets the window: "fit" fills it keeping its shape (cropped), "stretch" fills it squashed,
+    // "cubemap" looks round inside it (panorama.h).
     std::string theme_background_fit = "fit";
     // Corner radius of every surface in Stud's windows, in logical pixels; 0 is square.
     int theme_radius = 0;
@@ -110,7 +111,16 @@ struct StudSettings {
     int theme_element_opacity = 100;
     // Without a background picture: the grid, or the plain colour.
     bool theme_grid = true;
-    // What that is: "grid" or "studs". And how it moves: "none", "drift", "lights" or "twinkle".
+    // How far the background picture is blurred, and how far the background moves against the
+    // pointer, in pixels.
+    int theme_background_blur = 0;
+    int theme_parallax = 0;
+    // A picture tiled over the background, "" for none, and how strongly, in percent.
+    std::string theme_overlay_texture;
+    int theme_overlay_texture_opacity = 50;
+    // What moves round a window's edge: "none", "rainbow", "chase" or "pulse".
+    std::string theme_border = "none";
+    // What the pattern is: "grid" or "studs". And how it moves: "none", "drift", "lights" or "twinkle".
     std::string theme_pattern = "grid";
     std::string theme_motion = "none";
     // Elements the user coloured, by the names in theme::elements(): "#rrggbb" or "#aarrggbb", or

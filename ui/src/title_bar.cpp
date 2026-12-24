@@ -355,6 +355,10 @@ protected:
         p.setOpacity(1.0);
         p.setClipPath(inside.translated(-pos()));
         if (theme::outlines()) theme::line(&p, 0, height() - 1, width(), line);
+        // The part of the window's animated edge this covers.
+        p.setClipping(false);
+        p.translate(-pos());
+        backdrop::paint_border(&p, surface_rect(window_).toAlignedRect(), corner_of(window_));
     }
 
     // Centred on the whole bar, under the icon and the controls.
@@ -493,6 +497,8 @@ protected:
                         p.setBrush(Qt::NoBrush);
                         p.drawRoundedRect(surface.adjusted(0.5, 0.5, -0.5, -0.5), r, r);
                     }
+                    p.setClipping(false);
+                    backdrop::paint_border(&p, surface.toAlignedRect(), corner_of(window));
                 }
                 break;
             case QEvent::MouseButtonPress:

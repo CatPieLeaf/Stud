@@ -2,6 +2,7 @@
 
 #include "backdrop.h"
 #include "mono_icon.h"
+#include "panorama.h"
 #include "stud/settings.h"
 
 #include <QAbstractButton>
@@ -1766,7 +1767,8 @@ void apply(const Look& look) {
     g_look = look;
     backdrop::set(g_legacy ? backdrop::Effects{}
                            : backdrop::Effects{look.snow, look.grid && look.background.isEmpty() ? look.motion : QString(),
-                                               look.studs, kGridCell});
+                                               look.studs, kGridCell, look.cubemap && !look.background.isEmpty(), look.parallax, look.border,
+                                               look.window_radius});
     g_sink = look.hover == QLatin1String("sink");
     g_sweep = look.hover == QLatin1String("sweep");
     g_fade = look.hover != QLatin1String("none");
@@ -1831,6 +1833,12 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.colours = settings.theme_colours;
     look.button_texture = QString::fromStdString(settings.theme_button_texture);
     look.icons = QString::fromStdString(settings.theme_icons);
+    look.cubemap = settings.theme_background_fit == "cubemap";
+    look.background_blur = settings.theme_background_blur;
+    look.parallax = settings.theme_parallax;
+    look.overlay_texture = QString::fromStdString(settings.theme_overlay_texture);
+    look.overlay_texture_opacity = settings.theme_overlay_texture_opacity;
+    look.border = QString::fromStdString(settings.theme_border);
     look.studs = settings.theme_pattern == "studs";
     look.motion = QString::fromStdString(settings.theme_motion);
     look.radius = settings.theme_radius;
@@ -1855,11 +1863,29 @@ Look look_of(const stud::config::StudSettings& settings) {
     return look;
 }
 
+namespace {
+
+// `image` with everything smaller than about `radius` pixels smoothed out: made that much smaller,
+// then larger again in steps.
+QImage blurred(const QImage& image, double radius) {
+    if (radius < 1 || image.isNull()) return image;
+    const auto part = [&image](double by) {
+        return QSize(std::max(1, int(image.width() / by)), std::max(1, int(image.height() / by)));
+    };
+    double by = 1 + radius / 2;
+    QImage small = image.scaled(part(by), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    for (by /= 2; by > 1; by /= 2) small = small.scaled(part(by), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    return small.scaled(image.size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+}
+
+}
+
 void paint_background(QPainter* p, const QRect& r) {
     const QImage& picture = background_picture();
     if (r.isEmpty()) return;
     if (g_legacy) return p->fillRect(r, QApplication::palette().brush(QPalette::Window));
     p->save();
+    p->setClipRect(r, Qt::IntersectClip);
     p->setOpacity(1.0 - g_transparency / 100.0);
     // A layer of the page's own colour over whatever the background is.
     const auto overlay = [p, &r] {
@@ -1872,6 +1898,21 @@ void paint_background(QPainter* p, const QRect& r) {
         p->fillRect(r, page);
         p->restore();
     };
+    // And a picture tiled over both.
+    const auto texture = [p, &r] {
+        static QString file;
+        static QPixmap tile;
+        if (std::exchange(file, g_look.overlay_texture) != g_look.overlay_texture) tile = QPixmap(g_look.overlay_texture);
+        if (tile.isNull() || g_look.overlay_texture_opacity <= 0) return;
+        p->save();
+        p->setOpacity(g_look.overlay_texture_opacity / 100.0);
+        p->drawTiledPixmap(r, tile);
+        p->restore();
+    };
+    const auto over = [&overlay, &texture] {
+        overlay();
+        texture();
+    };
     if (picture.isNull()) {
         QBrush page = QApplication::palette().brush(QPalette::Window);
         const int scale = int(std::ceil(p->device()->devicePixelRatioF()));
@@ -1883,9 +1924,29 @@ void paint_background(QPainter* p, const QRect& r) {
             page.setTransform(QTransform::fromScale(1.0 / scale, 1.0 / scale));
             p->setRenderHint(QPainter::SmoothPixmapTransform);
         }
-        p->setBrushOrigin(backdrop::drift());
+        p->setBrushOrigin(backdrop::drift() + backdrop::shift());
         p->fillRect(r, page);
-        overlay();
+        over();
+        p->restore();
+        return;
+    }
+    const int reach = std::max(0, g_look.parallax);
+    const QPoint lean = backdrop::shift();
+    if (g_look.cubemap) {
+        // Half the window's own pixels, and once for every part painted in one frame.
+        static QString file;
+        static Panorama panorama;
+        static QImage view;
+        static double seen = -1;
+        if (std::exchange(file, g_background) != g_background) panorama = Panorama::load(g_background), seen = -1;
+        const QSize half = r.size() / 2;
+        if (seen != backdrop::turns() || view.size() != half) {
+            seen = backdrop::turns();
+            view = blurred(panorama.view(half, seen), g_look.background_blur / 2.0);
+        }
+        p->setRenderHint(QPainter::SmoothPixmapTransform);
+        p->drawImage(r.adjusted(-reach, -reach, reach, reach).translated(lean), view);
+        over();
         p->restore();
         return;
     }
@@ -1897,11 +1958,14 @@ void paint_background(QPainter* p, const QRect& r) {
     static bool scaled_stretch = false;
     static QColor scaled_page;
     const qreal ratio = p->device()->devicePixelRatioF();
-    const QSize device = (QSizeF(r.size()) * ratio).toSize();
-    if (scaled.isNull() || scaled_for != device || picture_key != picture.cacheKey() || scaled_stretch != g_stretch ||
+    const QSize device = (QSizeF(r.adjusted(-reach, -reach, reach, reach).size()) * ratio).toSize();
+    static int scaled_blur = 0;
+    if (scaled.isNull() || scaled_for != device || scaled_blur != g_look.background_blur || picture_key != picture.cacheKey() || scaled_stretch != g_stretch ||
         (picture.hasAlphaChannel() && scaled_page != kWindow)) {
-        const QImage fitted = picture.scaled(device, g_stretch ? Qt::IgnoreAspectRatio : Qt::KeepAspectRatioByExpanding,
-                                             Qt::SmoothTransformation);
+        scaled_blur = g_look.background_blur;
+        const QImage fitted = blurred(picture.scaled(device, g_stretch ? Qt::IgnoreAspectRatio : Qt::KeepAspectRatioByExpanding,
+                                                     Qt::SmoothTransformation),
+                                      scaled_blur * ratio);
         // Over the page's colour, for a picture with holes in it.
         scaled = QPixmap(fitted.size());
         scaled.fill(kWindow);
@@ -1913,8 +1977,8 @@ void paint_background(QPainter* p, const QRect& r) {
         scaled_stretch = g_stretch;
     }
     const QSizeF size = scaled.deviceIndependentSize();
-    p->drawPixmap(QPointF(r.x() + (r.width() - size.width()) / 2.0, r.y() + (r.height() - size.height()) / 2.0), scaled);
-    overlay();
+    p->drawPixmap(QPointF(r.x() + (r.width() - size.width()) / 2.0, r.y() + (r.height() - size.height()) / 2.0) + lean, scaled);
+    over();
     p->restore();
 }
 
