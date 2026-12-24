@@ -325,7 +325,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     const QString of_stud = tr("Stud"), of_roblox = tr("Roblox"), of_help = tr("Help");
 
     // ---- General -------------------------------------------------------
-    auto* general = add_tab(tr("General"), ":/icons/general.png", tr("Language, tray, notifications, keymapping and sounds"), of_stud);
+    auto* general = add_tab(tr("General"), ":/icons/general.png", tr("Language, tray, keymapping and sounds"), of_stud);
     general->addWidget(new QLabel(tr("Language"), this));
     languageCombo_ = new QComboBox(this);
     languageCombo_->addItem(tr("System language"), QStringLiteral("system"));
@@ -716,6 +716,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
 
     // Quadra's primary action: the accent button, at the end of the row.
     auto* saveButton = new QPushButton(tr("Save"), this);
+    saveButton->setIcon(mono_icon("document-save", QStyle::SP_DialogSaveButton));
     buttonRow->setContentsMargins(16, 10, 16, 10);
     buttonRow->setSpacing(8);
     connect(saveButton, &QPushButton::clicked, this, &SettingsWindow::onSaveClicked);
@@ -3120,6 +3121,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     motionRows->addRow(tr("Button hover"), choice(themeHoverCombo_, {{tr("Fade"), QStringLiteral("fade")},
                                                                      {tr("Sweep"), QStringLiteral("sweep")},
                                                                      {tr("Sink"), QStringLiteral("sink")},
+                                                                     {tr("Outline"), QStringLiteral("outline")},
                                                                      {tr("None"), QStringLiteral("none")}}));
     motionRows->addRow(tr("Progress bar"), choice(themeProgressCombo_, {{tr("Sweep"), QStringLiteral("sweep")},
                                                                         {tr("Stripes"), QStringLiteral("stripes")},

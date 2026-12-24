@@ -172,12 +172,12 @@ protected:
             theme::mark_shadow_surface(this);
             if (!theme::cast_shadow(this, face, kShadow)) theme::shadow(&p, face, kShadow);
             theme::sink(&p, this);
-            theme::paint_hover(&p, face, theme::kRaised, on && look_ == Fold ? 1.0 : hot, theme::kPanel);
+            on && look_ == Fold ? theme::fill(&p, face, theme::kRaised) : theme::paint_hover(&p, face, theme::kRaised, hot, theme::kPanel);
             backdrop::mark_solid(this, theme::brush_of(theme::kPanel, face).isOpaque() && hot <= 0 ? face : QRect(), theme::element_radius());
             theme::paint_shadows(&p, this, event->rect());
             theme::outline(&p, face, hasFocus() ? theme::kAccent : theme::blend(theme::kOutline, theme::kAccent, hot));
         } else if (look_ != Index) {
-            theme::paint_hover(&p, face, theme::kRaised, on ? 1.0 : hot);
+            on ? theme::fill(&p, face, theme::kRaised) : theme::paint_hover(&p, face, theme::kRaised, hot);
         }
         if (!card && (hasFocus() || (on && look_ == Flat))) theme::outline(&p, face, theme::kAccent);
         switch (look_) {

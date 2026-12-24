@@ -255,7 +255,7 @@ StudSettings load_settings(const std::string& path) {
     read_text("welcomeQuotes", result.welcome_quotes);
     read_text("loadingQuotes", result.loading_quotes);
     read_bool("onlyOwnQuotes", result.only_own_quotes);
-    read_string("themeHover", result.theme_hover, {"fade", "sweep", "sink", "none"});
+    read_string("themeHover", result.theme_hover, {"fade", "sweep", "sink", "outline", "none"});
     read_string("themeTransition", result.theme_transition, {"fade", "slide", "none"});
     read_string("themeScrollbar", result.theme_scrollbar, {"bar", "thin", "track", "accent", "raised", "studs"});
     if (result.theme_scrollbar == "studs") result.theme_scrollbar = "bar";  // gone since
