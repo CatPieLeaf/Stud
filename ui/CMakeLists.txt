@@ -94,6 +94,7 @@ add_executable(stud-ui
     src/glow.cpp
     src/logo.cpp
     src/logo_view.cpp
+    src/snow.cpp
     src/theme.cpp
     src/title_bar.cpp
     src/grid_rows.cpp

@@ -1681,6 +1681,9 @@ void SettingsWindow::loadFromDisk() {
             quiet_outlines(themeOutlinesCheck_);
         legacyUiCheck_->setChecked(settings.legacy_ui);
         themeOverlaySpin_->setValue(settings.theme_overlay);
+        themeSnow_ = settings.theme_snow;
+        const QSignalBlocker quiet_snow(themeSnowCheck_);
+        themeSnowCheck_->setChecked(theme::look_of(settings).snow);
         themeWindowRadiusSpin_->setValue(settings.theme_window_radius);
         themeTitleOpacitySpin_->setValue(settings.theme_title_bar_opacity);
         themeShadowBlurSpin_->setValue(settings.theme_shadow_blur);
@@ -1990,6 +1993,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_element_opacity = themeElementOpacitySpin_->value();
     settings.legacy_ui = legacyUiCheck_->isChecked();
     settings.theme_overlay = themeOverlaySpin_->value();
+    settings.theme_snow = themeSnow_;
     settings.theme_window_radius = themeWindowRadiusSpin_->value();
     settings.theme_title_bar = selected_data(themeTitleBarCombo_);
     settings.theme_font = selected_data(themeFontCombo_);
@@ -2216,6 +2220,7 @@ void SettingsWindow::previewTheme() {
     look.blur = themeBlurCheck_->isChecked();
     look.element_opacity = themeElementOpacitySpin_->value();
     look.overlay = themeOverlaySpin_->value();
+    look.snow = themeSnowCheck_->isChecked();
     look.window_radius = themeWindowRadiusSpin_->value();
     look.compact_title = selected_data(themeTitleBarCombo_) == "compact";
     look.font = themeFontCombo_->currentData().toString();
@@ -2351,6 +2356,13 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     themeOverlaySpin_->setToolTip(tr("The page's own colour laid over the background"));
     connect(themeOverlaySpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
     appearanceRows->addRow(tr("Background overlay"), themeOverlaySpin_);
+    themeSnowCheck_ = new QCheckBox(appearance);
+    themeSnowCheck_->setToolTip(tr("Snow falling over the background"));
+    connect(themeSnowCheck_, &QCheckBox::toggled, this, [this](bool on) {
+        themeSnow_ = on ? "on" : "off";
+        previewTheme();
+    });
+    appearanceRows->addRow(tr("Snow"), themeSnowCheck_);
     // Every family on the system, and the monospaced ones for the mono face; Stud's own first.
     // Each list keeps to the width of its card, however long a family's name.
     const auto font_list = [appearance](const QString& own, bool mono) {
@@ -2477,7 +2489,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     themeControls_.append({themeModeCombo_, themeToneButton_, themeToneSystem_, themeToneRainbow_, themeAccentButton_,
                       themeAccentSystem_, themeAccentRainbow_, themeBackgroundCombo_, backgroundChoose,
                       themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_, themeBlurCheck_,
-                      themeElementOpacitySpin_, themeOverlaySpin_, themeFontCombo_, themeMonoFontCombo_, windows});
+                      themeElementOpacitySpin_, themeOverlaySpin_, themeSnowCheck_, themeFontCombo_, themeMonoFontCombo_, windows});
 
     // ---- The spinning stud (cube.h) -------------------------------------
     auto* stud = new QGroupBox(tr("Stud"), this);

@@ -17,6 +17,9 @@ inline constexpr int kBackgroundFpsUnlimited = 240;
 // How unlimited is stored.
 inline constexpr int kBackgroundFpsNoLimit = 0;
 
+// Whether it snows for someone who never chose: only in the Christmas release.
+inline constexpr bool kSnowByDefault = true;
+
 struct GpuSelection {
     // vkEnumeratePhysicalDevices order when chosen; name and UUID find it again if that changes.
     uint32_t device_index = 0;
@@ -111,6 +114,9 @@ struct StudSettings {
     // background, their shadow and outlines, and their title bar.
     int theme_window_radius = 0;
     int theme_overlay = 0;
+    // Snow over the background: "on", "off", or "default" until the user chooses, which follows
+    // kSnowByDefault of the Stud that runs.
+    std::string theme_snow = "default";
     int theme_shadow_blur = 0;
     int theme_shadow_opacity = 100;
     bool theme_outlines = true;

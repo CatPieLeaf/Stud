@@ -1,5 +1,6 @@
 #include "theme.h"
 
+#include "snow.h"
 #include "stud/settings.h"
 
 #include <QAbstractButton>
@@ -1471,6 +1472,7 @@ void restore_after_desktop_change() {
 
 void apply(const Look& look) {
     g_look = look;
+    snow::set_on(look.snow && !g_legacy);
     if (g_legacy) return legacy_colours();
     const bool rainbow = look.tone_source == Source::Rainbow || look.accent_source == Source::Rainbow;
     if (rainbow && g_rainbow == nullptr) {
@@ -1533,6 +1535,7 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.element_opacity = settings.theme_element_opacity;
     look.window_radius = settings.theme_window_radius;
     look.overlay = settings.theme_overlay;
+    look.snow = settings.theme_snow == "on" || (settings.theme_snow == "default" && stud::config::kSnowByDefault);
     look.font = QString::fromStdString(settings.theme_font);
     look.mono_font = QString::fromStdString(settings.theme_mono_font);
     look.shadow_blur = settings.theme_shadow_blur;

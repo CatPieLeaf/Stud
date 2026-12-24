@@ -4,6 +4,7 @@
 #include "glow.h"
 #include "history.h"
 #include "logo.h"
+#include "snow.h"
 
 #include <QGuiApplication>
 #include <QImage>
@@ -40,6 +41,21 @@ int covered(const QImage& image) {
 
 int main(int argc, char** argv) {
     QGuiApplication app(argc, argv);
+
+    {
+        // Every flake stays by its window, and falls until it starts again from the top.
+        const QRect area(10, 20, 600, 400);
+        const auto before = stud::ui::snow::flakes(area, 5.0), after = stud::ui::snow::flakes(area, 5.1);
+        check(!before.empty() && before.size() == after.size(), "it snows");
+        bool near = true, falls = true;
+        for (size_t i = 0; i < before.size(); ++i) {
+            near = near && area.adjusted(-20, -5, 20, 5).contains(before[i].at.toPoint());
+            falls = falls && (after[i].at.y() > before[i].at.y() || before[i].at.y() > area.bottom() - 10);
+        }
+        check(near, "flakes stay over the window");
+        check(falls, "flakes fall");
+        check(stud::ui::snow::flakes(QRect(0, 0, 0, 0), 1).empty(), "no window, no snow");
+    }
 
     for (const bool depth : {true, false}) {
         for (const double seconds : {0.0, 0.7, 1.9}) {

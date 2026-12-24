@@ -101,6 +101,8 @@ private:
     QComboBox* themeBackgroundCombo_ = nullptr;
     QCheckBox* legacyUiCheck_ = nullptr;
     QSpinBox* themeOverlaySpin_ = nullptr;
+    QCheckBox* themeSnowCheck_ = nullptr;
+    std::string themeSnow_ = "default";
     QSpinBox* themeWindowRadiusSpin_ = nullptr;
     QComboBox* themeTitleBarCombo_ = nullptr;
     QComboBox* themeFontCombo_ = nullptr;

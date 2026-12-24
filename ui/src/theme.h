@@ -58,6 +58,7 @@ struct Look {
     int window_radius = 0;
     // How much of the page colour lies over the background, in percent.
     int overlay = 0;
+    bool snow = false;
     int shadow_blur = 0;
     int shadow_opacity = 100;
     bool outlines = true;

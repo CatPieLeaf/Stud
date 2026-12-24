@@ -1,5 +1,5 @@
 if(STUD_BUILD_UI)
-    find_package(Qt6 REQUIRED COMPONENTS DBus)
+    find_package(Qt6 REQUIRED COMPONENTS DBus Widgets)
     # These need desktop services and skip without them, e.g. in a chroot or CI container.
     add_executable(stud_gpu_enum_test gpu_enum_test.cpp)
     target_link_libraries(stud_gpu_enum_test PRIVATE stud_ui_gpu_enum)
@@ -25,10 +25,11 @@ if(STUD_BUILD_UI)
     # The rounded stud, the glow behind Stud's drawings, and the flags of the server list.
     add_executable(stud_drawing_test drawing_test.cpp ${CMAKE_SOURCE_DIR}/ui/src/cube.cpp
                    ${CMAKE_SOURCE_DIR}/ui/src/glow.cpp ${CMAKE_SOURCE_DIR}/ui/src/history.cpp
-                   ${CMAKE_SOURCE_DIR}/ui/src/logo.cpp ${CMAKE_SOURCE_DIR}/ui/resources/resources.qrc)
+                   ${CMAKE_SOURCE_DIR}/ui/src/logo.cpp ${CMAKE_SOURCE_DIR}/ui/src/snow.cpp
+                   ${CMAKE_SOURCE_DIR}/ui/resources/resources.qrc)
     set_target_properties(stud_drawing_test PROPERTIES AUTORCC ON)
     target_include_directories(stud_drawing_test PRIVATE ${CMAKE_SOURCE_DIR}/ui/src)
-    target_link_libraries(stud_drawing_test PRIVATE stud_ui_mac_client)
+    target_link_libraries(stud_drawing_test PRIVATE stud_ui_mac_client Qt6::Widgets)
     add_test(NAME drawing_test COMMAND stud_drawing_test)
     set_tests_properties(drawing_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 
