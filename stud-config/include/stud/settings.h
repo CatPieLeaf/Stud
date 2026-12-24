@@ -140,6 +140,9 @@ struct StudSettings {
     // What a button does under the pointer: "fade", "sweep", "sink" or "none".
     std::string theme_hover = "fade";
 
+    // How a progress bar fills: "sweep", "stripes", "blocks" or "pulse".
+    std::string theme_progress = "sweep";
+
     // "macos" (with menu bar), "macos-no-menu", or "native" (the desktop's).
     std::string title_bar = "native";
 

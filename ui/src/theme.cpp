@@ -74,6 +74,7 @@ bool g_legacy = false;
 bool g_sink = false;
 bool g_sweep = false;
 bool g_fade = true;
+QString g_progress;
 
 // The chosen background picture, read once per file; null for the grid or a picture that can't be read.
 const QImage& background_picture() {
@@ -482,6 +483,44 @@ void fill_hovered(QPainter* p, const QRect& face, double hover) {
     QPainterPath shape;
     shape.addRoundedRect(snapped(p, face), radius_for(face), radius_for(face));
     fill_within(p, QRect(face.left(), face.top(), int(std::lround(face.width() * hover)), face.height()), shape, kHot);
+}
+
+// What a progress bar over `r` shows: `done` of it filled, or `busy` for no known end.
+void draw_progress(QPainter* p, const QRect& r, double done, bool busy) {
+    constexpr int kSweepMs = 1500;
+    const double t = double(QDateTime::currentMSecsSinceEpoch() % kSweepMs) / kSweepMs;
+    const QRect filled(r.left(), r.top(), int(r.width() * done + 0.5), r.height());
+    if (g_progress == QLatin1String("stripes")) {
+        // Slanted at 45 degrees, moving one stripe and gap per sweep.
+        theme::fill(p, filled, mix(kLine, kAccent, 0.45));
+        const int step = 2 * r.height();
+        QPainterPath stripes;
+        for (int x = r.left() - 2 * step + int(2 * step * t); x < filled.right() + step; x += 2 * step) {
+            stripes.addPolygon(QPolygon({{x, r.bottom() + 1}, {x + r.height(), r.top()}, {x + r.height() + step, r.top()}, {x + step, r.bottom() + 1}}));
+        }
+        QPainterPath shape;
+        shape.addRoundedRect(snapped(p, filled), radius_for(filled), radius_for(filled));
+        return fill_within(p, filled, shape.intersected(stripes), kAccent);
+    }
+    if (g_progress == QLatin1String("blocks")) {
+        const int side = r.height(), step = side + side / 2;
+        const int count = std::max(1, (r.width() + side / 2) / step);
+        // Busy, a run of four goes round.
+        const int head = int(t * count);
+        for (int i = 0; i < count; ++i) {
+            if (busy ? (head - i + count) % count < 4 : i < std::lround(done * count)) {
+                theme::fill(p, QRect(r.left() + i * step, r.top(), side, side), kAccent);
+            }
+        }
+        return;
+    }
+    if (g_progress == QLatin1String("pulse")) {
+        return theme::fill(p, filled, mix(kLine, kAccent, 0.65 + 0.35 * std::sin(2 * M_PI * t)));
+    }
+    if (!busy) return theme::fill(p, filled, kAccent);
+    // A third of the bar sweeping across.
+    const int part = r.width() / 3;
+    theme::fill(p, QRect(r.left() - part + int((r.width() + part) * t), r.top(), part, r.height()).intersected(r), kAccent);
 }
 
 bool is_category(const QWidget* w) { return w != nullptr && w->property("gridCategory").toBool(); }
@@ -1063,23 +1102,16 @@ public:
             case CE_ProgressBarContents: {
                 const auto* bar = qstyleoption_cast<const QStyleOptionProgressBar*>(option);
                 if (bar == nullptr) break;
-                const QRect r = option->rect;
-                if (bar->maximum <= bar->minimum) {
-                    // Busy: a third of the bar sweeping across, redrawn while it is on screen.
-                    constexpr int kSweepMs = 1500;
-                    const int part = r.width() / 3;
-                    const double t = double(QDateTime::currentMSecsSinceEpoch() % kSweepMs) / kSweepMs;
-                    theme::fill(painter, QRect(r.left() - part + int((r.width() + part) * t), r.top(), part, r.height()).intersected(r),
-                                kAccent);
-                    if (widget != nullptr) {
-                        QTimer::singleShot(16, widget, [bar_widget = QPointer<QWidget>(const_cast<QWidget*>(widget))] {
-                            if (bar_widget != nullptr) bar_widget->update();
-                        });
-                    }
-                    return;
+                const bool busy = bar->maximum <= bar->minimum;
+                const double done = busy ? 1.0 : double(bar->progress - bar->minimum) / (bar->maximum - bar->minimum);
+                draw_progress(painter, option->rect, done, busy);
+                // Drawn again for as long as it is on screen: a hidden one is not painted.
+                if (widget != nullptr && (busy || g_progress == QLatin1String("stripes") || g_progress == QLatin1String("pulse"))) {
+                    QTimer::singleShot(16, widget, [bar_widget = QPointer<QWidget>(const_cast<QWidget*>(widget))] {
+                        if (bar_widget != nullptr) bar_widget->update();
+                    });
                 }
-                const double done = double(bar->progress - bar->minimum) / (bar->maximum - bar->minimum);
-                return theme::fill(painter, QRect(r.left(), r.top(), int(r.width() * done + 0.5), r.height()), kAccent);
+                return;
             }
             case CE_ComboBoxLabel: {
                 const auto* combo = qstyleoption_cast<const QStyleOptionComboBox*>(option);
@@ -1539,6 +1571,7 @@ void apply(const Look& look) {
     g_sink = look.hover == QLatin1String("sink");
     g_sweep = look.hover == QLatin1String("sweep");
     g_fade = look.hover != QLatin1String("none");
+    g_progress = look.progress;
     if (g_legacy) return legacy_colours();
     const bool rainbow = look.tone_source == Source::Rainbow || look.accent_source == Source::Rainbow;
     if (rainbow && g_rainbow == nullptr) {
@@ -1603,6 +1636,7 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.overlay = settings.theme_overlay;
     look.snow = settings.theme_snow == "on" || (settings.theme_snow == "default" && stud::config::kSnowByDefault);
     look.hover = QString::fromStdString(settings.theme_hover);
+    look.progress = QString::fromStdString(settings.theme_progress);
     look.font = QString::fromStdString(settings.theme_font);
     look.mono_font = QString::fromStdString(settings.theme_mono_font);
     look.shadow_blur = settings.theme_shadow_blur;

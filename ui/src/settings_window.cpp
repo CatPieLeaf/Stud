@@ -87,6 +87,7 @@
 #include <QSlider>
 #include <QSaveFile>
 #include <QCloseEvent>
+#include <QProgressBar>
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QButtonGroup>
@@ -1692,6 +1693,7 @@ void SettingsWindow::loadFromDisk() {
     }
     select_data(loadingLayoutCombo_, settings.loading_layout);
     select_data(themeHoverCombo_, settings.theme_hover);
+    select_data(themeProgressCombo_, settings.theme_progress);
     previewTheme();
     studTextureFile_ = QString::fromStdString(settings.stud_texture_file);
     {
@@ -2010,6 +2012,7 @@ bool SettingsWindow::onSaveClicked() {
     }
     settings.loading_layout = selected_data(loadingLayoutCombo_);
     settings.theme_hover = selected_data(themeHoverCombo_);
+    settings.theme_progress = selected_data(themeProgressCombo_);
     settings.stud_depth = studDepthCheck_->isChecked();
     settings.stud_radius = studRadiusSpin_->value();
     settings.logo_gradient_wave = logoWaveCheck_->isChecked();
@@ -2224,6 +2227,7 @@ void SettingsWindow::previewTheme() {
     look.overlay = themeOverlaySpin_->value();
     look.snow = themeSnowCheck_->isChecked();
     look.hover = themeHoverCombo_->currentData().toString();
+    look.progress = themeProgressCombo_->currentData().toString();
     look.window_radius = themeWindowRadiusSpin_->value();
     look.compact_title = selected_data(themeTitleBarCombo_) == "compact";
     look.font = themeFontCombo_->currentData().toString();
@@ -2443,7 +2447,16 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
                                                                      {tr("Sweep"), QStringLiteral("sweep")},
                                                                      {tr("Sink"), QStringLiteral("sink")},
                                                                      {tr("None"), QStringLiteral("none")}}));
-    same_width({themeHoverCombo_});
+    motionRows->addRow(tr("Progress bar"), choice(themeProgressCombo_, {{tr("Sweep"), QStringLiteral("sweep")},
+                                                                        {tr("Stripes"), QStringLiteral("stripes")},
+                                                                        {tr("Blocks"), QStringLiteral("blocks")},
+                                                                        {tr("Pulse"), QStringLiteral("pulse")}}));
+    auto* example = new QProgressBar(motion);
+    example->setRange(0, 0);
+    example->setTextVisible(false);
+    example->setFixedHeight(theme::layout_unit() / 2);
+    motionRows->addRow(QString(), example);
+    same_width({themeHoverCombo_, themeProgressCombo_, example});
     tab->addWidget(motion);
 
     // ---- Stud's own windows: corners, title bar, shadows, outlines ------
