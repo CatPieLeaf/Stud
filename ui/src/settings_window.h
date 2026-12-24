@@ -119,6 +119,7 @@ private:
     QComboBox* loadingLayoutCombo_ = nullptr;
     QComboBox* themeHoverCombo_ = nullptr;
     QComboBox* themeProgressCombo_ = nullptr;
+    QComboBox* themeTransitionCombo_ = nullptr;
     QColor themeTone_;
     QColor themeAccent_;
     QString themeBackground_;

@@ -88,6 +88,8 @@
 #include <QSaveFile>
 #include <QCloseEvent>
 #include <QProgressBar>
+#include <QVariantAnimation>
+#include <QEasingCurve>
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QButtonGroup>
@@ -299,6 +301,67 @@ QFrame* permission_box(QWidget* parent, QCheckBox* toggle, const QString& what,
     box->setVisible(toggle->isChecked());
     QObject::connect(toggle, &QCheckBox::toggled, box, &QWidget::setVisible);
     return box;
+}
+
+// Shows page `index`, by fading from the one before or sliding it away. Pictures of the two move,
+// in place of the hidden stack: the pages themselves are never laid out or painted for a frame.
+class PageTurn : public QWidget {
+public:
+    PageTurn(QStackedWidget* pages, int index, bool slide)
+        : QWidget(pages->parentWidget()), pages_(pages), slide_(slide), down_(index > pages->currentIndex()) {
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+        setGeometry(pages->geometry());
+        before_ = pages->grab();
+        pages->setCurrentIndex(index);
+        after_ = pages->grab();
+        QSizePolicy keep = pages->sizePolicy();
+        keep.setRetainSizeWhenHidden(true);
+        pages->setSizePolicy(keep);
+        pages->hide();
+        show();
+        auto* run = new QVariantAnimation(this);
+        run->setStartValue(0.0);
+        run->setEndValue(1.0);
+        run->setDuration(180);
+        run->setEasingCurve(QEasingCurve::OutCubic);
+        connect(run, &QVariantAnimation::valueChanged, this, [this](const QVariant& at) {
+            at_ = at.toDouble();
+            update();
+        });
+        connect(run, &QVariantAnimation::finished, this, &PageTurn::finish);
+        run->start();
+    }
+
+    // At once, for a page chosen before this one arrived.
+    void finish() {
+        hide();
+        pages_->show();
+        deleteLater();
+    }
+
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter p(this);
+        const int away = slide_ ? (down_ ? -height() : height()) : 0;
+        p.setOpacity(1.0 - at_);
+        p.drawPixmap(0, int(away * at_), before_);
+        p.setOpacity(at_);
+        p.drawPixmap(0, int(-away * (1.0 - at_)), after_);
+    }
+
+private:
+    QStackedWidget* pages_;
+    QPixmap before_, after_;
+    double at_ = 0;
+    bool slide_, down_;
+};
+
+void turn_page(QStackedWidget* pages, int index, const QString& how) {
+    static QPointer<PageTurn> turning;
+    if (turning != nullptr) turning->finish();
+    if (index == pages->currentIndex()) return;
+    if (how == QLatin1String("none") || !pages->isVisible()) return pages->setCurrentIndex(index);
+    turning = new PageTurn(pages, index, how == QLatin1String("slide"));
 }
 }  // namespace
 
@@ -1696,6 +1759,7 @@ void SettingsWindow::loadFromDisk() {
     select_data(loadingLayoutCombo_, settings.loading_layout);
     select_data(themeHoverCombo_, settings.theme_hover);
     select_data(themeProgressCombo_, settings.theme_progress);
+    select_data(themeTransitionCombo_, settings.theme_transition);
     previewTheme();
     studTextureFile_ = QString::fromStdString(settings.stud_texture_file);
     {
@@ -2015,6 +2079,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.loading_layout = selected_data(loadingLayoutCombo_);
     settings.theme_hover = selected_data(themeHoverCombo_);
     settings.theme_progress = selected_data(themeProgressCombo_);
+    settings.theme_transition = selected_data(themeTransitionCombo_);
     settings.stud_depth = studDepthCheck_->isChecked();
     settings.stud_radius = studRadiusSpin_->value();
     settings.logo_gradient_wave = logoWaveCheck_->isChecked();
@@ -2458,7 +2523,10 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     example->setTextVisible(false);
     example->setFixedHeight(theme::layout_unit() / 2);
     motionRows->addRow(QString(), example);
-    same_width({themeHoverCombo_, themeProgressCombo_, example});
+    motionRows->addRow(tr("Settings pages"), choice(themeTransitionCombo_, {{tr("Fade"), QStringLiteral("fade")},
+                                                                            {tr("Slide"), QStringLiteral("slide")},
+                                                                            {tr("None"), QStringLiteral("none")}}));
+    same_width({themeHoverCombo_, themeProgressCombo_, themeTransitionCombo_, example});
     tab->addWidget(motion);
 
     // ---- Stud's own windows: corners, title bar, shadows, outlines ------

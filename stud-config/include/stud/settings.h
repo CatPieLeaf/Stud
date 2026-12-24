@@ -143,6 +143,9 @@ struct StudSettings {
     // How a progress bar fills: "sweep", "stripes", "blocks" or "pulse".
     std::string theme_progress = "sweep";
 
+    // How the settings go from one category to the next: "fade", "slide" or "none".
+    std::string theme_transition = "fade";
+
     // "macos" (with menu bar), "macos-no-menu", or "native" (the desktop's).
     std::string title_bar = "native";
 
