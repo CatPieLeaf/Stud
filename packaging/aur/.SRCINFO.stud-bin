@@ -28,6 +28,7 @@ pkgbase = stud-bin
 	depends = hicolor-icon-theme
 	depends = ffmpeg
 	optdepends = mangohud: the performance overlay Stud can switch on in Settings
+	optdepends = qt6-svg: SVG backgrounds
 	provides = stud=2.1.4
 	conflicts = stud
 	options = !strip

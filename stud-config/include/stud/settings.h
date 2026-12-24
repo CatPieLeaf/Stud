@@ -109,6 +109,9 @@ struct StudSettings {
     int theme_element_opacity = 100;
     // Without a background picture: the grid, or the plain colour.
     bool theme_grid = true;
+    // What that is: "grid" or "studs". And how it moves: "none", "drift", "lights" or "twinkle".
+    std::string theme_pattern = "grid";
+    std::string theme_motion = "none";
 
     // Stud's own windows (not Roblox's): their corners, a layer of the page colour over the
     // background, their shadow and outlines, and their title bar.

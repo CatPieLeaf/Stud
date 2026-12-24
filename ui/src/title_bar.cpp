@@ -1,6 +1,6 @@
 #include "title_bar.h"
 
-#include "snow.h"
+#include "backdrop.h"
 #include "theme.h"
 
 #include <QAbstractButton>
@@ -473,7 +473,7 @@ protected:
                     const bool installed = window->property(kInstalled).toBool();
                     const QRectF surface = surface_rect(window);
                     theme::paint_background(&p, surface.toAlignedRect());
-                    snow::paint(&p, window, surface.toAlignedRect());
+                    backdrop::paint(&p, window, surface.toAlignedRect());
                     theme::mark_shadow_surface(window);
                     theme::paint_shadows(&p, window, static_cast<QPaintEvent*>(event)->rect());
                     // The rounded corners cut out smoothly afterwards: a clip would cut them in steps.

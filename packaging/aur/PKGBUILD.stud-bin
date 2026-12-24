@@ -36,6 +36,7 @@ depends=(
 )
 optdepends=(
   'mangohud: the performance overlay Stud can switch on in Settings'
+  'qt6-svg: SVG backgrounds'
 )
 # Prebuilt binaries keep their symbols.
 options=(!strip !debug emptydirs)

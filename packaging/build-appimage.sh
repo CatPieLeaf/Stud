@@ -130,6 +130,7 @@ dlopened=(
     "/usr/lib/$(soname /usr/lib/libavcodec.so)"
     "/usr/lib/$(soname /usr/lib/libWPEWebKit-2.0.so)"
     "$qt_plugins"/kf6/kwindowsystem/*.so
+    "$qt_plugins/imageformats/libqsvg.so"
 )
 
 say "bundling"

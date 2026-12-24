@@ -43,7 +43,8 @@ set(CPACK_RPM_PACKAGE_REQUIRES
 # WPE WebKit comes from Terra, which plain Fedora lacks: wanted, so dnf installs
 # it wherever Terra is enabled, without failing the install where it is not.
 # Stud's welcome page then shows the command that adds it.
-set(CPACK_RPM_PACKAGE_RECOMMENDS "wpewebkit")
+# qt6-qtsvg reads SVG backgrounds.
+set(CPACK_RPM_PACKAGE_RECOMMENDS "wpewebkit, qt6-qtsvg")
 set(CPACK_RPM_PACKAGE_SUGGESTS "mangohud")
 set(CPACK_RPM_FILE_NAME "RPM-DEFAULT")
 set(CPACK_RPM_PACKAGE_AUTOREQPROV " no")
@@ -104,7 +105,7 @@ libqt6dbus6 (>= 6.10) | libqt6dbus6t64 (>= 6.10), \
 libvulkan1, libsdl3-0 (>= 3.4.0), libcurl4t64 | libcurl4, libssl3t64 | libssl3, libsecret-1-0, libkf6windowsystem6, zlib1g, libxkbcommon0, libudev1, ffmpeg, gamemode")
 # WPE WebKit shows the client's web pages; Ubuntu has no WPE WebKit 2.0, so
 # requiring it would leave the package uninstallable there.
-set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "libwpewebkit-2.0-1, mangohud")
+set(CPACK_DEBIAN_PACKAGE_RECOMMENDS "libwpewebkit-2.0-1, mangohud, qt6-svg-plugins")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS OFF)
 set(CPACK_DEBIAN_PACKAGE_GENERATE_SHLIBS OFF)
 

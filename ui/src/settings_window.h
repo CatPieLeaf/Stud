@@ -117,6 +117,7 @@ private:
     // What legacy leaves unapplied: dimmed while it is on.
     QList<QWidget*> themeControls_;
     QComboBox* loadingLayoutCombo_ = nullptr;
+    QComboBox* themeMotionCombo_ = nullptr;
     QComboBox* themeHoverCombo_ = nullptr;
     QPlainTextEdit* welcomeQuotesEdit_ = nullptr;
     QPlainTextEdit* loadingQuotesEdit_ = nullptr;
@@ -127,6 +128,7 @@ private:
     QColor themeAccent_;
     QString themeBackground_;
     bool themeGrid_ = true;
+    std::string themePattern_ = "grid";
     QComboBox* studBlendCombo_ = nullptr;
     std::vector<QToolButton*> logoStopButtons_;
     QColor logoText_;                 // invalid: the title's own

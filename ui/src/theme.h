@@ -2,6 +2,7 @@
 
 #include <QColor>
 #include <QFont>
+#include <QRectF>
 #include <QString>
 
 class QPainter;
@@ -51,6 +52,8 @@ struct Look {
     QString background;
     bool stretch = false;  // the background picture is squashed to the window instead of cropped to it
     bool grid = true;      // the grid, or the plain page, without a picture
+    bool studs = false;    // studs in place of the grid
+    QString motion;        // theme_motion in settings.h
     int radius = 0;        // corner radius of every surface, in logical pixels
     int transparency = 0;       // percent of the desktop seen through a window's background
     bool blur = false;          // whether that is blurred, where the compositor can
@@ -131,6 +134,12 @@ QColor popup_fill();
 
 // A border inside `r`, one device-pixel thickness on every side at any display scale.
 void outline(QPainter* p, const QRect& r, const QColor& colour, bool round = true);
+
+// The stud in one cell of the studs background.
+inline QRectF stud_in(const QRectF& cell) {
+    const double in = cell.width() / 6;
+    return cell.adjusted(in, in, -in, -in);
+}
 
 // A window's background over its whole `r`: the chosen picture or the grid, as see-through as set.
 void paint_background(QPainter* p, const QRect& r);

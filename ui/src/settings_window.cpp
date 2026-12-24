@@ -90,6 +90,7 @@
 #include <QProgressBar>
 #include <QVariantAnimation>
 #include <QEasingCurve>
+#include <QImageReader>
 #include <QPushButton>
 #include <QVBoxLayout>
 #include <QButtonGroup>
@@ -1726,7 +1727,8 @@ void SettingsWindow::loadFromDisk() {
     }
     themeBackground_ = QString::fromStdString(settings.theme_background);
     themeGrid_ = settings.theme_grid;
-    select_data(themeBackgroundCombo_, !themeBackground_.isEmpty() ? "picture" : themeGrid_ ? "grid" : "none");
+    themePattern_ = settings.theme_pattern;
+    select_data(themeBackgroundCombo_, !themeBackground_.isEmpty() ? "picture" : themeGrid_ ? themePattern_ : "none");
     select_data(themeBackgroundFitCombo_, settings.theme_background_fit);
     select_data(themeTitleBarCombo_, settings.theme_title_bar);
     select_data(themeFontCombo_, settings.theme_font);
@@ -1761,6 +1763,7 @@ void SettingsWindow::loadFromDisk() {
     loadingQuotesEdit_->setPlainText(QString::fromStdString(settings.loading_quotes));
     onlyOwnQuotesCheck_->setChecked(settings.only_own_quotes);
     select_data(themeHoverCombo_, settings.theme_hover);
+    select_data(themeMotionCombo_, settings.theme_motion);
     select_data(themeProgressCombo_, settings.theme_progress);
     select_data(themeTransitionCombo_, settings.theme_transition);
     previewTheme();
@@ -2056,6 +2059,8 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_accent_source = source_of(themeAccentSystem_, themeAccentRainbow_);
     settings.theme_background = themeBackground_.toStdString();
     settings.theme_grid = themeGrid_;
+    settings.theme_pattern = themePattern_;
+    settings.theme_motion = selected_data(themeMotionCombo_);
     settings.glow = glowSpin_->value();
     settings.fast_mix = fastMixCheck_->isChecked();
     settings.theme_background_fit = selected_data(themeBackgroundFitCombo_);
@@ -2266,13 +2271,18 @@ void SettingsWindow::refreshFrameGeneration() {
 
 // Asks for the background picture; without one the background stays what it was.
 void SettingsWindow::chooseBackground() {
+    // The formats the Qt it runs on can read: SVG and WebP come as plugins.
+    QStringList types;
+    for (const char* type : {"png", "jpg", "jpeg", "webp", "gif", "svg"}) {
+        if (QImageReader::supportedImageFormats().contains(type)) types.append(QStringLiteral("*.") + QLatin1String(type));
+    }
     const QString file = QFileDialog::getOpenFileName(this, tr("Background"), QString(),
-                                                      tr("Images (*.png *.jpg *.jpeg *.webp)"));
+                                                      tr("Images (%1)").arg(types.join(QLatin1Char(' '))));
     if (!file.isEmpty()) {
         themeBackground_ = file;
         themeGrid_ = true;
     }
-    select_data(themeBackgroundCombo_, !themeBackground_.isEmpty() ? "picture" : themeGrid_ ? "grid" : "none");
+    select_data(themeBackgroundCombo_, !themeBackground_.isEmpty() ? "picture" : themeGrid_ ? themePattern_ : "none");
     previewTheme();
 }
 
@@ -2290,8 +2300,13 @@ void SettingsWindow::previewTheme() {
     look.tone_source = source_of(themeToneSystem_, themeToneRainbow_);
     look.accent_source = source_of(themeAccentSystem_, themeAccentRainbow_);
     look.background = themeBackground_;
-    if (themeBackground_.isEmpty()) themeGrid_ = themeBackgroundCombo_->currentData().toString() != QLatin1String("none");
+    if (const std::string shown = selected_data(themeBackgroundCombo_); themeBackground_.isEmpty()) {
+        themeGrid_ = shown != "none";
+        if (themeGrid_ && shown != "picture") themePattern_ = shown;
+    }
     look.grid = themeGrid_;
+    look.studs = themePattern_ == "studs";
+    look.motion = themeMotionCombo_->currentData().toString();
     look.stretch = themeBackgroundFitCombo_->currentData().toString() == QLatin1String("stretch");
     look.radius = themeRadiusSpin_->value();
     look.transparency = themeTransparencySpin_->value();
@@ -2317,6 +2332,7 @@ void SettingsWindow::previewTheme() {
     const bool legacy = legacyUiCheck_->isChecked();
     for (QWidget* control : themeControls_) control->setEnabled(!legacy);
     themeBlurCheck_->setEnabled(look.transparency > 0 && !legacy);
+    themeMotionCombo_->setEnabled(look.background.isEmpty() && look.grid && !legacy);
     themeBackgroundFitCombo_->setEnabled(!themeBackground_.isEmpty() && !legacy);
     themeToneButton_->setEnabled(look.tone_source == theme::Source::Chosen && !legacy);
     themeAccentButton_->setEnabled(look.accent_source == theme::Source::Chosen && !legacy);
@@ -2403,6 +2419,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     auto* backgroundRow = new QHBoxLayout();
     themeBackgroundCombo_ = new QComboBox(appearance);
     themeBackgroundCombo_->addItem(tr("Grid"), QStringLiteral("grid"));
+    themeBackgroundCombo_->addItem(tr("Studs"), QStringLiteral("studs"));
     themeBackgroundCombo_->addItem(tr("None"), QStringLiteral("none"));
     themeBackgroundCombo_->addItem(tr("Picture"), QStringLiteral("picture"));
     connect(themeBackgroundCombo_, &QComboBox::activated, this, [this] {
@@ -2516,6 +2533,10 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
         connect(combo, &QComboBox::activated, this, &SettingsWindow::previewTheme);
         return combo;
     };
+    motionRows->addRow(tr("Grid and studs"), choice(themeMotionCombo_, {{tr("None"), QStringLiteral("none")},
+                                                                        {tr("Drift"), QStringLiteral("drift")},
+                                                                        {tr("Lights"), QStringLiteral("lights")},
+                                                                        {tr("Twinkle"), QStringLiteral("twinkle")}}));
     motionRows->addRow(tr("Button hover"), choice(themeHoverCombo_, {{tr("Fade"), QStringLiteral("fade")},
                                                                      {tr("Sweep"), QStringLiteral("sweep")},
                                                                      {tr("Sink"), QStringLiteral("sink")},
@@ -2532,7 +2553,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     motionRows->addRow(tr("Settings pages"), choice(themeTransitionCombo_, {{tr("Fade"), QStringLiteral("fade")},
                                                                             {tr("Slide"), QStringLiteral("slide")},
                                                                             {tr("None"), QStringLiteral("none")}}));
-    same_width({themeHoverCombo_, themeProgressCombo_, themeTransitionCombo_, example});
+    same_width({themeMotionCombo_, themeHoverCombo_, themeProgressCombo_, themeTransitionCombo_, example});
     tab->addWidget(motion);
 
     // ---- Stud's own windows: corners, title bar, shadows, outlines ------

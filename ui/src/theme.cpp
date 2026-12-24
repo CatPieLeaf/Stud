@@ -1,6 +1,6 @@
 #include "theme.h"
 
-#include "snow.h"
+#include "backdrop.h"
 #include "stud/settings.h"
 
 #include <QAbstractButton>
@@ -17,7 +17,10 @@
 #include <QHash>
 #include <QLineEdit>
 #include <QMenu>
+#include <QImageReader>
+#include <QMovie>
 #include <QPainter>
+#include <QScreen>
 #include <QPainterPath>
 #include <QPixmap>
 #include <QPointer>
@@ -62,6 +65,7 @@ QColor kAccentHot{0xc1, 0xd8, 0xfa};
 QString g_background;
 bool g_stretch = false;
 bool g_grid = true;
+bool g_studs = false;
 int g_radius = 0;
 int g_transparency = 0;
 bool g_blur = false;
@@ -77,14 +81,48 @@ bool g_sweep = false;
 bool g_fade = true;
 QString g_progress;
 
+// Whether any of Stud's windows is on screen; each is painted again when `update`.
+bool windows_on_screen(bool update) {
+    bool any = false;
+    for (QWidget* window : QApplication::topLevelWidgets()) {
+        const Qt::WindowType type = window->windowType();
+        if ((type != Qt::Window && type != Qt::Dialog) || !window->isVisible() || window->isMinimized()) continue;
+        any = true;
+        if (update) window->update();
+    }
+    return any;
+}
+
 // The chosen background picture, read once per file; null for the grid or a picture that can't be read.
+// An animated one is its current frame, and plays while a window is there to show it.
 const QImage& background_picture() {
     static QString path;
     static QImage picture;
+    static QMovie* movie = nullptr;
     if (path != g_background) {
         path = g_background;
-        picture = g_background.isEmpty() ? QImage() : QImage(g_background);
+        delete movie;
+        movie = nullptr;
+        QImageReader reader(g_background);
+        if (!g_background.isEmpty() && reader.supportsAnimation() && reader.imageCount() != 1) {
+            movie = new QMovie(g_background, {}, qApp);
+            QObject::connect(movie, &QMovie::frameChanged, movie, [] {
+                picture = movie->currentImage();
+                if (!windows_on_screen(true)) movie->setPaused(true);
+            });
+            movie->start();
+            picture = movie->currentImage();
+        } else {
+            // Drawn large enough for any window: a vector picture's own size can be tiny.
+            if (reader.format().startsWith("svg") && qApp->primaryScreen() != nullptr) {
+                const QScreen* screen = qApp->primaryScreen();
+                reader.setScaledSize(reader.size().scaled((QSizeF(screen->size()) * screen->devicePixelRatio()).toSize(),
+                                                          Qt::KeepAspectRatioByExpanding));
+            }
+            picture = g_background.isEmpty() ? QImage() : reader.read();
+        }
     }
+    if (movie != nullptr && movie->state() == QMovie::Paused && windows_on_screen(false)) movie->setPaused(false);
     return picture;
 }
 
@@ -123,19 +161,34 @@ QLabel#gridRowHeading { font-weight: bold; }
 QLabel#gridRowSubtitle { font-size: 11.5px; }
 )";
 
-QPalette grid_palette() {
-    QPixmap grid(kGridCell, kGridCell);
+// One cell of the page's pattern, `scale` times its size.
+QPixmap pattern_cell(int scale) {
+    QPixmap grid(kGridCell * scale, kGridCell * scale);
     grid.fill(kWindow);
-    {
-        QPainter p(&grid);
+    if (!g_grid || !background_picture().isNull()) return grid;
+    QPainter p(&grid);
+    p.scale(scale, scale);
+    if (g_studs) {
+        const QRectF stud = stud_in(QRectF(0, 0, kGridCell, kGridCell));
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 0, 0, kWindow.lightnessF() > 0.5 ? 28 : 70));
+        p.drawEllipse(stud.translated(1.5, 1.5));
+        p.setPen(QPen(mix(kWindow, kOutline, 0.6), 1));
+        p.setBrush(mix(kWindow, kRaised, 0.6));
+        p.drawEllipse(stud);
+    } else {
         p.setPen(kGridLine);
         p.drawLine(0, 0, kGridCell - 1, 0);
         p.drawLine(0, 0, 0, kGridCell - 1);
     }
+    return grid;
+}
+
+QPalette grid_palette() {
     // A chosen picture is drawn over each window by paint_background; under it, the plain page.
-    if (!g_grid || !background_picture().isNull()) grid.fill(kWindow);
     QPalette pal;
-    pal.setBrush(QPalette::Window, QBrush(kWindow, grid));
+    pal.setBrush(QPalette::Window, QBrush(kWindow, pattern_cell(1)));
     pal.setColor(QPalette::WindowText, kText);
     pal.setColor(QPalette::Base, kField);
     pal.setColor(QPalette::AlternateBase, kCard);
@@ -1457,6 +1510,7 @@ void compute(double hue) {
     // A chosen accent is used as it is; the colours made from the grid's accent follow it.
     if (accent.isValid()) kAccent = QColor(accent.red(), accent.green(), accent.blue());
     g_background = g_look.background;
+    g_studs = g_look.studs;
     g_stretch = g_look.stretch;
     g_grid = g_look.grid;
     g_radius = g_look.radius;
@@ -1579,7 +1633,9 @@ void restore_after_desktop_change() {
 
 void apply(const Look& look) {
     g_look = look;
-    snow::set_on(look.snow && !g_legacy);
+    backdrop::set(g_legacy ? backdrop::Effects{}
+                           : backdrop::Effects{look.snow, look.grid && look.background.isEmpty() ? look.motion : QString(),
+                                               look.studs, kGridCell});
     g_sink = look.hover == QLatin1String("sink");
     g_sweep = look.hover == QLatin1String("sweep");
     g_fade = look.hover != QLatin1String("none");
@@ -1640,6 +1696,8 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.background = QString::fromStdString(settings.theme_background);
     look.stretch = settings.theme_background_fit == "stretch";
     look.grid = settings.theme_grid;
+    look.studs = settings.theme_pattern == "studs";
+    look.motion = QString::fromStdString(settings.theme_motion);
     look.radius = settings.theme_radius;
     look.transparency = settings.theme_transparency;
     look.blur = settings.theme_blur;
@@ -1680,7 +1738,16 @@ void paint_background(QPainter* p, const QRect& r) {
         p->restore();
     };
     if (picture.isNull()) {
-        p->fillRect(r, QApplication::palette().brush(QPalette::Window));
+        QBrush page = QApplication::palette().brush(QPalette::Window);
+        const int scale = int(std::ceil(p->device()->devicePixelRatioF()));
+        if (g_studs && g_grid && scale > 1) {
+            // Round at every display scale, where the palette's has one size.
+            page = QBrush(kWindow, pattern_cell(scale));
+            page.setTransform(QTransform::fromScale(1.0 / scale, 1.0 / scale));
+            p->setRenderHint(QPainter::SmoothPixmapTransform);
+        }
+        p->setBrushOrigin(backdrop::drift());
+        p->fillRect(r, page);
         overlay();
         p->restore();
         return;

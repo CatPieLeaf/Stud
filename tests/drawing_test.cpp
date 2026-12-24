@@ -5,7 +5,7 @@
 #include "history.h"
 #include "logo.h"
 #include "quotes.h"
-#include "snow.h"
+#include "backdrop.h"
 
 #include <QGuiApplication>
 #include <QImage>
@@ -46,7 +46,7 @@ int main(int argc, char** argv) {
     {
         // Every flake stays by its window, and falls until it starts again from the top.
         const QRect area(10, 20, 600, 400);
-        const auto before = stud::ui::snow::flakes(area, 5.0), after = stud::ui::snow::flakes(area, 5.1);
+        const auto before = stud::ui::backdrop::flakes(area, 5.0), after = stud::ui::backdrop::flakes(area, 5.1);
         check(!before.empty() && before.size() == after.size(), "it snows");
         bool near = true, falls = true;
         for (size_t i = 0; i < before.size(); ++i) {
@@ -55,7 +55,22 @@ int main(int argc, char** argv) {
         }
         check(near, "flakes stay over the window");
         check(falls, "flakes fall");
-        check(stud::ui::snow::flakes(QRect(0, 0, 0, 0), 1).empty(), "no window, no snow");
+        check(stud::ui::backdrop::flakes(QRect(0, 0, 0, 0), 1).empty(), "no window, no snow");
+        bool inside = true, on_lines = true;
+        size_t runners = 0, twinkles = 0;
+        for (double seconds = 0; seconds < 20; seconds += 0.1) {
+            for (const auto& light : stud::ui::backdrop::runners(area, 32, seconds)) {
+                ++runners;
+                inside = inside && area.contains(light.at);
+                on_lines = on_lines && (light.at.height() == 1 ? light.at.y() : light.at.x()) % 32 == 0;
+            }
+            for (const auto& light : stud::ui::backdrop::twinkles(area, 32, seconds)) {
+                ++twinkles;
+                inside = inside && area.contains(light.at);
+            }
+        }
+        check(runners > 0 && twinkles > 0 && inside, "lights stay on the background");
+        check(on_lines, "lights run along the grid's lines");
     }
 
     for (const bool depth : {true, false}) {

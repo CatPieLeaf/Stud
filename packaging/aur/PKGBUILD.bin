@@ -30,6 +30,7 @@ depends=(
 )
 optdepends=(
   'mangohud: the performance overlay Stud can switch on in Settings'
+  'qt6-svg: SVG backgrounds'
 )
 options=(!strip !debug emptydirs)
 

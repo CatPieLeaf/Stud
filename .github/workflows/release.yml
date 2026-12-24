@@ -416,7 +416,7 @@ jobs:
           pacman -Syu --noconfirm --needed \
             base-devel clang mold cmake ninja git python curl zstd nasm vulkan-headers \
             rust shaderc sdl3 ffmpeg \
-            qt6-base qt6-tools breeze wpewebkit bubblewrap xdg-dbus-proxy openssl libsecret kwindowsystem \
+            qt6-base qt6-svg qt6-tools breeze wpewebkit bubblewrap xdg-dbus-proxy openssl libsecret kwindowsystem \
             vulkan-icd-loader libglvnd mesa libx11 libxext libxi libxrandr \
             libxcursor libxfixes libxss wayland libxkbcommon libxkbcommon-x11 libdecor \
             systemd-libs pipewire pipewire-jack libpulse alsa-lib \

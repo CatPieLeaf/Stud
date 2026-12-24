@@ -185,6 +185,8 @@ StudSettings load_settings(const std::string& path) {
     read_bool("legacyUi", result.legacy_ui);
     read_bool("themeBlur", result.theme_blur);
     read_bool("themeGrid", result.theme_grid);
+    read_string("themePattern", result.theme_pattern, {"grid", "studs"});
+    read_string("themeMotion", result.theme_motion, {"none", "drift", "lights", "twinkle"});
     read_string("themeSnow", result.theme_snow, {"default", "on", "off"});
     read_bool("logoGradientWave", result.logo_gradient_wave);
     read_bool("fastMix", result.fast_mix);
@@ -369,6 +371,8 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeProgress"), text(settings.theme_progress));
     doc.insert(QStringLiteral("studRadius"), settings.stud_radius);
     doc.insert(QStringLiteral("themeGrid"), settings.theme_grid);
+    doc.insert(QStringLiteral("themePattern"), text(settings.theme_pattern));
+    doc.insert(QStringLiteral("themeMotion"), text(settings.theme_motion));
     doc.insert(QStringLiteral("themeWindowRadius"), settings.theme_window_radius);
     doc.insert(QStringLiteral("themeOverlay"), settings.theme_overlay);
     doc.insert(QStringLiteral("themeSnow"), text(settings.theme_snow));
