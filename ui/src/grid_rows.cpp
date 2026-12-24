@@ -267,7 +267,8 @@ void grid_page(QVBoxLayout* page) {
             group->setTitle(QString());
             group->setStyleSheet(QStringLiteral("QGroupBox { border: none; background: transparent; margin: 0; padding: 0; }"));
             new Follow(group, heading);
-            page->addWidget(heading);
+            // Without a title, the card is all there is under the page's own.
+            heading->text().isEmpty() ? heading->deleteLater() : page->addWidget(heading);
             auto* panel = new Card();
             panel->rows()->addWidget(group);
             group->layout()->setContentsMargins(18, 16, 18, 16);

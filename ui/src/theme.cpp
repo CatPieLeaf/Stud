@@ -1382,6 +1382,8 @@ public:
                 const auto* combo = qstyleoption_cast<const QStyleOptionComboBox*>(option);
                 if (combo == nullptr) break;
                 QStyleOptionComboBox label = *combo;
+                const QRect room = subControlRect(CC_ComboBox, combo, SC_ComboBoxEditField, widget);
+                label.currentText = combo->fontMetrics.elidedText(combo->currentText, Qt::ElideMiddle, room.width() - 2);
                 label.palette.setColor(QPalette::ButtonText, enabled ? kText : kMuted);
                 label.palette.setColor(QPalette::Text, enabled ? kText : kMuted);
                 return QProxyStyle::drawControl(element, &label, painter, widget);
@@ -1832,6 +1834,7 @@ double rainbow_hue() {
 // Stud's colours, for what it draws itself, taken from the desktop's palette, which legacy()
 // leaves in place.
 void legacy_colours() {
+    bases();  // Stud's own, while they still are: shades_of() works from them
     const QPalette system = QApplication::palette();
     kWindow = kBar = kMenu = kPanel = system.color(QPalette::Window);
     kView = kCard = system.color(QPalette::Base);
@@ -2003,6 +2006,21 @@ void apply(const Look& look) {
 }
 
 const Look& current() { return g_look; }
+
+Shades shades_of(Look look) {
+    look.button_texture = g_look.button_texture;  // not among them, and slow to read
+    const Look worn = std::exchange(g_look, look);
+    compute(rainbow_hue());
+    const auto solid = [](QColor colour) {
+        colour.setAlpha(255);
+        return colour;
+    };
+    const Shades shades{solid(kWindow), kGridLine, solid(kBar), solid(kPanel), solid(kRaised), kText, kAccent, kOutline};
+    g_look = worn;
+    compute(rainbow_hue());
+    if (g_legacy) legacy_colours();
+    return shades;
+}
 
 Look look_of(const stud::config::StudSettings& settings) {
     Look look;

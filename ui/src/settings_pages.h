@@ -9,6 +9,7 @@
 #include <functional>
 #include <vector>
 
+class QLabel;
 class QLineEdit;
 class QScrollArea;
 class QStackedWidget;
@@ -30,8 +31,11 @@ public:
     ~SettingsPages() override;
 
     // A page under `group`, with `about` as what is on it; or with one of its own for each of `parts`.
+    // With `front`, the first of them is the page, and the others show when open_parts() is asked to.
     std::vector<QVBoxLayout*> add(const QString& title, const QIcon& icon, const QString& about, const QString& group,
-                                  const QStringList& parts);
+                                  const QStringList& parts, bool front = false);
+    // The parts behind the front page, under `heading`; or the front page again.
+    void open_parts(bool on, const QString& heading = {});
     // The first call ends the adding.
     void arrange(const QString& layout);
     // Goes to where `widget` is, and with `mark` points it out.
@@ -56,6 +60,9 @@ private:
         std::vector<Part> parts;
         NavButton* button = nullptr;
         QWidget* place = nullptr;  // on the long page and among the folds: its start
+        QStackedWidget* deck = nullptr;  // with a front page: that, then the others
+        QLabel* heading = nullptr;       // over the others
+        QWidget* rest = nullptr;         // the others on the long page and among the folds
         QWidget* holder() const;
     };
 

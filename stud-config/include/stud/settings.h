@@ -320,6 +320,9 @@ LaunchSettings launch_settings_in(const std::string& text);
 std::string look_in(const std::string& config_path);
 // `look` with only what a look may set. Throws SettingsError when Stud would refuse a value.
 std::string checked_look(const std::string& look);
+
+// The defaults with a look over them. Throws SettingsError.
+StudSettings settings_of_look(const std::string& look);
 // Whether the config has just the look `look` gives it.
 bool wears_look(const std::string& config_path, const std::string& look);
 // Gives the config `look`, everything it leaves out at Stud's own, as the installed theme `id`

@@ -16,6 +16,7 @@
 #include "logo_view.h"
 #include "cube_view.h"
 #include "theme.h"
+#include "theme_gallery.h"
 #include "theme_store.h"
 #include "frame_generation.h"
 #include "translations.h"
@@ -284,6 +285,34 @@ void select_data(QComboBox* combo, const std::string& value) {
 
 std::string selected_data(const QComboBox* combo) {
     return combo->currentData().toString().toStdString();
+}
+
+// A file chosen instead of the options: its name is the dropdown's text, and none of them is picked.
+void show_chosen(QComboBox* combo, const QString& file) {
+    combo->setPlaceholderText(QFileInfo(file).fileName());
+    combo->setCurrentIndex(-1);
+}
+
+// The row of a form that `field` is in: only shown while it applies.
+void show_row(QWidget* field, bool on) {
+    if (auto* form = qobject_cast<QFormLayout*>(field->parentWidget()->layout())) form->setRowVisible(field, on);
+}
+
+// Hidden, it still takes its place, so that nothing moves.
+void keep_place(QWidget* widget) {
+    QSizePolicy policy = widget->sizePolicy();
+    policy.setRetainSizeWhenHidden(true);
+    widget->setSizePolicy(policy);
+}
+
+// The way back to the default, for showing only once there is one.
+QToolButton* reset_arrow(QWidget* parent, const QString& tip, const std::function<void()>& reset) {
+    auto* button = new QToolButton(parent);
+    button->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
+    button->setToolTip(tip);
+    keep_place(button);
+    QObject::connect(button, &QToolButton::clicked, button, reset);
+    return button;
 }
 
 // A yellow warning with the `flatpak override` command that grants `missing`, shown
@@ -577,7 +606,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
 
     {
         const auto parts = pages_->add(tr("Themes"), mono_resource_icon(QStringLiteral(":/icons/themes.png")), tr("Looks, colours, animations and sounds"), of_stud,
-                                     {tr("Appearance"), tr("Colours"), tr("Animations"), tr("Windows"), tr("Stud"), tr("Sounds")});
+                                     {tr("Themes"), tr("Theme"), tr("Background"), tr("Colours"), tr("Elements"), tr("Windows"), tr("Screens"), tr("Logo"), tr("Sounds")}, true);
         buildThemesTab(parts);
     }
 
@@ -707,7 +736,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     connect(welcomeTimer_, &QTimer::timeout, this, [this] {
         try {
             auto settings = stud::config::load_settings(stud::config::default_config_path());
-            settings.theme_icons = themeIcons_.toStdString();
+            settings.theme_icons = themeIcons_.file.toStdString();
             settings.welcome_layout = selected_data(welcomeLayoutCombo_);
             settings.welcome_quotes = welcomeQuotesEdit_->toPlainText().toStdString();
             settings.only_own_quotes = onlyOwnQuotesCheck_->isChecked();
@@ -760,7 +789,7 @@ void SettingsWindow::installResets() {
     add(languageCombo_, [this, d] { select_data(languageCombo_, d.language); });
     add(gamemodeCheck_, [this, d] { gamemodeCheck_->setChecked(d.gamemode); });
     add(mangohudCheck_, [this, d] { mangohudCheck_->setChecked(d.mangohud); });
-    add(screenshotsButton_, [this] { setScreenshotsFolder(QString()); });
+    add(screenshots_.choose, [this] { setScreenshotsFolder(QString()); });
     add(wrapperEdit_, [this, d] { wrapperEdit_->setText(QString::fromStdString(d.launch_wrapper)); });
     add(environmentEdit_,
         [this, d] { environmentEdit_->setPlainText(QString::fromStdString(d.environment)); });
@@ -977,11 +1006,6 @@ void SettingsWindow::buildFlagsTab(QVBoxLayout* presets_tab, QVBoxLayout* tab) {
 
 // Roblox's in-game settings, edited in its file in the prefix. Graphics quality
 // is deliberately left to Roblox.
-void SettingsWindow::Sound::set(const QString& to) {
-    file = to;
-    choose->setText(to.isEmpty() ? tr("Choose a file") : QFileInfo(to).fileName());
-}
-
 void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
     enum class Kind { Toggle, Fraction, Number };
     struct Row {
@@ -1652,7 +1676,6 @@ void SettingsWindow::loadFromDisk() {
         const QSignalBlocker quiet(frameGenSwitch_);
         frameGenSwitch_->setChecked(settings.frame_generation != "off");
     }
-    select_data(studTextureCombo_, settings.stud_texture);
     select_data(studBlendCombo_, settings.stud_blend);
     select_data(themeModeCombo_, settings.theme_mode);
     themeTone_ = QColor(QString::fromStdString(settings.theme_tone));
@@ -1674,17 +1697,18 @@ void SettingsWindow::loadFromDisk() {
         studGradientCheck_->setChecked(isGradient(QStringLiteral("stud")));
         logoGradientCheck_->setChecked(isGradient(QStringLiteral("title")));
     }
-    themeButtonTexture_ = QString::fromStdString(settings.theme_button_texture);
+    themeButtonTexture_.set(QString::fromStdString(settings.theme_button_texture));
     installedTheme_ = QString::fromStdString(settings.installed_theme);
     updateThemesCheck_->setChecked(settings.update_themes);
     refreshSharedThemes();
-    themeIcons_ = QString::fromStdString(settings.theme_icons);
+    themeIcons_.set(QString::fromStdString(settings.theme_icons));
     for (const auto& [key, value] : themeColours_) {
         const theme::Paint paint = theme::parse_paint(QString::fromStdString(value));
         if (paint.stops.size() > 1) themeGradientCombo_->setCurrentIndex(std::max(0, themeGradientCombo_->findData(paint.degrees)));
     }
     themePattern_ = settings.theme_pattern;
-    select_data(themeBackgroundCombo_, !themeBackground_.isEmpty() ? "picture" : themeGrid_ ? themePattern_ : "none");
+    if (themeBackground_.isEmpty()) select_data(themeBackgroundCombo_, themeGrid_ ? themePattern_ : "none");
+    else show_chosen(themeBackgroundCombo_, themeBackground_);
     select_data(themeBackgroundFitCombo_, settings.theme_background_fit);
     select_data(themeTitleBarCombo_, settings.theme_title_bar);
     select_data(themeFontCombo_, settings.theme_font);
@@ -1695,9 +1719,9 @@ void SettingsWindow::loadFromDisk() {
     {
         const QSignalBlocker quiet(themeRadiusSpin_);
         themeRadiusSpin_->setValue(settings.theme_radius);
-        const QSignalBlocker quiet_transparency(themeTransparencySpin_), quiet_blur(themeBlurCheck_),
+        const QSignalBlocker quiet_window(themeWindowOpacitySpin_), quiet_blur(themeBlurCheck_),
             quiet_opacity(themeElementOpacitySpin_);
-        themeTransparencySpin_->setValue(settings.theme_transparency);
+        themeWindowOpacitySpin_->setValue(100 - settings.theme_transparency);
         themeBlurCheck_->setChecked(settings.theme_blur);
         themeElementOpacitySpin_->setValue(settings.theme_element_opacity);
         const QSignalBlocker quiet_legacy(legacyUiCheck_), quiet_overlay(themeOverlaySpin_), quiet_corner(themeWindowRadiusSpin_),
@@ -1711,7 +1735,7 @@ void SettingsWindow::loadFromDisk() {
         const QSignalBlocker quiet_parallax(themeParallaxSpeedSpin_);
         themeParallaxSpeedSpin_->setValue(settings.theme_parallax_speed);
         themeOverlayTextureSpin_->setValue(settings.theme_overlay_texture_opacity);
-        themeOverlayTexture_ = QString::fromStdString(settings.theme_overlay_texture);
+        themeOverlayTexture_.set(QString::fromStdString(settings.theme_overlay_texture));
         themeSnow_ = settings.theme_snow;
         const QSignalBlocker quiet_snow(themeSnowCheck_);
         themeSnowCheck_->setChecked(theme::look_of(settings).snow);
@@ -1742,6 +1766,8 @@ void SettingsWindow::loadFromDisk() {
     select_data(themeTransitionCombo_, settings.theme_transition);
     previewTheme();
     studTextureFile_ = QString::fromStdString(settings.stud_texture_file);
+    if (settings.stud_texture == "custom" && !studTextureFile_.isEmpty()) show_chosen(studTextureCombo_, studTextureFile_);
+    else select_data(studTextureCombo_, settings.stud_texture);
     {
         const CubeLook look = cube_look(settings);
         studCorners_ = look.corners;
@@ -2011,7 +2037,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.frame_generation = frameGenChoice_.toStdString();
     settings.frame_generation_tool = frameGenToolChoice_.toStdString();
     settings.frame_generation_stats = frameGenStats_->isChecked();
-    settings.stud_texture = selected_data(studTextureCombo_);
+    settings.stud_texture = studTextureCombo_->currentIndex() < 0 ? "custom" : selected_data(studTextureCombo_);
     settings.stud_texture_file = studTextureFile_.toStdString();
     settings.stud_gradient.clear();
     if (std::any_of(studCorners_.begin(), studCorners_.end(), [](const QColor& c) { return c.isValid(); })) {
@@ -2046,17 +2072,17 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_colours = themeColours_;
     settings.theme_gradients = themeGradients_;
     settings.theme_gradient_direction = themeGradientCombo_->currentData().toInt();
-    settings.theme_button_texture = themeButtonTexture_.toStdString();
+    settings.theme_button_texture = themeButtonTexture_.file.toStdString();
     settings.installed_theme = installedTheme_.toStdString();
     settings.update_themes = updateThemesCheck_->isChecked();
-    settings.theme_icons = themeIcons_.toStdString();
+    settings.theme_icons = themeIcons_.file.toStdString();
     settings.theme_pattern = themePattern_;
     settings.theme_motion = selected_data(themeMotionCombo_);
     settings.glow = glowSpin_->value();
     settings.fast_mix = fastMixCheck_->isChecked();
     settings.theme_background_fit = selected_data(themeBackgroundFitCombo_);
     settings.theme_radius = themeRadiusSpin_->value();
-    settings.theme_transparency = themeTransparencySpin_->value();
+    settings.theme_transparency = 100 - themeWindowOpacitySpin_->value();
     settings.theme_blur = themeBlurCheck_->isChecked();
     settings.theme_element_opacity = themeElementOpacitySpin_->value();
     settings.legacy_ui = legacyUiCheck_->isChecked();
@@ -2064,7 +2090,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_background_blur = themeBackgroundBlurSpin_->value();
     settings.theme_parallax = themeParallax_->layers();
     settings.theme_parallax_speed = themeParallaxSpeedSpin_->value();
-    settings.theme_overlay_texture = themeOverlayTexture_.toStdString();
+    settings.theme_overlay_texture = themeOverlayTexture_.file.toStdString();
     settings.theme_overlay_texture_opacity = themeOverlayTextureSpin_->value();
     settings.theme_border = selected_data(themeBorderCombo_);
     settings.theme_snow = themeSnow_;
@@ -2105,7 +2131,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.display_backend = selected_data(displayBackendCombo_);
     settings.language = selected_data(languageCombo_);
     settings.mangohud = mangohudCheck_->isChecked();
-    settings.screenshots_folder = screenshotsFolder_.toStdString();
+    settings.screenshots_folder = screenshots_.file.toStdString();
     settings.launch_wrapper = wrapperEdit_->text().trimmed().toStdString();
     settings.environment = environmentEdit_->toPlainText().toStdString();
     settings.key_map = keyMapEditor_->map();
@@ -2138,6 +2164,7 @@ bool SettingsWindow::onSaveClicked() {
     flagsEdit_->setPlainText(QString::fromUtf8(flags_text));
     try {
         stud::config::save_settings(stud::config::default_config_path(), settings);
+        refreshSharedThemes();
         const auto uncapped = [](const stud::config::StudSettings& s) {
             return (s.frame_generation != "off" && s.renderer != "opengl") ||
                    !stud::config::waits_for_refresh(s);
@@ -2303,11 +2330,10 @@ QString SettingsWindow::choosePicture(const QString& title) {
 
 void SettingsWindow::chooseBackground() {
     const QString file = choosePicture(tr("Background"));
-    if (!file.isEmpty()) {
-        themeBackground_ = file;
-        themeGrid_ = true;
-    }
-    select_data(themeBackgroundCombo_, !themeBackground_.isEmpty() ? "picture" : themeGrid_ ? themePattern_ : "none");
+    if (file.isEmpty()) return;
+    themeBackground_ = file;
+    themeGrid_ = true;
+    show_chosen(themeBackgroundCombo_, file);
     previewTheme();
 }
 
@@ -2331,9 +2357,8 @@ void SettingsWindow::announceSaved() {
 }
 
 void SettingsWindow::setScreenshotsFolder(const QString& folder) {
-    screenshotsFolder_ = folder;
-    screenshotsButton_->setText(folder.isEmpty() ? tr("Choose folder") : QFileInfo(folder).fileName());
-    screenshotsButton_->setToolTip(tr("Where Roblox saves screenshots: %1").arg(screenshots::folder(folder.toStdString())));
+    screenshots_.set(folder);
+    screenshots_.choose->setToolTip(tr("Where Roblox saves screenshots: %1").arg(screenshots::folder(folder.toStdString())));
     previewWelcome();
 }
 
@@ -2357,19 +2382,19 @@ void SettingsWindow::previewTheme() {
     look.background = themeBackground_;
     if (const std::string shown = selected_data(themeBackgroundCombo_); themeBackground_.isEmpty()) {
         themeGrid_ = shown != "none";
-        if (themeGrid_ && shown != "picture") themePattern_ = shown;
+        if (themeGrid_) themePattern_ = shown;
     }
     look.grid = themeGrid_;
     look.colours = themeColours_;
     look.gradients = themeGradients_;
     look.gradient_direction = themeGradientCombo_->currentData().toInt();
-    look.button_texture = themeButtonTexture_;
-    look.icons = themeIcons_;
+    look.button_texture = themeButtonTexture_.file;
+    look.icons = themeIcons_.file;
     look.studs = themePattern_ == "studs";
     look.motion = themeMotionCombo_->currentData().toString();
     look.stretch = themeBackgroundFitCombo_->currentData().toString() == QLatin1String("stretch");
     look.radius = themeRadiusSpin_->value();
-    look.transparency = themeTransparencySpin_->value();
+    look.transparency = 100 - themeWindowOpacitySpin_->value();
     look.blur = themeBlurCheck_->isChecked();
     look.element_opacity = themeElementOpacitySpin_->value();
     look.overlay = themeOverlaySpin_->value();
@@ -2377,7 +2402,7 @@ void SettingsWindow::previewTheme() {
     look.background_blur = themeBackgroundBlurSpin_->value();
     look.parallax = themeParallax_->layers();
     look.parallax_speed = themeParallaxSpeedSpin_->value();
-    look.overlay_texture = themeOverlayTexture_;
+    look.overlay_texture = themeOverlayTexture_.file;
     look.overlay_texture_opacity = themeOverlayTextureSpin_->value();
     look.border = themeBorderCombo_->currentData().toString();
     look.snow = themeSnowCheck_->isChecked();
@@ -2387,7 +2412,6 @@ void SettingsWindow::previewTheme() {
     look.slideshow_blur = slideshowBlurSpin_->value();
     look.slideshow_gradient = slideshowGradientCombo_->currentData().toString();
     look.slideshow_gradient_opacity = slideshowGradientSpin_->value();
-    slideshowGradientSpin_->setEnabled(look.slideshow_gradient != QLatin1String("none"));
     look.window_radius = themeWindowRadiusSpin_->value();
     look.compact_title = selected_data(themeTitleBarCombo_) == "compact";
     look.font = themeFontCombo_->currentData().toString();
@@ -2407,10 +2431,18 @@ void SettingsWindow::previewTheme() {
     // Legacy keeps these as they are but does not apply them.
     const bool legacy = legacyUiCheck_->isChecked();
     for (QWidget* control : themeControls_) control->setEnabled(!legacy);
-    themeBackgroundBlurSpin_->setEnabled(!themeBackground_.isEmpty() && !legacy);
-    themeBlurCheck_->setEnabled(look.transparency > 0 && !legacy);
-    themeMotionCombo_->setEnabled(look.background.isEmpty() && look.grid && !legacy);
-    themeBackgroundFitCombo_->setEnabled(!themeBackground_.isEmpty() && !legacy);
+    const bool picture = !themeBackground_.isEmpty();
+    show_row(themeBackgroundFitCombo_, picture);
+    show_row(themeBackgroundBlurSpin_, picture);
+    show_row(themeMotionCombo_, !picture && look.grid);
+    show_row(themeOverlayTextureSpin_, !look.overlay_texture.isEmpty());
+    show_row(themeParallaxSpeedSpin_, !look.parallax.empty());
+    show_row(themeBlurCheck_, look.transparency > 0);
+    show_row(themeTitleReset_->parentWidget(), look.compact_title);
+    show_row(slideshowGradientSpin_, look.slideshow_gradient != QLatin1String("none"));
+    themeToneReset_->setVisible(themeTone_.isValid());
+    themeAccentReset_->setVisible(themeAccent_.isValid());
+    themeTitleReset_->setVisible(std::ranges::any_of(themeTitleColours_, [](const QColor& colour) { return colour.isValid(); }));
     themeToneButton_->setEnabled(look.tone_source == theme::Source::Chosen && !legacy);
     themeAccentButton_->setEnabled(look.accent_source == theme::Source::Chosen && !legacy);
     const int side = theme::layout_unit();
@@ -2431,40 +2463,44 @@ void SettingsWindow::previewTheme() {
     };
     for (const auto& swatch : elementSwatches_) {
         const auto it = themeColours_.find(swatch.key.toStdString());
-        const bool chosen = it != themeColours_.end();
         swatch.from->setIcon(framed(*swatch.colour));
-        swatch.reset->setEnabled(chosen && !legacy);
-    }
-    for (const auto& swatch : gradientSwatches_) {
+        swatch.reset->setVisible(it != themeColours_.end() || themeGradients_.contains(swatch.key.toStdString()));
+        if (swatch.gradient == nullptr) continue;
         const bool on = isGradient(swatch.key);
-        const QSignalBlocker quiet(swatch.on);
-        swatch.on->setChecked(on);
-        const auto it = themeColours_.find(swatch.key.toStdString());
+        const QSignalBlocker quiet(swatch.gradient);
+        swatch.gradient->setChecked(on);
+        swatch.to->setVisible(on);
         const auto stops = it != themeColours_.end() ? theme::parse_paint(QString::fromStdString(it->second)).stops : QList<QColor>();
-        swatch.from->setIcon(framed(*swatch.colour));
         swatch.to->setIcon(framed(stops.size() > 1 ? stops.last() : theme::gradient_end(*swatch.colour)));
-        swatch.from->setEnabled(on && !legacy);
-        swatch.to->setEnabled(on && !legacy);
-        swatch.reset->setEnabled(stops.size() > 1 && on && !legacy);
     }
-    themeBackgroundState_->setText(themeBackground_.isEmpty() ? QString() : QFileInfo(themeBackground_).fileName());
-    themeBackgroundState_->setToolTip(themeBackground_);
-    themeBackgroundState_->setVisible(!themeBackground_.isEmpty());
     refreshTitleSwatches();
-    for (QToolButton* button : themeTitleButtons_) button->setEnabled(look.compact_title);
-    themeTitleReset_->setEnabled(look.compact_title);
 }
 
 
 void SettingsWindow::refreshSharedThemes() {
-    const QSignalBlocker quiet(sharedThemeCombo_);
-    sharedThemeCombo_->clear();
-    sharedThemeCombo_->addItem(tr("Custom"), QString());
+    std::vector<ThemeGallery::Item> items;
+    QString worn = tr("Custom");
+    const auto add = [&items](const QString& id, const QString& name, const QString& author) {
+        try {
+            items.push_back({id, name, author, theme::look_of(themes::settings_of(id))});
+        } catch (const stud::config::SettingsError&) {
+            // Its files are gone or broken: nothing to wear.
+        }
+    };
+    add(QString(), worn, QString());
     for (const themes::Theme& theme : themes::installed()) {
-        sharedThemeCombo_->addItem(theme.author.isEmpty() ? theme.name : tr("%1 by %2").arg(theme.name, theme.author), theme.id);
+        add(theme.id, theme.name, theme.author);
+        if (theme.id == installedTheme_) worn = theme.name;
     }
-    sharedThemeCombo_->setCurrentIndex(std::max(0, sharedThemeCombo_->findData(installedTheme_)));
-    sharedThemeRemove_->setEnabled(sharedThemeCombo_->currentIndex() > 0);
+    themeGallery_->set(items, installedTheme_);
+    themeName_ = worn;
+    themeEdit_->setText(tr("Edit %1").arg(fontMetrics().elidedText(worn, Qt::ElideRight, 12 * theme::layout_unit())));
+    sharedThemeRemove_->setVisible(!installedTheme_.isEmpty());
+}
+
+void SettingsWindow::setThemeStatus(const QString& text) {
+    sharedThemeStatus_->setText(text);
+    sharedThemeStatus_->setVisible(!text.isEmpty());
 }
 
 // On at once, and saved: a theme is a whole look, not one more change to the form.
@@ -2477,67 +2513,69 @@ void SettingsWindow::wearTheme(const QString& id) {
         set_cube_look(cube_look(settings));
         set_logo_look(logo_look(settings));
         announceSaved();
-        sharedThemeStatus_->clear();
+        setThemeStatus({});
     } catch (const stud::config::SettingsError& error) {
-        sharedThemeStatus_->setText(QString::fromStdString(error.what()));
+        setThemeStatus(QString::fromStdString(error.what()));
         refreshSharedThemes();
     }
 }
 
-void SettingsWindow::buildSharedThemesCard(QVBoxLayout* tab) {
-    auto* card = new QGroupBox(tr("Themes"), this);
-    auto* column = new QVBoxLayout(card);
-    auto* form = new QFormLayout();
-    form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
-    column->addLayout(form);
-    sharedThemeCombo_ = new QComboBox(card);
-    sharedThemeCombo_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-    sharedThemeCombo_->setMinimumContentsLength(24);
-    connect(sharedThemeCombo_, &QComboBox::activated, this, [this] { wearTheme(sharedThemeCombo_->currentData().toString()); });
-    form->addRow(tr("Theme"), sharedThemeCombo_);
-    updateThemesCheck_ = new QCheckBox(card);
-    updateThemesCheck_->setToolTip(tr("Get new versions of installed themes when Stud starts"));
-    form->addRow(tr("Keep up to date"), updateThemesCheck_);
-
+// The themes, and what to do with the one in use. Its settings are behind Edit.
+void SettingsWindow::buildThemeGallery(QVBoxLayout* tab) {
+    auto* page = new QWidget(this);
+    auto* column = new QVBoxLayout(page);
+    column->setContentsMargins(0, 0, 0, 0);
+    column->setSpacing(12);
     auto* buttons = new QHBoxLayout();
-    const auto button = [card, buttons](const char* icon, QStyle::StandardPixmap fallback, const QString& name) {
-        auto* made = new QPushButton(mono_icon(icon, fallback), name, card);
+    const auto button = [page, buttons](const char* icon, QStyle::StandardPixmap fallback, const QString& name) {
+        auto* made = new QPushButton(mono_icon(icon, fallback), name, page);
         buttons->addWidget(made);
         return made;
     };
-    auto* link = button("list-add", QStyle::SP_FileDialogNewFolder, tr("Add link"));
-    auto* file = button("document-import", QStyle::SP_DialogOpenButton, tr("Add file"));
+    themeEdit_ = button("document-edit", QStyle::SP_FileDialogDetailedView, QString());
     auto* share = button("document-export", QStyle::SP_DialogSaveButton, tr("Export"));
-    auto* update = button("view-refresh", QStyle::SP_BrowserReload, tr("Update"));
     sharedThemeRemove_ = button("edit-delete", QStyle::SP_TrashIcon, tr("Remove"));
     buttons->addStretch();
+    auto* update = button("view-refresh", QStyle::SP_BrowserReload, tr("Update all"));
     column->addLayout(buttons);
-    sharedThemeStatus_ = new QLabel(card);
-    sharedThemeStatus_->setObjectName(QStringLiteral("gridRowSubtitle"));
+    sharedThemeStatus_ = new QLabel(page);
+    sharedThemeStatus_->setObjectName(QStringLiteral("gridNote"));
     sharedThemeStatus_->setTextFormat(Qt::PlainText);
     sharedThemeStatus_->setWordWrap(true);
+    sharedThemeStatus_->hide();
     column->addWidget(sharedThemeStatus_);
 
     // The window can be closed before a download answers.
     const auto added = [window = QPointer<SettingsWindow>(this)](const QString& id, const QString& error) {
         if (window == nullptr) return;
-        if (!error.isEmpty()) return window->sharedThemeStatus_->setText(error);
+        if (!error.isEmpty()) return window->setThemeStatus(error);
         window->wearTheme(id);
     };
-    connect(link, &QPushButton::clicked, this, [this, added] {
-        const QString address = QInputDialog::getText(this, tr("Add theme"), tr("A link to a theme's JSON file on GitHub or jsDelivr:")).trimmed();
+    const auto add_link = [this, added] {
+        const QString address = QInputDialog::getText(this, tr("Add a theme"), tr("A link to a theme's JSON file on GitHub or jsDelivr:")).trimmed();
         if (address.isEmpty()) return;
-        sharedThemeStatus_->setText(tr("Downloading..."));
+        setThemeStatus(tr("Downloading..."));
         themes::install_from(QUrl(address), added);
-    });
-    connect(file, &QPushButton::clicked, this, [this, added] {
-        const QString path = QFileDialog::getOpenFileName(this, tr("Add theme"), QString(), tr("JSON files (*.json);;All files (*)"));
+    };
+    const auto add_file = [this, added] {
+        const QString path = QFileDialog::getOpenFileName(this, tr("Add a theme"), QString(), tr("JSON files (*.json);;All files (*)"));
         if (path.isEmpty()) return;
         QFile in(path);
-        if (!in.open(QIODevice::ReadOnly)) return sharedThemeStatus_->setText(tr("Could not read %1.").arg(path));
-        sharedThemeStatus_->setText(tr("Downloading..."));
+        if (!in.open(QIODevice::ReadOnly)) return setThemeStatus(tr("Could not read %1.").arg(path));
+        setThemeStatus(tr("Downloading..."));
         themes::install(in.readAll(), added);
-    });
+    };
+    themeGallery_ = new ThemeGallery([this](const QString& id) { wearTheme(id); },
+                                     [this, add_link, add_file](QWidget* from) {
+                                         auto* menu = new QMenu(from);
+                                         menu->setAttribute(Qt::WA_DeleteOnClose);
+                                         menu->addAction(tr("From a link"), this, add_link);
+                                         menu->addAction(tr("From a file"), this, add_file);
+                                         menu->popup(from->mapToGlobal(from->rect().center()));
+                                     },
+                                     page);
+    column->addWidget(themeGallery_);
+    connect(themeEdit_, &QPushButton::clicked, this, [this] { pages_->open_parts(true, themeName_); });
     connect(share, &QPushButton::clicked, this, [this] {
         const QString name = QInputDialog::getText(this, tr("Export theme"), tr("The theme's name:")).trimmed();
         if (name.isEmpty()) return;
@@ -2549,33 +2587,46 @@ void SettingsWindow::buildSharedThemesCard(QVBoxLayout* tab) {
         const QByteArray text = themes::exported(name, author, missing);
         QSaveFile out(path);
         if (!out.open(QIODevice::WriteOnly) || out.write(text) != text.size() || !out.commit()) {
-            return sharedThemeStatus_->setText(tr("Could not write %1.").arg(path));
+            return setThemeStatus(tr("Could not write %1.").arg(path));
         }
-        sharedThemeStatus_->setText(missing.isEmpty() ? tr("The saved look was exported to %1.").arg(path)
-                                                      : tr("The saved look was exported to %1. Upload these pictures and put their links in it: %2")
-                                                            .arg(path, missing.join(QStringLiteral(", "))));
+        setThemeStatus(missing.isEmpty() ? tr("The saved look was exported to %1.").arg(path)
+                                         : tr("The saved look was exported to %1. Upload these pictures and put their links in it: %2")
+                                               .arg(path, missing.join(QStringLiteral(", "))));
     });
     connect(update, &QPushButton::clicked, this, [this] {
-        sharedThemeStatus_->setText(tr("Checking..."));
+        setThemeStatus(tr("Checking..."));
         themes::update_installed([window = QPointer<SettingsWindow>(this)](const QStringList& updated) {
             if (window == nullptr) return;
-            if (updated.isEmpty()) return window->sharedThemeStatus_->setText(tr("Every theme is up to date."));
+            if (updated.isEmpty()) return window->setThemeStatus(tr("Every theme is up to date."));
             window->loadFromDisk();
             announceSaved();
-            window->sharedThemeStatus_->setText(tr("Updated: %1").arg(updated.join(QStringLiteral(", "))));
+            window->setThemeStatus(tr("Updated: %1").arg(updated.join(QStringLiteral(", "))));
         });
     });
     connect(sharedThemeRemove_, &QPushButton::clicked, this, [this] {
-        const QString id = sharedThemeCombo_->currentData().toString();
-        if (QMessageBox::question(this, tr("Remove theme"), tr("Remove %1 and go back to the custom look?").arg(sharedThemeCombo_->currentText())) !=
-            QMessageBox::Yes) {
+        const QString id = installedTheme_;
+        if (QMessageBox::question(this, tr("Remove theme"), tr("Remove %1 and go back to the custom look?").arg(themeName_)) != QMessageBox::Yes) {
             return;
         }
         wearTheme({});
         themes::remove(id);
         refreshSharedThemes();
     });
+    tab->addWidget(page);
+
+    auto* card = new QGroupBox(this);
+    auto* form = new QFormLayout(card);
+    form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+    updateThemesCheck_ = new QCheckBox(card);
+    updateThemesCheck_->setToolTip(tr("Get new versions of installed themes when Stud starts"));
+    form->addRow(tr("Keep up to date"), updateThemesCheck_);
+    themeModeCombo_ = new QComboBox(card);
+    themeModeCombo_->addItem(tr("Dark"), QStringLiteral("dark"));
+    themeModeCombo_->addItem(tr("Light"), QStringLiteral("light"));
+    connect(themeModeCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
+    form->addRow(tr("Mode"), themeModeCombo_);
     tab->addWidget(card);
+    themeControls_.append(themeModeCombo_);
 }
 
 bool SettingsWindow::isGradient(const QString& key) const { return theme::is_gradient(key.toStdString(), themeColours_, themeGradients_); }
@@ -2585,46 +2636,51 @@ void SettingsWindow::setGradient(const QString& key, bool on) {
     previewTheme();
 }
 
-// A switch for each surface, and the two colours it fades between.
-void SettingsWindow::buildGradientsCard(QVBoxLayout* tab) {
-    auto* card = new QGroupBox(tr("Gradients"), this);
+// A row for each colour: the colour, with a gradient the one it fades to, and the way back.
+void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
+    auto* card = new QGroupBox(this);
     auto* column = new QVBoxLayout(card);
     auto* grid = new QGridLayout();
-    grid->setHorizontalSpacing(4);
+    grid->setHorizontalSpacing(6);
     column->addLayout(grid);
-    std::vector<theme::Element> surfaces = theme::elements();
-    std::erase_if(surfaces, [](const theme::Element& element) { return !element.surface; });
-    const int rows = (int(surfaces.size()) + 1) / 2;
-    for (int i = 0; i < int(surfaces.size()); ++i) {
-        const theme::Element& element = surfaces[size_t(i)];
-        const int row = i % rows, left = i / rows * 5;
-        auto* on = new QCheckBox(element.name, card);
-        connect(on, &QCheckBox::toggled, this, [this, key = element.key](bool checked) { setGradient(key, checked); });
-        grid->addWidget(on, row, left);
+    const auto elements = theme::elements();
+    constexpr int kFields = 6;
+    const int rows = (int(elements.size()) + 1) / 2;
+    for (int i = 0; i < int(elements.size()); ++i) {
+        const theme::Element& element = elements[size_t(i)];
+        const int row = i % rows, left = i / rows * kFields;
+        grid->addWidget(new QLabel(element.name, card), row, left);
         const auto swatch = [&](const QString& tip, bool second, int at) {
             auto* button = new QToolButton(card);
             button->setToolTip(tip);
             connect(button, &QToolButton::clicked, this, [this, key = element.key, name = element.name, own = element.colour, second] {
                 pickElement(key, name, *own, second);
             });
+            keep_place(button);
             grid->addWidget(button, row, left + at);
             return button;
         };
-        auto* from = swatch(tr("Pick the first colour"), false, 1);
-        auto* to = swatch(tr("Pick the last colour"), true, 2);
-        auto* reset = new QToolButton(card);
-        reset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-        reset->setToolTip(tr("Back to the default colours"));
-        connect(reset, &QToolButton::clicked, this, [this, key = element.key] {
-            themeColours_.erase(key.toStdString());
-            setGradient(key, true);
+        auto* from = swatch(tr("Pick a colour"), false, 1);
+        QToolButton* to = nullptr;
+        QCheckBox* on = nullptr;
+        if (element.surface) {
+            to = swatch(tr("Pick the colour it fades to"), true, 2);
+            on = new QCheckBox(tr("Gradient"), card);
+            connect(on, &QCheckBox::toggled, this, [this, key = element.key](bool checked) { setGradient(key, checked); });
+            grid->addWidget(on, row, left + 3);
+        }
+        auto* reset = reset_arrow(card, tr("Back to the default"), [this, key = element.key.toStdString()] {
+            themeColours_.erase(key);
+            themeGradients_.erase(key);
+            previewTheme();
         });
-        grid->addWidget(reset, row, left + 3);
-        gradientSwatches_.push_back({element.key, element.colour, on, from, to, reset});
+        grid->addWidget(reset, row, left + 4);
+        elementSwatches_.push_back({element.key, element.colour, from, to, on, reset});
     }
-    grid->setColumnMinimumWidth(4, theme::layout_unit());
+    grid->setColumnMinimumWidth(kFields - 1, theme::layout_unit());
     grid->setColumnStretch(0, 1);
-    grid->setColumnStretch(5, 1);
+    grid->setColumnStretch(kFields, 1);
+
     auto* form = new QFormLayout();
     form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
     column->addLayout(form);
@@ -2641,82 +2697,9 @@ void SettingsWindow::buildGradientsCard(QVBoxLayout* tab) {
         }
         previewTheme();
     });
-    form->addRow(tr("Direction"), themeGradientCombo_);
+    form->addRow(tr("Gradient direction"), themeGradientCombo_);
     themeControls_.append(card);
     tab->addWidget(card);
-}
-
-void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
-    auto* card = new QGroupBox(tr("Colours"), this);
-    auto* column = new QVBoxLayout(card);
-    auto* grid = new QGridLayout();
-    column->addLayout(grid);
-    const auto elements = theme::elements();
-    const int rows = (int(elements.size()) + 1) / 2;
-    for (int i = 0; i < int(elements.size()); ++i) {
-        const theme::Element& element = elements[size_t(i)];
-        const int row = i % rows, left = i / rows * 5;
-        grid->addWidget(new QLabel(element.name, card), row, left);
-        auto* from = new QToolButton(card);
-        from->setToolTip(tr("Pick a colour"));
-        connect(from, &QToolButton::clicked, this, [this, key = element.key, name = element.name, own = element.colour] {
-            pickElement(key, name, *own, false);
-        });
-        grid->addWidget(from, row, left + 1);
-        auto* reset = new QToolButton(card);
-        reset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-        reset->setToolTip(tr("Back to the default"));
-        connect(reset, &QToolButton::clicked, this, [this, key = element.key] {
-            themeColours_.erase(key.toStdString());
-            previewTheme();
-        });
-        grid->addWidget(reset, row, left + 2);
-        elementSwatches_.push_back({element.key, element.colour, from, reset});
-    }
-    grid->setColumnMinimumWidth(4, theme::layout_unit());
-    grid->setColumnStretch(0, 1);
-    grid->setColumnStretch(5, 1);
-
-    auto* form = new QFormLayout();
-    form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
-    column->addLayout(form);
-    auto* textureRow = new QHBoxLayout();
-    auto* texture = new QPushButton(mono_icon("document-open", QStyle::SP_DialogOpenButton), tr("Choose picture"), card);
-    connect(texture, &QPushButton::clicked, this, [this] {
-        if (const QString file = choosePicture(tr("Button texture")); !file.isEmpty()) themeButtonTexture_ = file;
-        previewTheme();
-    });
-    textureRow->addWidget(texture);
-    auto* textureReset = new QToolButton(card);
-    textureReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-    textureReset->setToolTip(tr("No texture"));
-    connect(textureReset, &QToolButton::clicked, this, [this] {
-        themeButtonTexture_.clear();
-        previewTheme();
-    });
-    textureRow->addWidget(textureReset);
-    form->addRow(tr("Button texture"), textureRow);
-    auto* iconsRow = new QHBoxLayout();
-    auto* icons = new QPushButton(mono_icon("folder-open", QStyle::SP_DirOpenIcon), tr("Choose folder"), card);
-    icons->setToolTip(tr("PNG or SVG files named after the icons they replace, such as general.png"));
-    connect(icons, &QPushButton::clicked, this, [this] {
-        const QString folder = QFileDialog::getExistingDirectory(this, tr("Icon pack"), themeIcons_);
-        if (!folder.isEmpty()) themeIcons_ = folder;
-        previewTheme();
-    });
-    iconsRow->addWidget(icons);
-    auto* iconsReset = new QToolButton(card);
-    iconsReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-    iconsReset->setToolTip(tr("Default icons"));
-    connect(iconsReset, &QToolButton::clicked, this, [this] {
-        themeIcons_.clear();
-        previewTheme();
-    });
-    iconsRow->addWidget(iconsReset);
-    form->addRow(tr("Icon pack"), iconsRow);
-    same_width({texture, icons});
-    tab->addWidget(card);
-    themeControls_.append(card);
 }
 
 void SettingsWindow::pickElement(const QString& key, const QString& name, const QColor& own, bool second) {
@@ -2741,16 +2724,47 @@ void SettingsWindow::pickElement(const QString& key, const QString& name, const 
     previewTheme();
 }
 
+void SettingsWindow::Choice::set(const QString& to) {
+    file = to;
+    const QString name = to.isEmpty() ? none : QFileInfo(to).fileName();
+    choose->setText(choose->fontMetrics().elidedText(name, Qt::ElideMiddle, 14 * theme::layout_unit()));
+    reset->setVisible(!to.isEmpty());
+}
+
+// A button that names what was chosen with it, and the way back to nothing chosen.
+QWidget* SettingsWindow::choiceRow(Choice& choice, const QString& none, const QIcon& icon, const QString& tip,
+                                   const std::function<QString()>& choose, const std::function<void()>& changed) {
+    auto* row = new QWidget(this);
+    auto* line = new QHBoxLayout(row);
+    line->setContentsMargins(0, 0, 0, 0);
+    choice.none = none;
+    choice.choose = new QPushButton(icon, QString(), row);
+    choice.choose->setToolTip(tip);
+    connect(choice.choose, &QPushButton::clicked, this, [&choice, choose, changed] {
+        const QString file = choose();
+        if (file.isEmpty()) return;
+        choice.set(file);
+        changed();
+    });
+    choice.reset = reset_arrow(row, tr("Back to the default"), [&choice, changed] {
+        choice.set(QString());
+        changed();
+    });
+    line->addWidget(choice.choose);
+    line->addWidget(choice.reset);
+    line->addStretch();
+    choice.set(QString());
+    return row;
+}
+
 void SettingsWindow::buildSoundsCard(QVBoxLayout* tab) {
-    auto* soundsBox = new QGroupBox(tr("Sounds"), this);
-    auto* soundRows = new QFormLayout(soundsBox);
-    const auto sound_row = [this, soundsBox, soundRows](const QString& label, const QString& tip, Sound& sound) {
-        auto* row = new QHBoxLayout();
-        sound.choose = new QPushButton(soundsBox);
-        sound.choose->setToolTip(tip);
-        connect(sound.choose, &QPushButton::clicked, this, [this, label, &sound] {
+    auto* card = new QGroupBox(this);
+    auto* form = new QFormLayout(card);
+    form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+    const auto sound = [this, form](const QString& label, const QString& tip, Choice& choice) {
+        const auto choose = [this, label]() -> QString {
             const QString file = QFileDialog::getOpenFileName(this, label, QString(), tr("Sounds (*.ogg *.opus *.mp3 *.flac *.wav *.m4a)"));
-            if (file.isEmpty()) return;
+            if (file.isEmpty()) return {};
             // Copied, so it stays if the original moves.
             const QString kept = sounds::folder() + QLatin1Char('/') + QFileInfo(file).fileName();
             if (QFileInfo(file) != QFileInfo(kept)) {
@@ -2758,52 +2772,83 @@ void SettingsWindow::buildSoundsCard(QVBoxLayout* tab) {
                 QFile::remove(kept);
                 if (!QFile::copy(file, kept)) {
                     QMessageBox::warning(this, label, tr("Could not copy %1 into %2.").arg(file, sounds::folder()));
-                    return;
+                    return {};
                 }
             }
-            sound.set(kept);
-            previewWelcome();
-        });
-        row->addWidget(sound.choose);
-        auto* none = new QToolButton(soundsBox);
-        none->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-        none->setToolTip(tr("None"));
-        connect(none, &QToolButton::clicked, this, [this, &sound] {
-            sound.set(QString());
-            previewWelcome();
-        });
-        row->addWidget(none);
-        row->addStretch();
-        soundRows->addRow(label, row);
-        sound.set(QString());
+            return kept;
+        };
+        form->addRow(label, choiceRow(choice, tr("Choose a file"), mono_icon("document-open", QStyle::SP_DialogOpenButton), tip, choose,
+                                      [this] { previewWelcome(); }));
     };
-    sound_row(tr("Launch sound"), tr("Plays as Roblox starts."), launchSound_);
-    sound_row(tr("Music"), tr("Plays on the welcome and loading screens."), music_);
-    soundVolumeSpin_ = new QSpinBox(soundsBox);
+    sound(tr("Launch sound"), tr("Plays as Roblox starts"), launchSound_);
+    sound(tr("Music"), tr("Plays on the welcome and loading screens"), music_);
+    soundVolumeSpin_ = new QSpinBox(card);
     soundVolumeSpin_->setRange(0, 100);
     soundVolumeSpin_->setSuffix(tr(" %"));
-    soundRows->addRow(tr("Volume"), soundVolumeSpin_);
-    tab->addWidget(soundsBox);
+    form->addRow(tr("Volume"), soundVolumeSpin_);
+    tab->addWidget(card);
 }
 
+// The front page is the themes; behind Edit are the settings of the one in use, by what they
+// change, each page from what it is to how it looks to how it moves.
 void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
-    // ---- Stud's own look (theme.h) --------------------------------------
-    auto* appearance = new QGroupBox(tr("Appearance"), this);
-    auto* appearanceRows = new QFormLayout(appearance);
-    appearanceRows->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
-    themeModeCombo_ = new QComboBox(appearance);
-    themeModeCombo_->addItem(tr("Dark"), QStringLiteral("dark"));
-    themeModeCombo_->addItem(tr("Light"), QStringLiteral("light"));
-    connect(themeModeCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
-    legacyUiCheck_ = new QCheckBox(appearance);
-    legacyUiCheck_->setToolTip(tr("Stud's look before the grid theme. Takes effect when Stud starts again."));
-    connect(legacyUiCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewTheme);
-    appearanceRows->addRow(tr("Legacy look"), legacyUiCheck_);
-    appearanceRows->addRow(tr("Mode"), themeModeCombo_);
-    const auto colour_row = [this, appearance](QToolButton*& button, QColor& value, const QString& title,
-                                               QCheckBox*& system, QCheckBox*& rainbow) {
-        auto* row = new QHBoxLayout();
-        button = new QToolButton(appearance);
+    enum { Gallery, Theme, Background, Colours, Elements, Windows, Screens, Logo, Sounds };
+    constexpr int kAny = std::numeric_limits<int>::max();
+    const auto preview = [this] { previewTheme(); };
+    // Without a title, a page's only card.
+    const auto form_in = [this, &parts](int part, const QString& title = {}) {
+        auto* card = new QGroupBox(title, this);
+        auto* form = new QFormLayout(card);
+        form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+        parts[size_t(part)]->addWidget(card);
+        return form;
+    };
+    const auto number = [this, preview](QSpinBox*& spin, int top, const QString& suffix, int value, const QString& tip = {}) {
+        spin = new QSpinBox(this);
+        spin->setRange(0, top);
+        spin->setSuffix(suffix);
+        spin->setValue(value);
+        spin->setToolTip(tip);
+        // Only now: the preview reads controls not made yet.
+        connect(spin, &QSpinBox::valueChanged, this, preview);
+        return spin;
+    };
+    using Options = QList<std::pair<QString, const char*>>;
+    const auto choice = [this](QComboBox*& combo, const Options& options, const QString& tip = {}) {
+        combo = new QComboBox(this);
+        for (const auto& [name, value] : options) combo->addItem(name, QString::fromLatin1(value));
+        combo->setToolTip(tip);
+        return combo;
+    };
+    const auto look_choice = [this, preview, choice](QComboBox*& combo, const Options& options, const QString& tip = {}) {
+        connect(choice(combo, options, tip), &QComboBox::activated, this, preview);
+        return combo;
+    };
+    const auto toggle = [this, preview](QCheckBox*& box, bool on, const QString& tip = {}) {
+        box = new QCheckBox(this);
+        box->setChecked(on);
+        box->setToolTip(tip);
+        connect(box, &QCheckBox::toggled, this, preview);
+        return box;
+    };
+    const auto row_of = [this](const QList<QWidget*>& widgets) {
+        auto* row = new QWidget(this);
+        auto* line = new QHBoxLayout(row);
+        line->setContentsMargins(0, 0, 0, 0);
+        for (QWidget* widget : widgets) line->addWidget(widget);
+        line->addStretch();
+        return row;
+    };
+    const QString px = tr(" px"), percent = tr(" %");
+    const QIcon picture_icon = mono_icon("document-open", QStyle::SP_DialogOpenButton), folder_icon = mono_icon("folder-open", QStyle::SP_DirOpenIcon);
+
+    buildThemeGallery(parts[Gallery]);
+
+    // ---- Theme ----------------------------------------------------------
+    auto* look = form_in(Theme);
+    const auto colour_row = [this, row_of, preview](QToolButton*& button, QToolButton*& reset, QColor& value, const QString& title,
+                                                    QCheckBox*& system, QCheckBox*& rainbow) {
+        button = new QToolButton(this);
         button->setToolTip(tr("Pick a colour"));
         connect(button, &QToolButton::clicked, this, [this, &value, title] {
             const QColor picked = QColorDialog::getColor(value.isValid() ? value : theme::kAccent, this, title);
@@ -2811,19 +2856,12 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
             value = picked;
             previewTheme();
         });
-        row->addWidget(button);
-        auto* reset = new QToolButton(appearance);
-        reset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-        reset->setToolTip(tr("Back to the default"));
-        themeControls_.append(reset);
-        connect(reset, &QToolButton::clicked, this, [this, &value] {
+        reset = reset_arrow(this, tr("Back to the default"), [this, &value] {
             value = QColor();
             previewTheme();
         });
-        row->addWidget(reset);
-        // Either switch on turns the other off; both off is the chosen colour.
-        system = new QCheckBox(tr("System Accent"), appearance);
-        rainbow = new QCheckBox(tr("Rainbow"), appearance);
+        system = new QCheckBox(tr("System accent"), this);
+        rainbow = new QCheckBox(tr("Rainbow"), this);
         for (QCheckBox* own : {system, rainbow}) {
             QCheckBox* other = own == system ? rainbow : system;
             connect(own, &QCheckBox::toggled, this, [this, other](bool on) {
@@ -2833,416 +2871,207 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
                 }
                 previewTheme();
             });
-            row->addSpacing(12);
-            row->addWidget(own);
         }
-        return row;
+        return row_of({button, system, rainbow, reset});
     };
-    appearanceRows->addRow(tr("Background tone"), colour_row(themeToneButton_, themeTone_, tr("Background tone"),
-                                                             themeToneSystem_, themeToneRainbow_));
-    appearanceRows->addRow(tr("Accent"), colour_row(themeAccentButton_, themeAccent_, tr("Accent"),
-                                                    themeAccentSystem_, themeAccentRainbow_));
-    auto* backgroundRow = new QHBoxLayout();
-    themeBackgroundCombo_ = new QComboBox(appearance);
-    themeBackgroundCombo_->addItem(tr("Grid"), QStringLiteral("grid"));
-    themeBackgroundCombo_->addItem(tr("Studs"), QStringLiteral("studs"));
-    themeBackgroundCombo_->addItem(tr("None"), QStringLiteral("none"));
-    themeBackgroundCombo_->addItem(tr("Picture"), QStringLiteral("picture"));
-    connect(themeBackgroundCombo_, &QComboBox::activated, this, [this] {
-        if (themeBackgroundCombo_->currentData().toString() == QLatin1String("picture")) return chooseBackground();
-        themeBackground_.clear();
-        previewTheme();
-    });
-    backgroundRow->addWidget(themeBackgroundCombo_);
-    auto* backgroundChoose = new QPushButton(mono_icon("document-open", QStyle::SP_DialogOpenButton), QString(), appearance);
-    backgroundChoose->setToolTip(tr("Choose picture"));
-    backgroundChoose->setAccessibleName(backgroundChoose->toolTip());
-    connect(backgroundChoose, &QPushButton::clicked, this, &SettingsWindow::chooseBackground);
-    backgroundRow->addWidget(backgroundChoose);
-    themeBackgroundFitCombo_ = new QComboBox(appearance);
-    themeBackgroundFitCombo_->addItem(tr("Fit"), QStringLiteral("fit"));
-    themeBackgroundFitCombo_->addItem(tr("Stretch"), QStringLiteral("stretch"));
-    themeBackgroundFitCombo_->addItem(tr("Cubemap"), QStringLiteral("cubemap"));
-    themeBackgroundFitCombo_->setItemData(2, tr("Looks round inside a cross, a strip, a 360° picture or six pictures numbered 0 to 5"), Qt::ToolTipRole);
-    connect(themeBackgroundFitCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
-    backgroundRow->addWidget(themeBackgroundFitCombo_);
-    themeBackgroundState_ = new QLabel(appearance);
-    themeBackgroundState_->setObjectName(QStringLiteral("gridRowSubtitle"));
-    themeBackgroundState_->setTextFormat(Qt::PlainText);
-    // Under the row, not beside it: a long file name would widen the card.
-    themeBackgroundState_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-    auto* backgroundStack = new QVBoxLayout();
-    backgroundStack->setSpacing(4);
-    backgroundStack->addLayout(backgroundRow);
-    backgroundStack->addWidget(themeBackgroundState_);
-    appearanceRows->addRow(tr("Background"), backgroundStack);
-    themeOverlaySpin_ = new QSpinBox(appearance);
-    themeOverlaySpin_->setRange(0, 100);
-    themeOverlaySpin_->setSuffix(tr(" %"));
-    themeOverlaySpin_->setToolTip(tr("The page colour over the background"));
-    connect(themeOverlaySpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
-    const auto amount = [this, appearance](QSpinBox*& spin, int top, const QString& suffix, const QString& tip) {
-        spin = new QSpinBox(appearance);
-        spin->setRange(0, top);
-        spin->setSuffix(suffix);
-        spin->setToolTip(tip);
-        connect(spin, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
-        return spin;
-    };
-    appearanceRows->addRow(tr("Background blur"), amount(themeBackgroundBlurSpin_, std::numeric_limits<int>::max(), tr(" px"),
-                                                         tr("Blurs the background picture")));
-    themeParallax_ = new ParallaxEditor([this] { return choosePicture(tr("Parallax layer")); }, [this] { previewTheme(); }, appearance);
-    themeParallax_->setToolTip(tr("Pictures that scroll over the background, the farthest first"));
-    appearanceRows->addRow(tr("Parallax"), themeParallax_);
-    appearanceRows->addRow(tr("Parallax speed"), amount(themeParallaxSpeedSpin_, std::numeric_limits<int>::max(), tr(" %"),
-                                                        tr("Relative to each layer's speed")));
-    {
-        const QSignalBlocker quiet(themeParallaxSpeedSpin_);  // what a preview reads is not all there yet
-        themeParallaxSpeedSpin_->setValue(100);
-    }
-    appearanceRows->addRow(tr("Background overlay"), themeOverlaySpin_);
-    auto* overlayTextureRow = new QHBoxLayout();
-    overlayTextureRow->addWidget(amount(themeOverlayTextureSpin_, 100, tr(" %"), tr("How strongly the texture shows")));
-    auto* overlayTexture = new QPushButton(mono_icon("document-open", QStyle::SP_DialogOpenButton), tr("Choose picture"), appearance);
-    connect(overlayTexture, &QPushButton::clicked, this, [this] {
-        if (const QString file = choosePicture(tr("Overlay texture")); !file.isEmpty()) themeOverlayTexture_ = file;
-        previewTheme();
-    });
-    overlayTextureRow->addWidget(overlayTexture);
-    auto* overlayTextureReset = new QToolButton(appearance);
-    overlayTextureReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-    overlayTextureReset->setToolTip(tr("No texture"));
-    connect(overlayTextureReset, &QToolButton::clicked, this, [this] {
-        themeOverlayTexture_.clear();
-        previewTheme();
-    });
-    overlayTextureRow->addWidget(overlayTextureReset);
-    overlayTextureRow->addStretch();
-    appearanceRows->addRow(tr("Overlay texture"), overlayTextureRow);
-    themeSnowCheck_ = new QCheckBox(appearance);
-    themeSnowCheck_->setToolTip(tr("Snow falling over the background"));
-    connect(themeSnowCheck_, &QCheckBox::toggled, this, [this](bool on) {
-        themeSnow_ = on ? "on" : "off";
-        previewTheme();
-    });
-    appearanceRows->addRow(tr("Snow"), themeSnowCheck_);
-    // Every family on the system, and the monospaced ones for the mono face; Stud's own first.
-    // Each list keeps to the width of its card, however long a family's name.
-    const auto font_list = [appearance](const QString& own, bool mono) {
-        auto* combo = new QComboBox(appearance);
+    QWidget* tone = colour_row(themeToneButton_, themeToneReset_, themeTone_, tr("Background tone"), themeToneSystem_, themeToneRainbow_);
+    QWidget* accent = colour_row(themeAccentButton_, themeAccentReset_, themeAccent_, tr("Accent"), themeAccentSystem_, themeAccentRainbow_);
+    look->addRow(tr("Background tone"), tone);
+    look->addRow(tr("Accent"), accent);
+    const auto font_list = [this, preview](QComboBox*& combo, const QString& own, bool mono, const QString& tip) {
+        combo = new QComboBox(this);
         combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-        combo->setMinimumContentsLength(12);
+        combo->setMinimumContentsLength(18);
         combo->addItem(own, QString());
         for (const QString& family : QFontDatabase::families()) {
             if (QFontDatabase::isPrivateFamily(family) || (mono && !QFontDatabase::isFixedPitch(family))) continue;
             combo->addItem(family, family);
             combo->setItemData(combo->count() - 1, family, Qt::ToolTipRole);
         }
+        combo->setToolTip(tip);
+        connect(combo, &QComboBox::activated, this, preview);
         return combo;
     };
-    themeFontCombo_ = font_list(tr("Default (Inter)"), false);
-    themeFontCombo_->setToolTip(tr("The font of Stud's windows"));
-    connect(themeFontCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
-    appearanceRows->addRow(tr("Font"), themeFontCombo_);
-    themeMonoFontCombo_ = font_list(tr("Default (mononoki)"), true);
-    themeMonoFontCombo_->setToolTip(tr("The monospaced font of title bars"));
-    connect(themeMonoFontCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
-    appearanceRows->addRow(tr("Monospaced font"), themeMonoFontCombo_);
-    themeRadiusSpin_ = new QSpinBox(appearance);
-    themeRadiusSpin_->setRange(0, std::numeric_limits<int>::max());
-    themeRadiusSpin_->setSuffix(tr(" px"));
-    connect(themeRadiusSpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
-    appearanceRows->addRow(tr("Corner radius"), themeRadiusSpin_);
-    auto* transparencyRow = new QHBoxLayout();
-    themeTransparencySpin_ = new QSpinBox(appearance);
-    themeTransparencySpin_->setRange(0, 100);
-    themeTransparencySpin_->setSuffix(tr(" %"));
-    transparencyRow->addWidget(themeTransparencySpin_);
-    transparencyRow->addSpacing(12);
-    themeBlurCheck_ = new QCheckBox(tr("Blur"), appearance);
-    transparencyRow->addWidget(themeBlurCheck_);
-    transparencyRow->addStretch();
-    appearanceRows->addRow(tr("Background transparency"), transparencyRow);
-    themeElementOpacitySpin_ = new QSpinBox(appearance);
-    themeElementOpacitySpin_->setRange(0, 100);
-    themeElementOpacitySpin_->setSuffix(tr(" %"));
-    themeElementOpacitySpin_->setValue(100);
-    appearanceRows->addRow(tr("Element opacity"), themeElementOpacitySpin_);
-    connect(themeTransparencySpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
-    connect(themeBlurCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewTheme);
-    connect(themeElementOpacitySpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
-    glowSpin_ = new QSpinBox(appearance);
-    glowSpin_->setRange(0, 200);
-    glowSpin_->setSuffix(tr(" %"));
-    glowSpin_->setSpecialValueText(tr("Off"));
-    glowSpin_->setValue(100);
-    connect(glowSpin_, &QSpinBox::valueChanged, this, [this](int percent) {
-        set_glow_strength(percent / 100.0);
-        previewLogo();
-    });
-    appearanceRows->addRow(tr("Logo glow"), glowSpin_);
-    welcomeLayoutCombo_ = new QComboBox(appearance);
-    welcomeLayoutCombo_->addItem(tr("Compact"), QStringLiteral("compact"));
-    for (const auto& [name, layout] : {std::pair{tr("Large: Sidebar"), "large-sidebar"},
-                                       {tr("Large: Banner"), "large-banner"},
-                                       {tr("Large: Tiles"), "large-tiles"},
-                                       {tr("Medium: Split"), "medium-split"},
-                                       {tr("Medium: Banner"), "medium-banner"},
-                                       {tr("Medium: Tiles"), "medium-tiles"},
-                                       {tr("Medium: List"), "medium-list"},
-                                       {tr("Small: Tower"), "small-tower"},
-                                       {tr("Small: Card"), "small-card"},
-                                       {tr("Small: Strip"), "small-strip"},
-                                       {tr("Small: Tiles"), "small-tiles"},
-                                       {tr("Small: Side by side"), "small-side"}}) {
-        welcomeLayoutCombo_->addItem(name, QString::fromLatin1(layout));
-    }
-    welcomeLayoutCombo_->setToolTip(tr("The design of Stud's welcome screen"));
-    appearanceRows->addRow(tr("Welcome screen"), welcomeLayoutCombo_);
-    slideshowBlurSpin_ = new QSpinBox(appearance);
-    slideshowBlurSpin_->setRange(0, std::numeric_limits<int>::max());
-    slideshowBlurSpin_->setSuffix(tr(" px"));
-    slideshowBlurSpin_->setSpecialValueText(tr("Off"));
-    slideshowBlurSpin_->setToolTip(tr("Blurs the screenshots on the welcome and loading screens"));
-    connect(slideshowBlurSpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
-    slideshowGradientCombo_ = new QComboBox(appearance);
-    for (const auto& [name, from] : {std::pair{tr("None"), "none"},
-                                     {tr("From the top"), "top"},
-                                     {tr("From the bottom"), "bottom"},
-                                     {tr("From the left"), "left"},
-                                     {tr("From the right"), "right"},
-                                     {tr("From the top left"), "top-left"},
-                                     {tr("From the top right"), "top-right"},
-                                     {tr("From the bottom left"), "bottom-left"},
-                                     {tr("From the bottom right"), "bottom-right"},
-                                     {tr("From every edge"), "edges"}}) {
-        slideshowGradientCombo_->addItem(name, QString::fromLatin1(from));
-    }
-    slideshowGradientCombo_->setToolTip(tr("The page colour over the screenshots"));
-    connect(slideshowGradientCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
-    slideshowGradientSpin_ = new QSpinBox(appearance);
-    slideshowGradientSpin_->setRange(0, 100);
-    slideshowGradientSpin_->setSuffix(tr(" %"));
-    slideshowGradientSpin_->setValue(80);
-    slideshowGradientSpin_->setToolTip(tr("How strong the gradient is"));
-    connect(slideshowGradientSpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
-    auto* gradientRow = new QHBoxLayout();
-    gradientRow->addWidget(slideshowGradientCombo_);
-    gradientRow->addWidget(slideshowGradientSpin_);
-    gradientRow->addStretch();
-    auto* screenshotsRow = new QHBoxLayout();
-    screenshotsButton_ = new QPushButton(mono_icon("folder-open", QStyle::SP_DirOpenIcon), QString(), appearance);
-    connect(screenshotsButton_, &QPushButton::clicked, this, [this] {
-        const QString folder = QFileDialog::getExistingDirectory(this, tr("Screenshots folder"), screenshots::folder(screenshotsFolder_.toStdString()));
-        if (!folder.isEmpty()) setScreenshotsFolder(folder);
-    });
-    screenshotsRow->addWidget(screenshotsButton_);
-    auto* screenshotsReset = new QToolButton(appearance);
-    screenshotsReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-    screenshotsReset->setToolTip(tr("Pictures/Roblox"));
-    connect(screenshotsReset, &QToolButton::clicked, this, [this] { setScreenshotsFolder(QString()); });
-    screenshotsRow->addWidget(screenshotsReset);
-    screenshotsRow->addStretch();
-    appearanceRows->addRow(tr("Screenshots folder"), screenshotsRow);
-    appearanceRows->addRow(tr("Screenshot blur"), slideshowBlurSpin_);
-    appearanceRows->addRow(tr("Screenshot gradient"), gradientRow);
-    loadingLayoutCombo_ = new QComboBox(appearance);
-    loadingLayoutCombo_->addItem(tr("Square"), QStringLiteral("square"));
-    for (const auto& [name, layout] : {std::pair{tr("Wide"), "wide"},
-                                       {tr("Stud by stud"), "studs"},
-                                       {tr("Ring"), "ring"},
-                                       {tr("Tall card"), "tall"},
-                                       {tr("Baseplate"), "baseplate"},
-                                       {tr("Splash"), "splash"},
-                                       {tr("Screenshot"), "picture"},
-                                       {tr("Steps"), "steps"},
-                                       {tr("Strip"), "strip"},
-                                       {tr("Corner note"), "corner"}}) {
-        loadingLayoutCombo_->addItem(name, QString::fromLatin1(layout));
-    }
-    auto* loadingRow = new QHBoxLayout();
-    loadingRow->addWidget(loadingLayoutCombo_);
-    auto* loadingPreview = new QPushButton(tr("Preview"), appearance);
-    connect(loadingPreview, &QPushButton::clicked, this, [this] { preview_loading_screen(selected_data(loadingLayoutCombo_), selected_data(loadingPositionCombo_)); });
-    loadingRow->addWidget(loadingPreview);
-    loadingRow->addStretch();
-    appearanceRows->addRow(tr("Loading screen"), loadingRow);
-    loadingPositionCombo_ = new QComboBox(appearance);
-    for (const auto& [name, position] : {std::pair{tr("Centre"), "center"}, {tr("Top"), "top"}, {tr("Bottom"), "bottom"}, {tr("Top left"), "top-left"},
-                                         {tr("Top right"), "top-right"}, {tr("Bottom left"), "bottom-left"}, {tr("Bottom right"), "bottom-right"}}) {
-        loadingPositionCombo_->addItem(name, QString::fromLatin1(position));
-    }
-    loadingPositionCombo_->setToolTip(tr("Where on the display the loading screen shows"));
-    appearanceRows->addRow(tr("Loading screen position"), loadingPositionCombo_);
-    // Wayland has no place for a window to choose, unless the desktop offers layers (GNOME does not).
-    appearanceRows->setRowVisible(loadingPositionCombo_, can_place_loading_screen());
-    settingsLayoutCombo_ = new QComboBox(appearance);
-    for (const auto& [name, layout] : {std::pair{tr("Grouped sidebar"), "grouped"},
-                                       {tr("Classic"), "classic"},
-                                       {tr("Tabs and two columns"), "tabs"},
-                                       {tr("Tiles"), "tiles"},
-                                       {tr("One long page"), "page"},
-                                       {tr("Folding sections"), "folds"}}) {
-        settingsLayoutCombo_->addItem(name, QString::fromLatin1(layout));
-    }
-    settingsLayoutCombo_->setToolTip(tr("The layout of this window"));
-    appearanceRows->addRow(tr("Settings window"), settingsLayoutCombo_);
-    themeScrollbarCombo_ = new QComboBox(appearance);
-    for (const auto& [name, look] : {std::pair{tr("Bar"), "bar"},
-                                     {tr("Thin"), "thin"},
-                                     {tr("Track"), "track"},
-                                     {tr("Accent"), "accent"},
-                                     {tr("Raised"), "raised"}}) {
-        themeScrollbarCombo_->addItem(name, QString::fromLatin1(look));
-    }
-    connect(themeScrollbarCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
-    appearanceRows->addRow(tr("Scrollbars"), themeScrollbarCombo_);
-    same_width({themeModeCombo_, themeParallaxSpeedSpin_, themeOverlaySpin_, themeBackgroundBlurSpin_, themeOverlayTextureSpin_, themeBackgroundCombo_, themeRadiusSpin_, themeTransparencySpin_,
-                themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_, loadingPositionCombo_, themeScrollbarCombo_, welcomeLayoutCombo_, settingsLayoutCombo_, slideshowBlurSpin_, slideshowGradientCombo_});
-    buildSharedThemesCard(parts[0]);
-    buildSoundsCard(parts[5]);
-    parts[0]->addWidget(appearance);
-    buildColoursCard(parts[1]);
-    buildGradientsCard(parts[1]);
+    look->addRow(tr("Font"), font_list(themeFontCombo_, tr("Default (Inter)"), false, tr("The font of Stud's windows")));
+    look->addRow(tr("Title font"), font_list(themeMonoFontCombo_, tr("Default (mononoki)"), true, tr("The monospaced font of title bars")));
+    QWidget* icons = choiceRow(themeIcons_, tr("Choose folder"), folder_icon, tr("PNG or SVG files named after the icons they replace, such as general.png"),
+                               [this] { return QFileDialog::getExistingDirectory(this, tr("Icon pack"), themeIcons_.file); }, preview);
+    look->addRow(tr("Icon pack"), icons);
+    look->addRow(tr("Legacy look"), toggle(legacyUiCheck_, false, tr("Stud's look before the grid theme. Takes effect when Stud starts again.")));
+    themeControls_.append({tone, accent, themeFontCombo_, themeMonoFontCombo_, icons});
 
-    // ---- What moves in Stud's windows ------------------------------------
-    auto* motion = new QGroupBox(tr("Animations"), this);
-    auto* motionRows = new QFormLayout(motion);
-    motionRows->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
-    const auto choice = [this, motion](QComboBox*& combo, const QList<std::pair<QString, QString>>& options) {
-        combo = new QComboBox(motion);
-        for (const auto& [name, value] : options) combo->addItem(name, value);
-        connect(combo, &QComboBox::activated, this, &SettingsWindow::previewTheme);
-        return combo;
-    };
-    motionRows->addRow(tr("Grid and studs"), choice(themeMotionCombo_, {{tr("None"), QStringLiteral("none")},
-                                                                        {tr("Drift"), QStringLiteral("drift")},
-                                                                        {tr("Lights"), QStringLiteral("lights")},
-                                                                        {tr("Twinkle"), QStringLiteral("twinkle")}}));
-    motionRows->addRow(tr("Window border"), choice(themeBorderCombo_, {{tr("None"), QStringLiteral("none")},
-                                                                       {tr("Rainbow"), QStringLiteral("rainbow")},
-                                                                       {tr("Chase"), QStringLiteral("chase")},
-                                                                       {tr("Pulse"), QStringLiteral("pulse")}}));
-    motionRows->addRow(tr("Button hover"), choice(themeHoverCombo_, {{tr("Fade"), QStringLiteral("fade")},
-                                                                     {tr("Sweep"), QStringLiteral("sweep")},
-                                                                     {tr("Sink"), QStringLiteral("sink")},
-                                                                     {tr("Outline"), QStringLiteral("outline")},
-                                                                     {tr("Still outline"), QStringLiteral("outline-still")},
-                                                                     {tr("None"), QStringLiteral("none")}}));
-    motionRows->addRow(tr("Progress bar"), choice(themeProgressCombo_, {{tr("Sweep"), QStringLiteral("sweep")},
-                                                                        {tr("Stripes"), QStringLiteral("stripes")},
-                                                                        {tr("Blocks"), QStringLiteral("blocks")},
-                                                                        {tr("Pulse"), QStringLiteral("pulse")}}));
-    auto* example = new QProgressBar(motion);
+    // ---- Background -----------------------------------------------------
+    auto* background = form_in(Background);
+    choice(themeBackgroundCombo_, {{tr("Grid"), "grid"}, {tr("Studs"), "studs"}, {tr("None"), "none"}});
+    connect(themeBackgroundCombo_, &QComboBox::activated, this, [this] {
+        themeBackground_.clear();
+        previewTheme();
+    });
+    auto* choose_background = new QPushButton(picture_icon, tr("Choose picture"), this);
+    connect(choose_background, &QPushButton::clicked, this, &SettingsWindow::chooseBackground);
+    background->addRow(tr("Type"), row_of({themeBackgroundCombo_, choose_background}));
+    background->addRow(tr("Fit"), look_choice(themeBackgroundFitCombo_, {{tr("Fit"), "fit"}, {tr("Stretch"), "stretch"}, {tr("Cubemap"), "cubemap"}}));
+    themeBackgroundFitCombo_->setItemData(2, tr("Looks round inside a cross, a strip, a 360° picture or six pictures numbered 0 to 5"), Qt::ToolTipRole);
+    background->addRow(tr("Blur"), number(themeBackgroundBlurSpin_, kAny, px, 0, tr("Blurs the picture")));
+    background->addRow(tr("Overlay"), number(themeOverlaySpin_, 100, percent, 0, tr("The page colour over the background")));
+    background->addRow(tr("Overlay texture"), choiceRow(themeOverlayTexture_, tr("Choose picture"), picture_icon, tr("A picture over the background"),
+                                                        [this] { return choosePicture(tr("Overlay texture")); }, preview));
+    background->addRow(tr("Texture opacity"), number(themeOverlayTextureSpin_, 100, percent, 50, tr("How strongly the texture shows")));
+    background->addRow(tr("Motion"), look_choice(themeMotionCombo_, {{tr("None"), "none"}, {tr("Drift"), "drift"}, {tr("Lights"), "lights"}, {tr("Twinkle"), "twinkle"}},
+                                                 tr("How the grid or the studs move")));
+    themeSnowCheck_ = new QCheckBox(this);
+    themeSnowCheck_->setToolTip(tr("Snow falling over the background"));
+    connect(themeSnowCheck_, &QCheckBox::toggled, this, [this](bool on) {
+        themeSnow_ = on ? "on" : "off";
+        previewTheme();
+    });
+    background->addRow(tr("Snow"), themeSnowCheck_);
+    auto* parallax = form_in(Background, tr("Parallax"));
+    themeParallax_ = new ParallaxEditor([this] { return choosePicture(tr("Parallax layer")); }, preview, this);
+    themeParallax_->setToolTip(tr("Pictures that scroll over the background, the farthest first"));
+    parallax->addRow(tr("Layers"), themeParallax_);
+    parallax->addRow(tr("Speed"), number(themeParallaxSpeedSpin_, kAny, percent, 100, tr("Relative to each layer's speed")));
+    same_width({themeBackgroundCombo_, themeBackgroundFitCombo_, themeBackgroundBlurSpin_, themeOverlaySpin_, themeOverlayTextureSpin_, themeMotionCombo_,
+                themeParallaxSpeedSpin_});
+
+    buildColoursCard(parts[Colours]);
+
+    // ---- Elements -------------------------------------------------------
+    auto* elements = form_in(Elements);
+    elements->addRow(tr("Corner radius"), number(themeRadiusSpin_, kAny, px, 0));
+    elements->addRow(tr("Opacity"), number(themeElementOpacitySpin_, 100, percent, 100));
+    elements->addRow(tr("Outlines"), toggle(themeOutlinesCheck_, true));
+    elements->addRow(tr("Button texture"), choiceRow(themeButtonTexture_, tr("Choose picture"), picture_icon, tr("A picture on every button"),
+                                                     [this] { return choosePicture(tr("Button texture")); }, preview));
+    elements->addRow(tr("Button hover"), look_choice(themeHoverCombo_, {{tr("Fade"), "fade"}, {tr("Sweep"), "sweep"}, {tr("Sink"), "sink"}, {tr("Outline"), "outline"},
+                                                                       {tr("Still outline"), "outline-still"}, {tr("None"), "none"}}));
+    elements->addRow(tr("Progress bar"), look_choice(themeProgressCombo_, {{tr("Sweep"), "sweep"}, {tr("Stripes"), "stripes"}, {tr("Blocks"), "blocks"}, {tr("Pulse"), "pulse"}}));
+    auto* example = new QProgressBar(this);
     example->setRange(0, 0);
     example->setTextVisible(false);
     example->setFixedHeight(theme::layout_unit() / 2);
-    motionRows->addRow(QString(), example);
-    motionRows->addRow(tr("Settings pages"), choice(themeTransitionCombo_, {{tr("Fade"), QStringLiteral("fade")},
-                                                                            {tr("Slide"), QStringLiteral("slide")},
-                                                                            {tr("None"), QStringLiteral("none")}}));
-    same_width({themeMotionCombo_, themeBorderCombo_, themeHoverCombo_, themeProgressCombo_, themeTransitionCombo_, example});
-    parts[2]->addWidget(motion);
+    elements->addRow(QString(), example);
+    elements->addRow(tr("Scrollbars"), look_choice(themeScrollbarCombo_, {{tr("Bar"), "bar"}, {tr("Thin"), "thin"}, {tr("Track"), "track"}, {tr("Accent"), "accent"}, {tr("Raised"), "raised"}}));
+    same_width({themeRadiusSpin_, themeElementOpacitySpin_, themeHoverCombo_, themeProgressCombo_, example, themeScrollbarCombo_});
 
-    // ---- Stud's own windows: corners, title bar, shadows, outlines ------
-    auto* windows = new QGroupBox(tr("Windows"), this);
-    auto* windowRows = new QFormLayout(windows);
-    windowRows->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
-    const auto number = [this, windows](QSpinBox*& spin, int top, const QString& suffix) {
-        spin = new QSpinBox(windows);
-        spin->setRange(0, top);
-        spin->setSuffix(suffix);
-        connect(spin, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
-        return spin;
-    };
-    windowRows->addRow(tr("Corner radius"), number(themeWindowRadiusSpin_, std::numeric_limits<int>::max(), tr(" px")));
-    themeTitleBarCombo_ = new QComboBox(windows);
-    themeTitleBarCombo_->addItem(tr("Standard"), QStringLiteral("standard"));
-    themeTitleBarCombo_->addItem(tr("Compact"), QStringLiteral("compact"));
-    connect(themeTitleBarCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
-    windowRows->addRow(tr("Title bar"), themeTitleBarCombo_);
+    // ---- Windows --------------------------------------------------------
+    auto* windows = form_in(Windows);
+    windows->addRow(tr("Corner radius"), number(themeWindowRadiusSpin_, kAny, px, 0));
+    windows->addRow(tr("Opacity"), number(themeWindowOpacitySpin_, 100, percent, 100, tr("How solid the background is")));
+    windows->addRow(tr("Blur"), toggle(themeBlurCheck_, false, tr("Blurs what is behind the window")));
+    windows->addRow(tr("Border"), look_choice(themeBorderCombo_, {{tr("None"), "none"}, {tr("Rainbow"), "rainbow"}, {tr("Chase"), "chase"}, {tr("Pulse"), "pulse"}}));
+    windows->addRow(tr("Shadow blur"), number(themeShadowBlurSpin_, kAny, px, 0));
+    windows->addRow(tr("Shadow opacity"), number(themeShadowOpacitySpin_, 100, percent, 100));
+    auto* title_bar = form_in(Windows, tr("Title bar"));
+    title_bar->addRow(tr("Style"), look_choice(themeTitleBarCombo_, {{tr("Standard"), "standard"}, {tr("Compact"), "compact"}}));
     // The compact bar's three buttons: one small swatch each, then one reset for all three.
-    auto* buttonsRow = new QHBoxLayout();
-    const QString buttonNames[3] = {tr("Close"), tr("Minimise"), tr("Maximise")};
+    const QString button_names[3] = {tr("Close"), tr("Minimise"), tr("Maximise")};
+    QList<QWidget*> title_buttons;
     for (int i = 0; i < 3; ++i) {
-        auto* button = themeTitleButtons_[i] = new QToolButton(windows);
-        button->setToolTip(buttonNames[i]);
-        connect(button, &QToolButton::clicked, this, [this, i, name = buttonNames[i]] {
+        auto* button = themeTitleButtons_[i] = new QToolButton(this);
+        button->setToolTip(button_names[i]);
+        connect(button, &QToolButton::clicked, this, [this, i, name = button_names[i]] {
             const QColor picked = QColorDialog::getColor(themeTitleColours_[i].isValid() ? themeTitleColours_[i] : theme::kAccent, this, name);
             if (!picked.isValid()) return;
             themeTitleColours_[i] = picked;
             previewTheme();
         });
-        buttonsRow->addWidget(button);
+        title_buttons.append(button);
     }
-    auto* buttonsReset = themeTitleReset_ = new QToolButton(windows);
-    buttonsReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-    buttonsReset->setToolTip(tr("Back to the default"));
-    connect(buttonsReset, &QToolButton::clicked, this, [this] {
+    themeTitleReset_ = reset_arrow(this, tr("Back to the default"), [this] {
         for (QColor& colour : themeTitleColours_) colour = QColor();
         previewTheme();
     });
-    buttonsRow->addWidget(buttonsReset);
-    buttonsRow->addStretch();
-    windowRows->addRow(tr("Title bar buttons"), buttonsRow);
-    windowRows->addRow(tr("Title bar opacity"), number(themeTitleOpacitySpin_, 100, tr(" %")));
-    {
-        // Not a change: previewTheme would read controls not made yet.
-        const QSignalBlocker quiet(themeTitleOpacitySpin_);
-        themeTitleOpacitySpin_->setValue(100);
-    }
-    windowRows->addRow(tr("Shadow blur"), number(themeShadowBlurSpin_, std::numeric_limits<int>::max(), tr(" px")));
-    windowRows->addRow(tr("Shadow opacity"), number(themeShadowOpacitySpin_, 100, tr(" %")));
-    {
-        // Not a change: previewTheme would read controls not made yet.
-        const QSignalBlocker quiet(themeShadowOpacitySpin_);
-        themeShadowOpacitySpin_->setValue(100);
-    }
-    themeOutlinesCheck_ = new QCheckBox(windows);
-    themeOutlinesCheck_->setChecked(true);
-    connect(themeOutlinesCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewTheme);
-    windowRows->addRow(tr("Outlines"), themeOutlinesCheck_);
-    same_width({themeWindowRadiusSpin_, themeTitleBarCombo_, themeTitleOpacitySpin_, themeShadowBlurSpin_, themeShadowOpacitySpin_});
-    parts[3]->addWidget(windows);
-    themeControls_.append({themeModeCombo_, themeToneButton_, themeToneSystem_, themeToneRainbow_, themeAccentButton_,
-                      themeAccentSystem_, themeAccentRainbow_, themeBackgroundCombo_, backgroundChoose,
-                      themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_, themeBlurCheck_,
-                      themeElementOpacitySpin_, themeOverlaySpin_, themeScrollbarCombo_, slideshowBlurSpin_, slideshowGradientCombo_, slideshowGradientSpin_, settingsLayoutCombo_, themeParallax_, themeParallaxSpeedSpin_, themeOverlayTextureSpin_, overlayTexture, overlayTextureReset, themeSnowCheck_, themeFontCombo_, themeMonoFontCombo_, motion, windows});
+    title_buttons.append(themeTitleReset_);
+    title_bar->addRow(tr("Buttons"), row_of(title_buttons));
+    title_bar->addRow(tr("Opacity"), number(themeTitleOpacitySpin_, 100, percent, 100));
+    auto* own = form_in(Windows, tr("Settings"));
+    own->addRow(tr("Layout"), choice(settingsLayoutCombo_, {{tr("Grouped sidebar"), "grouped"}, {tr("Classic"), "classic"}, {tr("Tabs and two columns"), "tabs"}, {tr("Tiles"), "tiles"},
+                                                            {tr("One long page"), "page"}, {tr("Folding sections"), "folds"}}));
+    own->addRow(tr("Page change"), look_choice(themeTransitionCombo_, {{tr("Fade"), "fade"}, {tr("Slide"), "slide"}, {tr("None"), "none"}}));
+    same_width({themeWindowRadiusSpin_, themeWindowOpacitySpin_, themeBorderCombo_, themeShadowBlurSpin_, themeShadowOpacitySpin_, themeTitleBarCombo_, themeTitleOpacitySpin_,
+                settingsLayoutCombo_, themeTransitionCombo_});
+    for (QFormLayout* form : {background, parallax, elements, windows, title_bar, own}) themeControls_.append(form->parentWidget());
 
-    // ---- The spinning stud (cube.h) -------------------------------------
-    auto* stud = new QGroupBox(tr("Stud"), this);
-    auto* studRow = new QHBoxLayout(stud);
-    auto* preview = new CubeView(stud);
-    preview->setFixedSize(104, 104);
-    studRow->addWidget(preview, 0, Qt::AlignTop);
-    auto* studRows = new QFormLayout();
-    studRows->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
-    studRow->addLayout(studRows, 1);
+    // ---- Screens --------------------------------------------------------
+    const auto quotes = [this](QPlainTextEdit*& edit) {
+        edit = new QPlainTextEdit(this);
+        edit->setPlaceholderText(tr("One a line"));
+        edit->setTabChangesFocus(true);
+        edit->setFixedHeight(edit->fontMetrics().lineSpacing() * 5);
+        edit->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        return edit;
+    };
+    auto* welcome = form_in(Screens, tr("Welcome"));
+    welcome->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
+    welcome->addRow(tr("Design"), choice(welcomeLayoutCombo_, {{tr("Compact"), "compact"}, {tr("Large: Sidebar"), "large-sidebar"}, {tr("Large: Banner"), "large-banner"},
+                                                               {tr("Large: Tiles"), "large-tiles"}, {tr("Medium: Split"), "medium-split"}, {tr("Medium: Banner"), "medium-banner"},
+                                                               {tr("Medium: Tiles"), "medium-tiles"}, {tr("Medium: List"), "medium-list"}, {tr("Small: Tower"), "small-tower"},
+                                                               {tr("Small: Card"), "small-card"}, {tr("Small: Strip"), "small-strip"}, {tr("Small: Tiles"), "small-tiles"},
+                                                               {tr("Small: Side by side"), "small-side"}}));
+    welcome->addRow(tr("Custom quotes"), quotes(welcomeQuotesEdit_));
+    auto* loading = form_in(Screens, tr("Loading"));
+    loading->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
+    choice(loadingLayoutCombo_, {{tr("Square"), "square"}, {tr("Wide"), "wide"}, {tr("Stud by stud"), "studs"}, {tr("Ring"), "ring"}, {tr("Tall card"), "tall"}, {tr("Baseplate"), "baseplate"},
+                                 {tr("Splash"), "splash"}, {tr("Screenshot"), "picture"}, {tr("Steps"), "steps"}, {tr("Strip"), "strip"}, {tr("Corner note"), "corner"}});
+    auto* show_loading = new QPushButton(tr("Preview"), this);
+    connect(show_loading, &QPushButton::clicked, this, [this] { preview_loading_screen(selected_data(loadingLayoutCombo_), selected_data(loadingPositionCombo_)); });
+    loading->addRow(tr("Design"), row_of({loadingLayoutCombo_, show_loading}));
+    loading->addRow(tr("Position"), choice(loadingPositionCombo_, {{tr("Centre"), "center"}, {tr("Top"), "top"}, {tr("Bottom"), "bottom"}, {tr("Top left"), "top-left"}, {tr("Top right"), "top-right"},
+                                                                   {tr("Bottom left"), "bottom-left"}, {tr("Bottom right"), "bottom-right"}},
+                                           tr("Where on the display it shows")));
+    // Elsewhere the window manager places it.
+    loading->setRowVisible(loadingPositionCombo_, can_place_loading_screen());
+    loading->addRow(tr("Custom quotes"), quotes(loadingQuotesEdit_));
+    auto* slideshow = form_in(Screens, tr("Screenshots"));
+    slideshow->addRow(tr("Folder"), choiceRow(screenshots_, tr("Choose folder"), folder_icon, QString(),
+                                              [this] { return QFileDialog::getExistingDirectory(this, tr("Screenshots folder"), screenshots::folder(screenshots_.file.toStdString())); },
+                                              [this] { setScreenshotsFolder(screenshots_.file); }));
+    slideshow->addRow(tr("Blur"), number(slideshowBlurSpin_, kAny, px, 0));
+    slideshow->addRow(tr("Gradient"), look_choice(slideshowGradientCombo_, {{tr("None"), "none"}, {tr("From the top"), "top"}, {tr("From the bottom"), "bottom"}, {tr("From the left"), "left"},
+                                                                            {tr("From the right"), "right"}, {tr("From the top left"), "top-left"}, {tr("From the top right"), "top-right"},
+                                                                            {tr("From the bottom left"), "bottom-left"}, {tr("From the bottom right"), "bottom-right"}, {tr("From every edge"), "edges"}},
+                                                  tr("The page colour over the screenshots")));
+    slideshow->addRow(tr("Gradient opacity"), number(slideshowGradientSpin_, 100, percent, 80));
+    auto* every_quote = form_in(Screens, tr("Quotes"));
+    onlyOwnQuotesCheck_ = new QCheckBox(this);
+    onlyOwnQuotesCheck_->setToolTip(tr("Leave out the default quotes"));
+    every_quote->addRow(tr("Only custom quotes"), onlyOwnQuotesCheck_);
+    same_width({welcomeLayoutCombo_, loadingLayoutCombo_, loadingPositionCombo_, slideshowBlurSpin_, slideshowGradientCombo_, slideshowGradientSpin_});
+    themeControls_.append({slideshowBlurSpin_, slideshowGradientCombo_, slideshowGradientSpin_});
 
-    auto* textureRow = new QHBoxLayout();
-    studTextureCombo_ = new QComboBox(stud);
-    studTextureCombo_->addItem(tr("Default"), QStringLiteral("default"));
-    studTextureCombo_->addItem(tr("Theme"), QStringLiteral("theme"));
-    studTextureCombo_->addItem(tr("Custom"), QStringLiteral("custom"));
-    studTextureCombo_->addItem(tr("Random"), QStringLiteral("random"));
-    textureRow->addWidget(studTextureCombo_);
-    auto* choose = new QPushButton(tr("Choose picture"), stud);
-    textureRow->addWidget(choose);
-    auto* folder = new QPushButton(tr("Open folder"), stud);
-    folder->setToolTip(stud_textures_dir());
-    textureRow->addWidget(folder);
-    textureRow->addStretch();
-    studRows->addRow(tr("Texture"), textureRow);
-    studTextureState_ = new QLabel(stud);
+    // ---- Logo: the spinning cube (cube.h), the title (logo.h) and their glow ---
+    const auto beside = [this, &parts](const QString& title, QWidget* picture) {
+        auto* card = new QGroupBox(title, this);
+        auto* line = new QHBoxLayout(card);
+        line->setSpacing(2 * theme::layout_unit());
+        line->addWidget(picture, 0, Qt::AlignTop);
+        auto* rows = new QWidget(card);
+        auto* form = new QFormLayout(rows);
+        form->setContentsMargins(0, 0, 0, 0);
+        form->setSpacing(12);
+        form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+        line->addWidget(rows, 1, Qt::AlignTop);
+        parts[Logo]->addWidget(card);
+        return form;
+    };
+    auto* spinning = new CubeView(this);
+    spinning->setFixedSize(104, 104);
+    auto* cube = beside(tr("Cube"), spinning);
+    choice(studTextureCombo_, {{tr("Default"), "default"}, {tr("Theme"), "theme"}, {tr("Random"), "random"}});
+    auto* choose_stud = new QPushButton(picture_icon, tr("Choose picture"), this);
+    auto* studs_folder = new QToolButton(this);
+    studs_folder->setIcon(folder_icon);
+    studs_folder->setToolTip(tr("Open folder"));
+    cube->addRow(tr("Texture"), row_of({studTextureCombo_, choose_stud, studs_folder}));
+    studTextureState_ = new QLabel(this);
     studTextureState_->setWordWrap(true);
     studTextureState_->setObjectName(QStringLiteral("gridRowSubtitle"));
     studTextureState_->setTextFormat(Qt::PlainText);
-    studRows->addRow(QString(), studTextureState_);
-
-    auto* corners = new QHBoxLayout();
-    corners->setSpacing(2);
+    cube->addRow(QString(), studTextureState_);
+    QList<QWidget*> corners;
     for (size_t i = 0; i < studCornerButtons_.size(); ++i) {
-        auto* button = new QToolButton(stud);
+        auto* button = studCornerButtons_[i] = new QToolButton(this);
         button->setToolTip(tr("Corner %1").arg(i + 1));
         connect(button, &QToolButton::clicked, this, [this, i] {
             const QColor now = studCorners_[i].isValid() ? studCorners_[i] : default_cube_colours()[i];
@@ -3251,116 +3080,60 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
             studCorners_[i] = picked;
             previewStud();
         });
-        studCornerButtons_[i] = button;
-        corners->addWidget(button);
+        corners.append(button);
     }
-    auto* ownColours = new QToolButton(stud);
-    ownColours->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-    ownColours->setToolTip(tr("Default colours"));
-    connect(ownColours, &QToolButton::clicked, this, [this] {
+    studCornersReset_ = reset_arrow(this, tr("Back to the default"), [this] {
         studCorners_ = {};
         previewStud();
     });
-    corners->addWidget(ownColours);
-    corners->addStretch();
-    studGradientCheck_ = new QCheckBox(stud);
+    corners.append(studCornersReset_);
+    QWidget* corner_row = row_of(corners);
+    corner_row->layout()->setSpacing(2);
+    cube->addRow(tr("Colours"), corner_row);
+    studGradientCheck_ = new QCheckBox(this);
     connect(studGradientCheck_, &QCheckBox::toggled, this, [this](bool on) {
         themeGradients_["stud"] = on;
         previewStud();
     });
-    studRows->addRow(tr("Gradient"), studGradientCheck_);
-    studRows->addRow(tr("Colours"), corners);
-
-    studAnimationCombo_ = new QComboBox(stud);
-    studAnimationCombo_->addItem(tr("Spin"), QStringLiteral("spin"));
-    studAnimationCombo_->addItem(tr("Side spin"), QStringLiteral("side-spin"));
-    studAnimationCombo_->addItem(tr("Inverted spin"), QStringLiteral("inverted-spin"));
-    studAnimationCombo_->addItem(tr("Up spin"), QStringLiteral("up-spin"));
-    studAnimationCombo_->addItem(tr("Down spin"), QStringLiteral("down-spin"));
-    studAnimationCombo_->addItem(tr("Diagonal spin"), QStringLiteral("diagonal-spin"));
-    studAnimationCombo_->addItem(tr("Rubik's cube"), QStringLiteral("rubiks-cube"));
-    studAnimationCombo_->addItem(tr("Swing"), QStringLiteral("swing"));
-    studRows->addRow(tr("Animation"), studAnimationCombo_);
-
-    // No maximum: a spin box needs one, a validator doesn't.
-        // Times the usual speed: below 1 is slow motion, and there is no upper limit.
-    studSpeedEdit_ = new QDoubleSpinBox(stud);
+    cube->addRow(tr("Gradient"), studGradientCheck_);
+    cube->addRow(tr("Picture blending"), choice(studBlendCombo_, {{tr("Overlay"), "overlay"}, {tr("Normal"), "normal"}, {tr("Multiply"), "multiply"}, {tr("Screen"), "screen"}, {tr("Soft light"), "soft-light"}}));
+    studRadiusSpin_ = new QSpinBox(this);
+    studRadiusSpin_->setRange(0, 100);
+    studRadiusSpin_->setSuffix(percent);
+    cube->addRow(tr("Corner radius"), studRadiusSpin_);
+    studDepthCheck_ = new QCheckBox(this);
+    cube->addRow(tr("Depth"), studDepthCheck_);
+    cube->addRow(tr("Animation"), choice(studAnimationCombo_, {{tr("Spin"), "spin"}, {tr("Side spin"), "side-spin"}, {tr("Inverted spin"), "inverted-spin"}, {tr("Up spin"), "up-spin"},
+                                                               {tr("Down spin"), "down-spin"}, {tr("Diagonal spin"), "diagonal-spin"}, {tr("Rubik's cube"), "rubiks-cube"}, {tr("Swing"), "swing"}}));
+    // Times the usual speed: below 1 is slow motion, and there is no upper limit.
+    studSpeedEdit_ = new QDoubleSpinBox(this);
     studSpeedEdit_->setRange(0, std::numeric_limits<float>::max());
     studSpeedEdit_->setDecimals(2);
     studSpeedEdit_->setSingleStep(0.1);
     studSpeedEdit_->setValue(1);
     studSpeedEdit_->setMaximumWidth(fontMetrics().horizontalAdvance(QStringLiteral("0000000000")) + 30);
-    auto* speedRow = new QHBoxLayout();
-    speedRow->addWidget(studSpeedEdit_);
-    speedRow->addStretch();
-    studRows->addRow(tr("Speed"), speedRow);
-    studBlendCombo_ = new QComboBox(stud);
-    studBlendCombo_->addItem(tr("Overlay"), QStringLiteral("overlay"));
-    studBlendCombo_->addItem(tr("Normal"), QStringLiteral("normal"));
-    studBlendCombo_->addItem(tr("Multiply"), QStringLiteral("multiply"));
-    studBlendCombo_->addItem(tr("Screen"), QStringLiteral("screen"));
-    studBlendCombo_->addItem(tr("Soft light"), QStringLiteral("soft-light"));
-    connect(studBlendCombo_, &QComboBox::activated, this, &SettingsWindow::previewStud);
-    studRows->addRow(tr("Picture blending"), studBlendCombo_);
-    studDepthCheck_ = new QCheckBox(tr("Depth"), stud);
-    studRows->addRow(QString(), studDepthCheck_);
-    studRadiusSpin_ = new QSpinBox(stud);
-    studRadiusSpin_->setRange(0, 100);
-    studRadiusSpin_->setSuffix(tr(" %"));
-    studRows->addRow(tr("Corner radius"), studRadiusSpin_);
-    same_width({studTextureCombo_, studAnimationCombo_, studSpeedEdit_, studBlendCombo_, studRadiusSpin_});
-    // QFormLayout puts a label at the top of a field that is a layout; as tall as its field and
-    // centred in it, each label sits level with its controls.
-    for (int row = 0; row < studRows->rowCount(); ++row) {
-        auto* label = qobject_cast<QLabel*>(
-            studRows->itemAt(row, QFormLayout::LabelRole) ? studRows->itemAt(row, QFormLayout::LabelRole)->widget()
-                                                          : nullptr);
-        QLayoutItem* field = studRows->itemAt(row, QFormLayout::FieldRole);
-        if (label == nullptr || field == nullptr) continue;
-        label->setMinimumHeight(field->sizeHint().height());
-        label->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    }
-    parts[4]->addWidget(stud);
+    cube->addRow(tr("Speed"), studSpeedEdit_);
+    same_width({studTextureCombo_, studBlendCombo_, studRadiusSpin_, studAnimationCombo_, studSpeedEdit_});
 
-    // ---- The title (logo.h) ----------------------------------------------
-    auto* titleBox = new QGroupBox(tr("Title"), this);
-    auto* titleRow = new QHBoxLayout(titleBox);
-    titleRow->addWidget(new LogoView(220, false, titleBox), 0, Qt::AlignVCenter);
-    auto* titleRows = new QFormLayout();
-    titleRows->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
-    titleRow->addLayout(titleRows, 1);
-    const auto reset_button = [this, titleBox](const QString& tip, std::function<void()> reset) {
-        auto* button = new QToolButton(titleBox);
-        button->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
-        button->setToolTip(tip);
-        connect(button, &QToolButton::clicked, this, [this, reset] {
-            reset();
-            previewLogo();
-        });
-        return button;
-    };
-
-    auto* textRow = new QHBoxLayout();
-    logoTextButton_ = new QToolButton(titleBox);
+    auto* title = beside(tr("Title"), new LogoView(220, false, this));
+    logoTextButton_ = new QToolButton(this);
     logoTextButton_->setToolTip(tr("Pick a colour"));
     connect(logoTextButton_, &QToolButton::clicked, this, [this] {
-        const QColor picked = QColorDialog::getColor(logoText_.isValid() ? logoText_ : default_logo_look().text,
-                                                     this, tr("Text colour"));
+        const QColor picked = QColorDialog::getColor(logoText_.isValid() ? logoText_ : default_logo_look().text, this, tr("Text"));
         if (!picked.isValid()) return;
         logoText_ = picked;
         previewLogo();
     });
-    textRow->addWidget(logoTextButton_);
-    textRow->addWidget(reset_button(tr("Back to the default"), [this] { logoText_ = QColor(); }));
-    textRow->addStretch();
-    titleRows->addRow(tr("Text colour"), textRow);
-
-    auto* outlineRow = new QHBoxLayout();
-    outlineRow->setSpacing(2);
-    const LogoLook ownLogo = default_logo_look();
-    logoStops_.assign(ownLogo.outline.size(), QColor());
-    for (size_t i = 0; i < ownLogo.outline.size(); ++i) {
-        auto* button = new QToolButton(titleBox);
+    logoTextReset_ = reset_arrow(this, tr("Back to the default"), [this] {
+        logoText_ = QColor();
+        previewLogo();
+    });
+    title->addRow(tr("Text"), row_of({logoTextButton_, logoTextReset_}));
+    const LogoLook own_logo = default_logo_look();
+    logoStops_.assign(own_logo.outline.size(), QColor());
+    QList<QWidget*> stops;
+    for (size_t i = 0; i < own_logo.outline.size(); ++i) {
+        auto* button = new QToolButton(this);
         button->setToolTip(tr("Colour %1").arg(i + 1));
         connect(button, &QToolButton::clicked, this, [this, i] {
             const QColor now = logoStops_[i].isValid() ? logoStops_[i] : default_logo_look().outline[i];
@@ -3370,61 +3143,53 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
             previewLogo();
         });
         logoStopButtons_.push_back(button);
-        outlineRow->addWidget(button);
+        stops.append(button);
     }
-    outlineRow->addWidget(reset_button(tr("Back to the default"),
-                                       [this] { std::fill(logoStops_.begin(), logoStops_.end(), QColor()); }));
-    outlineRow->addStretch();
-    logoGradientCheck_ = new QCheckBox(titleBox);
+    logoStopsReset_ = reset_arrow(this, tr("Back to the default"), [this] {
+        std::fill(logoStops_.begin(), logoStops_.end(), QColor());
+        previewLogo();
+    });
+    stops.append(logoStopsReset_);
+    QWidget* stop_row = row_of(stops);
+    stop_row->layout()->setSpacing(2);
+    title->addRow(tr("Outline"), stop_row);
+    logoGradientCheck_ = new QCheckBox(this);
     connect(logoGradientCheck_, &QCheckBox::toggled, this, [this](bool on) {
         themeGradients_["title"] = on;
         previewLogo();
     });
-    titleRows->addRow(tr("Outline gradient"), logoGradientCheck_);
-    titleRows->addRow(tr("Outline colours"), outlineRow);
-    logoWaveCheck_ = new QCheckBox(tr("Animate"), titleBox);
+    title->addRow(tr("Gradient"), logoGradientCheck_);
+    logoWaveCheck_ = new QCheckBox(this);
     connect(logoWaveCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewLogo);
-    titleRows->addRow(QString(), logoWaveCheck_);
-    for (int row = 0; row < titleRows->rowCount(); ++row) {
-        QLayoutItem* label = titleRows->itemAt(row, QFormLayout::LabelRole);
-        QLayoutItem* field = titleRows->itemAt(row, QFormLayout::FieldRole);
-        if (label == nullptr || field == nullptr || qobject_cast<QLabel*>(label->widget()) == nullptr) continue;
-        label->widget()->setMinimumHeight(field->sizeHint().height());
-        static_cast<QLabel*>(label->widget())->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    }
-    parts[4]->addWidget(titleBox);
+    title->addRow(tr("Animate"), logoWaveCheck_);
 
-    // ---- Quotes ----------------------------------------------------------
-    auto* quotes = new QGroupBox(tr("Quotes"), this);
-    auto* quoteRows = new QFormLayout(quotes);
-    quoteRows->setFieldGrowthPolicy(QFormLayout::ExpandingFieldsGrow);
-    const auto own_quotes = [quotes](QPlainTextEdit*& edit) {
-        edit = new QPlainTextEdit(quotes);
-        edit->setPlaceholderText(tr("One a line"));
-        edit->setTabChangesFocus(true);
-        edit->setFixedHeight(edit->fontMetrics().lineSpacing() * 5);
-        return edit;
-    };
-    quoteRows->addRow(tr("Welcome screen"), own_quotes(welcomeQuotesEdit_));
-    quoteRows->addRow(tr("Loading screen"), own_quotes(loadingQuotesEdit_));
-    onlyOwnQuotesCheck_ = new QCheckBox(quotes);
-    onlyOwnQuotesCheck_->setToolTip(tr("Leave out the default quotes"));
-    quoteRows->addRow(tr("Only custom quotes"), onlyOwnQuotesCheck_);
-    parts[4]->addWidget(quotes);
+    auto* glow = form_in(Logo, tr("Glow"));
+    glowSpin_ = new QSpinBox(this);
+    glowSpin_->setRange(0, 200);
+    glowSpin_->setSuffix(percent);
+    glowSpin_->setSpecialValueText(tr("Off"));
+    glowSpin_->setValue(100);
+    connect(glowSpin_, &QSpinBox::valueChanged, this, [this](int strength) {
+        set_glow_strength(strength / 100.0);
+        previewLogo();
+    });
+    glow->addRow(tr("Strength"), glowSpin_);
+
+    buildSoundsCard(parts[Sounds]);
     for (QVBoxLayout* part : parts) part->addStretch();
 
-    connect(studTextureCombo_, &QComboBox::currentIndexChanged, this, &SettingsWindow::previewStud);
+    connect(studTextureCombo_, &QComboBox::activated, this, &SettingsWindow::previewStud);
+    connect(studBlendCombo_, &QComboBox::activated, this, &SettingsWindow::previewStud);
     connect(studAnimationCombo_, &QComboBox::currentIndexChanged, this, &SettingsWindow::previewStud);
     connect(studSpeedEdit_, &QDoubleSpinBox::valueChanged, this, &SettingsWindow::previewStud);
     connect(studDepthCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewStud);
     connect(studRadiusSpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewStud);
-    connect(folder, &QPushButton::clicked, this, [] {
+    connect(studs_folder, &QToolButton::clicked, this, [] {
         QDir().mkpath(stud_textures_dir());
         open_location(QUrl::fromLocalFile(stud_textures_dir()));
     });
-    connect(choose, &QPushButton::clicked, this, [this] {
-        const QString file = QFileDialog::getOpenFileName(this, tr("Stud texture"), QString(),
-                                                          tr("Pictures (*.png *.jpg *.jpeg *.webp *.bmp)"));
+    connect(choose_stud, &QPushButton::clicked, this, [this] {
+        const QString file = choosePicture(tr("Cube texture"));
         if (file.isEmpty()) return;
         // Into the textures folder, so the stud keeps it if the original moves.
         const QDir dir(stud_textures_dir());
@@ -3435,11 +3200,11 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
             name = QStringLiteral("%1-%2.%3").arg(source.completeBaseName()).arg(n).arg(source.suffix());
         }
         if (source.absoluteFilePath() != dir.filePath(name) && !QFile::copy(file, dir.filePath(name))) {
-            studTextureState_->setText(tr("Could not copy %1 into %2.").arg(source.fileName(), dir.path()));
+            QMessageBox::warning(this, tr("Cube texture"), tr("Could not copy %1 into %2.").arg(source.fileName(), dir.path()));
             return;
         }
         studTextureFile_ = name;
-        select_data(studTextureCombo_, "custom");
+        show_chosen(studTextureCombo_, name);
         previewStud();
     });
 }
@@ -3458,6 +3223,8 @@ void SettingsWindow::previewLogo() {
     QPixmap colour(side, side);
     colour.fill(logoText_.isValid() ? logoText_ : own.text);
     logoTextButton_->setIcon(QIcon(colour));
+    logoTextReset_->setVisible(logoText_.isValid());
+    logoStopsReset_->setVisible(std::ranges::any_of(logoStops_, [](const QColor& stop) { return stop.isValid(); }));
     for (size_t i = 0; i < logoStopButtons_.size(); ++i) {
         colour.fill(logoStops_[i].isValid() ? logoStops_[i] : own.outline[i]);
         logoStopButtons_[i]->setIcon(QIcon(colour));
@@ -3466,7 +3233,7 @@ void SettingsWindow::previewLogo() {
 
 void SettingsWindow::previewStud() {
     CubeLook look;
-    look.texture = studTextureCombo_->currentData().toString();
+    look.texture = studTextureCombo_->currentIndex() < 0 ? QStringLiteral("custom") : studTextureCombo_->currentData().toString();
     if (!studTextureFile_.isEmpty()) look.file = stud_textures_dir() + QLatin1Char('/') + studTextureFile_;
     look.corners = studCorners_;
     look.gradient = studGradientCheck_->isChecked();
@@ -3484,9 +3251,9 @@ void SettingsWindow::previewStud() {
         colour.fill(studCorners_[i].isValid() ? studCorners_[i] : own[i]);
         studCornerButtons_[i]->setIcon(QIcon(colour));
     }
-    if (look.texture == QLatin1String("custom")) {
-        studTextureState_->setText(studTextureFile_.isEmpty() ? tr("Choose a picture.") : studTextureFile_);
-    } else if (look.texture == QLatin1String("random")) {
+    studCornersReset_->setVisible(std::any_of(studCorners_.begin(), studCorners_.end(), [](const QColor& c) { return c.isValid(); }));
+    show_row(studTextureState_, look.texture == QLatin1String("random") || look.texture == QLatin1String("theme"));
+    if (look.texture == QLatin1String("random")) {
         const int pngs = int(QDir(stud_textures_dir())
                                  .entryList({QStringLiteral("*.png"), QStringLiteral("*.PNG")}, QDir::Files)
                                  .size());

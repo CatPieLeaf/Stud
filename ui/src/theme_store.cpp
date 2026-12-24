@@ -292,6 +292,18 @@ void remove(const QString& id) {
     QDir(folder() + QLatin1Char('/') + id).removeRecursively();
 }
 
+stud::config::StudSettings settings_of(const QString& id) {
+    if (id == worn()) return stud::config::load_settings(config_file());
+    if (id.isEmpty()) {
+        const QByteArray own = read(own_look());
+        return stud::config::settings_of_look(own.isEmpty() ? "{}" : own.toStdString());
+    }
+    for (const Theme& theme : installed()) {
+        if (theme.id == id) return stud::config::settings_of_look(text_of(local_look(theme)));
+    }
+    refuse(tr("The theme is not installed."));
+}
+
 void wear(const QString& id) {
     const QString now = worn();
     if (now.isEmpty() && !id.isEmpty()) write(own_look(), QByteArray::fromStdString(stud::config::look_in(config_file())));

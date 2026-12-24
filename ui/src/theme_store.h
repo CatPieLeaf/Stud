@@ -1,5 +1,7 @@
 #pragma once
 
+#include "stud/settings.h"
+
 #include <QByteArray>
 #include <QJsonObject>
 #include <QString>
@@ -39,6 +41,9 @@ void install(const QByteArray& json, const Done& done);
 void install_from(const QUrl& url, const Done& done);
 
 void remove(const QString& id);
+
+// The settings with an installed theme's look, or for "" the custom one. Throws stud::config::SettingsError.
+stud::config::StudSettings settings_of(const QString& id);
 
 // Changes the config to the theme's look, or for "" back to the user's own, which is kept while a
 // theme is worn. Throws stud::config::SettingsError.

@@ -70,6 +70,7 @@ int main(int argc, char** argv) {
     const auto worn = stud::config::load_settings(config);
     check(worn.theme_radius == 2 && worn.installed_theme == id.toStdString(), "the theme is worn");
     check(worn.launch_wrapper == "gamescope --", "a theme changes only the look");
+    check(themes::settings_of(id).theme_radius == 2 && themes::settings_of({}).theme_radius == 7, "each look can be read without wearing it");
     QStringList missing;
     const auto again = themes::parse(themes::exported(QStringLiteral("Mine"), QStringLiteral("Me"), missing));
     check(again.look.value(QStringLiteral("themeRadius")).toInt() == 2 && missing.isEmpty(), "an exported look is a theme");

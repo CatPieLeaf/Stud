@@ -31,6 +31,7 @@ class SettingsPages;
 
 class KeyMapEditor;
 class ParallaxEditor;
+class ThemeGallery;
 
 // What the rest of Stud hears from the Settings window.
 class SettingsEvents : public QObject {
@@ -97,23 +98,36 @@ private:
     QComboBox* upscalerCombo_;
     // Themes.
     QComboBox* studTextureCombo_;
+    // A file or folder chosen with a button, which then has its name.
+    struct Choice {
+        QString file, none;
+        QPushButton* choose = nullptr;
+        QToolButton* reset = nullptr;
+        void set(const QString& to);
+    };
+    QWidget* choiceRow(Choice& choice, const QString& none, const QIcon& icon, const QString& tip, const std::function<QString()>& choose,
+                       const std::function<void()>& changed);
     QLabel* studTextureState_;
     QString studTextureFile_;
     std::array<QToolButton*, 8> studCornerButtons_{};
     std::array<QColor, 8> studCorners_{};  // invalid: the stud's own colour
+    QToolButton* studCornersReset_ = nullptr;
     QToolButton* logoTextButton_ = nullptr;
+    QToolButton* logoTextReset_ = nullptr;
+    QToolButton* logoStopsReset_ = nullptr;
     QCheckBox* logoWaveCheck_ = nullptr;
     QComboBox* themeModeCombo_ = nullptr;
     QToolButton* themeToneButton_ = nullptr;
     QToolButton* themeAccentButton_ = nullptr;
+    QToolButton* themeToneReset_ = nullptr;
+    QToolButton* themeAccentReset_ = nullptr;
     QCheckBox* themeToneSystem_ = nullptr;
     QCheckBox* themeToneRainbow_ = nullptr;
     QCheckBox* themeAccentSystem_ = nullptr;
     QCheckBox* themeAccentRainbow_ = nullptr;
-    QLabel* themeBackgroundState_ = nullptr;
     QComboBox* themeBackgroundFitCombo_ = nullptr;
     QSpinBox* themeRadiusSpin_ = nullptr;
-    QSpinBox* themeTransparencySpin_ = nullptr;
+    QSpinBox* themeWindowOpacitySpin_ = nullptr;
     QCheckBox* themeBlurCheck_ = nullptr;
     QSpinBox* themeElementOpacitySpin_ = nullptr;
     QSpinBox* glowSpin_ = nullptr;
@@ -151,7 +165,7 @@ private:
     ParallaxEditor* themeParallax_ = nullptr;
     QSpinBox* themeParallaxSpeedSpin_ = nullptr;
     QSpinBox* themeOverlayTextureSpin_ = nullptr;
-    QString themeOverlayTexture_;
+    Choice themeOverlayTexture_;
     QPlainTextEdit* welcomeQuotesEdit_ = nullptr;
     QPlainTextEdit* loadingQuotesEdit_ = nullptr;
     QCheckBox* onlyOwnQuotesCheck_ = nullptr;
@@ -162,36 +176,32 @@ private:
     QString themeBackground_;
     bool themeGrid_ = true;
     std::map<std::string, std::string> themeColours_;
-    QString themeButtonTexture_;
+    Choice themeButtonTexture_;
     QString installedTheme_;
-    QComboBox* sharedThemeCombo_ = nullptr;
+    ThemeGallery* themeGallery_ = nullptr;
+    QPushButton* themeEdit_ = nullptr;
+    QString themeName_;  // of the one in use
+    void setThemeStatus(const QString& text);
     QPushButton* sharedThemeRemove_ = nullptr;
     QCheckBox* updateThemesCheck_ = nullptr;
     QLabel* sharedThemeStatus_ = nullptr;
-    QString themeIcons_;
+    Choice themeIcons_;
     QComboBox* themeGradientCombo_ = nullptr;
+    // A colour of the theme's: what it fades to and the switch for that only where it fills a surface.
     struct ElementSwatch {
         QString key;
         const QColor* colour;
         QToolButton* from;
+        QToolButton* to;
+        QCheckBox* gradient;
         QToolButton* reset;
     };
     std::vector<ElementSwatch> elementSwatches_;
-    struct GradientSwatch {
-        QString key;
-        const QColor* colour;
-        QCheckBox* on;
-        QToolButton* from;
-        QToolButton* to;
-        QToolButton* reset;
-    };
-    std::vector<GradientSwatch> gradientSwatches_;
     std::map<std::string, bool> themeGradients_;
     QCheckBox* studGradientCheck_ = nullptr;
     QCheckBox* logoGradientCheck_ = nullptr;
     bool isGradient(const QString& key) const;
     void setGradient(const QString& key, bool on);
-    void buildGradientsCard(QVBoxLayout* tab);
     std::string themePattern_ = "grid";
     QComboBox* studBlendCombo_ = nullptr;
     std::vector<QToolButton*> logoStopButtons_;
@@ -232,14 +242,8 @@ private:
     QPlainTextEdit* environmentEdit_;
     KeyMapEditor* keyMapEditor_;
     // The launch sound and the music: the file and the button that names it.
-    struct Sound {
-        QString file;
-        QPushButton* choose = nullptr;
-        void set(const QString& to);
-    };
-    Sound launchSound_, music_;
-    QString screenshotsFolder_;
-    QPushButton* screenshotsButton_;
+    Choice launchSound_, music_;
+    Choice screenshots_;
     void setScreenshotsFolder(const QString& folder);
     QSpinBox* soundVolumeSpin_;
     QCheckBox* trayCheck_;
@@ -257,7 +261,7 @@ private:
     QSpinBox* cleanerSpin_;
     void buildHistoryTab(QVBoxLayout* tab);
     void buildThemesTab(const std::vector<QVBoxLayout*>& parts);
-    void buildSharedThemesCard(QVBoxLayout* tab);
+    void buildThemeGallery(QVBoxLayout* tab);
     void buildSoundsCard(QVBoxLayout* tab);
     void refreshSharedThemes();
     void wearTheme(const QString& id);

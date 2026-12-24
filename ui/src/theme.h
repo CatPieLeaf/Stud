@@ -162,6 +162,12 @@ QColor title_button(TitleButton which);
 
 Look look_of(const stud::config::StudSettings& settings);
 
+// The colours a window has in `look`, to show it without wearing it.
+struct Shades {
+    QColor page, grid, bar, panel, button, text, accent, outline;
+};
+Shades shades_of(Look look);
+
 // A rectangle filled with its edges on whole device pixels, so a fractional display scale
 // cannot widen one side by a pixel.
 // `round`: with the chosen corner radius. Surfaces that are whole windows (menus, tooltips,

@@ -637,6 +637,13 @@ std::string checked_look(const std::string& look) {
     return QJsonDocument(own).toJson(QJsonDocument::Compact).toStdString();
 }
 
+StudSettings settings_of_look(const std::string& look) {
+    QTemporaryDir dir;
+    const std::string file = dir.filePath(QStringLiteral("look.json")).toStdString();
+    write_object(file, parsed_look(look));
+    return load_settings(file);
+}
+
 bool wears_look(const std::string& config_path, const std::string& look) {
     return complete_look(look_part(object_in(config_path).value_or(QJsonObject()))) == complete_look(parsed_look(look));
 }

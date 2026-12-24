@@ -384,7 +384,7 @@ QScrollArea* scroll_area(QWidget* parent) {
 constexpr int kColumn = 760;
 }
 
-QWidget* SettingsPages::Category::holder() const { return tabs != nullptr ? static_cast<QWidget*>(tabs) : parts.front().scroll; }
+QWidget* SettingsPages::Category::holder() const { return deck != nullptr ? deck : tabs != nullptr ? static_cast<QWidget*>(tabs) : parts.front().scroll; }
 
 SettingsPages::SettingsPages(std::function<QString()> transition, QWidget* parent) : QWidget(parent), transition_(std::move(transition)) {
     rows_of(this, {}, 0);
@@ -393,7 +393,7 @@ SettingsPages::SettingsPages(std::function<QString()> transition, QWidget* paren
 SettingsPages::~SettingsPages() = default;
 
 std::vector<QVBoxLayout*> SettingsPages::add(const QString& title, const QIcon& icon, const QString& about, const QString& group,
-                                             const QStringList& parts) {
+                                             const QStringList& parts, bool front) {
     Category category{title, icon, about, group, parts.isEmpty() ? nullptr : new QTabWidget(this), {}};
     std::vector<QVBoxLayout*> layouts;
     for (const QString& name : parts.isEmpty() ? QStringList{title} : parts) {
@@ -410,9 +410,26 @@ std::vector<QVBoxLayout*> SettingsPages::add(const QString& title, const QIcon& 
         centre->addWidget(column, 1000);
         centre->addStretch();
         scroll->setWidget(content);
-        if (category.tabs != nullptr) category.tabs->addTab(scroll, name);
+        if (category.tabs != nullptr && !(front && category.parts.empty())) category.tabs->addTab(scroll, name);
         category.parts.push_back({name, scroll, content, column, rows});
         layouts.push_back(rows);
+    }
+    if (front) {
+        category.deck = new QStackedWidget(this);
+        category.deck->addWidget(category.parts.front().scroll);
+        auto* page = new QWidget(category.deck);
+        auto* rows = rows_of(page, {}, 12);
+        auto* line = new QHBoxLayout();
+        line->setContentsMargins(16, 0, 12, 0);
+        line->setSpacing(14);
+        auto* back = new QPushButton(mono_icon("go-previous", QStyle::SP_ArrowBack), title, page);
+        connect(back, &QPushButton::clicked, this, [this] { open_parts(false); });
+        line->addWidget(back);
+        line->addWidget(category.heading = heading(QString(), 1.3, page));
+        line->addStretch();
+        rows->addLayout(line);
+        rows->addWidget(category.tabs, 1);
+        category.deck->addWidget(page);
     }
     category.holder()->hide();
     categories_.push_back(std::move(category));
@@ -435,6 +452,7 @@ void SettingsPages::arrange(const QString& layout) {
     for (Category& category : categories_) {
         category.button = nullptr;
         category.place = nullptr;
+        category.rest = nullptr;
         for (const Part& part : category.parts) {
             if (part.scroll->widget() != part.content) {
                 part.scroll->setWidget(part.content);
@@ -693,7 +711,14 @@ QWidget* SettingsPages::long_page(QWidget* parent, bool folds) {
         }
         column->addLayout(centred(category.place));
         for (const Part& part : category.parts) {
-            if (category.tabs != nullptr) into->addLayout(centred(heading(part.title, 1.15, body)));
+            const bool front = category.deck != nullptr && &part == &category.parts.front();
+            if (category.deck != nullptr && !front && category.rest == nullptr) {
+                category.rest = new QWidget(body);
+                into->addWidget(category.rest);
+                into = rows_of(category.rest, {}, 12);
+                category.rest->setVisible(category.deck->currentIndex() > 0);
+            }
+            if (category.tabs != nullptr && !front) into->addLayout(centred(heading(part.title, 1.15, category.rest != nullptr ? category.rest : body)));
             into->addWidget(part.scroll->takeWidget());
             part.content->setAutoFillBackground(theme::legacy());
             part.content->show();
@@ -754,6 +779,24 @@ void SettingsPages::open(int category, bool at_once) {
     scrolling_ = false;
 }
 
+void SettingsPages::open_parts(bool on, const QString& heading) {
+    for (const Category& category : categories_) {
+        if (category.deck == nullptr) continue;
+        if (on) category.heading->setText(heading);
+        if (category.rest == nullptr) {
+            turn_page(category.deck, on, transition_());
+            continue;
+        }
+        category.deck->setCurrentIndex(on);
+        category.rest->setVisible(on);
+        if (!on) continue;
+        // Once it has its place.
+        QTimer::singleShot(0, category.rest, [this, rest = category.rest] {
+            outer_->verticalScrollBar()->setValue(rest->mapTo(outer_->widget(), QPoint()).y());
+        });
+    }
+}
+
 void SettingsPages::reveal(QWidget* widget, bool mark) {
     for (size_t i = 0; i < categories_.size(); ++i) {
         const Category& category = categories_[i];
@@ -763,7 +806,13 @@ void SettingsPages::reveal(QWidget* widget, bool mark) {
             if (category.button != nullptr && category.button->isCheckable()) category.button->setChecked(true);
             else if (auto* names = chrome_->findChild<QButtonGroup*>(); names != nullptr && names->button(int(i)) != nullptr) names->button(int(i))->setChecked(true);
             open(int(i), true);
-            if (category.tabs != nullptr) category.tabs->setCurrentIndex(int(j));
+            if (category.deck != nullptr) {
+                category.deck->setCurrentIndex(j > 0);
+                if (category.rest != nullptr) category.rest->setVisible(j > 0);
+                if (j > 0) category.tabs->setCurrentIndex(int(j) - 1);
+            } else if (category.tabs != nullptr) {
+                category.tabs->setCurrentIndex(int(j));
+            }
             // Once it is laid out where it is now.
             QTimer::singleShot(0, this, [this, mark, to = QPointer<QWidget>(widget), content = part.content, own = part.scroll] {
                 if (to == nullptr) return;
@@ -805,7 +854,7 @@ QLineEdit* SettingsPages::search(QWidget* parent) {
     };
     for (const Category& category : categories_) {
         for (const Part& part : category.parts) {
-            const QString page = category.tabs != nullptr ? category.title + QStringLiteral(", ") + part.title : category.title;
+            const QString page = category.tabs != nullptr && !(category.deck != nullptr && &part == &category.parts.front()) ? category.title + QStringLiteral(", ") + part.title : category.title;
             for (QLabel* label : part.content->findChildren<QLabel*>(QStringLiteral("gridRowTitle"))) {
                 const auto* about = label->parentWidget()->findChild<QLabel*>(QStringLiteral("gridRowSubtitle"));
                 add(label->text(), about != nullptr ? about->text() : QString(), page, label);
