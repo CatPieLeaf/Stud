@@ -205,6 +205,14 @@ struct StudSettings {
     std::string launch_wrapper;
     // One NAME=value per line, set last so they win.
     std::string environment;
+    // Keys that act as another in Roblox, by where they are: evdev codes, with the names the keys
+    // had when they were chosen.
+    struct KeyMapping {
+        int from = 0, to = 0;
+        std::string from_name, to_name;
+        bool operator==(const KeyMapping&) const = default;
+    };
+    std::vector<KeyMapping> key_map;
 
     // Off in the Flatpak, which needs an override for Discord's socket.
     bool discord_rich_presence = !in_flatpak();

@@ -299,6 +299,17 @@ StudSettings load_settings(const std::string& path) {
     read_bool("mangohud", result.mangohud);
     read_text("launchWrapper", result.launch_wrapper);
     read_text("environment", result.environment);
+    if (const QJsonValue keys = doc.value(QStringLiteral("keyMap")); !keys.isUndefined()) {
+        if (!keys.isArray()) throw SettingsError("keyMap has to be a list");
+        for (const QJsonValue& value : keys.toArray()) {
+            const QJsonObject key = value.toObject();
+            const StudSettings::KeyMapping mapping{key.value(QStringLiteral("from")).toInt(), key.value(QStringLiteral("to")).toInt(),
+                                                   key.value(QStringLiteral("fromName")).toString().toStdString(),
+                                                   key.value(QStringLiteral("toName")).toString().toStdString()};
+            if (mapping.from <= 0 || mapping.to <= 0) throw SettingsError("keyMap needs a from and a to in each entry");
+            result.key_map.push_back(mapping);
+        }
+    }
     read_bool("discordRichPresence", result.discord_rich_presence);
     read_bool("discordJoinButton", result.discord_join_button);
     read_bool("gameControllers", result.game_controllers);
@@ -435,6 +446,14 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("mangohud"), settings.mangohud);
     doc.insert(QStringLiteral("launchWrapper"), text(settings.launch_wrapper));
     doc.insert(QStringLiteral("environment"), text(settings.environment));
+    QJsonArray keys;
+    for (const auto& key : settings.key_map) {
+        keys.append(QJsonObject{{QStringLiteral("from"), key.from},
+                                {QStringLiteral("to"), key.to},
+                                {QStringLiteral("fromName"), text(key.from_name)},
+                                {QStringLiteral("toName"), text(key.to_name)}});
+    }
+    doc.insert(QStringLiteral("keyMap"), keys);
     doc.insert(QStringLiteral("discordRichPresence"), settings.discord_rich_presence);
     doc.insert(QStringLiteral("discordJoinButton"), settings.discord_join_button);
     doc.insert(QStringLiteral("gameControllers"), settings.game_controllers);

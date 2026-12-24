@@ -23,6 +23,7 @@
 #include "fflags.h"
 #include "notifications.h"
 #include "client_notifications.h"
+#include "key_map.h"
 #include "screenshots.h"
 #include "settings_window.h"
 #include "stud1_cleanup.h"
@@ -396,7 +397,7 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
         QStringLiteral("ROSEMARY_WINDOW_ASPECT"),
         QStringLiteral("ROSEMARY_SWAPCHAIN_MAIN_WINDOW_ONLY"), QStringLiteral("ROSEMARY_PROC_TRANSLATED"),
         QStringLiteral("ROSEMARY_REFUSED_PROGRAMS"), QStringLiteral("ROSEMARY_NOTIFICATIONS"),
-        QStringLiteral("ROSEMARY_USER_NOTIFICATIONS"),
+        QStringLiteral("ROSEMARY_USER_NOTIFICATIONS"), QStringLiteral("ROSEMARY_KEY_MAP"),
     };
     for (const QString& name : env.keys()) {
         if (loads_code(name) || kFromSettings.contains(name)) env.remove(name);
@@ -482,6 +483,9 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
         env.insert(QStringLiteral("ROSEMARY_COMMAND_KEY"), QStringLiteral("ctrl"));
     } else {
         env.insert(QStringLiteral("ROSEMARY_CONTROL_EDIT_KEYS"), QStringLiteral("1"));
+        if (const QString keys = stud::ui::key_map_value(settings.key_map); !keys.isEmpty()) {
+            env.insert(QStringLiteral("ROSEMARY_KEY_MAP"), keys);
+        }
         // A Mac's Control-click is a right click, so games read Ctrl+left click as one.
         env.insert(QStringLiteral("ROSEMARY_PLAIN_CTRL_CLICK"), QStringLiteral("1"));
     }

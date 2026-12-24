@@ -27,6 +27,8 @@ class QToolButton;
 namespace stud::ui {
 
 // Loads stud-config's JSON file on construction and writes it on Save.
+class KeyMapEditor;
+
 class SettingsWindow : public QWidget {
     Q_OBJECT
 
@@ -190,6 +192,7 @@ private:
     QCheckBox* mangohudCheck_;
     QLineEdit* wrapperEdit_;
     QPlainTextEdit* environmentEdit_;
+    KeyMapEditor* keyMapEditor_;
     QCheckBox* trayCheck_;
     QCheckBox* playerDirectlyCheck_;
     QSlider* backgroundFpsSlider_;

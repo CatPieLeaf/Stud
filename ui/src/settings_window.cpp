@@ -1,4 +1,5 @@
 #include "project_links.h"
+#include "key_map.h"
 #include "mono_icon.h"
 #include "settings_window.h"
 #include <QSignalBlocker>
@@ -510,6 +511,13 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
                                 !qEnvironmentVariableIsEmpty("DISPLAY");
     displayBackendLabel->setVisible(backend_choice);
     displayBackendCombo_->setVisible(backend_choice);
+
+    auto* keysBox = new QGroupBox(tr("Keys"), this);
+    auto* keysRows = new QVBoxLayout(keysBox);
+    keyMapEditor_ = new KeyMapEditor(keysBox);
+    keyMapEditor_->setToolTip(tr("Keys that act as another in Roblox, except while typing."));
+    keysRows->addWidget(keyMapEditor_);
+    general->addWidget(keysBox);
 
     general->addWidget(new QLabel(tr("Launch Roblox through"), this));
     wrapperEdit_ = new QLineEdit(this);
@@ -1827,6 +1835,7 @@ void SettingsWindow::loadFromDisk() {
     mangohudCheck_->setChecked(settings.mangohud);
     wrapperEdit_->setText(QString::fromStdString(settings.launch_wrapper));
     environmentEdit_->setPlainText(QString::fromStdString(settings.environment));
+    keyMapEditor_->set(settings.key_map);
     setBackgroundFps(settings.background_fps);
     discordCheck_->setChecked(settings.discord_rich_presence);
     discordJoinCheck_->setChecked(settings.discord_join_button);
@@ -2142,6 +2151,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.mangohud = mangohudCheck_->isChecked();
     settings.launch_wrapper = wrapperEdit_->text().trimmed().toStdString();
     settings.environment = environmentEdit_->toPlainText().toStdString();
+    settings.key_map = keyMapEditor_->map();
     settings.background_fps = backgroundFpsSlider_->value() > stud::config::kBackgroundFpsUnlimited
                                   ? stud::config::kBackgroundFpsNoLimit
                                   : backgroundFpsSlider_->value();
