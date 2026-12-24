@@ -70,6 +70,10 @@ int g_shadow_blur = 0;
 int g_shadow_opacity = 100;
 bool g_outlines = true;
 bool g_legacy = false;
+// How far under the pointer a button moves onto its shadow, and whether its colour sweeps in.
+bool g_sink = false;
+bool g_sweep = false;
+bool g_fade = true;
 
 // The chosen background picture, read once per file; null for the grid or a picture that can't be read.
 const QImage& background_picture() {
@@ -454,6 +458,31 @@ void line(QPainter* p, int x, int y, int width, const QColor& colour) {
 }
 
 namespace {
+
+// How far a hovered button has moved onto its own shadow, which then no longer shows.
+int sunk(double hover) { return g_sink ? int(std::lround(kButtonShadow * hover)) : 0; }
+
+// Everything painted while this lives, moved with the button's face.
+class Shifted {
+public:
+    Shifted(QPainter* p, int by) : p_(p), by_(by) { p_->translate(by_, by_); }
+    ~Shifted() { p_->translate(-by_, -by_); }
+    Shifted(const Shifted&) = delete;
+    Shifted& operator=(const Shifted&) = delete;
+
+private:
+    QPainter* p_;
+    int by_;
+};
+
+// A button's face on its way to hovered: the whole face changes, or the new colour sweeps across.
+void fill_hovered(QPainter* p, const QRect& face, double hover) {
+    if (!g_sweep) return theme::fill(p, face, mix(kRaised, kHot, hover));
+    theme::fill(p, face, kRaised);
+    QPainterPath shape;
+    shape.addRoundedRect(snapped(p, face), radius_for(face), radius_for(face));
+    fill_within(p, QRect(face.left(), face.top(), int(std::lround(face.width() * hover)), face.height()), shape, kHot);
+}
 
 bool is_category(const QWidget* w) { return w != nullptr && w->property("gridCategory").toBool(); }
 
@@ -885,6 +914,8 @@ public:
                      const QWidget* widget) const override {
         const bool enabled = option->state & State_Enabled;
         const double hover = enabled ? hover_of(option, widget) : 0.0;
+        const bool label = element == CE_ToolButtonLabel || element == CE_PushButtonLabel;
+        const Shifted with_face(painter, label && !is_category(widget) ? sunk(hover) : 0);
         switch (element) {
             case CE_ToolButtonLabel: {
                 // Icon and text beside it, as one group centred both ways: Qt's own starts at the
@@ -1089,20 +1120,30 @@ public:
                     return;
                 }
                 // A face with its hard shadow down and to the right. Pressed, it darkens in place.
-                const QRect face = r.adjusted(0, 0, -kButtonShadow, -kButtonShadow);
+                QRect face = r.adjusted(0, 0, -kButtonShadow, -kButtonShadow);
                 cast(painter, widget, option, face, enabled);
-                QColor fill = down ? kPressed : mix(kRaised, kHot, hover);
+                face.translate(sunk(hover), sunk(hover));
+                QColor fill = kPressed;
                 QColor border = mix(kOutline, kAccent, down ? 1.0 : hover);
                 if (!enabled) fill = kClear, border = kLine;
-                theme::fill(painter, face, fill);
+                if (enabled && !down) {
+                    fill_hovered(painter, face, hover);
+                } else {
+                    theme::fill(painter, face, fill);
+                }
                 outline(painter, face, border);
                 return;
             }
             case PE_PanelButtonTool: {
                 const bool on = option->state & State_On;
-                const QRect face = face_of(r);
+                QRect face = face_of(r);
                 cast(painter, widget, option, face, enabled);
-                theme::fill(painter, face, on || down ? kPressed : mix(kRaised, kHot, hover));
+                face.translate(sunk(hover), sunk(hover));
+                if (on || down) {
+                    theme::fill(painter, face, kPressed);
+                } else {
+                    fill_hovered(painter, face, hover);
+                }
                 outline(painter, face, !enabled ? kLine : on ? kAccent : mix(kOutline, kAccent, hover));
                 return;
             }
@@ -1269,7 +1310,7 @@ protected:
             }
             return false;
         }
-        fade(widget, "gridHover", type == QEvent::Enter ? 1.0 : 0.0, kHoverMs);
+        fade(widget, "gridHover", type == QEvent::Enter ? 1.0 : 0.0, g_fade ? kHoverMs : 0);
         return false;
     }
 };
@@ -1495,6 +1536,9 @@ void restore_after_desktop_change() {
 void apply(const Look& look) {
     g_look = look;
     snow::set_on(look.snow && !g_legacy);
+    g_sink = look.hover == QLatin1String("sink");
+    g_sweep = look.hover == QLatin1String("sweep");
+    g_fade = look.hover != QLatin1String("none");
     if (g_legacy) return legacy_colours();
     const bool rainbow = look.tone_source == Source::Rainbow || look.accent_source == Source::Rainbow;
     if (rainbow && g_rainbow == nullptr) {
@@ -1558,6 +1602,7 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.window_radius = settings.theme_window_radius;
     look.overlay = settings.theme_overlay;
     look.snow = settings.theme_snow == "on" || (settings.theme_snow == "default" && stud::config::kSnowByDefault);
+    look.hover = QString::fromStdString(settings.theme_hover);
     look.font = QString::fromStdString(settings.theme_font);
     look.mono_font = QString::fromStdString(settings.theme_mono_font);
     look.shadow_blur = settings.theme_shadow_blur;

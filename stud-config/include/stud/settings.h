@@ -137,6 +137,9 @@ struct StudSettings {
     // "square" (the stud over its text) or "wide" (a horizontal window).
     std::string loading_layout = "square";
 
+    // What a button does under the pointer: "fade", "sweep", "sink" or "none".
+    std::string theme_hover = "fade";
+
     // "macos" (with menu bar), "macos-no-menu", or "native" (the desktop's).
     std::string title_bar = "native";
 

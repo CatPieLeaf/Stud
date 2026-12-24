@@ -59,6 +59,8 @@ struct Look {
     // How much of the page colour lies over the background, in percent.
     int overlay = 0;
     bool snow = false;
+    // The names of theme_hover in settings.h.
+    QString hover = QStringLiteral("fade");
     int shadow_blur = 0;
     int shadow_opacity = 100;
     bool outlines = true;

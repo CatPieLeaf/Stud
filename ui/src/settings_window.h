@@ -117,6 +117,7 @@ private:
     // What legacy leaves unapplied: dimmed while it is on.
     QList<QWidget*> themeControls_;
     QComboBox* loadingLayoutCombo_ = nullptr;
+    QComboBox* themeHoverCombo_ = nullptr;
     QColor themeTone_;
     QColor themeAccent_;
     QString themeBackground_;

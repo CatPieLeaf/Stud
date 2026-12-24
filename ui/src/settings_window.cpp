@@ -1691,6 +1691,7 @@ void SettingsWindow::loadFromDisk() {
         themeOutlinesCheck_->setChecked(settings.theme_outlines);
     }
     select_data(loadingLayoutCombo_, settings.loading_layout);
+    select_data(themeHoverCombo_, settings.theme_hover);
     previewTheme();
     studTextureFile_ = QString::fromStdString(settings.stud_texture_file);
     {
@@ -2008,6 +2009,7 @@ bool SettingsWindow::onSaveClicked() {
         *field = colour.isValid() ? colour.name(QColor::HexRgb).toStdString() : std::string();
     }
     settings.loading_layout = selected_data(loadingLayoutCombo_);
+    settings.theme_hover = selected_data(themeHoverCombo_);
     settings.stud_depth = studDepthCheck_->isChecked();
     settings.stud_radius = studRadiusSpin_->value();
     settings.logo_gradient_wave = logoWaveCheck_->isChecked();
@@ -2221,6 +2223,7 @@ void SettingsWindow::previewTheme() {
     look.element_opacity = themeElementOpacitySpin_->value();
     look.overlay = themeOverlaySpin_->value();
     look.snow = themeSnowCheck_->isChecked();
+    look.hover = themeHoverCombo_->currentData().toString();
     look.window_radius = themeWindowRadiusSpin_->value();
     look.compact_title = selected_data(themeTitleBarCombo_) == "compact";
     look.font = themeFontCombo_->currentData().toString();
@@ -2426,6 +2429,23 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
                 themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_});
     tab->addWidget(appearance);
 
+    // ---- What moves in Stud's windows ------------------------------------
+    auto* motion = new QGroupBox(tr("Animations"), this);
+    auto* motionRows = new QFormLayout(motion);
+    motionRows->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+    const auto choice = [this, motion](QComboBox*& combo, const QList<std::pair<QString, QString>>& options) {
+        combo = new QComboBox(motion);
+        for (const auto& [name, value] : options) combo->addItem(name, value);
+        connect(combo, &QComboBox::activated, this, &SettingsWindow::previewTheme);
+        return combo;
+    };
+    motionRows->addRow(tr("Button hover"), choice(themeHoverCombo_, {{tr("Fade"), QStringLiteral("fade")},
+                                                                     {tr("Sweep"), QStringLiteral("sweep")},
+                                                                     {tr("Sink"), QStringLiteral("sink")},
+                                                                     {tr("None"), QStringLiteral("none")}}));
+    same_width({themeHoverCombo_});
+    tab->addWidget(motion);
+
     // ---- Stud's own windows: corners, title bar, shadows, outlines ------
     auto* windows = new QGroupBox(tr("Windows"), this);
     auto* windowRows = new QFormLayout(windows);
@@ -2489,7 +2509,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     themeControls_.append({themeModeCombo_, themeToneButton_, themeToneSystem_, themeToneRainbow_, themeAccentButton_,
                       themeAccentSystem_, themeAccentRainbow_, themeBackgroundCombo_, backgroundChoose,
                       themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_, themeBlurCheck_,
-                      themeElementOpacitySpin_, themeOverlaySpin_, themeSnowCheck_, themeFontCombo_, themeMonoFontCombo_, windows});
+                      themeElementOpacitySpin_, themeOverlaySpin_, themeSnowCheck_, themeFontCombo_, themeMonoFontCombo_, motion, windows});
 
     // ---- The spinning stud (cube.h) -------------------------------------
     auto* stud = new QGroupBox(tr("Stud"), this);

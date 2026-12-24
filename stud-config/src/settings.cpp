@@ -193,6 +193,7 @@ StudSettings load_settings(const std::string& path) {
         throw SettingsError("stud: config '" + path + "' has a \"glow\" outside 0 to 200");
     }
     read_string("loadingLayout", result.loading_layout, {"square", "wide"});
+    read_string("themeHover", result.theme_hover, {"fade", "sweep", "sink", "none"});
     for (const auto& [key, field] : {std::pair<const char*, std::string*>{"themeTone", &result.theme_tone},
                                      std::pair<const char*, std::string*>{"themeAccent", &result.theme_accent},
                                      std::pair<const char*, std::string*>{"themeTitleBarClose", &result.theme_title_bar_close},
@@ -355,6 +356,7 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeBlur"), settings.theme_blur);
     doc.insert(QStringLiteral("themeElementOpacity"), settings.theme_element_opacity);
     doc.insert(QStringLiteral("loadingLayout"), text(settings.loading_layout));
+    doc.insert(QStringLiteral("themeHover"), text(settings.theme_hover));
     doc.insert(QStringLiteral("studRadius"), settings.stud_radius);
     doc.insert(QStringLiteral("themeGrid"), settings.theme_grid);
     doc.insert(QStringLiteral("themeWindowRadius"), settings.theme_window_radius);
