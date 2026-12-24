@@ -114,7 +114,7 @@ struct Look {
     int overlay = 0;
     bool snow = false;
     // The names of theme_hover and theme_progress in settings.h.
-    QString hover = QStringLiteral("fade");
+    QString hover = QStringLiteral("outline-still");
     QString progress = QStringLiteral("sweep");
     QString scrollbar;  // theme_scrollbar in settings.h
     int shadow_blur = 0;
