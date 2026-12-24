@@ -1,5 +1,6 @@
 #include "project_links.h"
 #include "key_map.h"
+#include "settings_pages.h"
 #include "sounds.h"
 #include "mono_icon.h"
 #include "loading_screen.h"
@@ -94,17 +95,12 @@
 #include <QSaveFile>
 #include <QCloseEvent>
 #include <QProgressBar>
-#include <QVariantAnimation>
-#include <QEasingCurve>
 #include <QImageReader>
 #include <QPushButton>
 #include <QVBoxLayout>
-#include <QButtonGroup>
 #include <QTabBar>
-#include <QTabWidget>
 #include <QListWidget>
 #include <QScrollArea>
-#include <QStackedWidget>
 #include <QPixmap>
 #include <QEvent>
 #include <QPainter>
@@ -310,82 +306,6 @@ QFrame* permission_box(QWidget* parent, QCheckBox* toggle, const QString& what,
     return box;
 }
 
-// Shows page `index`, by fading from the one before or sliding it away. Pictures of the two move,
-// in place of the hidden stack: the pages themselves are never laid out or painted for a frame.
-class PageTurn : public QWidget {
-public:
-    PageTurn(QStackedWidget* pages, int index, bool slide)
-        : QWidget(pages->parentWidget()), pages_(pages), slide_(slide), down_(index > pages->currentIndex()) {
-        setAttribute(Qt::WA_TransparentForMouseEvents);
-        setGeometry(pages->geometry());
-        before_ = picture();
-        pages->setCurrentIndex(index);
-        after_ = picture();
-        QSizePolicy keep = pages->sizePolicy();
-        keep.setRetainSizeWhenHidden(true);
-        pages->setSizePolicy(keep);
-        pages->hide();
-        show();
-        auto* run = new QVariantAnimation(this);
-        run->setStartValue(0.0);
-        run->setEndValue(1.0);
-        run->setDuration(180);
-        run->setEasingCurve(QEasingCurve::OutCubic);
-        connect(run, &QVariantAnimation::valueChanged, this, [this](const QVariant& at) {
-            at_ = at.toDouble();
-            update();
-        });
-        connect(run, &QVariantAnimation::finished, this, &PageTurn::finish);
-        run->start();
-    }
-
-    // At once, for a page chosen before this one arrived.
-    void finish() {
-        hide();
-        pages_->show();
-        deleteLater();
-    }
-
-protected:
-    void paintEvent(QPaintEvent*) override {
-        QPainter p(this);
-        const int away = slide_ ? (down_ ? -height() : height()) : 0;
-        const auto draw = [this, &p](const QPixmap& page, double opacity, double by) {
-            const double ratio = devicePixelRatioF();
-            p.setOpacity(opacity);
-            p.drawPixmap(QPointF(-place()) + QPointF(0, std::round(by * ratio) / ratio), page);
-        };
-        draw(before_, 1.0 - at_, away * at_);
-        draw(after_, at_, -away * (1.0 - at_));
-    }
-
-private:
-    QPoint place() const { return pages_->mapTo(pages_->window(), QPoint()); }
-
-    // The page where it is in the window: at a fractional scale its text would otherwise sit on
-    // other pixels than the page's own, and jump as that takes over.
-    QPixmap picture() const {
-        QPixmap all(pages_->window()->size() * devicePixelRatioF());
-        all.setDevicePixelRatio(devicePixelRatioF());
-        all.fill(Qt::transparent);
-        QPainter p(&all);
-        pages_->render(&p, place(), QRegion(), QWidget::DrawChildren);
-        return all;
-    }
-
-    QStackedWidget* pages_;
-    QPixmap before_, after_;
-    double at_ = 0;
-    bool slide_, down_;
-};
-
-void turn_page(QStackedWidget* pages, int index, const QString& how) {
-    static QPointer<PageTurn> turning;
-    if (turning != nullptr) turning->finish();
-    if (index == pages->currentIndex()) return;
-    if (how == QLatin1String("none") || !pages->isVisible()) return pages->setCurrentIndex(index);
-    turning = new PageTurn(pages, index, how == QLatin1String("slide"));
-}
 }  // namespace
 
 SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
@@ -396,73 +316,15 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(0);
-    auto* body = new QHBoxLayout();
-    body->setContentsMargins(16, 16, 0, 0);
-    body->setSpacing(8);
-    layout->addLayout(body, 1);
-    auto* categoryColumn = new QVBoxLayout();
-    categoryColumn->setSpacing(6);
-    body->addLayout(categoryColumn);
-    auto* categories = new QButtonGroup(this);
-    categories->setExclusive(true);
-    auto* pages = new QStackedWidget(this);
-    body->addWidget(pages, 1);
-    connect(categories, &QButtonGroup::idClicked, pages, [this, pages](int index) {
-        turn_page(pages, index, themeTransitionCombo_->currentData().toString());
-    });
-    const auto add_category = [this, categories, categoryColumn](const QString& title, const QIcon& icon) {
-        auto* button = new QPushButton(icon, title, this);
-        button->setCheckable(true);
-        button->setProperty("gridCategory", true);
-        button->setCursor(Qt::PointingHandCursor);
-        categories->addButton(button, int(categories->buttons().size()));
-        categoryColumn->addWidget(button);
+    pages_ = new SettingsPages([this] { return themeTransitionCombo_->currentData().toString(); }, this);
+    layout->addWidget(pages_, 1);
+    const auto add_tab = [this](const QString& title, const char* icon, const QString& about, const QString& group) {
+        return pages_->add(title, mono_resource_icon(QString::fromLatin1(icon)), about, group, {}).front();
     };
-    std::vector<QVBoxLayout*> gridPages;
-
-    // Pages scroll instead of stretching the window.
-    const auto scroll_page = [&gridPages](QWidget*& area) {
-        auto* scroll = new QScrollArea();
-        scroll->setWidgetResizable(true);
-        scroll->setFrameShape(QFrame::NoFrame);
-        auto* page = new QWidget();
-        auto* centre = new QHBoxLayout(page);
-        centre->setContentsMargins(16, 0, 20, 24);
-        auto* column = new QWidget(page);
-        column->setMaximumWidth(760);  // grid.css: Adwaita's clamp
-        auto* page_layout = new QVBoxLayout(column);
-        page_layout->setContentsMargins(0, 0, 0, 0);
-        page_layout->setSpacing(14);
-        centre->addStretch();
-        centre->addWidget(column, 1000);
-        centre->addStretch();
-        scroll->setWidget(page);
-        area = scroll;
-        gridPages.push_back(page_layout);
-        return page_layout;
-    };
-    auto add_tab = [&](const QString& title, const QIcon& icon) {
-        QWidget* area = nullptr;
-        QVBoxLayout* page = scroll_page(area);
-        add_category(title, icon);
-        pages->addWidget(area);
-        return page;
-    };
-    auto add_parts = [&](const QString& title, const QIcon& icon, const QStringList& parts) {
-        auto* tabs = new QTabWidget();
-        std::vector<QVBoxLayout*> layouts;
-        for (const QString& part : parts) {
-            QWidget* area = nullptr;
-            layouts.push_back(scroll_page(area));
-            tabs->addTab(area, part);
-        }
-        add_category(title, icon);
-        pages->addWidget(tabs);
-        return layouts;
-    };
+    const QString of_stud = tr("Stud"), of_roblox = tr("Roblox"), of_help = tr("Help");
 
     // ---- General -------------------------------------------------------
-    auto* general = add_tab(tr("General"), mono_resource_icon(QStringLiteral(":/icons/general.png")));
+    auto* general = add_tab(tr("General"), ":/icons/general.png", tr("Language, tray, notifications, keys and sounds"), of_stud);
     general->addWidget(new QLabel(tr("Language"), this));
     languageCombo_ = new QComboBox(this);
     languageCombo_->addItem(tr("System language"), QStringLiteral("system"));
@@ -602,7 +464,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     general->addStretch();
 
     // ---- Graphics ------------------------------------------------------
-    auto* graphics = add_tab(tr("Graphics"), mono_resource_icon(QStringLiteral(":/icons/graphics.png")));
+    auto* graphics = add_tab(tr("Graphics"), ":/icons/graphics.png", tr("GPU, renderer, resolution and frame generation"), of_roblox);
     graphics->addWidget(new QLabel(tr("GPU")));
     gpuCombo_ = new QComboBox(this);
     for (const auto& gpu : enumerate_gpus()) {
@@ -750,7 +612,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     graphics->addStretch();
 
     // ---- Discord RPC ---------------------------------------------------
-    auto* discord = add_tab(tr("Discord RPC"), mono_resource_icon(QStringLiteral(":/discord.png")));
+    auto* discord = add_tab(tr("Discord RPC"), ":/discord.png", tr("What Discord shows while you play"), of_stud);
     discordCheck_ = new QCheckBox(tr("Discord Rich Presence"), this);
     discordCheck_->setToolTip(tr("Shows the game you are playing on your Discord profile."));
     discord->addWidget(discordCheck_);
@@ -765,24 +627,24 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     // ---- Customizations ----------------------------------------------------------
 
     {
-        const auto parts = add_parts(tr("Themes"), mono_resource_icon(QStringLiteral(":/icons/themes.png")),
+        const auto parts = pages_->add(tr("Themes"), mono_resource_icon(QStringLiteral(":/icons/themes.png")), tr("Looks, colours, animations and the stud"), of_stud,
                                      {tr("Appearance"), tr("Colours"), tr("Animations"), tr("Windows"), tr("Stud")});
         buildThemesTab(parts);
     }
 
     // ---- FFlags --------------------------------------------------------
-    buildRobloxTab(add_tab(tr("Roblox"), mono_resource_icon(QStringLiteral(":/icons/roblox.png"))));
-    buildHistoryTab(add_tab(tr("History"), mono_resource_icon(QStringLiteral(":/icons/history.png"))));
+    buildRobloxTab(add_tab(tr("Roblox"), ":/icons/roblox.png", tr("Fonts, cursors and sounds in Roblox"), of_roblox));
+    buildHistoryTab(add_tab(tr("History"), ":/icons/history.png", tr("The games and servers you played"), of_roblox));
     {
-        const auto parts = add_parts(tr("FFlags"), mono_resource_icon(QStringLiteral(":/icons/fflags.png")), {tr("Presets"), tr("FFlag editor")});
+        const auto parts = pages_->add(tr("FFlags"), mono_resource_icon(QStringLiteral(":/icons/fflags.png")), tr("Presets and the FFlag editor"), of_roblox, {tr("Presets"), tr("FFlag editor")});
         buildFlagsTab(parts[0], parts[1]);
     }
 
-    buildStudioTab(add_tab(tr("Studio"), mono_resource_icon(QStringLiteral(":/icons/studio.png"))));
-    buildDebugTab(add_tab(tr("Debug"), mono_resource_icon(QStringLiteral(":/icons/debug.png"))));
+    buildStudioTab(add_tab(tr("Studio"), ":/icons/studio.png", tr("Roblox Studio and its FFlags"), of_roblox));
+    buildDebugTab(add_tab(tr("Debug"), ":/icons/debug.png", tr("Logs, storage and your settings file"), of_help));
 
     // ---- About ---------------------------------------------------------
-    auto* about = add_tab(tr("About"), mono_resource_icon(QStringLiteral(":/icons/about.png")));
+    auto* about = add_tab(tr("About"), ":/icons/about.png", tr("Version, credits and links"), of_help);
     auto* aboutColumns = new QHBoxLayout();
     auto* aboutColumn = new QVBoxLayout();
     aboutColumn->setSpacing(0);  // else it takes the columns' wide one
@@ -834,9 +696,6 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     aboutColumns->addWidget(credits, 1);
     about->addLayout(aboutColumns, 1);
 
-    categoryColumn->addStretch();
-    categories->button(0)->setChecked(true);
-    for (QVBoxLayout* page : gridPages) grid_page(page);
 
     // ---- Save, shared by every tab -------------------------------------
         auto* footer = new Footer(this);
@@ -883,6 +742,16 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
 
     loadFromDisk();
     installResets();
+    const auto arrange = [this] { pages_->arrange(theme::legacy() ? QStringLiteral("classic") : settingsLayoutCombo_->currentData().toString()); };
+    arrange();
+    // Once the dropdown is done with, as it moves too.
+    connect(settingsLayoutCombo_, &QComboBox::currentIndexChanged, this, [this, arrange] {
+        QTimer::singleShot(0, this, [this, arrange] {
+            arrange();
+            pages_->fit_window();
+            pages_->reveal(settingsLayoutCombo_, false);
+        });
+    });
     welcomeTimer_ = new QTimer(this);
     welcomeTimer_->setSingleShot(true);
     welcomeTimer_->setInterval(100);
@@ -1900,6 +1769,13 @@ void SettingsWindow::loadFromDisk() {
     select_data(themeMotionCombo_, settings.theme_motion);
     select_data(themeProgressCombo_, settings.theme_progress);
     select_data(themeScrollbarCombo_, settings.theme_scrollbar);
+    select_data(settingsLayoutCombo_, settings.settings_layout);
+    select_data(slideshowGradientCombo_, settings.theme_slideshow_gradient);
+    {
+        const QSignalBlocker quiet_blur(slideshowBlurSpin_), quiet_gradient(slideshowGradientSpin_);
+        slideshowBlurSpin_->setValue(settings.theme_slideshow_blur);
+        slideshowGradientSpin_->setValue(settings.theme_slideshow_gradient_opacity);
+    }
     select_data(themeTransitionCombo_, settings.theme_transition);
     previewTheme();
     studTextureFile_ = QString::fromStdString(settings.stud_texture_file);
@@ -2028,6 +1904,7 @@ SettingsWindow* SettingsWindow::showSingleton(const QString& status) {
         if (QFile file(window_geometry_path()); file.open(QIODevice::ReadOnly)) {
             g_open_window->restoreGeometry(file.readAll());
         }
+        g_open_window->pages_->fit_window();
         // Quitting Stud doesn't close its windows, so the one still open saves too.
         QObject::connect(qApp, &QCoreApplication::aboutToQuit, g_open_window, [window = g_open_window] {
             if (window != nullptr && window->isVisible()) window->saveWindowGeometry();
@@ -2249,6 +2126,10 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_hover = selected_data(themeHoverCombo_);
     settings.theme_progress = selected_data(themeProgressCombo_);
     settings.theme_scrollbar = selected_data(themeScrollbarCombo_);
+    settings.settings_layout = selected_data(settingsLayoutCombo_);
+    settings.theme_slideshow_blur = slideshowBlurSpin_->value();
+    settings.theme_slideshow_gradient = selected_data(slideshowGradientCombo_);
+    settings.theme_slideshow_gradient_opacity = slideshowGradientSpin_->value();
     settings.theme_transition = selected_data(themeTransitionCombo_);
     settings.stud_depth = studDepthCheck_->isChecked();
     settings.stud_radius = studRadiusSpin_->value();
@@ -2530,6 +2411,10 @@ void SettingsWindow::previewTheme() {
     look.hover = themeHoverCombo_->currentData().toString();
     look.progress = themeProgressCombo_->currentData().toString();
     look.scrollbar = themeScrollbarCombo_->currentData().toString();
+    look.slideshow_blur = slideshowBlurSpin_->value();
+    look.slideshow_gradient = slideshowGradientCombo_->currentData().toString();
+    look.slideshow_gradient_opacity = slideshowGradientSpin_->value();
+    slideshowGradientSpin_->setEnabled(look.slideshow_gradient != QLatin1String("none"));
     look.window_radius = themeWindowRadiusSpin_->value();
     look.compact_title = selected_data(themeTitleBarCombo_) == "compact";
     look.font = themeFontCombo_->currentData().toString();
@@ -3082,11 +2967,9 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     for (const auto& [name, layout] : {std::pair{tr("Large: Sidebar"), "large-sidebar"},
                                        {tr("Large: Banner"), "large-banner"},
                                        {tr("Large: Tiles"), "large-tiles"},
-                                       {tr("Large: Full picture"), "large-picture"},
                                        {tr("Medium: Split"), "medium-split"},
                                        {tr("Medium: Banner"), "medium-banner"},
                                        {tr("Medium: Tiles"), "medium-tiles"},
-                                       {tr("Medium: Full picture"), "medium-picture"},
                                        {tr("Medium: List"), "medium-list"},
                                        {tr("Small: Tower"), "small-tower"},
                                        {tr("Small: Card"), "small-card"},
@@ -3097,6 +2980,39 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     }
     welcomeLayoutCombo_->setToolTip(tr("The design of Stud's welcome screen"));
     appearanceRows->addRow(tr("Welcome screen"), welcomeLayoutCombo_);
+    slideshowBlurSpin_ = new QSpinBox(appearance);
+    slideshowBlurSpin_->setRange(0, std::numeric_limits<int>::max());
+    slideshowBlurSpin_->setSuffix(tr(" px"));
+    slideshowBlurSpin_->setSpecialValueText(tr("Off"));
+    slideshowBlurSpin_->setToolTip(tr("Blurs the screenshots on the welcome and loading screens"));
+    connect(slideshowBlurSpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
+    slideshowGradientCombo_ = new QComboBox(appearance);
+    for (const auto& [name, from] : {std::pair{tr("None"), "none"},
+                                     {tr("From the top"), "top"},
+                                     {tr("From the bottom"), "bottom"},
+                                     {tr("From the left"), "left"},
+                                     {tr("From the right"), "right"},
+                                     {tr("From the top left"), "top-left"},
+                                     {tr("From the top right"), "top-right"},
+                                     {tr("From the bottom left"), "bottom-left"},
+                                     {tr("From the bottom right"), "bottom-right"},
+                                     {tr("From every edge"), "edges"}}) {
+        slideshowGradientCombo_->addItem(name, QString::fromLatin1(from));
+    }
+    slideshowGradientCombo_->setToolTip(tr("The page's own colour over the screenshots"));
+    connect(slideshowGradientCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
+    slideshowGradientSpin_ = new QSpinBox(appearance);
+    slideshowGradientSpin_->setRange(0, 100);
+    slideshowGradientSpin_->setSuffix(tr(" %"));
+    slideshowGradientSpin_->setValue(80);
+    slideshowGradientSpin_->setToolTip(tr("How strong the gradient is"));
+    connect(slideshowGradientSpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewTheme);
+    auto* gradientRow = new QHBoxLayout();
+    gradientRow->addWidget(slideshowGradientCombo_);
+    gradientRow->addWidget(slideshowGradientSpin_);
+    gradientRow->addStretch();
+    appearanceRows->addRow(tr("Screenshot blur"), slideshowBlurSpin_);
+    appearanceRows->addRow(tr("Screenshot gradient"), gradientRow);
     loadingLayoutCombo_ = new QComboBox(appearance);
     loadingLayoutCombo_->addItem(tr("Square"), QStringLiteral("square"));
     for (const auto& [name, layout] : {std::pair{tr("Wide"), "wide"},
@@ -3118,6 +3034,17 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     loadingRow->addWidget(loadingPreview);
     loadingRow->addStretch();
     appearanceRows->addRow(tr("Loading screen"), loadingRow);
+    settingsLayoutCombo_ = new QComboBox(appearance);
+    for (const auto& [name, layout] : {std::pair{tr("Classic"), "classic"},
+                                       {tr("Grouped sidebar"), "grouped"},
+                                       {tr("Tabs and two columns"), "tabs"},
+                                       {tr("Tiles"), "tiles"},
+                                       {tr("One long page"), "page"},
+                                       {tr("Folding sections"), "folds"}}) {
+        settingsLayoutCombo_->addItem(name, QString::fromLatin1(layout));
+    }
+    settingsLayoutCombo_->setToolTip(tr("The layout of this window"));
+    appearanceRows->addRow(tr("Settings window"), settingsLayoutCombo_);
     themeScrollbarCombo_ = new QComboBox(appearance);
     for (const auto& [name, look] : {std::pair{tr("Bar"), "bar"},
                                      {tr("Thin"), "thin"},
@@ -3130,7 +3057,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     connect(themeScrollbarCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
     appearanceRows->addRow(tr("Scrollbars"), themeScrollbarCombo_);
     same_width({themeModeCombo_, themeParallaxSpeedSpin_, themeOverlaySpin_, themeBackgroundBlurSpin_, themeOverlayTextureSpin_, themeBackgroundCombo_, themeRadiusSpin_, themeTransparencySpin_,
-                themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_, themeScrollbarCombo_, welcomeLayoutCombo_});
+                themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_, themeScrollbarCombo_, welcomeLayoutCombo_, settingsLayoutCombo_, slideshowBlurSpin_, slideshowGradientCombo_});
     buildSharedThemesCard(parts[0]);
     parts[0]->addWidget(appearance);
     buildColoursCard(parts[1]);
@@ -3236,7 +3163,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     themeControls_.append({themeModeCombo_, themeToneButton_, themeToneSystem_, themeToneRainbow_, themeAccentButton_,
                       themeAccentSystem_, themeAccentRainbow_, themeBackgroundCombo_, backgroundChoose,
                       themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_, themeBlurCheck_,
-                      themeElementOpacitySpin_, themeOverlaySpin_, themeScrollbarCombo_, themeParallax_, themeParallaxSpeedSpin_, themeOverlayTextureSpin_, overlayTexture, overlayTextureReset, themeSnowCheck_, themeFontCombo_, themeMonoFontCombo_, motion, windows});
+                      themeElementOpacitySpin_, themeOverlaySpin_, themeScrollbarCombo_, slideshowBlurSpin_, slideshowGradientCombo_, slideshowGradientSpin_, settingsLayoutCombo_, themeParallax_, themeParallaxSpeedSpin_, themeOverlayTextureSpin_, overlayTexture, overlayTextureReset, themeSnowCheck_, themeFontCombo_, themeMonoFontCombo_, motion, windows});
 
     // ---- The spinning stud (cube.h) -------------------------------------
     auto* stud = new QGroupBox(tr("Stud"), this);

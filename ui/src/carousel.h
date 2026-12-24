@@ -39,6 +39,7 @@ private:
 
     QStringList files_;
     bool framed_;
+    int blur_ = 0;  // what the one shown was blurred by
     std::function<void(int, int)> told_;
     int shown_ = 0;
     int request_ = 0;

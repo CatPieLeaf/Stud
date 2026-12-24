@@ -43,6 +43,7 @@ public:
         rows_ = new QVBoxLayout(this);
         rows_->setContentsMargins(1, 1, 1 + kShadow, 1 + kShadow);
         rows_->setSpacing(1);
+        setProperty("gridCard", true);
     }
     QVBoxLayout* rows() const { return rows_; }
 

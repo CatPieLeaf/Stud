@@ -166,6 +166,7 @@ StudSettings load_settings(const std::string& path) {
                                      std::pair<const char*, int*>{"themeElementOpacity", &result.theme_element_opacity},
                                      std::pair<const char*, int*>{"studRadius", &result.stud_radius},
                                      std::pair<const char*, int*>{"themeOverlay", &result.theme_overlay},
+                                     std::pair<const char*, int*>{"themeSlideshowGradientOpacity", &result.theme_slideshow_gradient_opacity},
                                      std::pair<const char*, int*>{"themeOverlayTextureOpacity", &result.theme_overlay_texture_opacity},
                                      std::pair<const char*, int*>{"themeShadowOpacity", &result.theme_shadow_opacity},
                                      std::pair<const char*, int*>{"themeTitleBarOpacity", &result.theme_title_bar_opacity}}) {
@@ -175,6 +176,7 @@ StudSettings load_settings(const std::string& path) {
     }
     for (const auto& [key, field] : {std::pair<const char*, int*>{"themeWindowRadius", &result.theme_window_radius},
                                      std::pair<const char*, int*>{"themeBackgroundBlur", &result.theme_background_blur},
+                                     std::pair<const char*, int*>{"themeSlideshowBlur", &result.theme_slideshow_blur},
                                      std::pair<const char*, int*>{"themeShadowBlur", &result.theme_shadow_blur},
                                      std::pair<const char*, int*>{"themeParallaxSpeed", &result.theme_parallax_speed}}) {
         if (read_int(key, *field, "an integer") && *field < 0) {
@@ -239,6 +241,9 @@ StudSettings load_settings(const std::string& path) {
     if (read_text("welcomeLayout", result.welcome_layout)) {
         // As builds before the designs wrote it.
         if (result.welcome_layout == "large") result.welcome_layout = "large-sidebar";
+        // Designs that are gone, as the nearest of their size.
+        if (result.welcome_layout == "large-picture") result.welcome_layout = "large-banner";
+        if (result.welcome_layout == "medium-picture") result.welcome_layout = "medium-banner";
         if (result.welcome_layout != "compact" && std::ranges::find(kWelcomeLayouts, result.welcome_layout) == std::end(kWelcomeLayouts)) {
             throw SettingsError("stud: config '" + path + "' has an unknown \"welcomeLayout\"");
         }
@@ -249,6 +254,9 @@ StudSettings load_settings(const std::string& path) {
     read_string("themeHover", result.theme_hover, {"fade", "sweep", "sink", "none"});
     read_string("themeTransition", result.theme_transition, {"fade", "slide", "none"});
     read_string("themeScrollbar", result.theme_scrollbar, {"bar", "thin", "track", "accent", "raised", "studs"});
+    read_string("themeSlideshowGradient", result.theme_slideshow_gradient,
+                {"none", "top", "bottom", "left", "right", "top-left", "top-right", "bottom-left", "bottom-right", "edges"});
+    read_string("settingsLayout", result.settings_layout, {"classic", "grouped", "tabs", "tiles", "page", "folds"});
     read_string("themeProgress", result.theme_progress, {"sweep", "stripes", "blocks", "pulse"});
     for (const auto& [key, field] : {std::pair<const char*, std::string*>{"themeTone", &result.theme_tone},
                                      std::pair<const char*, std::string*>{"themeAccent", &result.theme_accent},
@@ -431,6 +439,7 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeElementOpacity"), settings.theme_element_opacity);
     doc.insert(QStringLiteral("loadingLayout"), text(settings.loading_layout));
     doc.insert(QStringLiteral("welcomeLayout"), text(settings.welcome_layout));
+    doc.insert(QStringLiteral("settingsLayout"), text(settings.settings_layout));
     doc.insert(QStringLiteral("welcomeQuotes"), text(settings.welcome_quotes));
     doc.insert(QStringLiteral("loadingQuotes"), text(settings.loading_quotes));
     doc.insert(QStringLiteral("onlyOwnQuotes"), settings.only_own_quotes);
@@ -456,6 +465,9 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeSnow"), text(settings.theme_snow));
     doc.insert(QStringLiteral("themeShadowBlur"), settings.theme_shadow_blur);
     doc.insert(QStringLiteral("themeBackgroundBlur"), settings.theme_background_blur);
+    doc.insert(QStringLiteral("themeSlideshowBlur"), settings.theme_slideshow_blur);
+    doc.insert(QStringLiteral("themeSlideshowGradient"), text(settings.theme_slideshow_gradient));
+    doc.insert(QStringLiteral("themeSlideshowGradientOpacity"), settings.theme_slideshow_gradient_opacity);
     QJsonArray layers;
     for (const auto& layer : settings.theme_parallax) {
         layers.append(QJsonObject{{QStringLiteral("picture"), text(layer.picture)}, {QStringLiteral("speed"), layer.speed}});
@@ -578,7 +590,7 @@ namespace {
 
 bool is_look_key(const QString& key) {
     static const QStringList others = {"studTexture", "studTextureFile", "studGradient", "studAnimation", "studSpeed",
-                                       "studDepth",   "studBlend",       "studRadius",   "glow",          "loadingLayout", "welcomeLayout"};
+                                       "studDepth",   "studBlend",       "studRadius",   "glow",          "loadingLayout", "welcomeLayout", "settingsLayout"};
     return key.startsWith(QLatin1String("theme")) || key.startsWith(QLatin1String("logo")) || others.contains(key);
 }
 

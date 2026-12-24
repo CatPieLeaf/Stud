@@ -27,6 +27,7 @@ class QDoubleSpinBox;
 class QToolButton;
 
 namespace stud::ui {
+class SettingsPages;
 
 class KeyMapEditor;
 class ParallaxEditor;
@@ -136,6 +137,11 @@ private:
     QList<QWidget*> themeControls_;
     QComboBox* loadingLayoutCombo_ = nullptr;
     QComboBox* themeScrollbarCombo_ = nullptr;
+    QComboBox* settingsLayoutCombo_ = nullptr;
+    SettingsPages* pages_ = nullptr;
+    QSpinBox* slideshowBlurSpin_ = nullptr;
+    QComboBox* slideshowGradientCombo_ = nullptr;
+    QSpinBox* slideshowGradientSpin_ = nullptr;
     QComboBox* welcomeLayoutCombo_ = nullptr;
     QComboBox* themeMotionCombo_ = nullptr;
     QComboBox* themeHoverCombo_ = nullptr;

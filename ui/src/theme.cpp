@@ -1928,6 +1928,8 @@ void apply(const Look& look) {
     }
 }
 
+const Look& current() { return g_look; }
+
 Look look_of(const stud::config::StudSettings& settings) {
     Look look;
     look.light = settings.theme_mode == "light";
@@ -1948,6 +1950,9 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.icons = QString::fromStdString(settings.theme_icons);
     look.cubemap = settings.theme_background_fit == "cubemap";
     look.background_blur = settings.theme_background_blur;
+    look.slideshow_blur = settings.theme_slideshow_blur;
+    look.slideshow_gradient = QString::fromStdString(settings.theme_slideshow_gradient);
+    look.slideshow_gradient_opacity = settings.theme_slideshow_gradient_opacity;
     look.parallax = settings.theme_parallax;
     look.parallax_speed = settings.theme_parallax_speed;
     look.overlay_texture = QString::fromStdString(settings.theme_overlay_texture);
@@ -1978,8 +1983,6 @@ Look look_of(const stud::config::StudSettings& settings) {
     return look;
 }
 
-namespace {
-
 // `image` with everything smaller than about `radius` pixels smoothed out: made that much smaller,
 // then larger again in steps.
 QImage blurred(const QImage& image, double radius) {
@@ -1991,8 +1994,6 @@ QImage blurred(const QImage& image, double radius) {
     QImage small = image.scaled(part(by), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     for (by /= 2; by > 1; by /= 2) small = small.scaled(part(by), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     return small.scaled(image.size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
-}
-
 }
 
 namespace {

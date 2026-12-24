@@ -208,6 +208,22 @@ int main(int argc, char** argv) {
         const auto back = stud::config::load_settings(dir + "/loading.json");
         check(back.loading_layout == layout && back.theme_scrollbar == "studs", "a loading screen design and the scrollbars survive a save");
     }
+    for (const char* layout : {"classic", "grouped", "tabs", "tiles", "page", "folds"}) {
+        stud::config::StudSettings look;
+        look.settings_layout = layout;
+        look.theme_slideshow_blur = 12;
+        look.theme_slideshow_gradient = "bottom-left";
+        look.theme_slideshow_gradient_opacity = 35;
+        stud::config::save_settings(dir + "/window.json", look);
+        const auto back = stud::config::load_settings(dir + "/window.json");
+        check(back.settings_layout == layout && back.theme_slideshow_blur == 12 && back.theme_slideshow_gradient == "bottom-left" &&
+                  back.theme_slideshow_gradient_opacity == 35,
+              "the Settings layout and the screenshots' blur and gradient survive a save");
+    }
+    {
+        std::ofstream(dir + "/gone.json") << R"({"welcomeLayout": "large-picture"})";
+        check(stud::config::load_settings(dir + "/gone.json").welcome_layout == "large-banner", "a design that is gone becomes another");
+    }
     check(throws_on(dir + "/bad_opacity.json", R"({"themeElementOpacity": 101})"), "an opacity over 100 throws");
     {
         stud::config::StudSettings windows;

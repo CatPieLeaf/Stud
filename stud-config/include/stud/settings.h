@@ -38,8 +38,8 @@ inline bool in_flatpak() {
 
 // The welcome screen's designs besides "compact".
 inline constexpr const char* kWelcomeLayouts[] = {
-    "large-sidebar", "large-banner", "large-tiles", "large-picture", "medium-split", "medium-banner", "medium-tiles",
-    "medium-picture", "medium-list", "small-tower", "small-card", "small-strip", "small-tiles", "small-side",
+    "large-sidebar", "large-banner", "large-tiles", "medium-split", "medium-banner", "medium-tiles",
+    "medium-list", "small-tower", "small-card", "small-strip", "small-tiles", "small-side",
 };
 
 // The loading screen's designs besides "square".
@@ -123,6 +123,11 @@ struct StudSettings {
     // Without a background picture: the grid, or the plain colour.
     bool theme_grid = true;
     // How far the background picture is blurred, in pixels.
+    // Screenshots on the welcome and loading screens: blurred by so many pixels, and the page's colour
+    // laid over them from "top", "bottom", "left", "right", a corner such as "top-left", or "edges".
+    int theme_slideshow_blur = 0;
+    std::string theme_slideshow_gradient = "none";
+    int theme_slideshow_gradient_opacity = 80;
     int theme_background_blur = 0;
     // Pictures as high as the window that scroll sideways over the background, the farthest first,
     // each at its own pixels a second: to the right, or below 0 to the left.
@@ -185,6 +190,7 @@ struct StudSettings {
     // "square" (the stud over its text) or "wide" (a horizontal window).
     std::string loading_layout = "square";  // or one of kLoadingLayouts
     // The welcome screen: "compact", or "large" with the release notes, play time and screenshots.
+    std::string settings_layout = "classic";  // or "grouped", "tabs", "tiles", "page" or "folds"
     std::string welcome_layout = "compact";  // or one of kWelcomeLayouts
 
     // The user's own quotes, one a line, for the welcome page and while Roblox starts; beside

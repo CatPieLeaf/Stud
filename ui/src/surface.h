@@ -35,6 +35,7 @@ protected:
         }
         if (card) return theme::outline(&p, face, theme::kOutline);
         if (lines_ & Qt::TopEdge) theme::line(&p, 0, 0, width(), theme::kLine);
+        if (lines_ & Qt::BottomEdge) theme::line(&p, 0, height() - 1, width(), theme::kLine);
         if (lines_ & Qt::LeftEdge) p.fillRect(QRect(0, 0, 1, height()), theme::kLine);
         if (lines_ & Qt::RightEdge) p.fillRect(QRect(width() - 1, 0, 1, height()), theme::kLine);
     }

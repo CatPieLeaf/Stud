@@ -2,6 +2,7 @@
 
 #include <QBrush>
 #include <QColor>
+#include <QImage>
 #include <QList>
 #include <QFont>
 #include <QRectF>
@@ -93,6 +94,10 @@ struct Look {
     QString icons;  // the folder of an icon pack
     bool cubemap = false;  // the picture is one, seen from inside
     int background_blur = 0;
+    // As theme_slideshow_blur and the two after it in settings.h.
+    int slideshow_blur = 0;
+    QString slideshow_gradient;
+    int slideshow_gradient_opacity = 80;
     std::vector<stud::config::StudSettings::ParallaxLayer> parallax;
     int parallax_speed = 100;  // theme_parallax_speed in settings.h
     QString overlay_texture;
@@ -181,6 +186,11 @@ void make_see_through(QWidget* window);
 
 // Whether the windows ask the compositor to blur what is behind them.
 bool blur_behind();
+
+// The look put on last.
+const Look& current();
+// `image` blurred by `radius` of its pixels.
+QImage blurred(const QImage& image, double radius);
 // The corner radius of elements, menus and dropdown lists.
 int element_radius();
 // A menu's or a dropdown list's background colour.

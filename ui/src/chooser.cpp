@@ -806,13 +806,12 @@ public:
     };
     static const Design* design(const std::string& name) {
         static constexpr Design kDesigns[] = {
-            {"large-sidebar", {960, 596}, &Welcome::sidebar},      {"large-banner", {960, 596}, &Welcome::large_banner},
-            {"large-tiles", {960, 596}, &Welcome::large_tiles},    {"large-picture", {960, 596}, &Welcome::large_picture},
-            {"medium-split", {640, 396}, &Welcome::split},         {"medium-banner", {640, 376}, &Welcome::medium_banner},
-            {"medium-tiles", {640, 376}, &Welcome::medium_tiles},  {"medium-picture", {640, 396}, &Welcome::medium_picture},
-            {"medium-list", {640, 428}, &Welcome::list},           {"small-tower", {300, 440}, &Welcome::tower},
-            {"small-card", {440, 240}, &Welcome::card_design},     {"small-strip", {620, 104}, &Welcome::strip},
-            {"small-tiles", {360, 276}, &Welcome::small_tiles},    {"small-side", {420, 196}, &Welcome::side_by_side},
+            {"large-sidebar", {960, 596}, &Welcome::sidebar},     {"large-banner", {960, 596}, &Welcome::large_banner},
+            {"large-tiles", {960, 596}, &Welcome::large_tiles},   {"medium-split", {640, 396}, &Welcome::split},
+            {"medium-banner", {640, 376}, &Welcome::medium_banner}, {"medium-tiles", {640, 376}, &Welcome::medium_tiles},
+            {"medium-list", {640, 428}, &Welcome::list},          {"small-tower", {300, 440}, &Welcome::tower},
+            {"small-card", {440, 240}, &Welcome::card_design},    {"small-strip", {620, 104}, &Welcome::strip},
+            {"small-tiles", {360, 276}, &Welcome::small_tiles},   {"small-side", {420, 196}, &Welcome::side_by_side},
         };
         const auto it = std::ranges::find_if(kDesigns, [&name](const Design& d) { return name == d.name; });
         return it == std::end(kDesigns) ? nullptr : it;
@@ -1018,15 +1017,17 @@ private:
         return page;
     }
 
-    // The picture along the top, the logo standing on its lower edge.
-    QGridLayout* banner(int cube, int title, int below, int side) {
+    // The picture along the top, the logo low in it and in line with what is `side` from the left.
+    // `down`: how far the room round the logo, for its glow and sway, goes past the picture.
+    QGridLayout* banner(int cube, int title, int side, int down) {
         auto* grid = new QGridLayout();
         grid->setContentsMargins(0, 0, 0, 0);
         grid->setSpacing(0);
         grid->addWidget(picture(false, Qt::AlignRight | Qt::AlignBottom), 0, 0);
+        // The turning cube fills about four fifths of its square.
+        over(grid, emblem(cube, title), Qt::AlignLeft | Qt::AlignBottom, {std::max(0, side - kGlowReach - cube / 10), 0, 0, 0}, 2);
         grid->setRowStretch(0, 1);
-        grid->setRowMinimumHeight(1, below);
-        over(grid, emblem(cube, title), Qt::AlignLeft | Qt::AlignBottom, {side - kGlowReach, 0, 0, 0}, 2);
+        grid->setRowMinimumHeight(1, down);
         over(grid, tools(), Qt::AlignRight | Qt::AlignTop, {0, 16, 20, 0});
         return grid;
     }
@@ -1046,10 +1047,10 @@ private:
 
     QLayout* large_banner() {
         auto* page = column(nullptr, {}, 0);
-        auto* top = banner(132, 220, 40, 32);
-        if (carousel_ != nullptr) over(top, chip(picture_number()), Qt::AlignRight | Qt::AlignBottom, {0, 0, 24, 16});
+        auto* top = banner(132, 220, 32, 14);
+        if (carousel_ != nullptr) over(top, chip(picture_number()), Qt::AlignRight | Qt::AlignBottom, {0, 0, 24, 24});
         page->addLayout(top, 1);
-        auto* rows = column(nullptr, {32, 8, 32, 22}, 18);
+        auto* rows = column(nullptr, {32, 10, 32, 22}, 18);
         rows->addLayout(launchers(64, 38, true));
         auto* told = row(28);
         told->addLayout(news(3), 3);
@@ -1062,8 +1063,8 @@ private:
     }
     QLayout* medium_banner() {
         auto* page = column(nullptr, {}, 0);
-        page->addLayout(banner(92, 154, 26, 24), 1);
-        auto* rows = column(nullptr, {24, 6, 24, 18}, 14);
+        page->addLayout(banner(92, 154, 24, 0), 1);
+        auto* rows = column(nullptr, {24, 18, 24, 18}, 14);
         rows->addLayout(launchers(54, 32, false));
         rows->addWidget(quote());
         auto* last = row();
@@ -1138,28 +1139,6 @@ private:
         quote_->setAlignment(Qt::AlignCenter);
         return page;
     }
-
-    // The picture over the whole window, down to a bar with the buttons.
-    QLayout* full_picture(int cube, int title, bool large) {
-        auto* page = column(nullptr, {}, 0);
-        auto* grid = new QGridLayout();
-        grid->setContentsMargins(0, 0, 0, 0);
-        grid->addWidget(picture(false, Qt::AlignHCenter | Qt::AlignBottom), 0, 0);
-        over(grid, emblem(cube, title, large), Qt::AlignHCenter | Qt::AlignTop, {0, large ? 36 : 20, 0, 0});
-        if (large) {
-            over(grid, tools(), Qt::AlignRight | Qt::AlignTop, {0, 20, 24, 0});
-            over(grid, chip(week(true)), Qt::AlignLeft | Qt::AlignTop, {24, 20, 0, 0});
-        }
-        page->addLayout(grid, 1);
-        auto* bar = new Surface(page_, Surface::Panel, Qt::TopEdge);
-        auto* rows = column(bar, large ? QMargins(28, 20, 28, 18) : QMargins(24, 18, 24, 16), 14);
-        rows->addLayout(launchers(large ? 60 : 54, large ? 36 : 32, large));
-        rows->addLayout(foot());
-        page->addWidget(bar);
-        return page;
-    }
-    QLayout* large_picture() { return full_picture(168, 290, true); }
-    QLayout* medium_picture() { return full_picture(124, 214, false); }
 
     // The logo at the left, the buttons on a panel at the right.
     QHBoxLayout* halves(int cube, int title, int panel, int margin, int height, int icon) {

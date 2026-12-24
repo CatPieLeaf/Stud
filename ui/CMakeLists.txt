@@ -93,6 +93,7 @@ add_executable(stud-ui
     src/carousel.cpp
     src/chooser.cpp
     src/settings_window.cpp
+    src/settings_pages.cpp
     src/command_warning.cpp
     src/project_links.cpp
     src/cube_view.cpp

@@ -13,6 +13,7 @@
 #include <QWheelEvent>
 
 #include <algorithm>
+#include <cmath>
 #include <utility>
 
 #include "theme.h"
@@ -22,6 +23,34 @@ namespace stud::ui {
 namespace {
 constexpr int kShownMs = 6000, kFadeMs = 400, kFrameMs = 33;
 constexpr int kArrow = 36;  // how wide each side's part is
+
+// The page's colour from the side chosen in Settings, gone at the other.
+void paint_gradient(QPainter* p, const QRect& r) {
+    const QString& from = theme::current().slideshow_gradient;
+    QColor solid = theme::kWindow, clear = solid;
+    solid.setAlphaF(float(theme::current().slideshow_gradient_opacity / 100.0));
+    clear.setAlpha(0);
+    if (from == QLatin1String("edges")) {
+        // A circle out to the corners, stretched as the picture is.
+        QRadialGradient round(0, 0, std::sqrt(2.0));
+        round.setColorAt(0.4, clear);
+        round.setColorAt(1, solid);
+        p->save();
+        p->translate(QRectF(r).center());
+        p->scale(r.width() / 2.0, r.height() / 2.0);
+        p->fillRect(QRectF(-1, -1, 2, 2), round);
+        p->restore();
+        return;
+    }
+    const int x = from.endsWith(QLatin1String("left")) ? -1 : from.endsWith(QLatin1String("right")) ? 1 : 0;
+    const int y = from.startsWith(QLatin1String("top")) ? -1 : from.startsWith(QLatin1String("bottom")) ? 1 : 0;
+    if (x == 0 && y == 0) return;
+    const QPointF centre = QRectF(r).center(), side(x * r.width() / 2.0, y * r.height() / 2.0);
+    QLinearGradient along(centre + side, centre - side);
+    along.setColorAt(0, solid);
+    along.setColorAt(1, clear);
+    p->fillRect(r, along);
+}
 }
 
 Carousel::Carousel(const QStringList& files, bool framed, QWidget* parent) : QWidget(parent), files_(files), framed_(framed) {
@@ -58,12 +87,13 @@ void Carousel::load() {
     if (told_) told_(shown_ + 1, int(files_.size()));
     if (files_.isEmpty() || size().isEmpty()) return;
     const int request = ++request_;
+    blur_ = theme::current().slideshow_blur;
     const QSize room = (QSizeF(size()) * devicePixelRatioF()).toSize();
-    QThreadPool::globalInstance()->start([self = QPointer<Carousel>(this), request, room, file = files_.at(shown_)] {
+    QThreadPool::globalInstance()->start([self = QPointer<Carousel>(this), request, room, blur = blur_ * devicePixelRatioF(), file = files_.at(shown_)] {
         QImageReader reader(file);
         const QSize own = reader.size();
         if (own.isValid()) reader.setScaledSize(own.scaled(room, Qt::KeepAspectRatioByExpanding));
-        const QImage image = reader.read();
+        const QImage image = theme::blurred(reader.read(), blur);
         QMetaObject::invokeMethod(qApp, [self, request, image, file] {
             if (self == nullptr || request != self->request_) return;
             if (image.isNull()) {
@@ -105,6 +135,8 @@ void Carousel::paintEvent(QPaintEvent*) {
     draw(before_, 1);
     draw(now_, fade_);
     p.setOpacity(1);
+    paint_gradient(&p, rect());
+    if (blur_ != theme::current().slideshow_blur) QTimer::singleShot(0, this, &Carousel::load);  // changed in Settings
     if (over_ != 0) {
         const QRectF side(over_ < 0 ? 0 : width() - kArrow, 0, kArrow, height());
         p.fillRect(side, QColor(0, 0, 0, 90));
