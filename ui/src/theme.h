@@ -81,6 +81,7 @@ struct Look {
     QString motion;        // theme_motion in settings.h
     std::map<std::string, std::string> colours;  // theme_colours in settings.h
     QString button_texture;
+    QString icons;  // the folder of an icon pack
     int radius = 0;        // corner radius of every surface, in logical pixels
     int transparency = 0;       // percent of the desktop seen through a window's background
     bool blur = false;          // whether that is blurred, where the compositor can

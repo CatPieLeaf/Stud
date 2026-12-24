@@ -1733,6 +1733,7 @@ void SettingsWindow::loadFromDisk() {
     themeGrid_ = settings.theme_grid;
     themeColours_ = settings.theme_colours;
     themeButtonTexture_ = QString::fromStdString(settings.theme_button_texture);
+    themeIcons_ = QString::fromStdString(settings.theme_icons);
     for (const auto& [key, value] : themeColours_) {
         const theme::Paint paint = theme::parse_paint(QString::fromStdString(value));
         if (paint.stops.size() > 1) themeGradientCombo_->setCurrentIndex(std::max(0, themeGradientCombo_->findData(paint.degrees)));
@@ -2071,6 +2072,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_grid = themeGrid_;
     settings.theme_colours = themeColours_;
     settings.theme_button_texture = themeButtonTexture_.toStdString();
+    settings.theme_icons = themeIcons_.toStdString();
     settings.theme_pattern = themePattern_;
     settings.theme_motion = selected_data(themeMotionCombo_);
     settings.glow = glowSpin_->value();
@@ -2282,6 +2284,16 @@ void SettingsWindow::refreshFrameGeneration() {
 }
 
 // Asks for the background picture; without one the background stays what it was.
+// A card's dropdowns and number boxes, all as wide as the widest of them.
+static void same_width(const QList<QWidget*>& fields) {
+    int widest = 0;
+    for (const QWidget* field : fields) widest = std::max(widest, std::min(field->sizeHint().width(), field->maximumWidth()));
+    for (QWidget* field : fields) {
+        field->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
+        field->setFixedWidth(widest);
+    }
+}
+
 QString SettingsWindow::choosePicture(const QString& title) {
     // The formats the Qt it runs on can read: SVG and WebP come as plugins.
     QStringList types;
@@ -2322,6 +2334,7 @@ void SettingsWindow::previewTheme() {
     look.grid = themeGrid_;
     look.colours = themeColours_;
     look.button_texture = themeButtonTexture_;
+    look.icons = themeIcons_;
     look.studs = themePattern_ == "studs";
     look.motion = themeMotionCombo_->currentData().toString();
     look.stretch = themeBackgroundFitCombo_->currentData().toString() == QLatin1String("stretch");
@@ -2386,15 +2399,6 @@ void SettingsWindow::previewTheme() {
     themeTitleReset_->setEnabled(look.compact_title);
 }
 
-// A card's dropdowns and number boxes, all as wide as the widest of them.
-static void same_width(const QList<QWidget*>& fields) {
-    int widest = 0;
-    for (const QWidget* field : fields) widest = std::max(widest, std::min(field->sizeHint().width(), field->maximumWidth()));
-    for (QWidget* field : fields) {
-        field->setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Fixed);
-        field->setFixedWidth(widest);
-    }
-}
 
 void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
     auto* card = new QGroupBox(tr("Colours"), this);
@@ -2469,6 +2473,25 @@ void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
     });
     textureRow->addWidget(textureReset);
     form->addRow(tr("Button texture"), textureRow);
+    auto* iconsRow = new QHBoxLayout();
+    auto* icons = new QPushButton(mono_icon("folder-open", QStyle::SP_DirOpenIcon), tr("Choose folder"), card);
+    icons->setToolTip(tr("PNG or SVG files named after the icons they replace, such as general.png"));
+    connect(icons, &QPushButton::clicked, this, [this] {
+        const QString folder = QFileDialog::getExistingDirectory(this, tr("Icon pack"), themeIcons_);
+        if (!folder.isEmpty()) themeIcons_ = folder;
+        previewTheme();
+    });
+    iconsRow->addWidget(icons);
+    auto* iconsReset = new QToolButton(card);
+    iconsReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
+    iconsReset->setToolTip(tr("Stud's own icons"));
+    connect(iconsReset, &QToolButton::clicked, this, [this] {
+        themeIcons_.clear();
+        previewTheme();
+    });
+    iconsRow->addWidget(iconsReset);
+    form->addRow(tr("Icon pack"), iconsRow);
+    same_width({themeGradientCombo_, texture, icons});
     tab->addWidget(card);
     themeControls_.append(card);
 }

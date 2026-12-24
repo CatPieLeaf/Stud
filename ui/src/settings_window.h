@@ -131,6 +131,7 @@ private:
     bool themeGrid_ = true;
     std::map<std::string, std::string> themeColours_;
     QString themeButtonTexture_;
+    QString themeIcons_;
     QComboBox* themeGradientCombo_ = nullptr;
     struct ElementSwatch {
         QString key;

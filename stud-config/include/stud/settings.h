@@ -118,6 +118,8 @@ struct StudSettings {
     std::map<std::string, std::string> theme_colours;
     // A picture on the face of every button; "" for none.
     std::string theme_button_texture;
+    // A folder of icons to use in place of Stud's (mono_icon.h); "" for none.
+    std::string theme_icons;
 
     // Stud's own windows (not Roblox's): their corners, a layer of the page colour over the
     // background, their shadow and outlines, and their title bar.

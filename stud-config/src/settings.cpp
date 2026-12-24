@@ -197,6 +197,7 @@ StudSettings load_settings(const std::string& path) {
         }
     }
     read_text("themeButtonTexture", result.theme_button_texture);
+    read_text("themeIcons", result.theme_icons);
     read_string("themePattern", result.theme_pattern, {"grid", "studs"});
     read_string("themeMotion", result.theme_motion, {"none", "drift", "lights", "twinkle"});
     read_string("themeSnow", result.theme_snow, {"default", "on", "off"});
@@ -387,6 +388,7 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     for (const auto& [element, paint] : settings.theme_colours) colours.insert(text(element), text(paint));
     doc.insert(QStringLiteral("themeColours"), colours);
     doc.insert(QStringLiteral("themeButtonTexture"), text(settings.theme_button_texture));
+    doc.insert(QStringLiteral("themeIcons"), text(settings.theme_icons));
     doc.insert(QStringLiteral("themePattern"), text(settings.theme_pattern));
     doc.insert(QStringLiteral("themeMotion"), text(settings.theme_motion));
     doc.insert(QStringLiteral("themeWindowRadius"), settings.theme_window_radius);

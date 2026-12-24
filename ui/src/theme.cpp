@@ -1,6 +1,7 @@
 #include "theme.h"
 
 #include "backdrop.h"
+#include "mono_icon.h"
 #include "stud/settings.h"
 
 #include <QAbstractButton>
@@ -1134,10 +1135,11 @@ public:
                         // In the colour of the name beside it.
                         const QSize size = button->iconSize;
                         QPixmap icon = button->icon.pixmap(size, painter->device()->devicePixelRatioF());
-                        QPainter tint(&icon);
-                        tint.setCompositionMode(QPainter::CompositionMode_SourceIn);
-                        tint.fillRect(QRect(QPoint(), size), painter->pen().color());
-                        tint.end();
+                        if (button->icon.name() != QLatin1String(kOwnColours)) {
+                            QPainter tint(&icon);
+                            tint.setCompositionMode(QPainter::CompositionMode_SourceIn);
+                            tint.fillRect(QRect(QPoint(), size), painter->pen().color());
+                        }
                         painter->drawPixmap(QRect(QPoint(text.left(), text.top() + (text.height() - size.height()) / 2), size), icon);
                         text.setLeft(text.left() + size.width() + kCategoryGap);
                     }
@@ -1769,6 +1771,7 @@ void apply(const Look& look) {
     g_sweep = look.hover == QLatin1String("sweep");
     g_fade = look.hover != QLatin1String("none");
     g_progress = look.progress;
+    set_icon_pack(g_legacy ? QString() : look.icons);
     if (g_legacy) return legacy_colours();
     const bool rainbow = look.tone_source == Source::Rainbow || look.accent_source == Source::Rainbow;
     if (rainbow && g_rainbow == nullptr) {
@@ -1827,6 +1830,7 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.grid = settings.theme_grid;
     look.colours = settings.theme_colours;
     look.button_texture = QString::fromStdString(settings.theme_button_texture);
+    look.icons = QString::fromStdString(settings.theme_icons);
     look.studs = settings.theme_pattern == "studs";
     look.motion = QString::fromStdString(settings.theme_motion);
     look.radius = settings.theme_radius;
