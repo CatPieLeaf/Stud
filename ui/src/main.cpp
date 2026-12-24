@@ -1084,6 +1084,10 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
     if (!stud::ui::client::write_app_settings(*build, client_flags(settings, product), &error)) {
         std::fprintf(stderr, "stud: %s\n", qPrintable(error));
     }
+    if (settings.renderer != "opengl") {
+        const QString graphics = QStringLiteral("%1 %2").arg(settings.gpu.device_index).arg(settings.fast_mix);
+        stud::ui::client::prepare_shaders(rosemary, *build, client_environment(settings, product), graphics, progress);
+    }
     if (stud::ui::loading_cancelled()) return false;
     stud::ui::clear_loading_text();
 

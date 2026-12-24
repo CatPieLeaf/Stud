@@ -9,6 +9,8 @@
 #include <functional>
 #include <optional>
 
+class QProcessEnvironment;
+
 namespace stud::ui::client {
 
 enum class Product { Player, Studio };
@@ -72,6 +74,11 @@ bool cancelled();
 QByteArray code_manifest(const QString& app);
 
 // An empty object removes every override.
+// Translates the client's Metal shaders ahead of its first launch with this Rosemary and these
+// graphics settings; a failure only leaves them to be translated in play.
+void prepare_shaders(const QString& rosemary, const Build& build, const QProcessEnvironment& env,
+                     const QString& settings, const Progress& progress);
+
 bool write_app_settings(const Build& build, const QJsonObject& flags, QString* error);
 
 }  // namespace stud::ui::client

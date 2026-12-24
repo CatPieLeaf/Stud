@@ -6,6 +6,7 @@
 
 #include <QCoreApplication>
 #include <QCryptographicHash>
+#include <QDateTime>
 #include <QDir>
 #include <QDirIterator>
 #include <QEventLoop>
@@ -492,13 +493,12 @@ QString find_rosemary() {
 namespace {
 
 // Runs `rosemary prefix <action>` on Stud's prefix, cancellable like a download.
-bool run_prefix_command(const QString& rosemary, const QString& action) {
+// Runs Rosemary to its end with the interface still answering, so cancel() can stop it.
+bool run_rosemary(const QString& rosemary, const QStringList& args, const QProcessEnvironment& env) {
     QProcess command;
     g_process = &command;
     command.setProgram(rosemary);
-    command.setArguments({QStringLiteral("prefix"), action, prefix_dir()});
-    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
-    env.insert(QStringLiteral("ROSEMARY_PREFIX_SETUP"), QStringLiteral("download"));
+    command.setArguments(args);
     command.setProcessEnvironment(env);
     command.setStandardInputFile(QProcess::nullDevice());
     command.setProcessChannelMode(QProcess::ForwardedChannels);
@@ -510,6 +510,12 @@ bool run_prefix_command(const QString& rosemary, const QString& action) {
     if (g_cancelled) command.waitForFinished();
     g_process = nullptr;
     return command.exitStatus() == QProcess::NormalExit && command.exitCode() == 0;
+}
+
+bool run_prefix_command(const QString& rosemary, const QString& action) {
+    QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+    env.insert(QStringLiteral("ROSEMARY_PREFIX_SETUP"), QStringLiteral("download"));
+    return run_rosemary(rosemary, {QStringLiteral("prefix"), action, prefix_dir()}, env);
 }
 
 }  // namespace
@@ -553,6 +559,27 @@ QString executable(const Build& build) {
     if (!match.hasMatch()) return {};
     const QString path = build.app + QStringLiteral("/Contents/MacOS/") + match.captured(1);
     return QFileInfo(path).isFile() ? path : QString();
+}
+
+void prepare_shaders(const QString& rosemary, const Build& build, const QProcessEnvironment& env,
+                     const QString& settings, const Progress& progress) {
+    if (g_cancelled) return;
+    const QFileInfo binary(rosemary);
+    const QByteArray key = QStringLiteral("%1 %2 %3")
+                               .arg(binary.size())
+                               .arg(binary.lastModified().toSecsSinceEpoch())
+                               .arg(settings)
+                               .toUtf8();
+    // Beside the app, so it goes when that build does.
+    const QString path = QFileInfo(build.app).path() + QStringLiteral("/shaders-ready");
+    if (QFile done(path); done.open(QIODevice::ReadOnly) && done.readAll() == key) return;
+    if (progress) progress(QCoreApplication::translate("stud::ui::client", "Preparing shaders"), -1);
+    if (!run_rosemary(rosemary, {QStringLiteral("shaders"), build.app}, env)) {
+        if (!g_cancelled) std::fprintf(stderr, "stud: shaders were not prepared; Roblox prepares them as it plays\n");
+        return;
+    }
+    QSaveFile done(path);
+    if (done.open(QIODevice::WriteOnly) && done.write(key) == key.size()) done.commit();
 }
 
 bool write_app_settings(const Build& build, const QJsonObject& flags, QString* error) {

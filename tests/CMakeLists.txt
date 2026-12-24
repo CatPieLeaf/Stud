@@ -60,6 +60,10 @@ if(STUD_BUILD_UI)
     target_link_libraries(stud_github_mirror_test PRIVATE stud_ui_mac_client)
     add_test(NAME github_mirror_test COMMAND stud_github_mirror_test)
 
+    add_executable(stud_prepare_shaders_test prepare_shaders_test.cpp)
+    target_link_libraries(stud_prepare_shaders_test PRIVATE stud_ui_mac_client)
+    add_test(NAME prepare_shaders_test COMMAND stud_prepare_shaders_test)
+
     # Frame generation: picking MAKO's and OpenFG's releases out of GitHub's list, and version order.
     add_executable(stud_frame_generation_test frame_generation_test.cpp)
     target_link_libraries(stud_frame_generation_test PRIVATE stud_ui_mac_client)
