@@ -21,8 +21,11 @@ struct Theme {
     QJsonObject icons;  // links by icon name
 };
 
-// Only https links to GitHub, Imgur and jsDelivr.
-bool allowed(const QUrl& url);
+// What a link in a theme is to.
+enum class Link { Theme, Picture };
+
+// Only https links to GitHub and jsDelivr, and for pictures Imgur.
+bool allowed(const QUrl& url, Link link);
 
 // Reads a theme's JSON. Throws stud::config::SettingsError saying what is wrong with it.
 Theme parse(const QByteArray& json);

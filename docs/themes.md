@@ -26,9 +26,10 @@ Export there writes your saved look as one.
 
 `name` and `look` are required.
 
-Every link has to be `https` and on GitHub (`github.com`,
-`raw.githubusercontent.com`), Imgur (`i.imgur.com`) or jsDelivr
-(`cdn.jsdelivr.net`). Stud refuses a theme with any other link.
+Every link has to be `https`. The theme itself and its `updateUrl` have to be on
+GitHub (`github.com`, `raw.githubusercontent.com`) or jsDelivr
+(`cdn.jsdelivr.net`); pictures and icons can also be on Imgur (`i.imgur.com`).
+Stud refuses a theme with any other link.
 
 ## Updates
 

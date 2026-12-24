@@ -31,12 +31,14 @@ int main(int argc, char** argv) {
 
     for (const char* good : {"https://raw.githubusercontent.com/a/b/main/t.json", "https://github.com/a/b/raw/main/t.png",
                              "https://i.imgur.com/x.png", "https://cdn.jsdelivr.net/gh/a/b@main/t.json"}) {
-        check(themes::allowed(QUrl(QString::fromLatin1(good))), good);
+        check(themes::allowed(QUrl(QString::fromLatin1(good)), themes::Link::Picture), good);
     }
     for (const char* bad : {"http://i.imgur.com/x.png", "https://imgur.com.evil.net/x.png", "https://evilgithubusercontent.com/x",
                             "https://github.com@evil.net/x", "https://i.imgur.com:8443/x", "file:///etc/passwd", "/etc/passwd", ""}) {
-        check(!themes::allowed(QUrl(QString::fromLatin1(bad))), bad);
+        check(!themes::allowed(QUrl(QString::fromLatin1(bad)), themes::Link::Picture), bad);
     }
+    check(!themes::allowed(QUrl(QStringLiteral("https://i.imgur.com/t.json")), themes::Link::Theme), "a theme itself is not on Imgur");
+    check(refused(R"({"name": "a", "look": {"themeRadius": 1}, "updateUrl": "https://i.imgur.com/t.json"})"), "nor are its updates");
 
     check(refused("nonsense") && refused("{}") && refused(R"({"name": "a"})"), "what isn't a theme is refused");
     check(refused(R"({"name": "a", "look": {"themeBackground": "/etc/passwd"}})"), "a file here is refused as a picture");

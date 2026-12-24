@@ -51,22 +51,26 @@ std::string text_of(const QJsonObject& object) {
     return QJsonDocument(object).toJson(QJsonDocument::Compact).toStdString();
 }
 
+QString hosts(Link link) {
+    return link == Link::Picture ? tr("GitHub, jsDelivr or Imgur") : tr("GitHub or jsDelivr");
+}
+
 // GETs `url`, following only redirects that stay where a theme may link to.
-void fetch(QNetworkAccessManager* net, QUrl url, const std::function<void(const QByteArray&, const QString& error)>& done) {
+void fetch(QNetworkAccessManager* net, QUrl url, Link link, const std::function<void(const QByteArray&, const QString& error)>& done) {
     bool mirror = false;
     try {
         mirror = stud::config::load_settings(stud::config::default_config_path()).use_jsdelivr;
     } catch (const SettingsError&) {
     }
     if (mirror && github::jsdelivr_copy(url).isValid()) url = github::jsdelivr_copy(url);
-    if (!allowed(url)) return done({}, tr("%1 is not on GitHub, Imgur or jsDelivr.").arg(url.toDisplayString()));
+    if (!allowed(url, link)) return done({}, tr("%1 is not on %2.").arg(url.toDisplayString(), hosts(link)));
     QNetworkRequest request(url);
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Stud"));
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::UserVerifiedRedirectPolicy);
     request.setTransferTimeout(30000);
     QNetworkReply* reply = net->get(request);
-    QObject::connect(reply, &QNetworkReply::redirected, reply, [reply](const QUrl& to) {
-        if (allowed(to)) {
+    QObject::connect(reply, &QNetworkReply::redirected, reply, [reply, link](const QUrl& to) {
+        if (allowed(to, link)) {
             emit reply->redirectAllowed();
         } else {
             reply->abort();
@@ -120,7 +124,7 @@ void next(const std::shared_ptr<Job>& job) {
     }
     const auto [url, file] = job->links.back();
     job->links.pop_back();
-    fetch(job->net.get(), url, [job, fail, url, file](const QByteArray& bytes, const QString& error) {
+    fetch(job->net.get(), url, Link::Picture, [job, fail, url, file](const QByteArray& bytes, const QString& error) {
         if (!error.isEmpty()) return fail(error);
         const QString type = picture_type(bytes);
         if (type.isEmpty()) return fail(tr("%1 is not a picture Stud can read.").arg(url.toDisplayString()));
@@ -156,12 +160,12 @@ QString worn() {
 
 }
 
-bool allowed(const QUrl& url) {
+bool allowed(const QUrl& url, Link link) {
     const QString host = url.host().toLower();
     return url.isValid() && url.scheme() == QLatin1String("https") && url.userInfo().isEmpty() && url.port() == -1 &&
            (host == QLatin1String("github.com") || host.endsWith(QLatin1String(".githubusercontent.com")) ||
-            host == QLatin1String("imgur.com") || host == QLatin1String("i.imgur.com") ||
-            host == QLatin1String("cdn.jsdelivr.net"));
+            host == QLatin1String("cdn.jsdelivr.net") ||
+            (link == Link::Picture && (host == QLatin1String("imgur.com") || host == QLatin1String("i.imgur.com"))));
 }
 
 Theme parse(const QByteArray& json) {
@@ -176,13 +180,13 @@ Theme parse(const QByteArray& json) {
     theme.icons = all.value(QStringLiteral("icons")).toObject();
     if (theme.name.isEmpty() || theme.look.isEmpty()) refuse(tr("This is not a theme: it has no name or no look."));
 
-    const auto link = [](const QString& what, const QJsonValue& value) {
+    const auto link = [](const QString& what, const QJsonValue& value, Link to = Link::Picture) {
         const QUrl url(value.toString(), QUrl::StrictMode);
-        if (!allowed(url)) refuse(tr("The theme's %1 is not a link to GitHub, Imgur or jsDelivr.").arg(what));
+        if (!allowed(url, to)) refuse(tr("The theme's %1 is not a link to %2.").arg(what, hosts(to)));
         return url;
     };
     if (const QJsonValue url = all.value(QStringLiteral("updateUrl")); !url.toString().isEmpty()) {
-        theme.update_url = link(QStringLiteral("updateUrl"), url);
+        theme.update_url = link(QStringLiteral("updateUrl"), url, Link::Theme);
     }
     // Files of this computer are never a theme's to name.
     theme.look.remove(kIcons);
@@ -252,7 +256,7 @@ void install_from(const QUrl& url, const Done& done) {
     const QUrl file = shown.hasMatch() ? QUrl(QStringLiteral("https://raw.githubusercontent.com/%1/%2").arg(shown.captured(1), shown.captured(2)))
                                        : url;
     auto* net = new QNetworkAccessManager();
-    fetch(net, file, [net, done](const QByteArray& json, const QString& error) {
+    fetch(net, file, Link::Theme, [net, done](const QByteArray& json, const QString& error) {
         net->deleteLater();
         if (!error.isEmpty()) return done({}, error);
         install(json, done);
@@ -299,7 +303,7 @@ void update_installed(const std::function<void(const QStringList& updated)>& don
         }
         const Theme old = round->left.back();
         round->left.pop_back();
-        fetch(round->net.get(), old.update_url, [round, old](const QByteArray& json, const QString&) {
+        fetch(round->net.get(), old.update_url, Link::Theme, [round, old](const QByteArray& json, const QString&) {
             try {
                 const Theme fresh = parse(json);
                 // The same theme, under the same link: one that moved is a different theme.
@@ -341,7 +345,7 @@ QByteArray exported(const QString& name, const QString& author, QStringList& mis
     for (const QString& key : kPictures) {
         if (look.value(key).toString().isEmpty()) {
             look.remove(key);
-        } else if (!allowed(QUrl(look.value(key).toString()))) {
+        } else if (!allowed(QUrl(look.value(key).toString()), Link::Picture)) {
             look.insert(key, QString());
             missing.append(key);
         }
