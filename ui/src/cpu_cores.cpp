@@ -1,5 +1,7 @@
 #include "cpu_cores.h"
 
+#include <sched.h>
+
 #include <algorithm>
 #include <fstream>
 #include <map>
@@ -143,6 +145,19 @@ std::vector<int> fastest() {
         if (std::vector<int> cores = find(all); !cores.empty()) return cores;
     }
     return {};
+}
+
+std::string spare(const std::vector<int>& fastest) {
+    cpu_set_t allowed;
+    CPU_ZERO(&allowed);
+    if (fastest.empty() || ::sched_getaffinity(0, sizeof(allowed), &allowed) != 0) return {};
+    std::string list;
+    for (int cpu = 0; cpu < CPU_SETSIZE; ++cpu) {
+        if (!CPU_ISSET(cpu, &allowed) || std::find(fastest.begin(), fastest.end(), cpu) != fastest.end()) continue;
+        if (!list.empty()) list += ',';
+        list += std::to_string(cpu);
+    }
+    return list;
 }
 
 int logical_cpus(const std::vector<int>& cpus) {

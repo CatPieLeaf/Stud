@@ -381,6 +381,27 @@ QProcessEnvironment environment_before_settings() {
 
 // `for_wrapper`, when given, gets the same environment less the GPU choice and overlay, which are
 // the game's: a launch wrapper such as gamescope picks its own GPU and isn't the overlay's target.
+// Where Rosemary keeps which arrangement was faster.
+QString main_thread_core_result(stud::ui::client::Product product) {
+    return QString::fromStdString(stud::paths::state_dir()) +
+           (product == stud::ui::client::Product::Studio ? QStringLiteral("/main-thread-core-studio")
+                                                         : QStringLiteral("/main-thread-core"));
+}
+
+// Another Roblox or Rosemary may be faster the other way: what was found with an older one is dropped.
+void forget_old_main_thread_core_result(const QString& result, const QStringList& programs) {
+    const QDateTime found = QFileInfo(result).lastModified();
+    if (!found.isValid()) return;
+    for (const QString& program : programs) {
+        // An installed file can carry its build's date, so the inode's own counts too.
+        const QFileInfo info(program);
+        if (std::max(info.lastModified(), info.metadataChangeTime()) > found) {
+            QFile::remove(result);
+            return;
+        }
+    }
+}
+
 QProcessEnvironment client_environment(const stud::config::StudSettings& settings,
                                        stud::ui::client::Product product,
                                        QProcessEnvironment* for_wrapper = nullptr) {
@@ -400,6 +421,8 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
         QStringLiteral("ROSEMARY_SWAPCHAIN_MAIN_WINDOW_ONLY"), QStringLiteral("ROSEMARY_PROC_TRANSLATED"),
         QStringLiteral("ROSEMARY_REFUSED_PROGRAMS"), QStringLiteral("ROSEMARY_NOTIFICATIONS"),
         QStringLiteral("ROSEMARY_USER_NOTIFICATIONS"), QStringLiteral("ROSEMARY_KEY_MAP"),
+        QStringLiteral("ROSEMARY_MAIN_THREAD_CORE"), QStringLiteral("ROSEMARY_MAIN_THREAD_CORE_RESULT"),
+        QStringLiteral("ROSEMARY_SPARE_CPUS"),
     };
     for (const QString& name : env.keys()) {
         if (loads_code(name) || kFromSettings.contains(name)) env.remove(name);
@@ -481,6 +504,15 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
 
     // Ctrl for Command. The Player only for clipboard shortcuts, so games keep
     // Ctrl; Studio for every shortcut, as on Windows, with Super for Control.
+    if (settings.main_thread_core != "off") {
+        env.insert(QStringLiteral("ROSEMARY_MAIN_THREAD_CORE"),
+                   settings.main_thread_core == "on" ? QStringLiteral("1") : QStringLiteral("auto"));
+        env.insert(QStringLiteral("ROSEMARY_MAIN_THREAD_CORE_RESULT"), main_thread_core_result(product));
+        if (const std::string spare = stud::ui::cpu::spare(stud::ui::cpu::fastest()); !spare.empty()) {
+            env.insert(QStringLiteral("ROSEMARY_SPARE_CPUS"), QString::fromStdString(spare));
+        }
+    }
+
     if (product == stud::ui::client::Product::Studio) {
         env.insert(QStringLiteral("ROSEMARY_COMMAND_KEY"), QStringLiteral("ctrl"));
     } else {
@@ -1132,6 +1164,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
             QCoreApplication::translate("stud::ui::Main", "The Roblox client in %1 has no executable.").arg(build->app));
         return false;
     }
+    forget_old_main_thread_core_result(main_thread_core_result(product), {program, rosemary});
     QStringList args{QStringLiteral("run"), program};
     if (deep_link && player) args << QStringLiteral("-protocolString") << *deep_link;
     // As Studio's edit task: opened as a document, a second Studio would start

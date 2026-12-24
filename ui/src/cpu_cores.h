@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include <vector>
 
 // The fastest cores, read from the kernel, for pinning the client: on hybrid CPUs
@@ -10,6 +11,9 @@ namespace stud::ui::cpu {
 
 // Empty when every core is the same kind.
 std::vector<int> fastest();
+
+// The processors Stud itself may use that are not in `fastest`, in the kernel's list format.
+std::string spare(const std::vector<int>& fastest);
 
 // Cores, not SMT threads, among `cpus`; every online core when it is empty.
 int physical_cores(const std::vector<int>& cpus);

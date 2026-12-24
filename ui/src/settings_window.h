@@ -244,6 +244,7 @@ private:
     QComboBox* displayBackendCombo_;
     QComboBox* languageCombo_;
     QCheckBox* gamemodeCheck_;
+    QComboBox* mainThreadCoreCombo_;
     QCheckBox* mangohudCheck_;
     QLineEdit* wrapperEdit_;
     QPlainTextEdit* environmentEdit_;

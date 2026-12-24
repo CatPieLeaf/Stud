@@ -241,6 +241,8 @@ struct StudSettings {
 
     bool mangohud = false;
     bool gamemode = true;
+    // A processor core only Roblox's main thread uses: "auto" compares and keeps the faster, "on", "off".
+    std::string main_thread_core = "auto";
 
     // Where Roblox's screenshots go and the slideshow's come from. Empty for <Pictures>/Roblox.
     std::string screenshots_folder;

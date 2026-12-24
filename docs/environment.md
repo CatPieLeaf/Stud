@@ -24,7 +24,7 @@ the source and is missing from this file, so this list cannot quietly go stale.
 ## What Stud sets for the client
 
 These are Rosemary's own variables, set from Settings when Roblox starts. The
-`ROSEMARY_WINDOW_*`, `ROSEMARY_STATUS_ITEMS`, `ROSEMARY_BACKGROUND_FPS`, `ROSEMARY_NOTIFICATIONS`, `ROSEMARY_USER_NOTIFICATIONS`, `ROSEMARY_KEY_MAP` and `ROSEMARY_REFUSED_PROGRAMS`
+`ROSEMARY_WINDOW_*`, `ROSEMARY_STATUS_ITEMS`, `ROSEMARY_BACKGROUND_FPS`, `ROSEMARY_NOTIFICATIONS`, `ROSEMARY_USER_NOTIFICATIONS`, `ROSEMARY_KEY_MAP`, `ROSEMARY_MAIN_THREAD_CORE`, `ROSEMARY_MAIN_THREAD_CORE_RESULT`, `ROSEMARY_SPARE_CPUS` and `ROSEMARY_REFUSED_PROGRAMS`
 switches come from Stud's fork of Rosemary, [rosemary-stud](https://github.com/CatPieLeaf/rosemary-stud). The
 ones below are Settings' to decide, `ROSEMARY_SCREEN_REFRESH_RATE` and
 `ROSEMARY_BACKGROUND_FPS` aside: set in Stud's own environment, the others are
@@ -53,6 +53,9 @@ log.
 | `ROSEMARY_NOTIFICATIONS` | always | `$XDG_RUNTIME_DIR/stud/notifications` (`notifications-studio` for Studio): a socket the client listens on and shows each notification Stud sends from as a Mac-style banner, used as Notifications decides. |
 | `ROSEMARY_USER_NOTIFICATIONS` | Notifications from Roblox | `$XDG_RUNTIME_DIR/stud/roblox-notifications` (`studio-notifications` for Studio): a socket Stud listens on, where the client sends its own notifications for the desktop and hears which were clicked. |
 | `ROSEMARY_KEY_MAP` | Keys (Roblox only) | Which keys act as another, as `from:to` SDL scancodes; unset when there are none. |
+| `ROSEMARY_MAIN_THREAD_CORE` | CPU core for Roblox's main thread | `auto` for Automatic: a core only the main thread uses takes turns with the usual arrangement while the main thread limits the frame rate, and the faster one stays. `1` for Reserved; unset for Shared. |
+| `ROSEMARY_MAIN_THREAD_CORE_RESULT` | the same | `~/.local/state/stud/main-thread-core` (`main-thread-core-studio` for Studio): what Automatic found, kept until Roblox or Rosemary is updated. |
+| `ROSEMARY_SPARE_CPUS` | the same | The processors Stud keeps the client off, such as a hybrid CPU's small cores, where its background threads go while a core is reserved. |
 | `ROSEMARY_PROC_TRANSLATED` | always | `0`: the client is told it runs on an Intel Mac, as the CPU it sees says, rather than translated by Rosetta on Apple silicon. |
 | `SDL_APP_ID` | always | Stud's application id with `.player` or `.studio` after it, whose hidden desktop entry gives the taskbar the red stud for Roblox and the blue one for Studio. |
 | `ROSEMARY_REFUSED_PROGRAMS` | always | `RobloxPlayerInstaller:RobloxStudioInstaller`: Roblox's own installer is never run in the prefix, so it cannot put another build (a test channel's, say) over the one Stud installed and checked. |

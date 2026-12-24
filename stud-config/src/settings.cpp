@@ -377,6 +377,7 @@ StudSettings load_settings(const std::string& path) {
         result.cleaner_days = days;
     }
     read_bool("gamemode", result.gamemode);
+    read_string("mainThreadCore", result.main_thread_core, {"auto", "on", "off"});
     read_bool("systemTray", result.system_tray);
     read_bool("openPlayerDirectly", result.open_player_directly);
 
@@ -535,6 +536,7 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("recordServerHistory"), settings.record_server_history);
     doc.insert(QStringLiteral("cleanerDays"), settings.cleaner_days);
     doc.insert(QStringLiteral("gamemode"), settings.gamemode);
+    doc.insert(QStringLiteral("mainThreadCore"), text(settings.main_thread_core));
     doc.insert(QStringLiteral("systemTray"), settings.system_tray);
     doc.insert(QStringLiteral("openPlayerDirectly"), settings.open_player_directly);
     // Settings Stud no longer has (1.x's engine and some 2.0 ones), so the file only lists live ones.
