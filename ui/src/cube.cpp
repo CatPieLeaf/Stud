@@ -34,7 +34,11 @@ QImage drawn_stud() {
     p.setRenderHint(QPainter::Antialiasing);
     p.setPen(Qt::NoPen);
     const auto grey = [](float light) { return QColor::fromRgbF(light, light, light); };
-    theme::paint_stud(&p, theme::stud_in(stud.rect()), double(kSide) / theme::kGridCell, grey(0.8f), grey(0.22f), grey(0.6f), grey(0.5f));
+    // As much of the face as the logo's: a little less than the background's, which fits whole pixels.
+    constexpr double kLogoShare = 0.575;
+    const double in = kSide * (1 - kLogoShare) / 2;
+    const QRectF at = QRectF(stud.rect()).adjusted(in, in, -in, -in);
+    theme::paint_stud(&p, at, at.width() / theme::stud_in(QRectF(0, 0, theme::kGridCell, theme::kGridCell)).width(), grey(0.8f), grey(0.22f), grey(0.6f), grey(0.5f));
     return stud;
 }
 
