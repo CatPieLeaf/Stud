@@ -35,7 +35,7 @@ pkgbase = stud-bin
 	options = emptydirs
 	source = stud-bin-2.1.4.tar.zst::https://github.com/CatPieLeaf/Stud/releases/download/2.1.4/stud-2.1.4-x86_64.tar.zst
 	source = stud-2.1.4.tar.gz::https://github.com/CatPieLeaf/Stud/archive/refs/tags/2.1.4.tar.gz
-	sha256sums = 914483bc4d61642a7632387eecc657150ad42fdbbe8949bb5c5ee83f30edb47c
-	sha256sums = 17a6d9d32089a895a19c893f7d26a268e4b255717bd627aab115a83756c144ae
+	sha256sums = d7e3b9e657a51f85e91dc153899b1a5241ef5f874b2b54e81f92932790eaff03
+	sha256sums = 05be87c96066c0c5ea151c542494a4444214b38f0cb082ed254bdeff19a035e6
 
 pkgname = stud-bin
