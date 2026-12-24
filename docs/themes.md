@@ -1,0 +1,81 @@
+# Shared themes
+
+A theme is one JSON file. Add one in Settings, Themes, from a link or a file;
+Export there writes your saved look as one.
+
+```json
+{
+    "name": "Sunset",
+    "author": "You",
+    "version": "1",
+    "updateUrl": "https://raw.githubusercontent.com/you/sunset/main/theme.json",
+    "look": {
+        "themeMode": "dark",
+        "themeBackground": "https://i.imgur.com/example.png",
+        "themeColours": {
+            "page": "#1a1030,#400a2a@45",
+            "accent": "#ff9040"
+        },
+        "themeRadius": 8
+    },
+    "icons": {
+        "general": "https://raw.githubusercontent.com/you/sunset/main/general.svg"
+    }
+}
+```
+
+`name` and `look` are required.
+
+Every link has to be `https` and on GitHub (`github.com`,
+`raw.githubusercontent.com`), Imgur (`i.imgur.com`) or jsDelivr
+(`cdn.jsdelivr.net`). Stud refuses a theme with any other link.
+
+## Updates
+
+Stud reads `updateUrl` when it starts and installs the theme again when
+`version` there is different. A look you changed yourself after putting the theme
+on is left as you made it.
+
+## `look`
+
+The settings of the Themes page by their names in `~/.config/stud/config.json`:
+those that start with `theme` or `logo`, and `glow`, `loadingLayout`,
+`studTexture`, `studGradient`, `studAnimation`, `studSpeed`, `studDepth`,
+`studBlend` and `studRadius`. What a theme leaves out is as Stud has it. Other
+settings are ignored.
+
+`themeBackground`, `themeOverlayTexture` and `themeButtonTexture` are links to
+PNG, JPEG, WebP, GIF or SVG pictures.
+
+## `themeColours`
+
+`#rrggbb` or `#aarrggbb`. Several with commas between them are a gradient, and
+`@` with degrees after them is its direction: 0 goes right, 90 down.
+
+| Name | |
+|---|---|
+| `page`, `grid` | the background and its grid lines |
+| `titleBar` | title bars, menus and tooltips |
+| `cards`, `categories`, `lists`, `fields` | surfaces |
+| `buttons`, `buttonsHovered`, `buttonsPressed` | buttons |
+| `accent`, `accentHovered`, `selection` | what is chosen or active |
+| `lines`, `outlines`, `shadows` | edges |
+| `text`, `textSecondary`, `textMuted` | text |
+
+`grid`, `lists`, `accentHovered`, `lines`, `outlines`, `shadows` and the text
+colours take one colour.
+
+## `icons`
+
+Links by the name of the icon they replace. An icon keeps its own colours; one
+named with `-symbolic` after it takes the colour of the text beside it. A folder
+of PNG or SVG files with these names is an icon pack for Settings, Themes,
+Colours.
+
+- Categories: `general`, `graphics`, `discord`, `themes`, `roblox`, `history`,
+  `fflags`, `studio`, `debug`, `about`
+- Buttons: `configure`, `document-export`, `document-import`, `document-open`,
+  `document-save`, `document-save-as`, `edit-clear`, `edit-clear-history`,
+  `edit-copy`, `edit-delete`, `edit-undo`, `folder-documents`, `folder-open`,
+  `github`, `help-about`, `list-add`, `media-playback-start`, `text-x-generic`,
+  `tools-wizard`, `view-refresh`

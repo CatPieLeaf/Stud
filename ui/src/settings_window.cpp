@@ -10,6 +10,7 @@
 #include "logo_view.h"
 #include "cube_view.h"
 #include "theme.h"
+#include "theme_store.h"
 #include "frame_generation.h"
 #include "translations.h"
 
@@ -1733,6 +1734,9 @@ void SettingsWindow::loadFromDisk() {
     themeGrid_ = settings.theme_grid;
     themeColours_ = settings.theme_colours;
     themeButtonTexture_ = QString::fromStdString(settings.theme_button_texture);
+    installedTheme_ = QString::fromStdString(settings.installed_theme);
+    updateThemesCheck_->setChecked(settings.update_themes);
+    refreshSharedThemes();
     themeIcons_ = QString::fromStdString(settings.theme_icons);
     for (const auto& [key, value] : themeColours_) {
         const theme::Paint paint = theme::parse_paint(QString::fromStdString(value));
@@ -2079,6 +2083,8 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_grid = themeGrid_;
     settings.theme_colours = themeColours_;
     settings.theme_button_texture = themeButtonTexture_.toStdString();
+    settings.installed_theme = installedTheme_.toStdString();
+    settings.update_themes = updateThemesCheck_->isChecked();
     settings.theme_icons = themeIcons_.toStdString();
     settings.theme_pattern = themePattern_;
     settings.theme_motion = selected_data(themeMotionCombo_);
@@ -2419,6 +2425,126 @@ void SettingsWindow::previewTheme() {
 }
 
 
+void SettingsWindow::refreshSharedThemes() {
+    const QSignalBlocker quiet(sharedThemeCombo_);
+    sharedThemeCombo_->clear();
+    sharedThemeCombo_->addItem(tr("Your own"), QString());
+    for (const themes::Theme& theme : themes::installed()) {
+        sharedThemeCombo_->addItem(theme.author.isEmpty() ? theme.name : tr("%1 by %2").arg(theme.name, theme.author), theme.id);
+    }
+    sharedThemeCombo_->setCurrentIndex(std::max(0, sharedThemeCombo_->findData(installedTheme_)));
+    sharedThemeRemove_->setEnabled(sharedThemeCombo_->currentIndex() > 0);
+}
+
+// On at once, and saved: a theme is a whole look, not one more change to the form.
+void SettingsWindow::wearTheme(const QString& id) {
+    try {
+        themes::wear(id);
+        const auto settings = stud::config::load_settings(stud::config::default_config_path());
+        loadFromDisk();
+        theme::apply(theme::look_of(settings));
+        set_cube_look(cube_look(settings));
+        set_logo_look(logo_look(settings));
+        sharedThemeStatus_->clear();
+    } catch (const stud::config::SettingsError& error) {
+        sharedThemeStatus_->setText(QString::fromStdString(error.what()));
+        refreshSharedThemes();
+    }
+}
+
+void SettingsWindow::buildSharedThemesCard(QVBoxLayout* tab) {
+    auto* card = new QGroupBox(tr("Themes"), this);
+    auto* column = new QVBoxLayout(card);
+    auto* form = new QFormLayout();
+    form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+    column->addLayout(form);
+    sharedThemeCombo_ = new QComboBox(card);
+    sharedThemeCombo_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    sharedThemeCombo_->setMinimumContentsLength(24);
+    connect(sharedThemeCombo_, &QComboBox::activated, this, [this] { wearTheme(sharedThemeCombo_->currentData().toString()); });
+    form->addRow(tr("Theme"), sharedThemeCombo_);
+    updateThemesCheck_ = new QCheckBox(card);
+    updateThemesCheck_->setToolTip(tr("Get new versions of installed themes when Stud starts"));
+    form->addRow(tr("Keep up to date"), updateThemesCheck_);
+
+    auto* buttons = new QHBoxLayout();
+    const auto button = [card, buttons](const char* icon, QStyle::StandardPixmap fallback, const QString& name) {
+        auto* made = new QPushButton(mono_icon(icon, fallback), name, card);
+        buttons->addWidget(made);
+        return made;
+    };
+    auto* link = button("list-add", QStyle::SP_FileDialogNewFolder, tr("Add link"));
+    auto* file = button("document-import", QStyle::SP_DialogOpenButton, tr("Add file"));
+    auto* share = button("document-export", QStyle::SP_DialogSaveButton, tr("Export"));
+    auto* update = button("view-refresh", QStyle::SP_BrowserReload, tr("Update"));
+    sharedThemeRemove_ = button("edit-delete", QStyle::SP_TrashIcon, tr("Remove"));
+    buttons->addStretch();
+    column->addLayout(buttons);
+    sharedThemeStatus_ = new QLabel(card);
+    sharedThemeStatus_->setObjectName(QStringLiteral("gridRowSubtitle"));
+    sharedThemeStatus_->setTextFormat(Qt::PlainText);
+    sharedThemeStatus_->setWordWrap(true);
+    column->addWidget(sharedThemeStatus_);
+
+    // The window can be closed before a download answers.
+    const auto added = [window = QPointer<SettingsWindow>(this)](const QString& id, const QString& error) {
+        if (window == nullptr) return;
+        if (!error.isEmpty()) return window->sharedThemeStatus_->setText(error);
+        window->wearTheme(id);
+    };
+    connect(link, &QPushButton::clicked, this, [this, added] {
+        const QString address = QInputDialog::getText(this, tr("Add theme"), tr("A link to a theme on GitHub, Imgur or jsDelivr:")).trimmed();
+        if (address.isEmpty()) return;
+        sharedThemeStatus_->setText(tr("Downloading..."));
+        themes::install_from(QUrl(address), added);
+    });
+    connect(file, &QPushButton::clicked, this, [this, added] {
+        const QString path = QFileDialog::getOpenFileName(this, tr("Add theme"), QString(), tr("JSON files (*.json);;All files (*)"));
+        if (path.isEmpty()) return;
+        QFile in(path);
+        if (!in.open(QIODevice::ReadOnly)) return sharedThemeStatus_->setText(tr("Could not read %1.").arg(path));
+        sharedThemeStatus_->setText(tr("Downloading..."));
+        themes::install(in.readAll(), added);
+    });
+    connect(share, &QPushButton::clicked, this, [this] {
+        const QString name = QInputDialog::getText(this, tr("Export theme"), tr("The theme's name:")).trimmed();
+        if (name.isEmpty()) return;
+        const QString author = QInputDialog::getText(this, tr("Export theme"), tr("Who made it (optional):")).trimmed();
+        const QString path = QFileDialog::getSaveFileName(this, tr("Export theme"), QDir::homePath() + QStringLiteral("/theme.json"),
+                                                          tr("JSON files (*.json)"));
+        if (path.isEmpty()) return;
+        QStringList missing;
+        const QByteArray text = themes::exported(name, author, missing);
+        QSaveFile out(path);
+        if (!out.open(QIODevice::WriteOnly) || out.write(text) != text.size() || !out.commit()) {
+            return sharedThemeStatus_->setText(tr("Could not write %1.").arg(path));
+        }
+        sharedThemeStatus_->setText(missing.isEmpty() ? tr("The saved look was exported to %1.").arg(path)
+                                                      : tr("The saved look was exported to %1. Upload these pictures and put their links in it: %2")
+                                                            .arg(path, missing.join(QStringLiteral(", "))));
+    });
+    connect(update, &QPushButton::clicked, this, [this] {
+        sharedThemeStatus_->setText(tr("Checking..."));
+        themes::update_installed([window = QPointer<SettingsWindow>(this)](const QStringList& updated) {
+            if (window == nullptr) return;
+            if (updated.isEmpty()) return window->sharedThemeStatus_->setText(tr("Every theme is up to date."));
+            window->loadFromDisk();
+            window->sharedThemeStatus_->setText(tr("Updated: %1").arg(updated.join(QStringLiteral(", "))));
+        });
+    });
+    connect(sharedThemeRemove_, &QPushButton::clicked, this, [this] {
+        const QString id = sharedThemeCombo_->currentData().toString();
+        if (QMessageBox::question(this, tr("Remove theme"), tr("Remove %1 and go back to your own look?").arg(sharedThemeCombo_->currentText())) !=
+            QMessageBox::Yes) {
+            return;
+        }
+        wearTheme({});
+        themes::remove(id);
+        refreshSharedThemes();
+    });
+    tab->addWidget(card);
+}
+
 void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
     auto* card = new QGroupBox(tr("Colours"), this);
     auto* column = new QVBoxLayout(card);
@@ -2728,6 +2854,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     appearanceRows->addRow(tr("Loading screen"), loadingLayoutCombo_);
     same_width({themeModeCombo_, themeOverlaySpin_, themeBackgroundBlurSpin_, themeParallaxSpin_, themeOverlayTextureSpin_, themeBackgroundCombo_, themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_,
                 themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_});
+    buildSharedThemesCard(parts[0]);
     parts[0]->addWidget(appearance);
     buildColoursCard(parts[1]);
 

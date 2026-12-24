@@ -120,6 +120,10 @@ struct StudSettings {
     int theme_overlay_texture_opacity = 50;
     // What moves round a window's edge: "none", "rainbow", "chase" or "pulse".
     std::string theme_border = "none";
+    // The shared theme this look came from (ui/src/theme_store.h), "" for the user's own, and
+    // whether shared themes are brought up to date when Stud starts.
+    std::string installed_theme;
+    bool update_themes = true;
     // What the pattern is: "grid" or "studs". And how it moves: "none", "drift", "lights" or "twinkle".
     std::string theme_pattern = "grid";
     std::string theme_motion = "none";
@@ -257,6 +261,16 @@ struct LaunchSettings {
     std::string wrapper, environment;
 };
 LaunchSettings launch_settings_in(const std::string& text);
+// The part of the config that is Stud's look, as a JSON object: what a shared theme holds.
+std::string look_in(const std::string& config_path);
+// `look` with only what a look may set. Throws SettingsError when Stud would refuse a value.
+std::string checked_look(const std::string& look);
+// Whether the config has just the look `look` gives it.
+bool wears_look(const std::string& config_path, const std::string& look);
+// Gives the config `look`, everything it leaves out at Stud's own, as the installed theme `id`
+// ("" for the user's own). Throws SettingsError, having written nothing, for one Stud would refuse.
+void wear_look(const std::string& config_path, const std::string& look, const std::string& id);
+
 // Puts an exported document back, all of it or none. Throws SettingsError, having written
 // nothing, unless it is an export whose settings load and whose FFlags are JSON objects.
 // The launch wrapper and environment stay as they are unless take_launch is set.

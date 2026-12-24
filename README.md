@@ -215,6 +215,12 @@ Tests that need a GPU or a notification service report skipped without one. On a
 Every debugging switch is listed in [`docs/environment.md`](docs/environment.md).
 </details>
 
+<details>
+<summary>Making a theme</summary>
+
+The format of a shared theme is in [`docs/themes.md`](docs/themes.md).
+</details>
+
 <br>
 
 <div align="center">

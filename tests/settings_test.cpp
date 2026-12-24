@@ -221,6 +221,31 @@ int main(int argc, char** argv) {
               "the window, title bar and legacy settings survive a save");
     }
     check(throws_on(dir + "/bad_overlay.json", R"({"themeOverlay": 101})"), "an overlay over 100 throws");
+    {
+        // A look goes on and comes off without touching anything else.
+        const std::string file = dir + "/worn.json";
+        stud::config::StudSettings mine;
+        mine.theme_radius = 9;
+        mine.gamemode = false;
+        stud::config::save_settings(file, mine);
+        const std::string own = stud::config::look_in(file);
+        const std::string look = R"({"themeRadius": 3, "themeOverlay": 20, "launchWrapper": "evil", "installedTheme": "x"})";
+        stud::config::wear_look(file, look, "abc");
+        const auto worn = stud::config::load_settings(file);
+        check(worn.theme_radius == 3 && worn.theme_overlay == 20 && worn.installed_theme == "abc" && !worn.gamemode,
+              "a look is worn");
+        check(worn.launch_wrapper.empty(), "a look sets nothing but the look");
+        check(stud::config::wears_look(file, look) && !stud::config::wears_look(file, own), "the look worn is recognised");
+        stud::config::wear_look(file, own, "");
+        check(stud::config::load_settings(file).theme_radius == 9, "one's own look comes back");
+        bool refused = false;
+        try {
+            stud::config::wear_look(file, R"({"themeRadius": -1})", "bad");
+        } catch (const stud::config::SettingsError&) {
+            refused = true;
+        }
+        check(refused && stud::config::load_settings(file).theme_radius == 9, "a bad look changes nothing");
+    }
     check(throws_on(dir + "/bad_colour.json", R"({"themeColours": {"text": "red"}})"), "an element colour that isn't one throws");
     check(throws_on(dir + "/bad_blur.json", R"({"themeShadowBlur": -1})"), "a negative shadow blur throws");
     check(throws_on(dir + "/bad_title_bar.json", R"({"themeTitleBar": "round"})"), "an unknown title bar throws");

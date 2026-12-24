@@ -136,6 +136,11 @@ private:
     bool themeGrid_ = true;
     std::map<std::string, std::string> themeColours_;
     QString themeButtonTexture_;
+    QString installedTheme_;
+    QComboBox* sharedThemeCombo_ = nullptr;
+    QPushButton* sharedThemeRemove_ = nullptr;
+    QCheckBox* updateThemesCheck_ = nullptr;
+    QLabel* sharedThemeStatus_ = nullptr;
     QString themeIcons_;
     QComboBox* themeGradientCombo_ = nullptr;
     struct ElementSwatch {
@@ -198,6 +203,9 @@ private:
     QSpinBox* cleanerSpin_;
     void buildHistoryTab(QVBoxLayout* tab);
     void buildThemesTab(const std::vector<QVBoxLayout*>& parts);
+    void buildSharedThemesCard(QVBoxLayout* tab);
+    void refreshSharedThemes();
+    void wearTheme(const QString& id);
     void buildColoursCard(QVBoxLayout* tab);
     void pickElement(const QString& key, const QString& name, const QColor& own, bool second);
     QString choosePicture(const QString& title);

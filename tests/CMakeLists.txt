@@ -1,5 +1,5 @@
 if(STUD_BUILD_UI)
-    find_package(Qt6 REQUIRED COMPONENTS DBus Widgets)
+    find_package(Qt6 REQUIRED COMPONENTS DBus Network Widgets)
     # These need desktop services and skip without them, e.g. in a chroot or CI container.
     add_executable(stud_gpu_enum_test gpu_enum_test.cpp)
     target_link_libraries(stud_gpu_enum_test PRIVATE stud_ui_gpu_enum)
@@ -33,6 +33,14 @@ if(STUD_BUILD_UI)
     target_link_libraries(stud_drawing_test PRIVATE stud_ui_mac_client Qt6::Widgets)
     add_test(NAME drawing_test COMMAND stud_drawing_test)
     set_tests_properties(drawing_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+    # Shared themes: what one may link to and change, and wearing one.
+    add_executable(stud_theme_store_test theme_store_test.cpp ${CMAKE_SOURCE_DIR}/ui/src/theme_store.cpp
+                   ${CMAKE_SOURCE_DIR}/ui/src/github_mirror.cpp)
+    target_include_directories(stud_theme_store_test PRIVATE ${CMAKE_SOURCE_DIR}/ui/src)
+    target_compile_definitions(stud_theme_store_test PRIVATE STUD_VERSION="${STUD_VERSION}")
+    target_link_libraries(stud_theme_store_test PRIVATE stud_ui_mac_client Qt6::Gui Qt6::Network)
+    add_test(NAME theme_store_test COMMAND stud_theme_store_test)
 
     # Which launch arguments are Roblox links.
     add_executable(stud_launch_uri_test launch_uri_test.cpp)

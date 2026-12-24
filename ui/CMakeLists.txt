@@ -97,6 +97,7 @@ add_executable(stud-ui
     src/backdrop.cpp
     src/panorama.cpp
     src/theme.cpp
+    src/theme_store.cpp
     src/title_bar.cpp
     src/grid_rows.cpp
     src/update_check.cpp

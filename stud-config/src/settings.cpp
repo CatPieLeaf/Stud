@@ -181,6 +181,8 @@ StudSettings load_settings(const std::string& path) {
             throw SettingsError("stud: config '" + path + "' has a \"" + key + "\" below 0");
         }
     }
+    read_text("installedTheme", result.installed_theme);
+    read_bool("updateThemes", result.update_themes);
     read_text("themeOverlayTexture", result.theme_overlay_texture);
     read_string("themeBorder", result.theme_border, {"none", "rainbow", "chase", "pulse"});
     read_bool("themeOutlines", result.theme_outlines);
@@ -405,6 +407,8 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeOverlayTexture"), text(settings.theme_overlay_texture));
     doc.insert(QStringLiteral("themeOverlayTextureOpacity"), settings.theme_overlay_texture_opacity);
     doc.insert(QStringLiteral("themeBorder"), text(settings.theme_border));
+    doc.insert(QStringLiteral("installedTheme"), text(settings.installed_theme));
+    doc.insert(QStringLiteral("updateThemes"), settings.update_themes);
     doc.insert(QStringLiteral("themeShadowOpacity"), settings.theme_shadow_opacity);
     doc.insert(QStringLiteral("themeOutlines"), settings.theme_outlines);
     doc.insert(QStringLiteral("themeTitleBar"), text(settings.theme_title_bar));
@@ -499,6 +503,61 @@ void write_object(const std::string& path, const QJsonObject& object) {
 }
 
 }  // namespace
+
+namespace {
+
+bool is_look_key(const QString& key) {
+    static const QStringList others = {"studTexture", "studTextureFile", "studGradient", "studAnimation", "studSpeed",
+                                       "studDepth",   "studBlend",       "studRadius",   "glow",          "loadingLayout"};
+    return key.startsWith(QLatin1String("theme")) || key.startsWith(QLatin1String("logo")) || others.contains(key);
+}
+
+QJsonObject look_part(const QJsonObject& config) {
+    QJsonObject look;
+    for (auto it = config.begin(); it != config.end(); ++it) {
+        if (is_look_key(it.key())) look.insert(it.key(), it.value());
+    }
+    return look;
+}
+
+QJsonObject parsed_look(const std::string& look) {
+    const QJsonDocument doc = QJsonDocument::fromJson(QByteArray::fromStdString(look));
+    if (!doc.isObject()) throw SettingsError("stud: the look is not a JSON object");
+    return look_part(doc.object());
+}
+
+// Every key of `look`, those it leaves out at their defaults, as Stud itself writes them.
+QJsonObject complete_look(const QJsonObject& look) {
+    QTemporaryDir dir;
+    const std::string file = dir.filePath(QStringLiteral("look.json")).toStdString();
+    write_object(file, look);
+    save_settings(file, load_settings(file));
+    return look_part(*object_in(file));
+}
+
+}
+
+std::string look_in(const std::string& config_path) {
+    return QJsonDocument(look_part(object_in(config_path).value_or(QJsonObject()))).toJson(QJsonDocument::Compact).toStdString();
+}
+
+std::string checked_look(const std::string& look) {
+    const QJsonObject own = parsed_look(look);
+    complete_look(own);
+    return QJsonDocument(own).toJson(QJsonDocument::Compact).toStdString();
+}
+
+bool wears_look(const std::string& config_path, const std::string& look) {
+    return complete_look(look_part(object_in(config_path).value_or(QJsonObject()))) == complete_look(parsed_look(look));
+}
+
+void wear_look(const std::string& config_path, const std::string& look, const std::string& id) {
+    const QJsonObject all = complete_look(parsed_look(look));
+    QJsonObject config = object_in(config_path).value_or(QJsonObject());
+    for (auto it = all.begin(); it != all.end(); ++it) config.insert(it.key(), it.value());
+    config.insert(QStringLiteral("installedTheme"), text(id));
+    write_object(config_path, config);
+}
 
 std::string export_settings(const std::string& config_path, const std::string& flags_path,
                             const std::string& studio_flags_path) {

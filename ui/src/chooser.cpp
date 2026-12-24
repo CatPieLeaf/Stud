@@ -1,5 +1,6 @@
 #include "quotes.h"
 #include "theme.h"
+#include "theme_store.h"
 #include "title_bar.h"
 #include "project_links.h"
 #include "mono_icon.h"
@@ -449,6 +450,21 @@ std::optional<client::Product> choose_product() {
                      [mark_outdated](const QString&) { mark_outdated(); });
     if (UpdateCheck::updateAvailable()) mark_outdated();
     UpdateCheck::start();
+    static bool themes_checked = false;
+    if (!std::exchange(themes_checked, true)) {
+        try {
+            if (stud::config::load_settings(stud::config::default_config_path()).update_themes) {
+                themes::update_installed([](const QStringList& updated) {
+                    if (updated.isEmpty()) return;
+                    try {
+                        theme::apply(theme::look_of(stud::config::load_settings(stud::config::default_config_path())));
+                    } catch (const stud::config::SettingsError&) {
+                    }
+                });
+            }
+        } catch (const stud::config::SettingsError&) {
+        }
+    }
     about->addWidget(by, 0, Qt::AlignRight);
     about->addWidget(version, 0, Qt::AlignRight);
     auto* notes = new QPushButton(&dialog);
