@@ -378,13 +378,6 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     gamemodeCheck_ = new QCheckBox(tr("GameMode"), this);
     gamemodeCheck_->setToolTip(tr("Runs Roblox with Feral GameMode."));
     general->addWidget(gamemodeCheck_);
-    general->addWidget(new QLabel(tr("CPU core for Roblox's main thread"), this));
-    mainThreadCoreCombo_ = new QComboBox(this);
-    mainThreadCoreCombo_->addItem(tr("Automatic"), QStringLiteral("auto"));
-    mainThreadCoreCombo_->addItem(tr("Reserved"), QStringLiteral("on"));
-    mainThreadCoreCombo_->addItem(tr("Shared"), QStringLiteral("off"));
-    mainThreadCoreCombo_->setToolTip(tr("Automatic keeps whichever is faster."));
-    general->addWidget(mainThreadCoreCombo_);
     controllersCheck_ = new QCheckBox(tr("Game controllers"), this);
     controllersCheck_->setVisible(stud::config::in_flatpak());
     general->addWidget(controllersCheck_);
@@ -809,7 +802,6 @@ void SettingsWindow::installResets() {
     add(displayBackendCombo_, [this, d] { select_data(displayBackendCombo_, d.display_backend); });
     add(languageCombo_, [this, d] { select_data(languageCombo_, d.language); });
     add(gamemodeCheck_, [this, d] { gamemodeCheck_->setChecked(d.gamemode); });
-    add(mainThreadCoreCombo_, [this, d] { select_data(mainThreadCoreCombo_, d.main_thread_core); });
     add(mangohudCheck_, [this, d] { mangohudCheck_->setChecked(d.mangohud); });
     add(screenshots_.choose, [this] { setScreenshotsFolder(QString()); });
     add(wrapperEdit_, [this, d] { wrapperEdit_->setText(QString::fromStdString(d.launch_wrapper)); });
@@ -1834,7 +1826,6 @@ void SettingsWindow::loadFromDisk() {
     historyServersCheck_->setChecked(settings.record_server_history);
     historyServersCheck_->setEnabled(settings.record_game_history);
     gamemodeCheck_->setChecked(settings.gamemode);
-    select_data(mainThreadCoreCombo_, settings.main_thread_core);
     trayCheck_->setChecked(settings.system_tray);
     playerDirectlyCheck_->setChecked(settings.open_player_directly);
     cleanerSpin_->setValue(settings.cleaner_days);
@@ -2168,7 +2159,6 @@ bool SettingsWindow::onSaveClicked() {
     settings.record_game_history = historyGamesCheck_->isChecked();
     settings.record_server_history = historyServersCheck_->isChecked();
     settings.gamemode = gamemodeCheck_->isChecked();
-    settings.main_thread_core = selected_data(mainThreadCoreCombo_);
     settings.system_tray = trayCheck_->isChecked();
     settings.open_player_directly = playerDirectlyCheck_->isChecked();
     settings.cleaner_days = cleanerSpin_->value();

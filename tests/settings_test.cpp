@@ -67,7 +67,6 @@ int main(int argc, char** argv) {
     settings.display_backend = "x11";
     settings.mangohud = true;
     settings.gamemode = false;
-    settings.main_thread_core = "off";
     settings.system_tray = false;
     settings.open_player_directly = true;
     settings.background_fps = 120;
@@ -97,7 +96,6 @@ int main(int argc, char** argv) {
     check(loaded.display_backend == "x11", "the display backend round-trips");
     check(loaded.mangohud, "mangohud round-trips");
     check(!loaded.gamemode, "gamemode round-trips");
-    check(loaded.main_thread_core == "off", "the main thread's core round-trips");
     check(!loaded.system_tray, "the system tray round-trips");
     check(loaded.open_player_directly, "opening Roblox Player directly round-trips");
     check(loaded.background_fps == 120, "the background frame rate round-trips");

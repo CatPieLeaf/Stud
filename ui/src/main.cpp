@@ -504,13 +504,10 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
 
     // Ctrl for Command. The Player only for clipboard shortcuts, so games keep
     // Ctrl; Studio for every shortcut, as on Windows, with Super for Control.
-    if (settings.main_thread_core != "off") {
-        env.insert(QStringLiteral("ROSEMARY_MAIN_THREAD_CORE"),
-                   settings.main_thread_core == "on" ? QStringLiteral("1") : QStringLiteral("auto"));
-        env.insert(QStringLiteral("ROSEMARY_MAIN_THREAD_CORE_RESULT"), main_thread_core_result(product));
-        if (const std::string spare = stud::ui::cpu::spare(stud::ui::cpu::fastest()); !spare.empty()) {
-            env.insert(QStringLiteral("ROSEMARY_SPARE_CPUS"), QString::fromStdString(spare));
-        }
+    env.insert(QStringLiteral("ROSEMARY_MAIN_THREAD_CORE"), QStringLiteral("auto"));
+    env.insert(QStringLiteral("ROSEMARY_MAIN_THREAD_CORE_RESULT"), main_thread_core_result(product));
+    if (const std::string spare = stud::ui::cpu::spare(stud::ui::cpu::fastest()); !spare.empty()) {
+        env.insert(QStringLiteral("ROSEMARY_SPARE_CPUS"), QString::fromStdString(spare));
     }
 
     if (product == stud::ui::client::Product::Studio) {
