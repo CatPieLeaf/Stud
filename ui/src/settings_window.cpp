@@ -689,7 +689,11 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
 
     // ---- Customizations ----------------------------------------------------------
 
-    buildThemesTab(add_tab(tr("Themes"), mono_resource_icon(QStringLiteral(":/icons/themes.png"))));
+    {
+        const auto parts = add_parts(tr("Themes"), mono_resource_icon(QStringLiteral(":/icons/themes.png")),
+                                     {tr("Appearance"), tr("Colours"), tr("Animations"), tr("Windows"), tr("Stud")});
+        buildThemesTab(parts);
+    }
 
     // ---- FFlags --------------------------------------------------------
     buildRobloxTab(add_tab(tr("Roblox"), mono_resource_icon(QStringLiteral(":/icons/roblox.png"))));
@@ -1727,6 +1731,12 @@ void SettingsWindow::loadFromDisk() {
     }
     themeBackground_ = QString::fromStdString(settings.theme_background);
     themeGrid_ = settings.theme_grid;
+    themeColours_ = settings.theme_colours;
+    themeButtonTexture_ = QString::fromStdString(settings.theme_button_texture);
+    for (const auto& [key, value] : themeColours_) {
+        const theme::Paint paint = theme::parse_paint(QString::fromStdString(value));
+        if (paint.stops.size() > 1) themeGradientCombo_->setCurrentIndex(std::max(0, themeGradientCombo_->findData(paint.degrees)));
+    }
     themePattern_ = settings.theme_pattern;
     select_data(themeBackgroundCombo_, !themeBackground_.isEmpty() ? "picture" : themeGrid_ ? themePattern_ : "none");
     select_data(themeBackgroundFitCombo_, settings.theme_background_fit);
@@ -2059,6 +2069,8 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_accent_source = source_of(themeAccentSystem_, themeAccentRainbow_);
     settings.theme_background = themeBackground_.toStdString();
     settings.theme_grid = themeGrid_;
+    settings.theme_colours = themeColours_;
+    settings.theme_button_texture = themeButtonTexture_.toStdString();
     settings.theme_pattern = themePattern_;
     settings.theme_motion = selected_data(themeMotionCombo_);
     settings.glow = glowSpin_->value();
@@ -2270,14 +2282,17 @@ void SettingsWindow::refreshFrameGeneration() {
 }
 
 // Asks for the background picture; without one the background stays what it was.
-void SettingsWindow::chooseBackground() {
+QString SettingsWindow::choosePicture(const QString& title) {
     // The formats the Qt it runs on can read: SVG and WebP come as plugins.
     QStringList types;
     for (const char* type : {"png", "jpg", "jpeg", "webp", "gif", "svg"}) {
         if (QImageReader::supportedImageFormats().contains(type)) types.append(QStringLiteral("*.") + QLatin1String(type));
     }
-    const QString file = QFileDialog::getOpenFileName(this, tr("Background"), QString(),
-                                                      tr("Images (%1)").arg(types.join(QLatin1Char(' '))));
+    return QFileDialog::getOpenFileName(this, title, QString(), tr("Images (%1)").arg(types.join(QLatin1Char(' '))));
+}
+
+void SettingsWindow::chooseBackground() {
+    const QString file = choosePicture(tr("Background"));
     if (!file.isEmpty()) {
         themeBackground_ = file;
         themeGrid_ = true;
@@ -2305,6 +2320,8 @@ void SettingsWindow::previewTheme() {
         if (themeGrid_ && shown != "picture") themePattern_ = shown;
     }
     look.grid = themeGrid_;
+    look.colours = themeColours_;
+    look.button_texture = themeButtonTexture_;
     look.studs = themePattern_ == "studs";
     look.motion = themeMotionCombo_->currentData().toString();
     look.stretch = themeBackgroundFitCombo_->currentData().toString() == QLatin1String("stretch");
@@ -2342,6 +2359,25 @@ void SettingsWindow::previewTheme() {
         swatch.fill(colour);
         button->setIcon(QIcon(swatch));
     }
+    for (const auto& swatch : elementSwatches_) {
+        const auto it = themeColours_.find(swatch.key.toStdString());
+        const bool chosen = it != themeColours_.end();
+        // Framed, so that a button's own colour shows on that button.
+        const auto framed = [side](const QColor& colour) {
+            QPixmap square(side, side);
+            square.fill(colour);
+            QPainter p(&square);
+            p.setPen(theme::kMuted);
+            p.drawRect(0, 0, side - 1, side - 1);
+            p.end();
+            return QIcon(square);
+        };
+        swatch.from->setIcon(framed(*swatch.colour));
+        swatch.reset->setEnabled(chosen && !legacy);
+        if (swatch.to == nullptr) continue;
+        const auto stops = chosen ? theme::parse_paint(QString::fromStdString(it->second)).stops : QList<QColor>();
+        swatch.to->setIcon(framed(stops.size() > 1 ? stops.last() : QColor(Qt::transparent)));
+    }
     themeBackgroundState_->setText(themeBackground_.isEmpty() ? QString() : QFileInfo(themeBackground_).fileName());
     themeBackgroundState_->setToolTip(themeBackground_);
     themeBackgroundState_->setVisible(!themeBackground_.isEmpty());
@@ -2360,7 +2396,104 @@ static void same_width(const QList<QWidget*>& fields) {
     }
 }
 
-void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
+void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
+    auto* card = new QGroupBox(tr("Colours"), this);
+    auto* column = new QVBoxLayout(card);
+    auto* grid = new QGridLayout();
+    column->addLayout(grid);
+    const auto elements = theme::elements();
+    const int rows = (int(elements.size()) + 1) / 2;
+    for (int i = 0; i < int(elements.size()); ++i) {
+        const theme::Element& element = elements[size_t(i)];
+        const int row = i % rows, left = i / rows * 5;
+        grid->addWidget(new QLabel(element.name, card), row, left);
+        auto* from = new QToolButton(card);
+        from->setToolTip(tr("Pick a colour"));
+        connect(from, &QToolButton::clicked, this, [this, key = element.key, name = element.name, own = element.colour] {
+            pickElement(key, name, *own, false);
+        });
+        grid->addWidget(from, row, left + 1);
+        QToolButton* to = nullptr;
+        if (element.surface) {
+            to = new QToolButton(card);
+            to->setToolTip(tr("Fade into another colour"));
+            connect(to, &QToolButton::clicked, this, [this, key = element.key, name = element.name, own = element.colour] {
+                pickElement(key, name, *own, true);
+            });
+            grid->addWidget(to, row, left + 2);
+        }
+        auto* reset = new QToolButton(card);
+        reset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
+        reset->setToolTip(tr("Back to the theme's own"));
+        connect(reset, &QToolButton::clicked, this, [this, key = element.key] {
+            themeColours_.erase(key.toStdString());
+            previewTheme();
+        });
+        grid->addWidget(reset, row, left + 3);
+        elementSwatches_.push_back({element.key, element.colour, from, to, reset});
+    }
+    grid->setColumnMinimumWidth(4, theme::layout_unit());
+    grid->setColumnStretch(0, 1);
+    grid->setColumnStretch(5, 1);
+
+    auto* form = new QFormLayout();
+    form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+    column->addLayout(form);
+    themeGradientCombo_ = new QComboBox(card);
+    for (const auto& [name, degrees] : {std::pair{tr("Down"), 90}, {tr("Right"), 0}, {tr("Diagonal"), 45}}) {
+        themeGradientCombo_->addItem(name, degrees);
+    }
+    connect(themeGradientCombo_, &QComboBox::activated, this, [this] {
+        const int degrees = themeGradientCombo_->currentData().toInt();
+        for (auto& [key, value] : themeColours_) {
+            theme::Paint paint = theme::parse_paint(QString::fromStdString(value));
+            paint.degrees = degrees;
+            value = theme::paint_text(paint).toStdString();
+        }
+        previewTheme();
+    });
+    form->addRow(tr("Gradients go"), themeGradientCombo_);
+    auto* textureRow = new QHBoxLayout();
+    auto* texture = new QPushButton(mono_icon("document-open", QStyle::SP_DialogOpenButton), tr("Choose picture"), card);
+    connect(texture, &QPushButton::clicked, this, [this] {
+        if (const QString file = choosePicture(tr("Button texture")); !file.isEmpty()) themeButtonTexture_ = file;
+        previewTheme();
+    });
+    textureRow->addWidget(texture);
+    auto* textureReset = new QToolButton(card);
+    textureReset->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
+    textureReset->setToolTip(tr("No texture"));
+    connect(textureReset, &QToolButton::clicked, this, [this] {
+        themeButtonTexture_.clear();
+        previewTheme();
+    });
+    textureRow->addWidget(textureReset);
+    form->addRow(tr("Button texture"), textureRow);
+    tab->addWidget(card);
+    themeControls_.append(card);
+}
+
+void SettingsWindow::pickElement(const QString& key, const QString& name, const QColor& own, bool second) {
+    theme::Paint paint;
+    if (const auto it = themeColours_.find(key.toStdString()); it != themeColours_.end()) {
+        paint = theme::parse_paint(QString::fromStdString(it->second));
+    }
+    if (paint.stops.isEmpty()) paint.stops = {own};
+    paint.degrees = themeGradientCombo_->currentData().toInt();
+    const QColor picked = QColorDialog::getColor(paint.stops.last(), this, name, QColorDialog::ShowAlphaChannel);
+    if (!picked.isValid()) return;
+    if (!second) {
+        paint.stops.first() = picked;
+    } else if (paint.stops.size() == 1) {
+        paint.stops.append(picked);
+    } else {
+        paint.stops.last() = picked;
+    }
+    themeColours_[key.toStdString()] = theme::paint_text(paint).toStdString();
+    previewTheme();
+}
+
+void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     // ---- Stud's own look (theme.h) --------------------------------------
     auto* appearance = new QGroupBox(tr("Appearance"), this);
     auto* appearanceRows = new QFormLayout(appearance);
@@ -2521,7 +2654,8 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     appearanceRows->addRow(tr("Loading screen"), loadingLayoutCombo_);
     same_width({themeModeCombo_, themeOverlaySpin_, themeBackgroundCombo_, themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_,
                 themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_});
-    tab->addWidget(appearance);
+    parts[0]->addWidget(appearance);
+    buildColoursCard(parts[1]);
 
     // ---- What moves in Stud's windows ------------------------------------
     auto* motion = new QGroupBox(tr("Animations"), this);
@@ -2554,7 +2688,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
                                                                             {tr("Slide"), QStringLiteral("slide")},
                                                                             {tr("None"), QStringLiteral("none")}}));
     same_width({themeMotionCombo_, themeHoverCombo_, themeProgressCombo_, themeTransitionCombo_, example});
-    tab->addWidget(motion);
+    parts[2]->addWidget(motion);
 
     // ---- Stud's own windows: corners, title bar, shadows, outlines ------
     auto* windows = new QGroupBox(tr("Windows"), this);
@@ -2615,7 +2749,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     connect(themeOutlinesCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewTheme);
     windowRows->addRow(tr("Outlines"), themeOutlinesCheck_);
     same_width({themeWindowRadiusSpin_, themeTitleBarCombo_, themeTitleOpacitySpin_, themeShadowBlurSpin_, themeShadowOpacitySpin_});
-    tab->addWidget(windows);
+    parts[3]->addWidget(windows);
     themeControls_.append({themeModeCombo_, themeToneButton_, themeToneSystem_, themeToneRainbow_, themeAccentButton_,
                       themeAccentSystem_, themeAccentRainbow_, themeBackgroundCombo_, backgroundChoose,
                       themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_, themeBlurCheck_,
@@ -2726,7 +2860,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
         label->setMinimumHeight(field->sizeHint().height());
         label->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     }
-    tab->addWidget(stud);
+    parts[4]->addWidget(stud);
 
     // ---- The title (logo.h) ----------------------------------------------
     auto* titleBox = new QGroupBox(tr("Title"), this);
@@ -2792,7 +2926,7 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
         label->widget()->setMinimumHeight(field->sizeHint().height());
         static_cast<QLabel*>(label->widget())->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     }
-    tab->addWidget(titleBox);
+    parts[4]->addWidget(titleBox);
 
     // ---- Quotes ----------------------------------------------------------
     auto* quotes = new QGroupBox(tr("Quotes"), this);
@@ -2810,8 +2944,8 @@ void SettingsWindow::buildThemesTab(QVBoxLayout* tab) {
     onlyOwnQuotesCheck_ = new QCheckBox(quotes);
     onlyOwnQuotesCheck_->setToolTip(tr("Leave out Stud's own quotes"));
     quoteRows->addRow(tr("Only mine"), onlyOwnQuotesCheck_);
-    tab->addWidget(quotes);
-    tab->addStretch();
+    parts[4]->addWidget(quotes);
+    for (QVBoxLayout* part : parts) part->addStretch();
 
     connect(studTextureCombo_, &QComboBox::currentIndexChanged, this, &SettingsWindow::previewStud);
     connect(studAnimationCombo_, &QComboBox::currentIndexChanged, this, &SettingsWindow::previewStud);

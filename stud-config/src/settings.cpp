@@ -185,6 +185,18 @@ StudSettings load_settings(const std::string& path) {
     read_bool("legacyUi", result.legacy_ui);
     read_bool("themeBlur", result.theme_blur);
     read_bool("themeGrid", result.theme_grid);
+    if (has("themeColours")) {
+        static const QRegularExpression paint(QStringLiteral(
+            "^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})(?:,#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8}))*(?:@[0-9]{1,3})?$"));
+        const QJsonObject colours = at("themeColours").toObject();
+        for (auto it = colours.begin(); it != colours.end(); ++it) {
+            if (!paint.match(it.value().toString()).hasMatch()) {
+                throw SettingsError("stud: config '" + path + "' has a colour for \"" + it.key().toStdString() + "\" that is not one");
+            }
+            result.theme_colours[it.key().toStdString()] = it.value().toString().toStdString();
+        }
+    }
+    read_text("themeButtonTexture", result.theme_button_texture);
     read_string("themePattern", result.theme_pattern, {"grid", "studs"});
     read_string("themeMotion", result.theme_motion, {"none", "drift", "lights", "twinkle"});
     read_string("themeSnow", result.theme_snow, {"default", "on", "off"});
@@ -371,6 +383,10 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeProgress"), text(settings.theme_progress));
     doc.insert(QStringLiteral("studRadius"), settings.stud_radius);
     doc.insert(QStringLiteral("themeGrid"), settings.theme_grid);
+    QJsonObject colours;
+    for (const auto& [element, paint] : settings.theme_colours) colours.insert(text(element), text(paint));
+    doc.insert(QStringLiteral("themeColours"), colours);
+    doc.insert(QStringLiteral("themeButtonTexture"), text(settings.theme_button_texture));
     doc.insert(QStringLiteral("themePattern"), text(settings.theme_pattern));
     doc.insert(QStringLiteral("themeMotion"), text(settings.theme_motion));
     doc.insert(QStringLiteral("themeWindowRadius"), settings.theme_window_radius);

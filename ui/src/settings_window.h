@@ -6,6 +6,7 @@
 #include <QColor>
 #include <QHash>
 #include <functional>
+#include <map>
 
 #include <string>
 #include <vector>
@@ -128,6 +129,17 @@ private:
     QColor themeAccent_;
     QString themeBackground_;
     bool themeGrid_ = true;
+    std::map<std::string, std::string> themeColours_;
+    QString themeButtonTexture_;
+    QComboBox* themeGradientCombo_ = nullptr;
+    struct ElementSwatch {
+        QString key;
+        const QColor* colour;
+        QToolButton* from;
+        QToolButton* to;  // null for what is not a surface
+        QToolButton* reset;
+    };
+    std::vector<ElementSwatch> elementSwatches_;
     std::string themePattern_ = "grid";
     QComboBox* studBlendCombo_ = nullptr;
     std::vector<QToolButton*> logoStopButtons_;
@@ -179,7 +191,10 @@ private:
     QCheckBox* historyServersCheck_;
     QSpinBox* cleanerSpin_;
     void buildHistoryTab(QVBoxLayout* tab);
-    void buildThemesTab(QVBoxLayout* tab);
+    void buildThemesTab(const std::vector<QVBoxLayout*>& parts);
+    void buildColoursCard(QVBoxLayout* tab);
+    void pickElement(const QString& key, const QString& name, const QColor& own, bool second);
+    QString choosePicture(const QString& title);
     // Shows the Stud card's choices on its preview, and says what the texture is.
     void previewStud();
     void previewLogo();

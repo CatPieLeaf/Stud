@@ -202,6 +202,7 @@ int main(int argc, char** argv) {
         windows.theme_overlay = 40;
         check(windows.theme_snow == "default", "snow is not chosen until the user does");
         windows.theme_snow = "off";
+        windows.theme_colours = {{"buttons", "#112233,#80445566@45"}, {"text", "#ffffff"}};
         windows.theme_font = "Noto Sans";
         windows.theme_mono_font = "Fira Code";
         windows.theme_shadow_blur = 8;
@@ -213,13 +214,14 @@ int main(int argc, char** argv) {
         windows.legacy_ui = true;
         stud::config::save_settings(dir + "/windows.json", windows);
         const auto back = stud::config::load_settings(dir + "/windows.json");
-        check(back.theme_window_radius == 12 && back.theme_snow == "off" && back.theme_overlay == 40 && back.theme_font == "Noto Sans" && back.theme_mono_font == "Fira Code" && back.theme_shadow_blur == 8 &&
+        check(back.theme_window_radius == 12 && back.theme_snow == "off" && back.theme_colours == windows.theme_colours && back.theme_overlay == 40 && back.theme_font == "Noto Sans" && back.theme_mono_font == "Fira Code" && back.theme_shadow_blur == 8 &&
                   back.theme_shadow_opacity == 0 && !back.theme_outlines && back.theme_title_bar == "compact" &&
                   back.theme_title_bar_close == "#ff0000" && back.theme_title_bar_minimise.empty() &&
                   back.theme_title_bar_opacity == 60 && back.legacy_ui,
               "the window, title bar and legacy settings survive a save");
     }
     check(throws_on(dir + "/bad_overlay.json", R"({"themeOverlay": 101})"), "an overlay over 100 throws");
+    check(throws_on(dir + "/bad_colour.json", R"({"themeColours": {"text": "red"}})"), "an element colour that isn't one throws");
     check(throws_on(dir + "/bad_blur.json", R"({"themeShadowBlur": -1})"), "a negative shadow blur throws");
     check(throws_on(dir + "/bad_title_bar.json", R"({"themeTitleBar": "round"})"), "an unknown title bar throws");
     check(throws_on(dir + "/bad_button.json", R"({"themeTitleBarClose": "red"})"), "a button colour that isn't #rrggbb throws");

@@ -340,8 +340,7 @@ protected:
             title_->setPalette(accent);
         }
         QPainter p(this);
-        QColor bar = theme::kBar, line = theme::kLine;
-        bar.setAlphaF(bar.alphaF() * float(theme::title_opacity()) / 100.0f);
+        QColor line = theme::kLine;
         line.setAlphaF(line.alphaF() * float(theme::title_opacity()) / 100.0f);
         // Inside the window's rounded corners.
         // Inside the window's outline, which runs round the very edge.
@@ -351,7 +350,9 @@ protected:
         p.setRenderHint(QPainter::Antialiasing);
         QPainterPath area;
         area.addRect(QRectF(rect()));
-        p.fillPath(area.intersected(inside.translated(-pos())), bar);
+        p.setOpacity(theme::title_opacity() / 100.0);
+        p.fillPath(area.intersected(inside.translated(-pos())), theme::brush_of(theme::kBar, rect()));
+        p.setOpacity(1.0);
         p.setClipPath(inside.translated(-pos()));
         if (theme::outlines()) theme::line(&p, 0, height() - 1, width(), line);
     }

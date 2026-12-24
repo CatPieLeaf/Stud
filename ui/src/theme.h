@@ -1,9 +1,15 @@
 #pragma once
 
+#include <QBrush>
 #include <QColor>
+#include <QList>
 #include <QFont>
 #include <QRectF>
 #include <QString>
+
+#include <map>
+#include <string>
+#include <vector>
 
 class QPainter;
 class QRect;
@@ -42,6 +48,25 @@ inline constexpr int kRainbowSeconds = 12;
 // own), the desktop's accent, or a hue that goes round the colour wheel.
 enum class Source { Chosen, System, Rainbow };
 
+// What an element is filled with: one colour, or a gradient of several that runs `degrees`
+// clockwise from left to right.
+struct Paint {
+    QList<QColor> stops;
+    int degrees = 90;
+};
+// As theme_colours in settings.h writes it; no stops for text that is not one.
+Paint parse_paint(const QString& text);
+QString paint_text(const Paint& paint);
+
+// Everything of Stud's windows that has a colour of its own. A surface can take a gradient.
+struct Element {
+    QString key;
+    QString name;
+    const QColor* colour;
+    bool surface;
+};
+std::vector<Element> elements();
+
 // Stud's own look. A background is a picture shown in place of the grid.
 struct Look {
     bool light = false;
@@ -54,6 +79,8 @@ struct Look {
     bool grid = true;      // the grid, or the plain page, without a picture
     bool studs = false;    // studs in place of the grid
     QString motion;        // theme_motion in settings.h
+    std::map<std::string, std::string> colours;  // theme_colours in settings.h
+    QString button_texture;
     int radius = 0;        // corner radius of every surface, in logical pixels
     int transparency = 0;       // percent of the desktop seen through a window's background
     bool blur = false;          // whether that is blurred, where the compositor can
@@ -103,7 +130,9 @@ Look look_of(const stud::config::StudSettings& settings);
 // cannot widen one side by a pixel.
 // `round`: with the chosen corner radius. Surfaces that are whole windows (menus, tooltips,
 // a dropdown's list) stay square, since a window itself has square corners.
+// One of the colours above that was given a gradient or a picture is drawn with that.
 void fill(QPainter* p, const QRect& r, const QColor& colour, bool round = true);
+QBrush brush_of(const QColor& colour, const QRect& r);
 
 // The hard shadow of `face`, `drop` pixels down and to the right. Only what sticks out of the
 // face is drawn, so none of it shows through a see-through one.

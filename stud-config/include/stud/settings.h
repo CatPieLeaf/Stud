@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <filesystem>
+#include <map>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -112,6 +113,11 @@ struct StudSettings {
     // What that is: "grid" or "studs". And how it moves: "none", "drift", "lights" or "twinkle".
     std::string theme_pattern = "grid";
     std::string theme_motion = "none";
+    // Elements the user coloured, by the names in theme::elements(): "#rrggbb" or "#aarrggbb", or
+    // several with commas between and "@degrees" after for a gradient.
+    std::map<std::string, std::string> theme_colours;
+    // A picture on the face of every button; "" for none.
+    std::string theme_button_texture;
 
     // Stud's own windows (not Roblox's): their corners, a layer of the page colour over the
     // background, their shadow and outlines, and their title bar.

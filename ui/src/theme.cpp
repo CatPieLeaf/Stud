@@ -19,7 +19,9 @@
 #include <QMenu>
 #include <QImageReader>
 #include <QMovie>
+#include <QCoreApplication>
 #include <QPainter>
+#include <QPixmapCache>
 #include <QScreen>
 #include <QPainterPath>
 #include <QPixmap>
@@ -75,6 +77,10 @@ int g_shadow_blur = 0;
 int g_shadow_opacity = 100;
 bool g_outlines = true;
 bool g_legacy = false;
+// The elements with more than one colour, and the picture on buttons.
+std::map<const QColor*, Paint> g_gradients;
+QImage g_button_picture;
+constexpr int kTextureScale = 2;  // drawn at twice its size, so it is sharp on a scaled display
 // How far under the pointer a button moves onto its shadow, and whether its colour sweeps in.
 bool g_sink = false;
 bool g_sweep = false;
@@ -137,8 +143,8 @@ QRect device_rect(QPainter* p, const QRect& r) {
     return {left, top, qRound(d.right()) - left, qRound(d.bottom()) - top};
 }
 
-void fill_device(QPainter* p, const QRect& d, const QColor& colour) {
-    p->fillRect(p->deviceTransform().inverted().mapRect(QRectF(d)), colour);
+void fill_device(QPainter* p, const QRect& d, const QBrush& brush) {
+    p->fillRect(p->deviceTransform().inverted().mapRect(QRectF(d)), brush);
 }
 
 QColor mix(const QColor& a, const QColor& b, double t) {
@@ -162,9 +168,9 @@ QLabel#gridRowSubtitle { font-size: 11.5px; }
 )";
 
 // One cell of the page's pattern, `scale` times its size.
-QPixmap pattern_cell(int scale) {
+QPixmap pattern_cell(int scale, const QColor& page) {
     QPixmap grid(kGridCell * scale, kGridCell * scale);
-    grid.fill(kWindow);
+    grid.fill(page);
     if (!g_grid || !background_picture().isNull()) return grid;
     QPainter p(&grid);
     p.scale(scale, scale);
@@ -188,7 +194,7 @@ QPixmap pattern_cell(int scale) {
 QPalette grid_palette() {
     // A chosen picture is drawn over each window by paint_background; under it, the plain page.
     QPalette pal;
-    pal.setBrush(QPalette::Window, QBrush(kWindow, pattern_cell(1)));
+    pal.setBrush(QPalette::Window, QBrush(kWindow, pattern_cell(1, kWindow)));
     pal.setColor(QPalette::WindowText, kText);
     pal.setColor(QPalette::Base, kField);
     pal.setColor(QPalette::AlternateBase, kCard);
@@ -246,19 +252,89 @@ double radius_for(const QRect& r) { return std::min<double>(g_radius, std::min(r
 QRectF snapped(QPainter* p, const QRect& r) { return p->deviceTransform().inverted().mapRect(QRectF(device_rect(p, r))); }
 
 void fill(QPainter* p, const QRect& r, const QColor& colour, bool round) {
+    const QBrush brush = brush_of(colour, r);
     if (round && g_radius > 0) {
         p->save();
         p->setRenderHint(QPainter::Antialiasing);
         p->setPen(Qt::NoPen);
-        p->setBrush(colour);
+        p->setBrush(brush);
         p->drawRoundedRect(snapped(p, r), radius_for(r), radius_for(r));
         p->restore();
         return;
     }
     p->save();
     p->setRenderHint(QPainter::Antialiasing, false);
-    fill_device(p, device_rect(p, r), colour);
+    fill_device(p, device_rect(p, r), brush);
     p->restore();
+}
+
+Paint parse_paint(const QString& text) {
+    Paint paint;
+    const QString degrees = text.section(QLatin1Char('@'), 1);
+    if (!degrees.isEmpty()) paint.degrees = degrees.toInt();
+    for (const QString& stop : text.section(QLatin1Char('@'), 0, 0).split(QLatin1Char(','))) {
+        const QColor colour = QColor::fromString(stop);
+        if (!colour.isValid()) return {};
+        paint.stops.append(colour);
+    }
+    return paint;
+}
+
+QString paint_text(const Paint& paint) {
+    QStringList stops;
+    for (const QColor& stop : paint.stops) stops.append(stop.name(stop.alpha() < 255 ? QColor::HexArgb : QColor::HexRgb));
+    return stops.join(QLatin1Char(',')) + (stops.size() > 1 ? QLatin1Char('@') + QString::number(paint.degrees) : QString());
+}
+
+std::vector<Element> elements() {
+    const auto name = [](const char* text) { return QCoreApplication::translate("stud::ui::theme", text); };
+    return {
+        {"page", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Page")), &kWindow, true},
+        {"grid", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Grid lines")), &kGridLine, false},
+        {"titleBar", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Title bar and menus")), &kBar, true},
+        {"cards", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Cards")), &kPanel, true},
+        {"categories", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Categories")), &kCard, true},
+        {"lists", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Lists")), &kView, false},
+        {"fields", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Fields")), &kField, true},
+        {"buttons", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Buttons")), &kRaised, true},
+        {"buttonsHovered", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Hovered buttons")), &kHot, true},
+        {"buttonsPressed", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Pressed buttons")), &kPressed, true},
+        {"accent", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Accent")), &kAccent, true},
+        {"accentHovered", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Hovered accent")), &kAccentHot, false},
+        {"selection", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Selection")), &kSelected, true},
+        {"lines", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Separators")), &kLine, false},
+        {"outlines", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Outlines")), &kOutline, false},
+        {"text", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Text")), &kText, false},
+        {"textSecondary", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Secondary text")), &kSecondary, false},
+        {"textMuted", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Muted text")), &kMuted, false},
+        {"shadows", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Shadows")), &kShadow, false},
+    };
+}
+
+QBrush brush_of(const QColor& colour, const QRect& r) {
+    // Which colour it is, not which value it has: two elements can share one.
+    if (&colour == &kRaised && !g_button_picture.isNull() && !r.isEmpty()) {
+        const QString key = QStringLiteral("stud-button-%1-%2x%3").arg(g_button_picture.cacheKey()).arg(r.width()).arg(r.height());
+        QPixmap face;
+        if (!QPixmapCache::find(key, &face)) {
+            face = QPixmap::fromImage(g_button_picture.scaled(r.size() * kTextureScale, Qt::KeepAspectRatioByExpanding,
+                                                              Qt::SmoothTransformation));
+            QPixmapCache::insert(key, face);
+        }
+        QBrush brush(face);
+        brush.setTransform(QTransform::fromTranslate(r.x(), r.y()).scale(1.0 / kTextureScale, 1.0 / kTextureScale));
+        return brush;
+    }
+    const auto it = g_gradients.find(&colour);
+    if (it == g_gradients.end()) return colour;
+    // Through the middle, long enough that the corners it points at get its first and last colour.
+    const double angle = it->second.degrees * M_PI / 180.0;
+    const double reach = (std::abs(r.width() * std::cos(angle)) + std::abs(r.height() * std::sin(angle))) / 2;
+    const QPointF middle = QRectF(r).center(), way(reach * std::cos(angle), reach * std::sin(angle));
+    QLinearGradient gradient(middle - way, middle + way);
+    const auto& stops = it->second.stops;
+    for (qsizetype i = 0; i < stops.size(); ++i) gradient.setColorAt(double(i) / double(stops.size() - 1), stops[i]);
+    return gradient;
 }
 
 namespace {
@@ -530,9 +606,20 @@ private:
     int by_;
 };
 
+// `from` on its way to `to`. Under a gradient or a picture only a veil of `to` is laid over it.
+void fill_between(QPainter* p, const QRect& r, const QColor& from, const QColor& to, double t) {
+    if (brush_of(from, r).style() == Qt::SolidPattern) return theme::fill(p, r, mix(from, to, t));
+    theme::fill(p, r, from);
+    if (t <= 0) return;
+    p->save();
+    p->setOpacity(p->opacity() * t * 0.5);
+    theme::fill(p, r, to);
+    p->restore();
+}
+
 // A button's face on its way to hovered: the whole face changes, or the new colour sweeps across.
 void fill_hovered(QPainter* p, const QRect& face, double hover) {
-    if (!g_sweep) return theme::fill(p, face, mix(kRaised, kHot, hover));
+    if (!g_sweep) return fill_between(p, face, kRaised, kHot, hover);
     theme::fill(p, face, kRaised);
     QPainterPath shape;
     shape.addRoundedRect(snapped(p, face), radius_for(face), radius_for(face));
@@ -905,7 +992,7 @@ public:
             const bool open = option->state & State_On;
             const QRect face = face_of(option->rect);
             cast(painter, widget, option, face, enabled);
-            theme::fill(painter, face, open ? kPressed : mix(kField, kHot, hover));
+            open ? theme::fill(painter, face, kPressed) : fill_between(painter, face, kField, kHot, hover);
             outline(painter, face, !enabled ? kLine : open ? kAccent : mix(kOutline, kAccent, hover));
             chevron(painter, subControlRect(control, option, SC_ComboBoxArrow, widget), true,
                     enabled ? mix(kSecondary, kAccent, open ? 1.0 : hover) : kMuted);
@@ -1204,7 +1291,7 @@ public:
                 if (is_category(widget)) {
                     // A category: outlined; the open one filled and outlined in the accent.
                     const bool on = option->state & State_On;
-                    theme::fill(painter, r, on ? kPressed : mix(kCard, kRaised, hover));
+                    on ? theme::fill(painter, r, kPressed) : fill_between(painter, r, kCard, kHot, hover);
                     outline(painter, r, on ? kAccent : mix(kOutline, kAccent, hover * 0.6));
                     if (on) {
                         // A thick left border: the button's own left edge, in its own shape, a little
@@ -1220,13 +1307,12 @@ public:
                 QRect face = r.adjusted(0, 0, -kButtonShadow, -kButtonShadow);
                 cast(painter, widget, option, face, enabled);
                 face.translate(sunk(hover), sunk(hover));
-                QColor fill = kPressed;
                 QColor border = mix(kOutline, kAccent, down ? 1.0 : hover);
-                if (!enabled) fill = kClear, border = kLine;
+                if (!enabled) border = kLine;
                 if (enabled && !down) {
                     fill_hovered(painter, face, hover);
                 } else {
-                    theme::fill(painter, face, fill);
+                    theme::fill(painter, face, enabled ? kPressed : kClear);
                 }
                 outline(painter, face, border);
                 return;
@@ -1462,6 +1548,39 @@ constexpr int kRainbowStepMs = 100;
 Look g_look;
 QTimer* g_rainbow = nullptr;
 
+// The elements the user coloured. Hovered and pressed keep their distance from what they are the
+// hovered and pressed form of, unless they were coloured themselves.
+void recolour() {
+    g_gradients.clear();
+    const auto moved = [](const QColor& c, const QColor& from, const QColor& to) {
+        const double light = std::clamp(to.lightnessF() + c.lightnessF() - from.lightnessF(), 0.0f, 1.0f);
+        return QColor::fromHslF(std::max(0.0f, to.hslHueF()), to.hslSaturationF(), light, c.alphaF());
+    };
+    const QColor raised = kRaised, accent = kAccent;
+    std::map<QString, QColor*> colours;
+    for (const Element& element : elements()) colours[element.key] = const_cast<QColor*>(element.colour);
+    std::set<const QColor*> chosen;
+    for (const auto& [key, text] : g_look.colours) {
+        const auto it = colours.find(QString::fromStdString(key));
+        const Paint paint = parse_paint(QString::fromStdString(text));
+        if (it == colours.end() || paint.stops.isEmpty()) continue;
+        *it->second = paint.stops.first();
+        chosen.insert(it->second);
+        if (paint.stops.size() > 1) g_gradients[it->second] = paint;
+    }
+    if (chosen.contains(&kRaised)) {
+        for (QColor* follower : {&kHot, &kPressed}) {
+            if (!chosen.contains(follower)) *follower = moved(*follower, raised, kRaised);
+        }
+        kClear = kRaised;
+        kClear.setAlpha(0);
+    }
+    if (chosen.contains(&kAccent)) {
+        if (!chosen.contains(&kAccentHot)) kAccentHot = moved(kAccentHot, accent, kAccent);
+        if (!chosen.contains(&kSelected)) kSelected = QColor(kAccent.red(), kAccent.green(), kAccent.blue(), kSelected.alpha());
+    }
+}
+
 // The colours for g_look, with a rainbow at `hue` (0 to 1).
 void compute(double hue) {
     static const QColor system_accent = QGuiApplication::palette().color(QPalette::Accent);
@@ -1509,6 +1628,7 @@ void compute(double hue) {
     }
     // A chosen accent is used as it is; the colours made from the grid's accent follow it.
     if (accent.isValid()) kAccent = QColor(accent.red(), accent.green(), accent.blue());
+    recolour();
     g_background = g_look.background;
     g_studs = g_look.studs;
     g_stretch = g_look.stretch;
@@ -1522,7 +1642,16 @@ void compute(double hue) {
     g_shadow_opacity = g_look.shadow_opacity;
     g_outlines = g_look.outlines;
     for (QColor* surface : {&kView, &kCard, &kRaised, &kBar, &kPanel, &kField, &kPressed, &kHot}) {
-        surface->setAlphaF(float(g_look.element_opacity) / 100.0f);
+        const auto chosen = g_gradients.find(surface);
+        if (chosen != g_gradients.end()) {
+            for (QColor& stop : chosen->second.stops) stop.setAlphaF(stop.alphaF() * float(g_look.element_opacity) / 100.0f);
+        }
+        const float own = g_look.colours.empty() ? 1.0f : surface->alphaF();
+        surface->setAlphaF(own * float(g_look.element_opacity) / 100.0f);
+    }
+    static QString texture;
+    if (std::exchange(texture, g_look.button_texture) != g_look.button_texture) {
+        g_button_picture = g_look.button_texture.isEmpty() ? QImage() : QImage(g_look.button_texture);
     }
 }
 
@@ -1696,6 +1825,8 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.background = QString::fromStdString(settings.theme_background);
     look.stretch = settings.theme_background_fit == "stretch";
     look.grid = settings.theme_grid;
+    look.colours = settings.theme_colours;
+    look.button_texture = QString::fromStdString(settings.theme_button_texture);
     look.studs = settings.theme_pattern == "studs";
     look.motion = QString::fromStdString(settings.theme_motion);
     look.radius = settings.theme_radius;
@@ -1740,9 +1871,11 @@ void paint_background(QPainter* p, const QRect& r) {
     if (picture.isNull()) {
         QBrush page = QApplication::palette().brush(QPalette::Window);
         const int scale = int(std::ceil(p->device()->devicePixelRatioF()));
-        if (g_studs && g_grid && scale > 1) {
+        const bool gradient = g_gradients.contains(&kWindow);
+        if (gradient) p->fillRect(r, brush_of(kWindow, r));
+        if (gradient || (g_studs && g_grid && scale > 1)) {
             // Round at every display scale, where the palette's has one size.
-            page = QBrush(kWindow, pattern_cell(scale));
+            page = QBrush(kWindow, pattern_cell(scale, gradient ? QColor(Qt::transparent) : kWindow));
             page.setTransform(QTransform::fromScale(1.0 / scale, 1.0 / scale));
             p->setRenderHint(QPainter::SmoothPixmapTransform);
         }
