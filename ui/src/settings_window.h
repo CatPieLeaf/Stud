@@ -183,6 +183,7 @@ private:
     QComboBox* rendererCombo_;
     QComboBox* titleBarCombo_;
     QComboBox* notificationsCombo_;
+    QCheckBox* robloxNotificationsCheck_;
     QComboBox* displayBackendCombo_;
     QComboBox* languageCombo_;
     QCheckBox* gamemodeCheck_;

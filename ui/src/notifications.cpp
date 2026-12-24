@@ -37,6 +37,8 @@ bool fullscreen(bool studio) {
            file.readLine().trimmed().split(' ').value(0) == QByteArrayLiteral("fullscreen");
 }
 
+}  // namespace
+
 // Into a running client's banner, when the setting asks for it there; a client
 // that is not running refuses the connection.
 bool show_in_client(const QString& summary, const QString& body) {
@@ -58,6 +60,8 @@ bool show_in_client(const QString& summary, const QString& body) {
     }
     return false;
 }
+
+namespace {
 
 // Through the notification portal, which a Flatpak reaches without a D-Bus
 // permission of its own; the portal gives it the app's icon itself.

@@ -86,6 +86,7 @@ add_executable(stud-ui
     src/game_activity.cpp
     src/history.cpp
     src/screenshots.cpp
+    src/client_notifications.cpp
     src/carousel.cpp
     src/chooser.cpp
     src/settings_window.cpp

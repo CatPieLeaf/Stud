@@ -23,6 +23,9 @@ struct NotificationOptions {
     bool suppress_sound = false;
 };
 
+// Into the running client's banner, when the setting and its window ask for it there.
+bool show_in_client(const QString& summary, const QString& body);
+
 bool send_notification(const QString& summary, const QString& body, const QString& icon = QString(),
                         const NotificationOptions& options = {});
 

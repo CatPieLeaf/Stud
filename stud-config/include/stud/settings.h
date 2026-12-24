@@ -186,6 +186,8 @@ struct StudSettings {
     // desktop's), "fullscreen" (a Mac-style banner in the client while it is
     // fullscreen, where the desktop hides its own) or "always" (that banner).
     std::string notifications = "fullscreen";
+    // Show the notifications Roblox itself sends, such as an invitation.
+    bool roblox_notifications = true;
 
     // "wayland" or "x11" (XWayland). Only read where both are available.
     std::string display_backend = "wayland";

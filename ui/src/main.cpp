@@ -22,6 +22,7 @@
 #include "customization.h"
 #include "fflags.h"
 #include "notifications.h"
+#include "client_notifications.h"
 #include "screenshots.h"
 #include "settings_window.h"
 #include "stud1_cleanup.h"
@@ -395,6 +396,7 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
         QStringLiteral("ROSEMARY_WINDOW_ASPECT"),
         QStringLiteral("ROSEMARY_SWAPCHAIN_MAIN_WINDOW_ONLY"), QStringLiteral("ROSEMARY_PROC_TRANSLATED"),
         QStringLiteral("ROSEMARY_REFUSED_PROGRAMS"), QStringLiteral("ROSEMARY_NOTIFICATIONS"),
+        QStringLiteral("ROSEMARY_USER_NOTIFICATIONS"),
     };
     for (const QString& name : env.keys()) {
         if (loads_code(name) || kFromSettings.contains(name)) env.remove(name);
@@ -463,6 +465,9 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
         QDir().mkpath(QString::fromStdString(stud::paths::state_dir()));
         env.insert(QStringLiteral("ROSEMARY_WINDOW_STATE"), stud::ui::window_state_path(studio));
         env.insert(QStringLiteral("ROSEMARY_NOTIFICATIONS"), stud::ui::banner_socket_path(studio));
+        if (settings.roblox_notifications) {
+            env.insert(QStringLiteral("ROSEMARY_USER_NOTIFICATIONS"), stud::ui::client_notifications::socket_path(studio));
+        }
     }
     // A frame rate set in the environment overrides Settings, for testing at a fixed one.
     if (settings.background_fps != stud::config::kBackgroundFpsNoLimit &&
@@ -1111,6 +1116,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
         args << *deep_link;
     }
 
+    if (settings.roblox_notifications) stud::ui::client_notifications::listen(!player);
     stud::ui::screenshots::prepare(stud::ui::client::prefix_home());
 
     end_leftover_session();

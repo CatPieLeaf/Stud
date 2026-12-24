@@ -273,6 +273,7 @@ StudSettings load_settings(const std::string& path) {
     }
     read_string("titleBar", result.title_bar, {"macos", "macos-no-menu", "native"});
     read_string("notifications", result.notifications, {"system", "fullscreen", "always"});
+    read_bool("robloxNotifications", result.roblox_notifications);
     // Older builds wrote "auto", which meant Wayland.
     if (at("displayBackend") == QJsonValue(QStringLiteral("auto"))) doc.insert(QStringLiteral("displayBackend"), QStringLiteral("wayland"));
     read_string("displayBackend", result.display_backend, {"wayland", "x11"});
@@ -427,6 +428,7 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("glow"), settings.glow);
     doc.insert(QStringLiteral("titleBar"), text(settings.title_bar));
     doc.insert(QStringLiteral("notifications"), text(settings.notifications));
+    doc.insert(QStringLiteral("robloxNotifications"), settings.roblox_notifications);
     doc.insert(QStringLiteral("displayBackend"), text(settings.display_backend));
     doc.insert(QStringLiteral("language"), text(settings.language));
     doc.insert(QStringLiteral("backgroundFps"), settings.background_fps);

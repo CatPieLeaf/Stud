@@ -495,6 +495,9 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     notificationsCombo_->setToolTip(
         tr("Where Stud's notifications show while Roblox or Studio is open."));
     general->addWidget(notificationsCombo_);
+    robloxNotificationsCheck_ = new QCheckBox(tr("Notifications from Roblox"), this);
+    robloxNotificationsCheck_->setToolTip(tr("Friends' invitations and the like, on your desktop."));
+    general->addWidget(robloxNotificationsCheck_);
 
     // Only offered on Wayland desktops that also run XWayland.
     auto* displayBackendLabel = new QLabel(tr("Display server"), this);
@@ -841,6 +844,7 @@ void SettingsWindow::installResets() {
     add(rendererCombo_, [this, d] { select_data(rendererCombo_, d.renderer); });
     add(titleBarCombo_, [this, d] { select_data(titleBarCombo_, d.title_bar); });
     add(notificationsCombo_, [this, d] { select_data(notificationsCombo_, d.notifications); });
+    add(robloxNotificationsCheck_, [this, d] { robloxNotificationsCheck_->setChecked(d.roblox_notifications); });
     add(displayBackendCombo_, [this, d] { select_data(displayBackendCombo_, d.display_backend); });
     add(languageCombo_, [this, d] { select_data(languageCombo_, d.language); });
     add(gamemodeCheck_, [this, d] { gamemodeCheck_->setChecked(d.gamemode); });
@@ -1817,6 +1821,7 @@ void SettingsWindow::loadFromDisk() {
     lockUpscaler();
     select_data(titleBarCombo_, settings.title_bar);
     select_data(notificationsCombo_, settings.notifications);
+    robloxNotificationsCheck_->setChecked(settings.roblox_notifications);
     select_data(displayBackendCombo_, settings.display_backend);
     select_data(languageCombo_, settings.language);
     mangohudCheck_->setChecked(settings.mangohud);
@@ -2131,6 +2136,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.renderer = selected_data(rendererCombo_);
     settings.title_bar = selected_data(titleBarCombo_);
     settings.notifications = selected_data(notificationsCombo_);
+    settings.roblox_notifications = robloxNotificationsCheck_->isChecked();
     settings.display_backend = selected_data(displayBackendCombo_);
     settings.language = selected_data(languageCombo_);
     settings.mangohud = mangohudCheck_->isChecked();
