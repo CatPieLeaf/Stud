@@ -2987,7 +2987,10 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     appearanceRows->addRow(tr("Parallax"), themeParallax_);
     appearanceRows->addRow(tr("Parallax speed"), amount(themeParallaxSpeedSpin_, std::numeric_limits<int>::max(), tr(" %"),
                                                         tr("Of every layer's own speed")));
-    themeParallaxSpeedSpin_->setValue(100);
+    {
+        const QSignalBlocker quiet(themeParallaxSpeedSpin_);  // what a preview reads is not all there yet
+        themeParallaxSpeedSpin_->setValue(100);
+    }
     appearanceRows->addRow(tr("Background overlay"), themeOverlaySpin_);
     auto* overlayTextureRow = new QHBoxLayout();
     overlayTextureRow->addWidget(amount(themeOverlayTextureSpin_, 100, tr(" %"), tr("How strongly the texture shows")));
