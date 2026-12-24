@@ -46,6 +46,7 @@ constexpr int kGridCell = 32;
 QColor kGridLine = QColor::fromRgbF(128 / 255.0, 158 / 255.0, 197 / 255.0, 0.09);
 // Manga's hard square shadow, under buttons.
 constexpr int kButtonShadow = 3;
+constexpr int kCategoryGap = 8;  // between a category's icon and its name
 constexpr int kControlHeight = 30;
 // grid.css: transition: border-color 140ms, color 140ms, background-color 140ms.
 constexpr int kHoverMs = 140;
@@ -735,7 +736,7 @@ public:
         QSize size = QProxyStyle::sizeFromContents(type, option, contents, widget);
         switch (type) {
             case CT_PushButton:
-                if (is_category(widget)) return {contents.width() + 28, kControlHeight};
+                if (is_category(widget)) return {contents.width() + 28 + kCategoryGap, kControlHeight};
                 // grid.css button: padding 5px 13px, plus the shadow.
                 {
                     // Room for the wider gap the label draws between an icon and its text.
@@ -988,8 +989,19 @@ public:
                 if (is_category(widget)) {
                     painter->save();
                     painter->setPen(!enabled ? kMuted : (option->state & State_On) ? kAccent : mix(kSecondary, kText, hover));
-                    painter->drawText(option->rect.adjusted(14, 0, -10, 0), Qt::AlignLeft | Qt::AlignVCenter,
-                                      button->text);
+                    QRect text = option->rect.adjusted(14, 0, -10, 0);
+                    if (!button->icon.isNull()) {
+                        // In the colour of the name beside it.
+                        const QSize size = button->iconSize;
+                        QPixmap icon = button->icon.pixmap(size, painter->device()->devicePixelRatioF());
+                        QPainter tint(&icon);
+                        tint.setCompositionMode(QPainter::CompositionMode_SourceIn);
+                        tint.fillRect(QRect(QPoint(), size), painter->pen().color());
+                        tint.end();
+                        painter->drawPixmap(QRect(QPoint(text.left(), text.top() + (text.height() - size.height()) / 2), size), icon);
+                        text.setLeft(text.left() + size.width() + kCategoryGap);
+                    }
+                    painter->drawText(text, Qt::AlignLeft | Qt::AlignVCenter, button->text);
                     painter->restore();
                     return;
                 }

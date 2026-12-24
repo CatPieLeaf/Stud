@@ -321,9 +321,11 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     categories->setExclusive(true);
     auto* pages = new QStackedWidget(this);
     body->addWidget(pages, 1);
-    connect(categories, &QButtonGroup::idClicked, pages, &QStackedWidget::setCurrentIndex);
-    const auto add_category = [this, categories, categoryColumn](const QString& title) {
-        auto* button = new QPushButton(title, this);
+    connect(categories, &QButtonGroup::idClicked, pages, [this, pages](int index) {
+        turn_page(pages, index, themeTransitionCombo_->currentData().toString());
+    });
+    const auto add_category = [this, categories, categoryColumn](const QString& title, const QIcon& icon) {
+        auto* button = new QPushButton(icon, title, this);
         button->setCheckable(true);
         button->setProperty("gridCategory", true);
         button->setCursor(Qt::PointingHandCursor);
@@ -353,14 +355,14 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
         gridPages.push_back(page_layout);
         return page_layout;
     };
-    auto add_tab = [&](const QString& title) {
+    auto add_tab = [&](const QString& title, const QIcon& icon) {
         QWidget* area = nullptr;
         QVBoxLayout* page = scroll_page(area);
-        add_category(title);
+        add_category(title, icon);
         pages->addWidget(area);
         return page;
     };
-    auto add_parts = [&](const QString& title, const QStringList& parts) {
+    auto add_parts = [&](const QString& title, const QIcon& icon, const QStringList& parts) {
         auto* tabs = new QTabWidget();
         std::vector<QVBoxLayout*> layouts;
         for (const QString& part : parts) {
@@ -368,13 +370,13 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
             layouts.push_back(scroll_page(area));
             tabs->addTab(area, part);
         }
-        add_category(title);
+        add_category(title, icon);
         pages->addWidget(tabs);
         return layouts;
     };
 
     // ---- General -------------------------------------------------------
-    auto* general = add_tab(tr("General"));
+    auto* general = add_tab(tr("General"), mono_resource_icon(QStringLiteral(":/icons/general.png")));
     general->addWidget(new QLabel(tr("Language"), this));
     languageCombo_ = new QComboBox(this);
     languageCombo_->addItem(tr("System language"), QStringLiteral("system"));
@@ -461,7 +463,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     general->addStretch();
 
     // ---- Graphics ------------------------------------------------------
-    auto* graphics = add_tab(tr("Graphics"));
+    auto* graphics = add_tab(tr("Graphics"), mono_resource_icon(QStringLiteral(":/icons/graphics.png")));
     graphics->addWidget(new QLabel(tr("GPU")));
     gpuCombo_ = new QComboBox(this);
     for (const auto& gpu : enumerate_gpus()) {
@@ -609,7 +611,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     graphics->addStretch();
 
     // ---- Discord RPC ---------------------------------------------------
-    auto* discord = add_tab(tr("Discord RPC"));
+    auto* discord = add_tab(tr("Discord RPC"), mono_resource_icon(QStringLiteral(":/discord.png")));
     discordCheck_ = new QCheckBox(tr("Discord Rich Presence"), this);
     discordCheck_->setToolTip(tr("Shows the game you are playing on your Discord profile."));
     discord->addWidget(discordCheck_);
@@ -623,21 +625,21 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
 
     // ---- Customizations ----------------------------------------------------------
 
-    buildThemesTab(add_tab(tr("Themes")));
+    buildThemesTab(add_tab(tr("Themes"), mono_resource_icon(QStringLiteral(":/icons/themes.png"))));
 
     // ---- FFlags --------------------------------------------------------
-    buildRobloxTab(add_tab(tr("Roblox")));
-    buildHistoryTab(add_tab(tr("History")));
+    buildRobloxTab(add_tab(tr("Roblox"), mono_resource_icon(QStringLiteral(":/icons/roblox.png"))));
+    buildHistoryTab(add_tab(tr("History"), mono_resource_icon(QStringLiteral(":/icons/history.png"))));
     {
-        const auto parts = add_parts(tr("FFlags"), {tr("Presets"), tr("FFlag editor")});
+        const auto parts = add_parts(tr("FFlags"), mono_resource_icon(QStringLiteral(":/icons/fflags.png")), {tr("Presets"), tr("FFlag editor")});
         buildFlagsTab(parts[0], parts[1]);
     }
 
-    buildStudioTab(add_tab(tr("Studio")));
-    buildDebugTab(add_tab(tr("Debug")));
+    buildStudioTab(add_tab(tr("Studio"), mono_resource_icon(QStringLiteral(":/icons/studio.png"))));
+    buildDebugTab(add_tab(tr("Debug"), mono_resource_icon(QStringLiteral(":/icons/debug.png"))));
 
     // ---- About ---------------------------------------------------------
-    auto* about = add_tab(tr("About"));
+    auto* about = add_tab(tr("About"), mono_resource_icon(QStringLiteral(":/icons/about.png")));
     auto* aboutColumns = new QHBoxLayout();
     auto* aboutColumn = new QVBoxLayout();
     aboutColumn->setSpacing(0);  // else it takes the columns' wide one

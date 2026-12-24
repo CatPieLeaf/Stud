@@ -9,5 +9,14 @@
         <file>studblu.png</file>
         <file>github.png</file>
         <file>discord.png</file>
+        <file>icons/general.png</file>
+        <file>icons/graphics.png</file>
+        <file>icons/themes.png</file>
+        <file>icons/roblox.png</file>
+        <file>icons/history.png</file>
+        <file>icons/fflags.png</file>
+        <file>icons/studio.png</file>
+        <file>icons/debug.png</file>
+        <file>icons/about.png</file>
     </qresource>
 </RCC>
