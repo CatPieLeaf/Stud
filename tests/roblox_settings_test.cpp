@@ -28,5 +28,17 @@ int main() {
     expect(rs::write(xml, QStringLiteral("Missing"), QStringLiteral("1")) == xml,
            "an absent element is not added");
 
+    // Saving Stud's settings replaces a cap Stud wrote, never one chosen in Roblox's menu.
+    const auto capped = [](const char* cap, int value) {
+        const QString file = QStringLiteral("<int name=\"FramerateCap\">%1</int>").arg(QLatin1String(cap));
+        return rs::read(rs::with_frame_cap(file, value, {144, 171}), QStringLiteral("FramerateCap"))->second;
+    };
+    expect(capped("180", rs::kUncapped) == "180", "a chosen cap survives turning frame generation on");
+    expect(capped("180", 171) == "180", "a chosen cap survives going back to VSync");
+    expect(capped("-1", rs::kUncapped) == "9999", "Roblox's default is lifted");
+    expect(capped("171", rs::kUncapped) == "9999", "a screen's rate is lifted");
+    expect(capped("9999", 171) == "171", "a lifted cap goes back to the screen's rate");
+    expect(rs::with_frame_cap(xml, rs::kUncapped, {}) == xml, "a file without the cap is left alone");
+
     return finish("roblox_settings_test");
 }

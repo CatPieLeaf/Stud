@@ -2048,11 +2048,13 @@ bool SettingsWindow::onSaveClicked() {
         const bool pacing_changed = settings.frame_generation != before.frame_generation ||
                                     settings.renderer != before.renderer ||
                                     settings.presentation != before.presentation;
+        QList<int> screen_rates;
+        for (const QScreen* each : QGuiApplication::screens()) screen_rates << qRound(each->refreshRate());
         const QScreen* screen = QGuiApplication::primaryScreen();
         if (pacing_changed && uncapped(settings)) {
-            roblox_settings::set_frame_cap(QStringLiteral("9999"));
+            roblox_settings::set_frame_cap(roblox_settings::kUncapped, screen_rates);
         } else if (pacing_changed && screen != nullptr && qRound(screen->refreshRate()) > 0) {
-            roblox_settings::set_frame_cap(QString::number(qRound(screen->refreshRate())));
+            roblox_settings::set_frame_cap(qRound(screen->refreshRate()), screen_rates);
         }
         set_cube_look(cube_look(settings));
         set_logo_look(logo_look(settings));
