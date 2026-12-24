@@ -100,6 +100,8 @@
 #include <QImageReader>
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <QWidgetAction>
+#include <QtMath>
 #include <QTabBar>
 #include <QListWidget>
 #include <QScrollArea>
@@ -1680,18 +1682,14 @@ void SettingsWindow::loadFromDisk() {
     select_data(themeModeCombo_, settings.theme_mode);
     themeTone_ = QColor(QString::fromStdString(settings.theme_tone));
     themeAccent_ = QColor(QString::fromStdString(settings.theme_accent));
-    for (const auto& [system, rainbow, from] :
-         {std::tuple{themeToneSystem_, themeToneRainbow_, settings.theme_tone_source},
-          std::tuple{themeAccentSystem_, themeAccentRainbow_, settings.theme_accent_source}}) {
-        const QSignalBlocker quiet_system(system), quiet_rainbow(rainbow);
-        system->setChecked(from == "system");
-        rainbow->setChecked(from == "rainbow");
-    }
+    select_data(themeToneSource_, settings.theme_tone_source);
+    // Chosen for the element alone, as a theme's file can, it is a chosen one here too.
+    select_data(themeAccentSource_, settings.theme_colours.contains("accent") ? "chosen" : settings.theme_accent_source);
     themeBackground_ = QString::fromStdString(settings.theme_background);
     themeGrid_ = settings.theme_grid;
     themeColours_ = settings.theme_colours;
     themeGradients_ = settings.theme_gradients;
-    themeGradientCombo_->setCurrentIndex(std::max(0, themeGradientCombo_->findData(settings.theme_gradient_direction)));
+    themeGradientDirection_ = settings.theme_gradient_direction;
     {
         const QSignalBlocker quiet_stud(studGradientCheck_), quiet_logo(logoGradientCheck_);
         studGradientCheck_->setChecked(isGradient(QStringLiteral("stud")));
@@ -1702,10 +1700,6 @@ void SettingsWindow::loadFromDisk() {
     updateThemesCheck_->setChecked(settings.update_themes);
     refreshSharedThemes();
     themeIcons_.set(QString::fromStdString(settings.theme_icons));
-    for (const auto& [key, value] : themeColours_) {
-        const theme::Paint paint = theme::parse_paint(QString::fromStdString(value));
-        if (paint.stops.size() > 1) themeGradientCombo_->setCurrentIndex(std::max(0, themeGradientCombo_->findData(paint.degrees)));
-    }
     themePattern_ = settings.theme_pattern;
     if (themeBackground_.isEmpty()) select_data(themeBackgroundCombo_, themeGrid_ ? themePattern_ : "none");
     else show_chosen(themeBackgroundCombo_, themeBackground_);
@@ -2062,16 +2056,13 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_mode = themeModeCombo_->currentData().toString().toStdString();
     settings.theme_tone = themeTone_.isValid() ? themeTone_.name(QColor::HexRgb).toStdString() : std::string();
     settings.theme_accent = themeAccent_.isValid() ? themeAccent_.name(QColor::HexRgb).toStdString() : std::string();
-    const auto source_of = [](const QCheckBox* system, const QCheckBox* rainbow) {
-        return std::string(system->isChecked() ? "system" : rainbow->isChecked() ? "rainbow" : "chosen");
-    };
-    settings.theme_tone_source = source_of(themeToneSystem_, themeToneRainbow_);
-    settings.theme_accent_source = source_of(themeAccentSystem_, themeAccentRainbow_);
+    settings.theme_tone_source = selected_data(themeToneSource_);
+    settings.theme_accent_source = selected_data(themeAccentSource_);
     settings.theme_background = themeBackground_.toStdString();
     settings.theme_grid = themeGrid_;
     settings.theme_colours = themeColours_;
     settings.theme_gradients = themeGradients_;
-    settings.theme_gradient_direction = themeGradientCombo_->currentData().toInt();
+    settings.theme_gradient_direction = themeGradientDirection_;
     settings.theme_button_texture = themeButtonTexture_.file.toStdString();
     settings.installed_theme = installedTheme_.toStdString();
     settings.update_themes = updateThemesCheck_->isChecked();
@@ -2319,6 +2310,21 @@ static void same_width(const QList<QWidget*>& fields) {
     }
 }
 
+// A colour or a gradient, framed so that a button's own colour shows on that button.
+static QIcon swatch_icon(const theme::Paint& paint, const QSize& size) {
+    QPixmap square(size);
+    square.fill(Qt::transparent);
+    QPainter p(&square);
+    const double angle = qDegreesToRadians(double(paint.degrees));
+    QLinearGradient fade(QPointF(0, 0), QPointF(std::cos(angle) * size.width(), std::sin(angle) * size.height()));
+    for (qsizetype i = 0; i < paint.stops.size(); ++i) fade.setColorAt(double(i) / double(std::max<qsizetype>(1, paint.stops.size() - 1)), paint.stops[i]);
+    p.setBrush(fade);
+    p.setPen(theme::kMuted);
+    p.drawRect(0, 0, size.width() - 1, size.height() - 1);
+    p.end();
+    return QIcon(square);
+}
+
 QString SettingsWindow::choosePicture(const QString& title) {
     // The formats the Qt it runs on can read: SVG and WebP come as plugins.
     QStringList types;
@@ -2372,13 +2378,12 @@ void SettingsWindow::previewTheme() {
     look.light = themeModeCombo_->currentData().toString() == QLatin1String("light");
     look.tone = themeTone_;
     look.accent = themeAccent_;
-    const auto source_of = [](const QCheckBox* system, const QCheckBox* rainbow) {
-        return system->isChecked() ? theme::Source::System
-               : rainbow->isChecked() ? theme::Source::Rainbow
-                                      : theme::Source::Chosen;
+    const auto source_of = [](const QComboBox* combo) {
+        const std::string source = selected_data(combo);
+        return source == "system" ? theme::Source::System : source == "rainbow" ? theme::Source::Rainbow : theme::Source::Chosen;
     };
-    look.tone_source = source_of(themeToneSystem_, themeToneRainbow_);
-    look.accent_source = source_of(themeAccentSystem_, themeAccentRainbow_);
+    look.tone_source = source_of(themeToneSource_);
+    look.accent_source = source_of(themeAccentSource_);
     look.background = themeBackground_;
     if (const std::string shown = selected_data(themeBackgroundCombo_); themeBackground_.isEmpty()) {
         themeGrid_ = shown != "none";
@@ -2387,7 +2392,7 @@ void SettingsWindow::previewTheme() {
     look.grid = themeGrid_;
     look.colours = themeColours_;
     look.gradients = themeGradients_;
-    look.gradient_direction = themeGradientCombo_->currentData().toInt();
+    look.gradient_direction = themeGradientDirection_;
     look.button_texture = themeButtonTexture_.file;
     look.icons = themeIcons_.file;
     look.studs = themePattern_ == "studs";
@@ -2441,37 +2446,14 @@ void SettingsWindow::previewTheme() {
     show_row(themeTitleReset_->parentWidget(), look.compact_title);
     show_row(slideshowGradientSpin_, look.slideshow_gradient != QLatin1String("none"));
     themeToneReset_->setVisible(themeTone_.isValid());
-    themeAccentReset_->setVisible(themeAccent_.isValid());
+    themeAccentReset_->setVisible(themeAccent_.isValid() || isChanged(QStringLiteral("accent")));
     themeTitleReset_->setVisible(std::ranges::any_of(themeTitleColours_, [](const QColor& colour) { return colour.isValid(); }));
-    themeToneButton_->setEnabled(look.tone_source == theme::Source::Chosen && !legacy);
-    themeAccentButton_->setEnabled(look.accent_source == theme::Source::Chosen && !legacy);
-    const int side = theme::layout_unit();
-    for (const auto& [button, colour] : {std::pair{themeToneButton_, themeTone_.isValid() && look.tone_source == theme::Source::Chosen ? themeTone_ : theme::kOutline}, std::pair{themeAccentButton_, theme::kAccent}}) {
-        QPixmap swatch(side, side);
-        swatch.fill(colour);
-        button->setIcon(QIcon(swatch));
-    }
-    // Framed, so that a button's own colour shows on that button.
-    const auto framed = [side](const QColor& colour) {
-        QPixmap square(side, side);
-        square.fill(colour);
-        QPainter p(&square);
-        p.setPen(theme::kMuted);
-        p.drawRect(0, 0, side - 1, side - 1);
-        p.end();
-        return QIcon(square);
-    };
+    const QSize small(theme::layout_unit(), theme::layout_unit());
+    themeToneButton_->setIcon(swatch_icon({{themeTone_.isValid() && look.tone_source == theme::Source::Chosen ? themeTone_ : theme::kWindow}}, small));
     for (const auto& swatch : elementSwatches_) {
-        const auto it = themeColours_.find(swatch.key.toStdString());
-        swatch.from->setIcon(framed(*swatch.colour));
-        swatch.reset->setVisible(it != themeColours_.end() || themeGradients_.contains(swatch.key.toStdString()));
-        if (swatch.gradient == nullptr) continue;
-        const bool on = isGradient(swatch.key);
-        const QSignalBlocker quiet(swatch.gradient);
-        swatch.gradient->setChecked(on);
-        swatch.to->setVisible(on);
-        const auto stops = it != themeColours_.end() ? theme::parse_paint(QString::fromStdString(it->second)).stops : QList<QColor>();
-        swatch.to->setIcon(framed(stops.size() > 1 ? stops.last() : theme::gradient_end(*swatch.colour)));
+        theme::Paint paint = elementPaint(swatch.element);
+        if (!isGradient(swatch.element.key)) paint.stops = {*swatch.element.colour};
+        swatch.button->setIcon(swatch_icon(paint, swatch.button->iconSize()));
     }
     refreshTitleSwatches();
 }
@@ -2636,91 +2618,227 @@ void SettingsWindow::setGradient(const QString& key, bool on) {
     previewTheme();
 }
 
-// A row for each colour: the colour, with a gradient the one it fades to, and the way back.
-void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
-    auto* card = new QGroupBox(this);
-    auto* column = new QVBoxLayout(card);
-    auto* grid = new QGridLayout();
-    grid->setHorizontalSpacing(6);
-    column->addLayout(grid);
-    const auto elements = theme::elements();
-    constexpr int kFields = 6;
-    const int rows = (int(elements.size()) + 1) / 2;
-    for (int i = 0; i < int(elements.size()); ++i) {
-        const theme::Element& element = elements[size_t(i)];
-        const int row = i % rows, left = i / rows * kFields;
-        grid->addWidget(new QLabel(element.name, card), row, left);
-        const auto swatch = [&](const QString& tip, bool second, int at) {
-            auto* button = new QToolButton(card);
-            button->setToolTip(tip);
-            connect(button, &QToolButton::clicked, this, [this, key = element.key, name = element.name, own = element.colour, second] {
-                pickElement(key, name, *own, second);
-            });
-            keep_place(button);
-            grid->addWidget(button, row, left + at);
-            return button;
-        };
-        auto* from = swatch(tr("Pick a colour"), false, 1);
-        QToolButton* to = nullptr;
-        QCheckBox* on = nullptr;
-        if (element.surface) {
-            to = swatch(tr("Pick the colour it fades to"), true, 2);
-            on = new QCheckBox(tr("Gradient"), card);
-            connect(on, &QCheckBox::toggled, this, [this, key = element.key](bool checked) { setGradient(key, checked); });
-            grid->addWidget(on, row, left + 3);
-        }
-        auto* reset = reset_arrow(card, tr("Back to the default"), [this, key = element.key.toStdString()] {
-            themeColours_.erase(key);
-            themeGradients_.erase(key);
-            previewTheme();
-        });
-        grid->addWidget(reset, row, left + 4);
-        elementSwatches_.push_back({element.key, element.colour, from, to, on, reset});
-    }
-    grid->setColumnMinimumWidth(kFields - 1, theme::layout_unit());
-    grid->setColumnStretch(0, 1);
-    grid->setColumnStretch(kFields, 1);
-
-    auto* form = new QFormLayout();
-    form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
-    column->addLayout(form);
-    themeGradientCombo_ = new QComboBox(card);
-    for (const auto& [name, degrees] : {std::pair{tr("Down"), 90}, {tr("Right"), 0}, {tr("Diagonal"), 45}}) {
-        themeGradientCombo_->addItem(name, degrees);
-    }
-    connect(themeGradientCombo_, &QComboBox::activated, this, [this] {
-        const int degrees = themeGradientCombo_->currentData().toInt();
-        for (auto& [key, value] : themeColours_) {
-            theme::Paint paint = theme::parse_paint(QString::fromStdString(value));
-            paint.degrees = degrees;
-            value = theme::paint_text(paint).toStdString();
-        }
-        previewTheme();
-    });
-    form->addRow(tr("Gradient direction"), themeGradientCombo_);
-    themeControls_.append(card);
-    tab->addWidget(card);
+bool SettingsWindow::isChanged(const QString& key) const {
+    return themeColours_.contains(key.toStdString()) || themeGradients_.contains(key.toStdString());
 }
 
-void SettingsWindow::pickElement(const QString& key, const QString& name, const QColor& own, bool second) {
+// What the element is painted with, or would be with its gradient on.
+theme::Paint SettingsWindow::elementPaint(const theme::Element& element) const {
     theme::Paint paint;
-    if (const auto it = themeColours_.find(key.toStdString()); it != themeColours_.end()) {
+    if (const auto it = themeColours_.find(element.key.toStdString()); it != themeColours_.end()) {
         paint = theme::parse_paint(QString::fromStdString(it->second));
     }
-    if (paint.stops.isEmpty()) paint.stops = {own};
-    paint.degrees = themeGradientCombo_->currentData().toInt();
-    const QColor now = !second ? paint.stops.first() : paint.stops.size() > 1 ? paint.stops.last() : theme::gradient_end(paint.stops.first());
-    const QColor picked = QColorDialog::getColor(now, this, name, QColorDialog::ShowAlphaChannel);
-    if (!picked.isValid()) return;
-    if (!second) {
-        paint.stops.first() = picked;
-    } else if (paint.stops.size() == 1) {
-        paint.stops.append(picked);
-    } else {
-        paint.stops.last() = picked;
+    if (paint.stops.isEmpty()) {
+        paint.stops = {*element.colour};
+        // Without the opacity of the elements, which is put on again when it is painted.
+        if (element.surface && element.key != QLatin1String("selection")) paint.stops.first().setAlpha(255);
     }
-    if (second) themeGradients_[key.toStdString()] = true;
-    themeColours_[key.toStdString()] = theme::paint_text(paint).toStdString();
+    if (element.surface && paint.stops.size() == 1) {
+        paint.stops.append(theme::gradient_end(paint.stops.first()));
+        paint.degrees = themeGradientDirection_;
+    }
+    return paint;
+}
+
+void SettingsWindow::resetElement(const theme::Element& element) {
+    themeColours_.erase(element.key.toStdString());
+    themeGradients_.erase(element.key.toStdString());
+    if (element.colour == &theme::kAccent) themeAccent_ = QColor();
+    previewTheme();
+}
+
+// The colours by what they paint. Each opens its own box: the colour, its gradient, the way back.
+void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
+    const auto elements = theme::elements();
+    const auto element = [&elements](const char* key) {
+        return *std::ranges::find(elements, QLatin1String(key), &theme::Element::key);
+    };
+    const auto card_in = [this, tab](const QString& title) {
+        auto* card = new QGroupBox(title, this);
+        themeControls_.append(card);
+        tab->addWidget(card);
+        return card;
+    };
+    const int unit = theme::layout_unit();
+    const auto swatch = [this, unit](QWidget* card, const theme::Element& of, int wide) {
+        auto* button = new QToolButton(card);
+        button->setToolTip(of.name);
+        button->setAccessibleName(of.name);
+        button->setIconSize(QSize(wide * unit, unit));
+        connect(button, &QToolButton::clicked, this, [this, of, button] { editElement(of, button); });
+        elementSwatches_.push_back({of, button});
+        return button;
+    };
+
+    auto* base = card_in({});
+    auto* form = new QFormLayout(base);
+    form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+    const auto base_row = [this, base, form](const QString& name, QToolButton* button, QComboBox*& source, QToolButton* reset) {
+        source = new QComboBox(base);
+        source->addItem(tr("Chosen"), QStringLiteral("chosen"));
+        source->addItem(tr("System accent"), QStringLiteral("system"));
+        source->addItem(tr("Rainbow"), QStringLiteral("rainbow"));
+        auto* row = new QWidget(base);
+        auto* line = new QHBoxLayout(row);
+        line->setContentsMargins(0, 0, 0, 0);
+        for (QWidget* widget : std::initializer_list<QWidget*>{button, source, reset}) line->addWidget(widget);
+        line->addStretch();
+        form->addRow(name, row);
+    };
+    themeToneButton_ = new QToolButton(base);
+    themeToneButton_->setToolTip(tr("Pick a colour"));
+    themeToneButton_->setIconSize(QSize(unit, unit));
+    connect(themeToneButton_, &QToolButton::clicked, this, [this] {
+        const QColor picked = QColorDialog::getColor(themeTone_.isValid() ? themeTone_ : theme::kWindow, this, tr("Background tone"));
+        if (!picked.isValid()) return;
+        themeTone_ = picked;
+        select_data(themeToneSource_, "chosen");
+        previewTheme();
+    });
+    themeToneReset_ = reset_arrow(base, tr("Back to the default"), [this] {
+        themeTone_ = QColor();
+        previewTheme();
+    });
+    base_row(tr("Background tone"), themeToneButton_, themeToneSource_, themeToneReset_);
+    connect(themeToneSource_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
+    const theme::Element accent = element("accent");
+    themeAccentReset_ = reset_arrow(base, tr("Back to the default"), [this, accent] { resetElement(accent); });
+    base_row(accent.name, swatch(base, accent, 1), themeAccentSource_, themeAccentReset_);
+    connect(themeAccentSource_, &QComboBox::activated, this, [this] {
+        // A colour chosen for it would cover this one.
+        themeColours_.erase("accent");
+        previewTheme();
+    });
+
+    const auto strip = [&](const QString& title, std::initializer_list<const char*> keys) {
+        constexpr int kColumns = 4;
+        auto* card = card_in(title);
+        auto* grid = new QGridLayout(card);
+        int at = 0;
+        for (const char* key : keys) {
+            const theme::Element of = element(key);
+            auto* cell = new QHBoxLayout();
+            cell->addWidget(swatch(card, of, 1));
+            cell->addWidget(new QLabel(of.name, card), 1);
+            grid->addLayout(cell, at / kColumns, at % kColumns);
+            grid->setColumnStretch(at++ % kColumns, 1);
+        }
+    };
+    strip(tr("Surfaces"), {"page", "titleBar", "menus", "cards", "categories", "lists", "fields"});
+
+    auto* controls = card_in(tr("Controls and text"));
+    auto* table = new QGridLayout(controls);
+    int line = 0;
+    const auto heads = [&](const QStringList& names) {
+        for (int i = 0; i < names.size(); ++i) {
+            auto* head = new QLabel(names[i], controls);
+            head->setObjectName(QStringLiteral("gridNote"));
+            table->addWidget(head, line, i + 1);
+            table->setColumnStretch(i + 1, 1);
+        }
+        ++line;
+    };
+    const auto states = [&](const QString& name, std::initializer_list<const char*> keys) {
+        table->addWidget(new QLabel(name, controls), line, 0);
+        int column = 1;
+        for (const char* key : keys) table->addWidget(swatch(controls, element(key), 2), line, column++, Qt::AlignLeft);
+        ++line;
+    };
+    table->setColumnStretch(0, 1);
+    heads({tr("Normal"), tr("Hovered"), tr("Pressed")});
+    states(tr("Buttons"), {"buttons", "buttonsHovered", "buttonsPressed"});
+    states(tr("Accent"), {"accent", "accentHovered"});
+    states(tr("Selection"), {"selection"});
+    heads({tr("Main"), tr("Secondary"), tr("Muted")});
+    states(tr("Text"), {"text", "textSecondary", "textMuted"});
+
+    strip(tr("Lines"), {"grid", "lines", "outlines", "shadows"});
+}
+
+// The box a colour opens under it.
+void SettingsWindow::editElement(const theme::Element& element, QWidget* from) {
+    auto* menu = new QMenu(from);
+    menu->setAttribute(Qt::WA_DeleteOnClose);
+    auto* box = new QWidget(menu);
+    // A click between the controls is not a choice from the menu.
+    box->setAttribute(Qt::WA_NoMousePropagation);
+    auto* form = new QFormLayout(box);
+    form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
+    auto* title = new QLabel(element.name, box);
+    QFont bold = title->font();
+    bold.setBold(true);
+    title->setFont(bold);
+    form->addRow(title);
+    const auto colour = [&](const QString& name, bool second) {
+        auto* button = new QToolButton(box);
+        button->setToolTip(tr("Pick a colour"));
+        button->setIconSize(QSize(2 * theme::layout_unit(), theme::layout_unit()));
+        const theme::Paint paint = elementPaint(element);
+        button->setIcon(swatch_icon({{second ? paint.stops.last() : paint.stops.first()}}, button->iconSize()));
+        connect(button, &QToolButton::clicked, this, [this, menu, element, second] {
+            menu->close();
+            pickElement(element, second);
+        }, Qt::QueuedConnection);
+        form->addRow(name, button);
+        return button;
+    };
+    colour(tr("Colour"), false);
+    auto* reset = new QPushButton(tr("Back to the default"), box);
+    if (element.surface) {
+        auto* on = new QCheckBox(box);
+        on->setChecked(isGradient(element.key));
+        form->addRow(tr("Gradient"), on);
+        auto* to = colour(tr("Fades to"), true);
+        auto* way = new QComboBox(box);
+        for (const auto& [name, degrees] : {std::pair{tr("Down"), 90}, {tr("Right"), 0}, {tr("Diagonal"), 45}}) way->addItem(name, degrees);
+        way->setCurrentIndex(std::max(0, way->findData(elementPaint(element).degrees)));
+        form->addRow(tr("Direction"), way);
+        for (QWidget* only : std::initializer_list<QWidget*>{to, way}) {
+            only->setEnabled(on->isChecked());
+            connect(on, &QCheckBox::toggled, only, &QWidget::setEnabled);
+        }
+        connect(on, &QCheckBox::toggled, this, [this, element, reset](bool checked) {
+            setGradient(element.key, checked);
+            reset->setEnabled(true);
+        });
+        connect(way, &QComboBox::activated, this, [this, element, way, reset] {
+            theme::Paint paint = elementPaint(element);
+            paint.degrees = way->currentData().toInt();
+            themeColours_[element.key.toStdString()] = theme::paint_text(paint).toStdString();
+            reset->setEnabled(true);
+            previewTheme();
+        });
+    }
+    reset->setEnabled(isChanged(element.key) || (element.colour == &theme::kAccent && themeAccent_.isValid()));
+    connect(reset, &QPushButton::clicked, this, [this, menu, element] {
+        menu->close();
+        resetElement(element);
+    }, Qt::QueuedConnection);
+    form->addRow(reset);
+    auto* action = new QWidgetAction(menu);
+    action->setDefaultWidget(box);
+    menu->addAction(action);
+    menu->popup(from->mapToGlobal(QPoint(0, from->height())));
+}
+
+void SettingsWindow::pickElement(const theme::Element& element, bool second) {
+    const std::string key = element.key.toStdString();
+    theme::Paint paint = elementPaint(element);
+    QColor& stop = second ? paint.stops.last() : paint.stops.first();
+    const QColor picked = QColorDialog::getColor(stop, this, element.name, QColorDialog::ShowAlphaChannel);
+    if (!picked.isValid()) return;
+    stop = picked;
+    // Without a colour of its own to fade to, that one keeps following the first.
+    const auto it = themeColours_.find(key);
+    const bool own_end = second || (it != themeColours_.end() && theme::parse_paint(QString::fromStdString(it->second)).stops.size() > 1);
+    if (!own_end) paint.stops.resize(1);
+    if (second) themeGradients_[key] = true;
+    if (element.colour == &theme::kAccent && !second) {
+        themeAccent_ = picked;
+        select_data(themeAccentSource_, "chosen");
+    }
+    if (element.colour == &theme::kAccent && !own_end && picked.alpha() == 255) themeColours_.erase(key);
+    else themeColours_[key] = theme::paint_text(paint).toStdString();
     previewTheme();
 }
 
@@ -2846,38 +2964,6 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
 
     // ---- Theme ----------------------------------------------------------
     auto* look = form_in(Theme);
-    const auto colour_row = [this, row_of, preview](QToolButton*& button, QToolButton*& reset, QColor& value, const QString& title,
-                                                    QCheckBox*& system, QCheckBox*& rainbow) {
-        button = new QToolButton(this);
-        button->setToolTip(tr("Pick a colour"));
-        connect(button, &QToolButton::clicked, this, [this, &value, title] {
-            const QColor picked = QColorDialog::getColor(value.isValid() ? value : theme::kAccent, this, title);
-            if (!picked.isValid()) return;
-            value = picked;
-            previewTheme();
-        });
-        reset = reset_arrow(this, tr("Back to the default"), [this, &value] {
-            value = QColor();
-            previewTheme();
-        });
-        system = new QCheckBox(tr("System accent"), this);
-        rainbow = new QCheckBox(tr("Rainbow"), this);
-        for (QCheckBox* own : {system, rainbow}) {
-            QCheckBox* other = own == system ? rainbow : system;
-            connect(own, &QCheckBox::toggled, this, [this, other](bool on) {
-                if (on) {
-                    const QSignalBlocker quiet(other);
-                    other->setChecked(false);
-                }
-                previewTheme();
-            });
-        }
-        return row_of({button, system, rainbow, reset});
-    };
-    QWidget* tone = colour_row(themeToneButton_, themeToneReset_, themeTone_, tr("Background tone"), themeToneSystem_, themeToneRainbow_);
-    QWidget* accent = colour_row(themeAccentButton_, themeAccentReset_, themeAccent_, tr("Accent"), themeAccentSystem_, themeAccentRainbow_);
-    look->addRow(tr("Background tone"), tone);
-    look->addRow(tr("Accent"), accent);
     const auto font_list = [this, preview](QComboBox*& combo, const QString& own, bool mono, const QString& tip) {
         combo = new QComboBox(this);
         combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
@@ -2898,7 +2984,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
                                [this] { return QFileDialog::getExistingDirectory(this, tr("Icon pack"), themeIcons_.file); }, preview);
     look->addRow(tr("Icon pack"), icons);
     look->addRow(tr("Legacy look"), toggle(legacyUiCheck_, false, tr("Stud's look before the grid theme. Takes effect when Stud starts again.")));
-    themeControls_.append({tone, accent, themeFontCombo_, themeMonoFontCombo_, icons});
+    themeControls_.append({themeFontCombo_, themeMonoFontCombo_, icons});
 
     // ---- Background -----------------------------------------------------
     auto* background = form_in(Background);

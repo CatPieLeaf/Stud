@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "stud/settings.h"
+#include "theme.h"
 
 class QComboBox;
 class QCheckBox;
@@ -118,13 +119,10 @@ private:
     QCheckBox* logoWaveCheck_ = nullptr;
     QComboBox* themeModeCombo_ = nullptr;
     QToolButton* themeToneButton_ = nullptr;
-    QToolButton* themeAccentButton_ = nullptr;
     QToolButton* themeToneReset_ = nullptr;
     QToolButton* themeAccentReset_ = nullptr;
-    QCheckBox* themeToneSystem_ = nullptr;
-    QCheckBox* themeToneRainbow_ = nullptr;
-    QCheckBox* themeAccentSystem_ = nullptr;
-    QCheckBox* themeAccentRainbow_ = nullptr;
+    QComboBox* themeToneSource_ = nullptr;
+    QComboBox* themeAccentSource_ = nullptr;
     QComboBox* themeBackgroundFitCombo_ = nullptr;
     QSpinBox* themeRadiusSpin_ = nullptr;
     QSpinBox* themeWindowOpacitySpin_ = nullptr;
@@ -186,15 +184,10 @@ private:
     QCheckBox* updateThemesCheck_ = nullptr;
     QLabel* sharedThemeStatus_ = nullptr;
     Choice themeIcons_;
-    QComboBox* themeGradientCombo_ = nullptr;
-    // A colour of the theme's: what it fades to and the switch for that only where it fills a surface.
+    int themeGradientDirection_ = 90;  // of the gradients that name none
     struct ElementSwatch {
-        QString key;
-        const QColor* colour;
-        QToolButton* from;
-        QToolButton* to;
-        QCheckBox* gradient;
-        QToolButton* reset;
+        theme::Element element;
+        QToolButton* button;
     };
     std::vector<ElementSwatch> elementSwatches_;
     std::map<std::string, bool> themeGradients_;
@@ -266,7 +259,11 @@ private:
     void refreshSharedThemes();
     void wearTheme(const QString& id);
     void buildColoursCard(QVBoxLayout* tab);
-    void pickElement(const QString& key, const QString& name, const QColor& own, bool second);
+    bool isChanged(const QString& key) const;
+    theme::Paint elementPaint(const theme::Element& element) const;
+    void resetElement(const theme::Element& element);
+    void editElement(const theme::Element& element, QWidget* from);
+    void pickElement(const theme::Element& element, bool second);
     QString choosePicture(const QString& title);
     // Shows the Stud card's choices on its preview, and says what the texture is.
     void previewStud();
