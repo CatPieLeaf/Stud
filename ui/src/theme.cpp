@@ -638,17 +638,24 @@ void line(QPainter* p, int x, int y, int width, const QColor& colour) {
 
 namespace {
 
+QRect face_of(const QRect& r);
+
 // How far a hovered button has moved onto its own shadow, which then no longer shows. In whole
 // device pixels, or its edges and its text would jitter against each other on the way.
-double sunk(const QPainter* p, double hover) {
-    const double scale = p->deviceTransform().m11();
-    return g_sink ? std::round(kButtonShadow * hover * scale) / scale : 0;
+// No further than `widget` reaches: at a fractional scale its end can be a pixel short of the shadow's.
+double sunk(QPainter* p, const QWidget* widget, double hover) {
+    if (!g_sink || widget == nullptr) return 0;
+    const QTransform to_device = p->deviceTransform();
+    const QRectF own = to_device.mapRect(QRectF(widget->rect()));
+    const QRect face = device_rect(p, face_of(widget->rect()));
+    const double room = std::min(std::floor(own.right()) - face.left() - face.width(), std::floor(own.bottom()) - face.top() - face.height());
+    return std::round(std::clamp(room, 0.0, kButtonShadow * to_device.m11()) * hover) / to_device.m11();
 }
 
 // Everything painted while this lives, moved with the button's face.
 class Shifted {
 public:
-    Shifted(QPainter* p, double hover) : p_(p), by_(sunk(p, hover)) { p_->translate(by_, by_); }
+    Shifted(QPainter* p, const QWidget* widget, double hover) : p_(p), by_(sunk(p, widget, hover)) { p_->translate(by_, by_); }
     ~Shifted() { p_->translate(-by_, -by_); }
     Shifted(const Shifted&) = delete;
     Shifted& operator=(const Shifted&) = delete;
@@ -688,7 +695,7 @@ void paint_hover(QPainter* p, const QRect& r, const QColor& to, double t, const 
 }
 double hovered(const QWidget* widget) { return widget->isEnabled() ? widget->property("gridHover").toDouble() : 0.0; }
 void sink(QPainter* p, const QWidget* button) {
-    const double by = g_legacy ? 0 : sunk(p, hovered(button));
+    const double by = g_legacy ? 0 : sunk(p, button, hovered(button));
     p->translate(by, by);
 }
 QColor blend(const QColor& a, const QColor& b, double t) { return mix(a, b, t); }
@@ -752,17 +759,6 @@ void draw_scroll_bar(QPainter* p, const QRect& r, const QRect& handle, bool acro
         // Three lines to grip it by.
         const QPoint c = handle.center();
         for (const int by : {-3, 0, 3}) p->fillRect(across ? QRect(c.x() + by, c.y() - 2, 1, 6) : QRect(c.x() - 2, c.y() + by, 6, 1), hot ? kAccent : kMuted);
-        return;
-    }
-    if (g_scrollbar == QLatin1String("studs")) {
-        const int side = across ? r.height() - 2 : r.width() - 2, length = across ? handle.width() : handle.height();
-        // As many as fit, from one end of the handle to the other.
-        const int count = std::max(1, (length + 2) / (side + 2));
-        const double step = count > 1 ? double(length - side) / (count - 1) : 0;
-        for (int i = 0; i < count; ++i) {
-            const double at = count > 1 ? i * step : (length - side) / 2.0;
-            draw_stud(p, across ? QRectF(handle.left() + at, r.top() + 1, side, side) : QRectF(r.left() + 1, handle.top() + at, side, side), true, hot ? 1 : 0.55);
-        }
         return;
     }
     theme::fill(p, handle, hot ? kOutline : kLine);
@@ -942,7 +938,7 @@ public:
             case PM_SpinBoxFrameWidth:
                 return 1;
             case PM_ScrollBarExtent:
-                return g_scrollbar == QLatin1String("raised") || g_scrollbar == QLatin1String("studs") ? 14 : g_scrollbar == QLatin1String("track") ? 12 : 8;
+                return g_scrollbar == QLatin1String("raised") ? 14 : g_scrollbar == QLatin1String("track") ? 12 : 8;
             case PM_ScrollBarSliderMin:
                 return 24;
             case PM_SliderThickness:
@@ -1096,7 +1092,7 @@ public:
             const bool open = option->state & State_On;
             const QRect face = face_of(option->rect);
             cast(painter, widget, option, face, enabled);
-            const Shifted moved(painter, hover);
+            const Shifted moved(painter, widget, hover);
             open ? theme::fill(painter, face, kPressed) : paint_hover(painter, face, kHot, hover, kField);
             outline(painter, face, !enabled ? kLine : open ? kAccent : mix(kOutline, kAccent, hover));
             chevron(painter, subControlRect(control, option, SC_ComboBoxArrow, widget), true,
@@ -1138,7 +1134,7 @@ public:
                 label.rect = inside.adjusted(2, 0, -16, 0);
                 label.palette.setColor(QPalette::ButtonText, enabled ? mix(kText, kAccent, hover) : kMuted);
                 drawControl(CE_ToolButtonLabel, &label, painter, widget);
-                const Shifted moved(painter, hover);
+                const Shifted moved(painter, widget, hover);
                 chevron(painter, QRect(inside.right() - 19, inside.top(), 16, inside.height()), true,
                         enabled ? mix(kSecondary, kAccent, hover) : kMuted);
                 return;
@@ -1197,7 +1193,7 @@ public:
         const bool enabled = option->state & State_Enabled;
         const double hover = enabled ? hover_of(option, widget) : 0.0;
         const bool label = element == CE_ToolButtonLabel || element == CE_PushButtonLabel || element == CE_ComboBoxLabel;
-        const Shifted with_face(painter, label && !is_category(widget) ? hover : 0);
+        const Shifted with_face(painter, widget, label && !is_category(widget) ? hover : 0);
         switch (element) {
             case CE_ToolButtonLabel: {
                 // Icon and text beside it, as one group centred both ways: Qt's own starts at the
@@ -1409,7 +1405,7 @@ public:
                 // A face with its hard shadow down and to the right. Pressed, it darkens in place.
                 const QRect face = r.adjusted(0, 0, -kButtonShadow, -kButtonShadow);
                 cast(painter, widget, option, face, enabled);
-                const Shifted moved(painter, hover);
+                const Shifted moved(painter, widget, hover);
                 QColor border = mix(kOutline, kAccent, down ? 1.0 : hover);
                 if (!enabled) border = kLine;
                 if (enabled && !down) {
@@ -1424,7 +1420,7 @@ public:
                 const bool on = option->state & State_On;
                 const QRect face = face_of(r);
                 cast(painter, widget, option, face, enabled);
-                const Shifted moved(painter, hover);
+                const Shifted moved(painter, widget, hover);
                 if (on || down) {
                     theme::fill(painter, face, kPressed);
                 } else {
@@ -1844,8 +1840,17 @@ void apply_font(const Look& look, bool again = false) {
         font.setPointSizeF(10);  // grid.css: 13.5 px, which is 10 pt at 96 dpi
         QApplication::setFont(font);
         // With a style sheet, a widget it has already polished keeps the family it had then;
-        // only polishing them again gives them the new one.
-        qApp->setStyleSheet(qApp->styleSheet());
+        // only polishing them again gives them the new one. Not by setting the sheet again: Qt then
+        // goes through every widget it remembers, and crashes on one that is gone.
+        QList<QPointer<QWidget>> widgets;
+        for (QWidget* widget : QApplication::allWidgets()) widgets.append(widget);
+        for (const QPointer<QWidget>& widget : widgets) {
+            if (widget == nullptr || !widget->testAttribute(Qt::WA_WState_Polished)) continue;
+            widget->style()->unpolish(widget);
+            widget->style()->polish(widget);
+            QEvent changed(QEvent::StyleChange);
+            QCoreApplication::sendEvent(widget, &changed);
+        }
     }
 }
 

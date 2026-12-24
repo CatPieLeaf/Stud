@@ -2,12 +2,14 @@
 
 #include <QCoreApplication>
 #include <QDesktopServices>
+#include <QFile>
 #include <QImage>
 #include <QImageReader>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPointer>
+#include <QSaveFile>
 #include <QThreadPool>
 #include <QUrl>
 #include <QWheelEvent>
@@ -16,6 +18,7 @@
 #include <cmath>
 #include <utility>
 
+#include "stud/stud_paths.h"
 #include "theme.h"
 
 namespace stud::ui {
@@ -25,7 +28,7 @@ constexpr int kShownMs = 6000, kFadeMs = 400, kFrameMs = 33;
 constexpr int kArrow = 36;  // how wide each side's part is
 
 // The page's colour from the side chosen in Settings, gone at the other.
-void paint_gradient(QPainter* p, const QRect& r) {
+void paint_gradient(QPainter* p, const QRectF& r) {
     const QString& from = theme::current().slideshow_gradient;
     QColor solid = theme::kWindow, clear = solid;
     solid.setAlphaF(float(theme::current().slideshow_gradient_opacity / 100.0));
@@ -36,7 +39,7 @@ void paint_gradient(QPainter* p, const QRect& r) {
         round.setColorAt(0.4, clear);
         round.setColorAt(1, solid);
         p->save();
-        p->translate(QRectF(r).center());
+        p->translate(r.center());
         p->scale(r.width() / 2.0, r.height() / 2.0);
         p->fillRect(QRectF(-1, -1, 2, 2), round);
         p->restore();
@@ -45,15 +48,21 @@ void paint_gradient(QPainter* p, const QRect& r) {
     const int x = from.endsWith(QLatin1String("left")) ? -1 : from.endsWith(QLatin1String("right")) ? 1 : 0;
     const int y = from.startsWith(QLatin1String("top")) ? -1 : from.startsWith(QLatin1String("bottom")) ? 1 : 0;
     if (x == 0 && y == 0) return;
-    const QPointF centre = QRectF(r).center(), side(x * r.width() / 2.0, y * r.height() / 2.0);
+    const QPointF centre = r.center(), side(x * r.width() / 2.0, y * r.height() / 2.0);
     QLinearGradient along(centre + side, centre - side);
     along.setColorAt(0, solid);
     along.setColorAt(1, clear);
     p->fillRect(r, along);
 }
+
+// The file last shown, kept beside Stud's logs: by name, as new screenshots move the others along.
+QString place_file() { return QString::fromStdString(stud::paths::state_dir()) + QStringLiteral("/slideshow"); }
 }
 
 Carousel::Carousel(const QStringList& files, bool framed, QWidget* parent) : QWidget(parent), files_(files), framed_(framed) {
+    if (QFile place(place_file()); place.open(QIODevice::ReadOnly)) {
+        shown_ = std::max(0, int(files_.indexOf(QString::fromUtf8(place.readAll()))));
+    }
     setMouseTracking(true);
     setCursor(Qt::PointingHandCursor);
     setAccessibleName(QCoreApplication::translate("stud::ui::Carousel", "Screenshots"));
@@ -73,6 +82,10 @@ Carousel::Carousel(const QStringList& files, bool framed, QWidget* parent) : QWi
 void Carousel::go(int by) {
     if (files_.size() < 2) return;
     shown_ = int((shown_ + by + files_.size()) % files_.size());
+    if (QSaveFile place(place_file()); place.open(QIODevice::WriteOnly)) {
+        place.write(files_.at(shown_).toUtf8());
+        place.commit();
+    }
     if (next_.isActive()) next_.start();
     load();
 }
@@ -135,7 +148,8 @@ void Carousel::paintEvent(QPaintEvent*) {
     draw(before_, 1);
     draw(now_, fade_);
     p.setOpacity(1);
-    paint_gradient(&p, rect());
+    // Past every edge: ending on it, a fractional scale leaves a line of the picture uncovered.
+    paint_gradient(&p, QRectF(rect()).adjusted(-1, -1, 1, 1));
     if (blur_ != theme::current().slideshow_blur) QTimer::singleShot(0, this, &Carousel::load);  // changed in Settings
     if (over_ != 0) {
         const QRectF side(over_ < 0 ? 0 : width() - kArrow, 0, kArrow, height());

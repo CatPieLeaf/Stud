@@ -238,6 +238,10 @@ StudSettings load_settings(const std::string& path) {
         std::ranges::find(kLoadingLayouts, result.loading_layout) == std::end(kLoadingLayouts)) {
         throw SettingsError("stud: config '" + path + "' has an unknown \"loadingLayout\"");
     }
+    if (read_text("loadingPosition", result.loading_position) && result.loading_position != "center" &&
+        std::ranges::find(kLoadingPositions, result.loading_position) == std::end(kLoadingPositions)) {
+        throw SettingsError("stud: config '" + path + "' has an unknown \"loadingPosition\"");
+    }
     if (read_text("welcomeLayout", result.welcome_layout)) {
         // As builds before the designs wrote it.
         if (result.welcome_layout == "large") result.welcome_layout = "large-sidebar";
@@ -254,6 +258,7 @@ StudSettings load_settings(const std::string& path) {
     read_string("themeHover", result.theme_hover, {"fade", "sweep", "sink", "none"});
     read_string("themeTransition", result.theme_transition, {"fade", "slide", "none"});
     read_string("themeScrollbar", result.theme_scrollbar, {"bar", "thin", "track", "accent", "raised", "studs"});
+    if (result.theme_scrollbar == "studs") result.theme_scrollbar = "bar";  // gone since
     read_string("themeSlideshowGradient", result.theme_slideshow_gradient,
                 {"none", "top", "bottom", "left", "right", "top-left", "top-right", "bottom-left", "bottom-right", "edges"});
     read_string("settingsLayout", result.settings_layout, {"classic", "grouped", "tabs", "tiles", "page", "folds"});
@@ -439,6 +444,7 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeBlur"), settings.theme_blur);
     doc.insert(QStringLiteral("themeElementOpacity"), settings.theme_element_opacity);
     doc.insert(QStringLiteral("loadingLayout"), text(settings.loading_layout));
+    doc.insert(QStringLiteral("loadingPosition"), text(settings.loading_position));
     doc.insert(QStringLiteral("welcomeLayout"), text(settings.welcome_layout));
     doc.insert(QStringLiteral("settingsLayout"), text(settings.settings_layout));
     doc.insert(QStringLiteral("welcomeQuotes"), text(settings.welcome_quotes));

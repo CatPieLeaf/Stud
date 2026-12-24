@@ -42,6 +42,9 @@ inline constexpr const char* kWelcomeLayouts[] = {
     "medium-list", "small-tower", "small-card", "small-strip", "small-tiles", "small-side",
 };
 
+// Where the loading screen comes up besides "center".
+inline constexpr const char* kLoadingPositions[] = {"top", "bottom", "top-left", "top-right", "bottom-left", "bottom-right"};
+
 // The loading screen's designs besides "square".
 inline constexpr const char* kLoadingLayouts[] = {
     "wide", "studs", "ring", "tall", "baseplate", "splash", "picture", "steps", "strip", "corner",
@@ -190,6 +193,9 @@ struct StudSettings {
     // "square" (the stud over its text) or "wide" (a horizontal window).
     std::string loading_layout = "square";  // or one of kLoadingLayouts
     // The welcome screen: "compact", or "large" with the release notes, play time and screenshots.
+    // Where on the display it comes up: "center" or one of kLoadingPositions.
+    std::string loading_position = "center";
+
     std::string settings_layout = "classic";  // or "grouped", "tabs", "tiles", "page" or "folds"
     std::string welcome_layout = "compact";  // or one of kWelcomeLayouts
 
@@ -204,7 +210,7 @@ struct StudSettings {
 
     // How a progress bar fills: "sweep", "stripes", "blocks" or "pulse".
     std::string theme_progress = "sweep";
-    // How scrollbars look: "bar", "thin", "track", "accent", "raised" or "studs".
+    // How scrollbars look: "bar", "thin", "track", "accent" or "raised".
     std::string theme_scrollbar = "bar";
 
     // How the settings go from one category to the next: "fade", "slide" or "none".

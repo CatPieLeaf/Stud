@@ -136,6 +136,7 @@ private:
     // What legacy leaves unapplied: dimmed while it is on.
     QList<QWidget*> themeControls_;
     QComboBox* loadingLayoutCombo_ = nullptr;
+    QComboBox* loadingPositionCombo_ = nullptr;
     QComboBox* themeScrollbarCombo_ = nullptr;
     QComboBox* settingsLayoutCombo_ = nullptr;
     SettingsPages* pages_ = nullptr;

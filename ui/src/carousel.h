@@ -9,7 +9,7 @@
 
 namespace stud::ui {
 
-// Pictures one after another, each fading into the next. A click opens the one shown; the arrows
+// Pictures one after another, each fading into the next, from the one last shown anywhere in Stud. A click opens the one shown; the arrows
 // at its sides, or the wheel, go to another.
 class Carousel : public QWidget {
 public:

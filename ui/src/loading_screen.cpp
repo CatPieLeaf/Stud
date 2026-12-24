@@ -23,6 +23,8 @@
 #include <QPushButton>
 #include <QRandomGenerator>
 #include <QStringList>
+#include <QScreen>
+#include <QStyle>
 #include <QTimer>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -146,6 +148,7 @@ private:
 };
 
 struct Screen {
+    std::string position = "center";  // loading_position in settings.h
     std::unique_ptr<QWidget> window;
     QLabel* label = nullptr;
     QPushButton* cancel = nullptr;
@@ -169,6 +172,18 @@ Screen& screen() {
     return s;
 }
 
+// Puts the window at its place on the display, `size` big, a line's height off the edges.
+void place(const QSize& size) {
+    Screen& s = screen();
+    if (s.position == "center") return;
+    const QString at = QString::fromStdString(s.position);
+    const int away = theme::layout_unit();
+    const QRect room = s.window->screen()->availableGeometry().adjusted(away, away, -away, -away);
+    const Qt::Alignment sides = (at.startsWith(QLatin1String("top")) ? Qt::AlignTop : Qt::AlignBottom) |
+                                (at.endsWith(QLatin1String("left")) ? Qt::AlignLeft : at.endsWith(QLatin1String("right")) ? Qt::AlignRight : Qt::AlignHCenter);
+    s.window->move(QStyle::alignedRect(Qt::LeftToRight, sides, size, room).topLeft());
+}
+
 
 void fit() {
     Screen& s = screen();
@@ -176,6 +191,7 @@ void fit() {
     const QSize size(s.size.width(), std::max(s.size.height(), s.window->layout()->totalHeightForWidth(s.size.width())));
     s.window->setFixedSize(size);
     s.window->resize(size);  // also when only the window's own size is off
+    place(size);
 }
 
 void next_line() {
@@ -406,7 +422,7 @@ void arrange(Screen& s, const std::string& design, const stud::config::StudSetti
 }
 
 // `design`: one of loading_layout's in settings.h, or "" for the one saved.
-void build(std::string design = {}) {
+void build(std::string design = {}, const std::string& position = {}) {
     Screen& s = screen();
     if (s.window != nullptr) return;
     // A frame of Stud's own, with no bar: nothing here can be moved, minimised or maximised.
@@ -419,6 +435,7 @@ void build(std::string design = {}) {
     } catch (const stud::config::SettingsError&) {
     }
     if (design.empty()) design = settings.loading_layout;
+    s.position = position.empty() ? settings.loading_position : position;
     s.label = new QLabel(s.window.get());
     s.label->setTextFormat(Qt::PlainText);
     s.label->setAlignment(Qt::AlignCenter);
@@ -564,11 +581,11 @@ void close_loading_screen() {
     s.timer = nullptr;
 }
 
-void preview_loading_screen(const std::string& design) {
+void preview_loading_screen(const std::string& design, const std::string& position) {
     Screen& s = screen();
     if (s.window != nullptr && !s.preview) return;  // Roblox is starting
     close_loading_screen();
-    build(design);
+    build(design, position);
     show_loading_lines([] {});
     s.cancelled = false;
     if (s.window == nullptr) return;  // cancelled already

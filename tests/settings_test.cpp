@@ -203,10 +203,10 @@ int main(int argc, char** argv) {
     for (const char* layout : stud::config::kLoadingLayouts) {
         stud::config::StudSettings look;
         look.loading_layout = layout;
-        look.theme_scrollbar = "studs";
+        look.theme_scrollbar = "raised";
         stud::config::save_settings(dir + "/loading.json", look);
         const auto back = stud::config::load_settings(dir + "/loading.json");
-        check(back.loading_layout == layout && back.theme_scrollbar == "studs", "a loading screen design and the scrollbars survive a save");
+        check(back.loading_layout == layout && back.theme_scrollbar == "raised", "a loading screen design and the scrollbars survive a save");
     }
     for (const char* layout : {"classic", "grouped", "tabs", "tiles", "page", "folds"}) {
         stud::config::StudSettings look;
@@ -289,6 +289,13 @@ int main(int argc, char** argv) {
         stud::config::save_settings(dir + "/welcome.json", one);
         check(stud::config::load_settings(dir + "/welcome.json").welcome_layout == name, "every welcome screen survives a save");
     }
+    for (const char* position : stud::config::kLoadingPositions) {
+        stud::config::StudSettings look;
+        look.loading_position = position;
+        stud::config::save_settings(dir + "/position.json", look);
+        check(stud::config::load_settings(dir + "/position.json").loading_position == position, "a loading screen position survives a save");
+    }
+    check(throws_on(dir + "/bad_position.json", R"({"loadingPosition": "left"})"), "an unknown loading position throws");
     check(throws_on(dir + "/bad_layout.json", R"({"loadingLayout": "round"})"), "an unknown loading layout throws");
     check(throws_on(dir + "/bad_vsync.json", R"({"vsync": "yes"})"), "a non-boolean vsync throws");
     check(throws_on(dir + "/bad_presentation.json", R"({"presentation": "triple"})"),

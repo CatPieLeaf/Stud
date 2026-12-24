@@ -1780,6 +1780,7 @@ void SettingsWindow::loadFromDisk() {
         themeOutlinesCheck_->setChecked(settings.theme_outlines);
     }
     select_data(loadingLayoutCombo_, settings.loading_layout);
+    select_data(loadingPositionCombo_, settings.loading_position);
     select_data(welcomeLayoutCombo_, settings.welcome_layout);
     welcomeQuotesEdit_->setPlainText(QString::fromStdString(settings.welcome_quotes));
     loadingQuotesEdit_->setPlainText(QString::fromStdString(settings.loading_quotes));
@@ -2139,6 +2140,7 @@ bool SettingsWindow::onSaveClicked() {
         *field = colour.isValid() ? colour.name(QColor::HexRgb).toStdString() : std::string();
     }
     settings.loading_layout = selected_data(loadingLayoutCombo_);
+    settings.loading_position = selected_data(loadingPositionCombo_);
     settings.welcome_layout = selected_data(welcomeLayoutCombo_);
     settings.welcome_quotes = welcomeQuotesEdit_->toPlainText().toStdString();
     settings.loading_quotes = loadingQuotesEdit_->toPlainText().toStdString();
@@ -3060,10 +3062,19 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     auto* loadingRow = new QHBoxLayout();
     loadingRow->addWidget(loadingLayoutCombo_);
     auto* loadingPreview = new QPushButton(tr("Preview"), appearance);
-    connect(loadingPreview, &QPushButton::clicked, this, [this] { preview_loading_screen(selected_data(loadingLayoutCombo_)); });
+    connect(loadingPreview, &QPushButton::clicked, this, [this] { preview_loading_screen(selected_data(loadingLayoutCombo_), selected_data(loadingPositionCombo_)); });
     loadingRow->addWidget(loadingPreview);
     loadingRow->addStretch();
     appearanceRows->addRow(tr("Loading screen"), loadingRow);
+    loadingPositionCombo_ = new QComboBox(appearance);
+    for (const auto& [name, position] : {std::pair{tr("Centre"), "center"}, {tr("Top"), "top"}, {tr("Bottom"), "bottom"}, {tr("Top left"), "top-left"},
+                                         {tr("Top right"), "top-right"}, {tr("Bottom left"), "bottom-left"}, {tr("Bottom right"), "bottom-right"}}) {
+        loadingPositionCombo_->addItem(name, QString::fromLatin1(position));
+    }
+    loadingPositionCombo_->setToolTip(tr("Where on the display the loading screen shows"));
+    appearanceRows->addRow(tr("Loading screen position"), loadingPositionCombo_);
+    // Wayland places windows itself.
+    appearanceRows->setRowVisible(loadingPositionCombo_, !QGuiApplication::platformName().startsWith(QLatin1String("wayland")));
     settingsLayoutCombo_ = new QComboBox(appearance);
     for (const auto& [name, layout] : {std::pair{tr("Classic"), "classic"},
                                        {tr("Grouped sidebar"), "grouped"},
@@ -3080,14 +3091,13 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
                                      {tr("Thin"), "thin"},
                                      {tr("Track"), "track"},
                                      {tr("Accent"), "accent"},
-                                     {tr("Raised"), "raised"},
-                                     {tr("Studs"), "studs"}}) {
+                                     {tr("Raised"), "raised"}}) {
         themeScrollbarCombo_->addItem(name, QString::fromLatin1(look));
     }
     connect(themeScrollbarCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
     appearanceRows->addRow(tr("Scrollbars"), themeScrollbarCombo_);
     same_width({themeModeCombo_, themeParallaxSpeedSpin_, themeOverlaySpin_, themeBackgroundBlurSpin_, themeOverlayTextureSpin_, themeBackgroundCombo_, themeRadiusSpin_, themeTransparencySpin_,
-                themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_, themeScrollbarCombo_, welcomeLayoutCombo_, settingsLayoutCombo_, slideshowBlurSpin_, slideshowGradientCombo_});
+                themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_, loadingPositionCombo_, themeScrollbarCombo_, welcomeLayoutCombo_, settingsLayoutCombo_, slideshowBlurSpin_, slideshowGradientCombo_});
     buildSharedThemesCard(parts[0]);
     parts[0]->addWidget(appearance);
     buildColoursCard(parts[1]);

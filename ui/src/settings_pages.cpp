@@ -561,6 +561,7 @@ QWidget* SettingsPages::tab_bar(QWidget* parent) {
     names->setSpacing(0);
     for (int i = 0; i < int(categories_.size()); ++i) names->addWidget(nav(i, NavButton::Tab, all));
     tabs_->setWidget(all);
+    all->setAutoFillBackground(theme::legacy());  // the window's own shows through
     tabs_->setFixedHeight(all->sizeHint().height());
     tabs_->viewport()->installEventFilter(this);
     QScrollBar* at = tabs_->horizontalScrollBar();
@@ -613,6 +614,7 @@ QWidget* SettingsPages::sidebar(QWidget* parent) {
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     scroll->setWidget(panel);
+    panel->setAutoFillBackground(theme::legacy());  // the window's own shows through
     scroll->setFixedWidth(panel->width());
     return scroll;
 }
@@ -652,6 +654,7 @@ QWidget* SettingsPages::home(QWidget* parent) {
     rows->addLayout(foot);
     rows->addStretch();
     scroll->setWidget(page);
+    page->setAutoFillBackground(theme::legacy());  // the window's own shows through
     return scroll;
 }
 
@@ -692,12 +695,14 @@ QWidget* SettingsPages::long_page(QWidget* parent, bool folds) {
         for (const Part& part : category.parts) {
             if (category.tabs != nullptr) into->addLayout(centred(heading(part.title, 1.15, body)));
             into->addWidget(part.scroll->takeWidget());
+            part.content->setAutoFillBackground(theme::legacy());
             part.content->show();
         }
         if (folds) column->addWidget(body);
     }
     column->addStretch();
     outer_->setWidget(all);
+    all->setAutoFillBackground(theme::legacy());  // the window's own shows through
     outer_->viewport()->installEventFilter(this);
     if (!folds) connect(outer_->verticalScrollBar(), &QScrollBar::valueChanged, this, [this] { follow_scroll(); });
     rows->addWidget(outer_, 1);
