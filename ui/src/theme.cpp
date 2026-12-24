@@ -1364,11 +1364,19 @@ void compute(double hue) {
     }
 }
 
+// Set while repaint() gives the application its palette, which a rainbow does at every step.
+bool g_repainting = false;
+
 // Puts the current colours on screen: a palette change and a repaint, cheap enough for every
 // step of a rainbow.
 void repaint() {
     const QPalette palette = grid_palette();
-    QApplication::setPalette(palette);
+    {
+        // Qt says the palette changed at once: Stud's own change, not the desktop's.
+        g_repainting = true;
+        const auto done = qScopeGuard([] { g_repainting = false; });
+        QApplication::setPalette(palette);
+    }
     QToolTip::setPalette(palette);
     // With a style sheet set, Qt leaves widgets inside a window on the palette they had, so
     // each one is told itself.
@@ -1439,7 +1447,7 @@ void install_grid_style() {
 void restore_after_desktop_change() {
     // What this sets sends the same change events again, at once; those are its own.
     static bool pending = false, restoring = false;
-    if (pending || restoring) return;
+    if (pending || restoring || g_repainting) return;
     pending = true;
     QTimer::singleShot(0, qApp, [] {
         pending = false;
