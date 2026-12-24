@@ -26,7 +26,7 @@ if(STUD_BUILD_UI)
     add_executable(stud_drawing_test drawing_test.cpp ${CMAKE_SOURCE_DIR}/ui/src/cube.cpp
                    ${CMAKE_SOURCE_DIR}/ui/src/glow.cpp ${CMAKE_SOURCE_DIR}/ui/src/history.cpp
                    ${CMAKE_SOURCE_DIR}/ui/src/logo.cpp ${CMAKE_SOURCE_DIR}/ui/src/backdrop.cpp
-                   ${CMAKE_SOURCE_DIR}/ui/src/panorama.cpp
+                   ${CMAKE_SOURCE_DIR}/ui/src/panorama.cpp ${CMAKE_SOURCE_DIR}/ui/src/screenshots.cpp
                    ${CMAKE_SOURCE_DIR}/ui/resources/resources.qrc)
     set_target_properties(stud_drawing_test PROPERTIES AUTORCC ON)
     target_include_directories(stud_drawing_test PRIVATE ${CMAKE_SOURCE_DIR}/ui/src)

@@ -85,6 +85,7 @@ add_executable(stud-ui
     src/discord_rpc.cpp
     src/game_activity.cpp
     src/history.cpp
+    src/screenshots.cpp
     src/chooser.cpp
     src/settings_window.cpp
     src/command_warning.cpp

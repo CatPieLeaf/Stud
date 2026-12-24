@@ -13,6 +13,7 @@
 #include <QSaveFile>
 
 #include <algorithm>
+#include <set>
 
 namespace stud::ui::history {
 
@@ -131,6 +132,26 @@ void add_to_days(Days& days, const QString& place, int64_t start, int64_t end) {
         days[day][place] += until - start;
         start = until;
     }
+}
+
+Stats stats(const Days& days, const std::vector<Entry>& entries, const QDate& today) {
+    Stats result;
+    const QDate week = today.addDays(-((today.dayOfWeek() - QLocale().firstDayOfWeek() + 7) % 7));
+    const QDate month(today.year(), today.month(), 1);
+    std::set<QString> games;
+    for (const auto& [day, places] : days) {
+        if (day > today) continue;
+        for (const auto& [place, seconds] : places) {
+            if (day >= week) result.week_seconds += seconds;
+            if (day >= month) games.insert(place);
+        }
+    }
+    result.month_games = int(games.size());
+    int64_t most = 0;
+    for (const Entry& entry : entries) {
+        if (entry.seconds_played > most && !entry.name.isEmpty()) most = entry.seconds_played, result.most_played = entry.name;
+    }
+    return result;
 }
 
 void clear() {

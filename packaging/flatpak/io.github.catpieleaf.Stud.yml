@@ -21,6 +21,7 @@ finish-args:
   - --socket=fallback-x11
   - --socket=pulseaudio
   - --talk-name=org.kde.StatusNotifierWatcher
+  - --filesystem=xdg-pictures/Roblox:create
 
 add-extensions:
   org.freedesktop.Platform.VulkanLayer:

@@ -43,6 +43,14 @@ using Days = std::map<QDate, std::map<QString, int64_t>>;
 Days load_days();
 void add_to_days(Days& days, const QString& place, int64_t start, int64_t end);
 
+// What the welcome screen says about `days` and `entries` on `today`.
+struct Stats {
+    int64_t week_seconds = 0;  // since the first day of this week
+    int month_games = 0;       // different ones since the first of this month
+    QString most_played;       // of all time; empty when nothing was
+};
+Stats stats(const Days& days, const std::vector<Entry>& entries, const QDate& today);
+
 // The history and the days.
 void clear();
 

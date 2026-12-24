@@ -22,6 +22,7 @@
 #include "customization.h"
 #include "fflags.h"
 #include "notifications.h"
+#include "screenshots.h"
 #include "settings_window.h"
 #include "stud1_cleanup.h"
 #include "theme.h"
@@ -1109,6 +1110,8 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
     } else if (deep_link && !player) {
         args << *deep_link;
     }
+
+    stud::ui::screenshots::prepare(stud::ui::client::prefix_home());
 
     end_leftover_session();
     QStringList wrapper = QProcess::splitCommand(QString::fromStdString(settings.launch_wrapper));

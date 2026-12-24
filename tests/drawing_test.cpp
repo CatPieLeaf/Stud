@@ -6,6 +6,7 @@
 #include "logo.h"
 #include "panorama.h"
 #include "quotes.h"
+#include "screenshots.h"
 #include "backdrop.h"
 
 #include <QGuiApplication>
@@ -13,6 +14,7 @@
 #include <QFile>
 #include <QImage>
 #include <QPainter>
+#include <QTemporaryDir>
 #include <QThread>
 
 #include <cmath>
@@ -167,6 +169,32 @@ int main(int argc, char** argv) {
         stud::ui::history::add_to_days(days, QStringLiteral("1"), midnight + 300, midnight + 360);
         check(days.size() == 2 && days[day][QStringLiteral("1")] == 300 && days[day.addDays(1)][QStringLiteral("1")] == 360,
               "play time is kept by the day it was played on");
+        // A Wednesday: the week began on the 28th at the latest, the month two days before.
+        const QDate today(2026, 12, 2);
+        days = {{QDate(2026, 11, 20), {{QStringLiteral("9"), 50}}},
+                {QDate(2026, 12, 1), {{QStringLiteral("1"), 100}, {QStringLiteral("2"), 20}}},
+                {today, {{QStringLiteral("1"), 5}}}};
+        std::vector<stud::ui::history::Entry> entries(2);
+        entries[0].name = QStringLiteral("A"), entries[0].seconds_played = 10;
+        entries[1].name = QStringLiteral("B"), entries[1].seconds_played = 30;
+        const auto stats = stud::ui::history::stats(days, entries, today);
+        check(stats.week_seconds == 125 && stats.month_games == 2 && stats.most_played == QLatin1String("B"),
+              "the week, the month and the most played game are counted");
+    }
+    {
+        // Roblox's Pictures/Roblox becomes the user's folder, with what it saved before.
+        QTemporaryDir dir;
+        const auto put = [&dir](const QString& name) {
+            QDir().mkpath(QFileInfo(dir.filePath(name)).path());
+            QFile file(dir.filePath(name));
+            check(file.open(QIODevice::WriteOnly) && file.write("x") == 1, "a picture");
+        };
+        put(QStringLiteral("home/Pictures/loose.png"));
+        put(QStringLiteral("home/Pictures/Roblox/old.png"));
+        const QString to = dir.filePath(QStringLiteral("mine/Roblox"));
+        for (int i = 0; i < 2; ++i) stud::ui::screenshots::prepare(dir.filePath(QStringLiteral("home")), to);
+        put(QStringLiteral("home/Pictures/Roblox/new.png"));
+        check(stud::ui::screenshots::all(to).size() == 3, "every screenshot is in the user's folder");
     }
     using stud::ui::history::flag_of_location;
     check(flag_of_location(QStringLiteral("São Paulo, Brazil")) == QStringLiteral("🇧🇷"), "Brazil's flag");
