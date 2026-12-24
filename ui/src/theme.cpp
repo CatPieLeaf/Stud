@@ -92,6 +92,7 @@ constexpr int kTextureScale = 2;  // drawn at twice its size, so it is sharp on 
 bool g_sink = false;
 bool g_sweep = false;
 bool g_trace = false;
+bool g_still = false;  // the outline whole, fading, rather than traced
 bool g_fade = true;
 QString g_progress;
 QString g_scrollbar;
@@ -674,6 +675,13 @@ void paint_hover(QPainter* p, const QRect& r, const QColor& to, double t, const 
     if (from.isValid() && !g_sweep && !g_trace) return fill_between(p, r, from, to, t);
     if (from.isValid()) theme::fill(p, r, from, round);
     if (t <= 0) return;
+    if (g_still) {
+        // As thin as a window's.
+        p->save();
+        p->setOpacity(p->opacity() * t);
+        outline(p, r, kAccent, round);
+        return p->restore();
+    }
     if (g_trace) {
         // An outline going round, in whole pixels.
         const double scale = p->deviceTransform().m11();
@@ -1611,7 +1619,7 @@ protected:
     }
 
 private:
-    static int hover_ms() { return !g_fade ? 0 : g_sweep || g_sink || g_trace ? kMoveMs : kHoverMs; }
+    static int hover_ms() { return !g_fade ? 0 : g_sweep || g_sink || (g_trace && !g_still) ? kMoveMs : kHoverMs; }
     // Tabs counted from 1, as an unset property reads 0.
     static void hover_tab(QTabBar* bar, int tab) {
         const int before = bar->property("gridTab").toInt();
@@ -1934,7 +1942,8 @@ void apply(const Look& look) {
     g_sink = look.hover == QLatin1String("sink");
     g_sweep = look.hover == QLatin1String("sweep");
     g_trace = look.hover.startsWith(QLatin1String("outline"));
-    g_fade = look.hover != QLatin1String("none") && look.hover != QLatin1String("outline-still");
+    g_still = look.hover == QLatin1String("outline-still");
+    g_fade = look.hover != QLatin1String("none");
     g_progress = look.progress;
     if (std::exchange(g_scrollbar, look.scrollbar) != look.scrollbar) {
         // Scroll areas make room for the bars' new width.
