@@ -245,8 +245,8 @@ struct StudSettings {
     std::string launch_wrapper;
     // One NAME=value per line, set last so they win.
     std::string environment;
-    // Keys that act as another in Roblox, by where they are: evdev codes, with the names the keys
-    // had when they were chosen.
+    // Keys, mouse buttons and controller inputs that act as another in Roblox: evdev codes, a
+    // controller's from 0x300 (key_map.cpp), with the names they had when they were chosen.
     struct KeyMapping {
         int from = 0, to = 0;
         std::string from_name, to_name;

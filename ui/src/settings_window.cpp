@@ -1012,7 +1012,7 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
     auto* keysBox = new QGroupBox(tr("Keymapping"), this);
     auto* keysRows = new QVBoxLayout(keysBox);
     keyMapEditor_ = new KeyMapEditor(keysBox);
-    keyMapEditor_->setToolTip(tr("Keys that act as another in Roblox, except while typing."));
+    keyMapEditor_->setToolTip(tr("Keys and buttons that act as others in Roblox, except while typing."));
     keysRows->addWidget(keyMapEditor_);
     tab->addWidget(keysBox);
 

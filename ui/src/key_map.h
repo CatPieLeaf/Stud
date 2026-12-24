@@ -14,7 +14,7 @@ namespace stud::ui {
 // `map` as Rosemary's ROSEMARY_KEY_MAP takes it; keys it can't name are left out.
 QString key_map_value(const std::vector<stud::config::StudSettings::KeyMapping>& map);
 
-// The keys that act as another: one a line, with a button to add one.
+// The keys and buttons that act as another: one a line, with a button to add one.
 class KeyMapEditor : public QWidget {
 public:
     explicit KeyMapEditor(QWidget* parent);

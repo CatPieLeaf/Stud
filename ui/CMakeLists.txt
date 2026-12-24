@@ -88,6 +88,7 @@ add_executable(stud-ui
     src/screenshots.cpp
     src/sounds.cpp
     src/key_map.cpp
+    src/controllers.cpp
     src/parallax_editor.cpp
     src/client_notifications.cpp
     src/carousel.cpp
