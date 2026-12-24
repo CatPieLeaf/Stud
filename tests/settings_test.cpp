@@ -200,6 +200,14 @@ int main(int argc, char** argv) {
                   back.logo_gradient_wave && !back.fast_mix && back.frame_generation_stats && back.glow == 0,
               "the appearance, stud and experimental settings survive a save");
     }
+    for (const char* layout : stud::config::kLoadingLayouts) {
+        stud::config::StudSettings look;
+        look.loading_layout = layout;
+        look.theme_scrollbar = "studs";
+        stud::config::save_settings(dir + "/loading.json", look);
+        const auto back = stud::config::load_settings(dir + "/loading.json");
+        check(back.loading_layout == layout && back.theme_scrollbar == "studs", "a loading screen design and the scrollbars survive a save");
+    }
     check(throws_on(dir + "/bad_opacity.json", R"({"themeElementOpacity": 101})"), "an opacity over 100 throws");
     {
         stud::config::StudSettings windows;

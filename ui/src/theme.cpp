@@ -40,8 +40,11 @@
 #include <QScreen>
 #include <QGuiApplication>
 #include <tuple>
+#include <utility>
 #include <vector>
 #include <QScopeGuard>
+#include <QAbstractScrollArea>
+#include <QScrollBar>
 #include <QTimer>
 #include <QDateTime>
 #include <algorithm>
@@ -89,6 +92,7 @@ bool g_sink = false;
 bool g_sweep = false;
 bool g_fade = true;
 QString g_progress;
+QString g_scrollbar;
 
 // Whether any of Stud's windows is on screen; each is painted again when `update`.
 bool windows_on_screen(bool update) {
@@ -697,6 +701,41 @@ void draw_progress(QPainter* p, const QRect& r, double done, bool busy) {
     theme::fill(p, QRect(r.left() - part + int((r.width() + part) * t), r.top(), part, r.height()).intersected(r), kAccent);
 }
 
+// A scrollbar along `r` with its handle.
+void draw_scroll_bar(QPainter* p, const QRect& r, const QRect& handle, bool across, bool hot) {
+    if (g_scrollbar == QLatin1String("thin")) {
+        // Its full width under the pointer.
+        const int in = hot ? 0 : 5;
+        return theme::fill(p, across ? handle.adjusted(0, in, 0, 0) : handle.adjusted(in, 0, 0, 0), hot ? kOutline : kLine);
+    }
+    if (g_scrollbar == QLatin1String("track")) {
+        theme::fill(p, r, kField);
+        outline(p, r, kLine);
+        return theme::fill(p, handle.adjusted(3, 3, -3, -3), hot ? kSecondary : kOutline);
+    }
+    if (g_scrollbar == QLatin1String("accent")) return theme::fill(p, handle, hot ? kAccentHot : kAccent);
+    if (g_scrollbar == QLatin1String("raised")) {
+        theme::fill(p, handle, hot ? kHot : kRaised);
+        outline(p, handle, hot ? kAccent : kOutline);
+        // Three lines to grip it by.
+        const QPoint c = handle.center();
+        for (const int by : {-3, 0, 3}) p->fillRect(across ? QRect(c.x() + by, c.y() - 2, 1, 6) : QRect(c.x() - 2, c.y() + by, 6, 1), hot ? kAccent : kMuted);
+        return;
+    }
+    if (g_scrollbar == QLatin1String("studs")) {
+        const int side = across ? r.height() - 2 : r.width() - 2, length = across ? handle.width() : handle.height();
+        // As many as fit, from one end of the handle to the other.
+        const int count = std::max(1, (length + 2) / (side + 2));
+        const double step = count > 1 ? double(length - side) / (count - 1) : 0;
+        for (int i = 0; i < count; ++i) {
+            const double at = count > 1 ? i * step : (length - side) / 2.0;
+            draw_stud(p, across ? QRectF(handle.left() + at, r.top() + 1, side, side) : QRectF(r.left() + 1, handle.top() + at, side, side), true, hot ? 1 : 0.55);
+        }
+        return;
+    }
+    theme::fill(p, handle, hot ? kOutline : kLine);
+}
+
 bool is_category(const QWidget* w) { return w != nullptr && w->property("gridCategory").toBool(); }
 
 // A field inside a spin box or combo box is laid out by its owner.
@@ -871,7 +910,7 @@ public:
             case PM_SpinBoxFrameWidth:
                 return 1;
             case PM_ScrollBarExtent:
-                return 8;
+                return g_scrollbar == QLatin1String("raised") || g_scrollbar == QLatin1String("studs") ? 14 : g_scrollbar == QLatin1String("track") ? 12 : 8;
             case PM_ScrollBarSliderMin:
                 return 24;
             case PM_SliderThickness:
@@ -1091,20 +1130,16 @@ public:
                 if (field_box(up) != nullptr || up->inherits("QComboBoxPrivateContainer")) box = up;
                 if (up->isWindow()) break;
             }
+            painter->save();
             if (box != nullptr && g_radius > 0) {
                 const QRect face = box->rect();
                 QPainterPath inside;
                 const double corner = std::max(0.0, radius_for(face) - 1);
                 inside.addRoundedRect(QRectF(face).adjusted(1, 1, -1, -1).translated(-widget->mapTo(box, QPoint())), corner, corner);
-                QPainterPath own;
-                own.addRoundedRect(snapped(painter, handle), radius_for(handle), radius_for(handle));
-                painter->save();
-                painter->setRenderHint(QPainter::Antialiasing);
-                painter->fillPath(own.intersected(inside), hot ? kOutline : kLine);
-                painter->restore();
-                return;
+                painter->setClipPath(inside, Qt::IntersectClip);
             }
-            theme::fill(painter, handle, hot ? kOutline : kLine);
+            draw_scroll_bar(painter, option->rect, handle, option->rect.width() > option->rect.height(), hot);
+            painter->restore();
             return;
         }
         const auto* slider = qstyleoption_cast<const QStyleOptionSlider*>(option);
@@ -1836,6 +1871,19 @@ void apply(const Look& look) {
     g_sweep = look.hover == QLatin1String("sweep");
     g_fade = look.hover != QLatin1String("none");
     g_progress = look.progress;
+    if (std::exchange(g_scrollbar, look.scrollbar) != look.scrollbar) {
+        // Scroll areas make room for the bars' new width.
+        QTimer::singleShot(0, qApp, [] {
+            QWidgetList widgets = QApplication::allWidgets();
+            // The bars first: each area asks its own for the width.
+            std::ranges::partition(widgets, [](QWidget* widget) { return qobject_cast<QScrollBar*>(widget) != nullptr; });
+            for (QWidget* widget : widgets) {
+                if (!qobject_cast<QScrollBar*>(widget) && !qobject_cast<QAbstractScrollArea*>(widget)) continue;
+                QEvent changed(QEvent::StyleChange);
+                QCoreApplication::sendEvent(widget, &changed);
+            }
+        });
+    }
     set_icon_pack(g_legacy ? QString() : look.icons);
     if (g_legacy) return legacy_colours();
     const bool rainbow = look.tone_source == Source::Rainbow || look.accent_source == Source::Rainbow;
@@ -1916,6 +1964,7 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.snow = settings.theme_snow == "on" || (settings.theme_snow == "default" && stud::config::kSnowByDefault);
     look.hover = QString::fromStdString(settings.theme_hover);
     look.progress = QString::fromStdString(settings.theme_progress);
+    look.scrollbar = QString::fromStdString(settings.theme_scrollbar);
     look.font = QString::fromStdString(settings.theme_font);
     look.mono_font = QString::fromStdString(settings.theme_mono_font);
     look.shadow_blur = settings.theme_shadow_blur;
@@ -2165,6 +2214,23 @@ int layout_unit() {
     return QFontMetrics(font).height();
 }
 bool outlines() { return g_outlines; }
+void draw_stud(QPainter* p, const QRectF& r, bool on, double strength) {
+    const QColor face = on ? mix(kLine, kAccent, strength) : mix(kField, kLine, 0.4);
+    const QColor bright = on ? mix(face, Qt::white, 0.35) : kLine, dark = mix(face, Qt::black, on ? 0.3 : 0.45);
+    const double rim = r.width() / 10;
+    p->save();
+    p->setRenderHint(QPainter::Antialiasing);
+    p->setPen(Qt::NoPen);
+    QLinearGradient light(r.topLeft(), r.bottomRight());
+    light.setColorAt(0, bright);
+    light.setColorAt(1, dark);
+    p->setBrush(light);
+    p->drawRoundedRect(r, stud_corner(r), stud_corner(r));
+    p->setBrush(face);
+    const QRectF top = r.adjusted(rim, rim, -rim, -rim);
+    p->drawRoundedRect(top, stud_corner(top), stud_corner(top));
+    p->restore();
+}
 QRect button_face(const QWidget* button) {
     if (g_legacy) return button->rect();
     const int by = button->isEnabled() ? sunk(button->property("gridHover").toDouble()) : 0;

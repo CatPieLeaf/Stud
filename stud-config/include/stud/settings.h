@@ -42,6 +42,11 @@ inline constexpr const char* kWelcomeLayouts[] = {
     "medium-picture", "medium-list", "small-tower", "small-card", "small-strip", "small-tiles", "small-side",
 };
 
+// The loading screen's designs besides "square".
+inline constexpr const char* kLoadingLayouts[] = {
+    "wide", "studs", "ring", "tall", "baseplate", "splash", "picture", "steps", "strip", "corner",
+};
+
 struct StudSettings {
     GpuSelection gpu;
 
@@ -178,7 +183,7 @@ struct StudSettings {
     // Percent strength of the glow behind Stud's logo and stud; 0 is none.
     int glow = 100;
     // "square" (the stud over its text) or "wide" (a horizontal window).
-    std::string loading_layout = "square";
+    std::string loading_layout = "square";  // or one of kLoadingLayouts
     // The welcome screen: "compact", or "large" with the release notes, play time and screenshots.
     std::string welcome_layout = "compact";  // or one of kWelcomeLayouts
 
@@ -193,6 +198,8 @@ struct StudSettings {
 
     // How a progress bar fills: "sweep", "stripes", "blocks" or "pulse".
     std::string theme_progress = "sweep";
+    // How scrollbars look: "bar", "thin", "track", "accent", "raised" or "studs".
+    std::string theme_scrollbar = "bar";
 
     // How the settings go from one category to the next: "fade", "slide" or "none".
     std::string theme_transition = "fade";

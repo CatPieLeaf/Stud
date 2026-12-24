@@ -28,4 +28,8 @@ void clear_loading_text();
 
 void close_loading_screen();
 
+// Goes through a launch in a few seconds, in `design` (loading_layout in settings.h), unless one is on.
+void preview_loading_screen(const std::string& design);
+void stop_loading_preview();
+
 }  // namespace stud::ui

@@ -109,6 +109,7 @@ struct Look {
     // The names of theme_hover and theme_progress in settings.h.
     QString hover = QStringLiteral("fade");
     QString progress = QStringLiteral("sweep");
+    QString scrollbar;  // theme_scrollbar in settings.h
     int shadow_blur = 0;
     int shadow_opacity = 100;
     bool outlines = true;
@@ -194,6 +195,8 @@ inline QRectF stud_in(const QRectF& cell) {
     return cell.adjusted(in, in, -in, -in);
 }
 inline double stud_corner(const QRectF& stud) { return stud.width() * 0.2; }
+// One stud as a control's part, over all of `r`: lit in the accent, or `on` false for its place.
+void draw_stud(QPainter* p, const QRectF& r, bool on, double strength = 1);
 
 // A window's background over its whole `r`: the chosen picture or the grid, as see-through as set.
 void paint_background(QPainter* p, const QRect& r);

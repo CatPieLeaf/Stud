@@ -2,6 +2,7 @@
 #include "key_map.h"
 #include "sounds.h"
 #include "mono_icon.h"
+#include "loading_screen.h"
 #include "parallax_editor.h"
 #include "settings_window.h"
 #include <QSignalBlocker>
@@ -1898,6 +1899,7 @@ void SettingsWindow::loadFromDisk() {
     select_data(themeBorderCombo_, settings.theme_border);
     select_data(themeMotionCombo_, settings.theme_motion);
     select_data(themeProgressCombo_, settings.theme_progress);
+    select_data(themeScrollbarCombo_, settings.theme_scrollbar);
     select_data(themeTransitionCombo_, settings.theme_transition);
     previewTheme();
     studTextureFile_ = QString::fromStdString(settings.stud_texture_file);
@@ -2005,6 +2007,7 @@ void SettingsWindow::changeEvent(QEvent* event) {
 }
 
 void SettingsWindow::closeEvent(QCloseEvent* event) {
+    stop_loading_preview();
     saveWindowGeometry();
     // An Appearance change that was never saved goes back to the saved look.
     welcomeTimer_->stop();
@@ -2245,6 +2248,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.only_own_quotes = onlyOwnQuotesCheck_->isChecked();
     settings.theme_hover = selected_data(themeHoverCombo_);
     settings.theme_progress = selected_data(themeProgressCombo_);
+    settings.theme_scrollbar = selected_data(themeScrollbarCombo_);
     settings.theme_transition = selected_data(themeTransitionCombo_);
     settings.stud_depth = studDepthCheck_->isChecked();
     settings.stud_radius = studRadiusSpin_->value();
@@ -2525,6 +2529,7 @@ void SettingsWindow::previewTheme() {
     look.snow = themeSnowCheck_->isChecked();
     look.hover = themeHoverCombo_->currentData().toString();
     look.progress = themeProgressCombo_->currentData().toString();
+    look.scrollbar = themeScrollbarCombo_->currentData().toString();
     look.window_radius = themeWindowRadiusSpin_->value();
     look.compact_title = selected_data(themeTitleBarCombo_) == "compact";
     look.font = themeFontCombo_->currentData().toString();
@@ -3094,10 +3099,38 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     appearanceRows->addRow(tr("Welcome screen"), welcomeLayoutCombo_);
     loadingLayoutCombo_ = new QComboBox(appearance);
     loadingLayoutCombo_->addItem(tr("Square"), QStringLiteral("square"));
-    loadingLayoutCombo_->addItem(tr("Wide"), QStringLiteral("wide"));
-    appearanceRows->addRow(tr("Loading screen"), loadingLayoutCombo_);
+    for (const auto& [name, layout] : {std::pair{tr("Wide"), "wide"},
+                                       {tr("Stud by stud"), "studs"},
+                                       {tr("Ring"), "ring"},
+                                       {tr("Tall card"), "tall"},
+                                       {tr("Baseplate"), "baseplate"},
+                                       {tr("Splash"), "splash"},
+                                       {tr("Your screenshot"), "picture"},
+                                       {tr("Steps"), "steps"},
+                                       {tr("Strip"), "strip"},
+                                       {tr("Corner note"), "corner"}}) {
+        loadingLayoutCombo_->addItem(name, QString::fromLatin1(layout));
+    }
+    auto* loadingRow = new QHBoxLayout();
+    loadingRow->addWidget(loadingLayoutCombo_);
+    auto* loadingPreview = new QPushButton(tr("Preview"), appearance);
+    connect(loadingPreview, &QPushButton::clicked, this, [this] { preview_loading_screen(selected_data(loadingLayoutCombo_)); });
+    loadingRow->addWidget(loadingPreview);
+    loadingRow->addStretch();
+    appearanceRows->addRow(tr("Loading screen"), loadingRow);
+    themeScrollbarCombo_ = new QComboBox(appearance);
+    for (const auto& [name, look] : {std::pair{tr("Bar"), "bar"},
+                                     {tr("Thin"), "thin"},
+                                     {tr("Track"), "track"},
+                                     {tr("Accent"), "accent"},
+                                     {tr("Raised"), "raised"},
+                                     {tr("Studs"), "studs"}}) {
+        themeScrollbarCombo_->addItem(name, QString::fromLatin1(look));
+    }
+    connect(themeScrollbarCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
+    appearanceRows->addRow(tr("Scrollbars"), themeScrollbarCombo_);
     same_width({themeModeCombo_, themeParallaxSpeedSpin_, themeOverlaySpin_, themeBackgroundBlurSpin_, themeOverlayTextureSpin_, themeBackgroundCombo_, themeRadiusSpin_, themeTransparencySpin_,
-                themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_, welcomeLayoutCombo_});
+                themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_, themeScrollbarCombo_, welcomeLayoutCombo_});
     buildSharedThemesCard(parts[0]);
     parts[0]->addWidget(appearance);
     buildColoursCard(parts[1]);
@@ -3203,7 +3236,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     themeControls_.append({themeModeCombo_, themeToneButton_, themeToneSystem_, themeToneRainbow_, themeAccentButton_,
                       themeAccentSystem_, themeAccentRainbow_, themeBackgroundCombo_, backgroundChoose,
                       themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_, themeBlurCheck_,
-                      themeElementOpacitySpin_, themeOverlaySpin_, themeParallax_, themeParallaxSpeedSpin_, themeOverlayTextureSpin_, overlayTexture, overlayTextureReset, themeSnowCheck_, themeFontCombo_, themeMonoFontCombo_, motion, windows});
+                      themeElementOpacitySpin_, themeOverlaySpin_, themeScrollbarCombo_, themeParallax_, themeParallaxSpeedSpin_, themeOverlayTextureSpin_, overlayTexture, overlayTextureReset, themeSnowCheck_, themeFontCombo_, themeMonoFontCombo_, motion, windows});
 
     // ---- The spinning stud (cube.h) -------------------------------------
     auto* stud = new QGroupBox(tr("Stud"), this);

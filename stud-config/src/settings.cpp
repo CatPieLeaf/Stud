@@ -232,7 +232,10 @@ StudSettings load_settings(const std::string& path) {
     if (read_int("glow", result.glow, "an integer") && (result.glow < 0 || result.glow > 200)) {
         throw SettingsError("stud: config '" + path + "' has a \"glow\" outside 0 to 200");
     }
-    read_string("loadingLayout", result.loading_layout, {"square", "wide"});
+    if (read_text("loadingLayout", result.loading_layout) && result.loading_layout != "square" &&
+        std::ranges::find(kLoadingLayouts, result.loading_layout) == std::end(kLoadingLayouts)) {
+        throw SettingsError("stud: config '" + path + "' has an unknown \"loadingLayout\"");
+    }
     if (read_text("welcomeLayout", result.welcome_layout)) {
         // As builds before the designs wrote it.
         if (result.welcome_layout == "large") result.welcome_layout = "large-sidebar";
@@ -245,6 +248,7 @@ StudSettings load_settings(const std::string& path) {
     read_bool("onlyOwnQuotes", result.only_own_quotes);
     read_string("themeHover", result.theme_hover, {"fade", "sweep", "sink", "none"});
     read_string("themeTransition", result.theme_transition, {"fade", "slide", "none"});
+    read_string("themeScrollbar", result.theme_scrollbar, {"bar", "thin", "track", "accent", "raised", "studs"});
     read_string("themeProgress", result.theme_progress, {"sweep", "stripes", "blocks", "pulse"});
     for (const auto& [key, field] : {std::pair<const char*, std::string*>{"themeTone", &result.theme_tone},
                                      std::pair<const char*, std::string*>{"themeAccent", &result.theme_accent},
@@ -433,6 +437,7 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeHover"), text(settings.theme_hover));
     doc.insert(QStringLiteral("themeTransition"), text(settings.theme_transition));
     doc.insert(QStringLiteral("themeProgress"), text(settings.theme_progress));
+    doc.insert(QStringLiteral("themeScrollbar"), text(settings.theme_scrollbar));
     doc.insert(QStringLiteral("studRadius"), settings.stud_radius);
     doc.insert(QStringLiteral("themeGrid"), settings.theme_grid);
     QJsonObject colours;
