@@ -189,8 +189,8 @@ private:
     void showRefresh();
     stud::config::StudSettings shownSettings() const;
     // The previews beside the settings of the screens and the sounds.
-    theme_preview::Picture* welcomePicture_ = nullptr;
-    theme_preview::Picture* loadingPicture_ = nullptr;
+    theme_preview::Template* welcomeTemplate_ = nullptr;
+    theme_preview::Template* loadingTemplate_ = nullptr;
     QPushButton* playLaunch_ = nullptr;
     QPushButton* playMusic_ = nullptr;
     bool musicPreview_ = false;

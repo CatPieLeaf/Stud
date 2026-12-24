@@ -1,10 +1,8 @@
 #pragma once
 
-#include <QTimer>
 #include <QWidget>
 
-#include <functional>
-#include <memory>
+#include <string>
 
 class QBoxLayout;
 
@@ -21,25 +19,17 @@ QWidget* colours(QWidget* parent);
 QWidget* elements(QWidget* parent);
 QWidget* window(QWidget* parent);
 
-// A window of Stud's that is never shown, only a small picture of it.
-class Picture : public QWidget {
+// A little drawing of a welcome screen's or a loading screen's design, by its name in settings.h.
+class Template : public QWidget {
 public:
-    Picture(const QString& name, std::function<std::unique_ptr<QWidget>()> make, QWidget* parent);
-
-    // Something about it changed.
-    void renew();
+    Template(const QString& name, QWidget* parent);
+    void set(const std::string& design);
 
 protected:
     void paintEvent(QPaintEvent* event) override;
-    void showEvent(QShowEvent* event) override;
 
 private:
-    void take();
-
-    std::function<std::unique_ptr<QWidget>()> make_;
-    std::unique_ptr<QWidget> window_;
-    QPixmap picture_;
-    QTimer renewing_, retaking_;
+    std::string design_;
 };
 
 }

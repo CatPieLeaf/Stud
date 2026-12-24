@@ -757,7 +757,6 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
             const auto settings = shownSettings();
             if (musicPreview_) sounds::start_music(settings);
             showSounds();
-            for (auto* picture : {welcomePicture_, loadingPicture_}) picture->renew();
             emit SettingsEvents::instance()->shown(settings);
         } catch (const stud::config::SettingsError&) {
         }
@@ -2493,7 +2492,7 @@ void SettingsWindow::refreshSharedThemes() {
         }
     }
     const QString legacy_name = tr("Legacy");
-    items.push_back({QString::fromLatin1(stud::config::kLegacyTheme), legacy_name, tr("Stud without a theme"), theme::legacy_shades(), QString(), false, Kind::Legacy});
+    items.push_back({QString::fromLatin1(stud::config::kLegacyTheme), legacy_name, tr("Qt UI"), theme::legacy_shades(), QString(), false, Kind::Legacy});
     if (legacy()) worn = legacy_name;
     themeGallery_->set(items, installedTheme_);
     themeName_ = worn;
@@ -2544,7 +2543,6 @@ stud::config::StudSettings SettingsWindow::shownSettings() const {
     auto settings = stud::config::load_settings(stud::config::default_config_path());
     settings.theme_icons = themeIcons_.file.toStdString();
     settings.welcome_layout = selected_data(welcomeLayoutCombo_);
-    settings.loading_layout = selected_data(loadingLayoutCombo_);
     settings.welcome_quotes = welcomeQuotesEdit_->toPlainText().toStdString();
     settings.only_own_quotes = onlyOwnQuotesCheck_->isChecked();
     settings.record_game_history = historyGamesCheck_->isChecked();
@@ -3375,17 +3373,11 @@ void SettingsWindow::buildPreviews(const std::vector<QVBoxLayout*>& parts) {
     beside(Colours, {theme_preview::colours(this)});
     beside(Elements, {theme_preview::elements(this)});
     beside(Windows, {theme_preview::window(this)});
-    const auto picture = [this](const QString& name, std::unique_ptr<QWidget> (*make)(const stud::config::StudSettings&)) {
-        return new theme_preview::Picture(name, [this, make]() -> std::unique_ptr<QWidget> {
-            try {
-                return make(shownSettings());
-            } catch (const stud::config::SettingsError&) {
-                return nullptr;
-            }
-        }, this);
-    };
-    beside(Screens, {welcomePicture_ = picture(tr("Welcome"), welcome_picture), loadingPicture_ = picture(tr("Loading"), loading_picture)});
-    connect(loadingLayoutCombo_, &QComboBox::currentIndexChanged, loadingPicture_, &theme_preview::Picture::renew);
+    beside(Screens, {welcomeTemplate_ = new theme_preview::Template(tr("Welcome"), this), loadingTemplate_ = new theme_preview::Template(tr("Loading"), this)});
+    for (const auto& [combo, drawing] : {std::pair{welcomeLayoutCombo_, welcomeTemplate_}, std::pair{loadingLayoutCombo_, loadingTemplate_}}) {
+        connect(combo, &QComboBox::currentIndexChanged, drawing, [combo, drawing] { drawing->set(selected_data(combo)); });
+        drawing->set(selected_data(combo));
+    }
     auto* spinning = new CubeView(this);
     spinning->setFixedSize(160, 160);
     beside(Logo, {spinning, new LogoView(200, false, this)});

@@ -9,6 +9,9 @@
 
 namespace stud::ui {
 
+// The page's colour over a picture in `r`, as theme_slideshow_gradient has it.
+void paint_slideshow_gradient(QPainter* p, const QRectF& r);
+
 // Pictures one after another, each fading into the next, from the one last shown anywhere in Stud. A click opens the one shown; the arrows
 // at its sides, or the wheel, go to another.
 class Carousel : public QWidget {

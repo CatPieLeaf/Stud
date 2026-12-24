@@ -27,8 +27,12 @@ namespace {
 constexpr int kShownMs = 6000, kFadeMs = 400, kFrameMs = 33;
 constexpr int kArrow = 36;  // how wide each side's part is
 
+// The file last shown, kept beside Stud's logs: by name, as new screenshots move the others along.
+QString place_file() { return QString::fromStdString(stud::paths::state_dir()) + QStringLiteral("/slideshow"); }
+}
+
 // The page's colour from the side chosen in Settings, gone at the other.
-void paint_gradient(QPainter* p, const QRectF& r) {
+void paint_slideshow_gradient(QPainter* p, const QRectF& r) {
     const QString& from = theme::current().slideshow_gradient;
     QColor solid = theme::kWindow, clear = solid;
     solid.setAlphaF(float(theme::current().slideshow_gradient_opacity / 100.0));
@@ -53,10 +57,6 @@ void paint_gradient(QPainter* p, const QRectF& r) {
     along.setColorAt(0, solid);
     along.setColorAt(1, clear);
     p->fillRect(r, along);
-}
-
-// The file last shown, kept beside Stud's logs: by name, as new screenshots move the others along.
-QString place_file() { return QString::fromStdString(stud::paths::state_dir()) + QStringLiteral("/slideshow"); }
 }
 
 Carousel::Carousel(const QStringList& files, bool framed, QWidget* parent) : QWidget(parent), files_(files), framed_(framed) {
@@ -149,7 +149,7 @@ void Carousel::paintEvent(QPaintEvent*) {
     draw(now_, fade_);
     p.setOpacity(1);
     // Past every edge: ending on it, a fractional scale leaves a line of the picture uncovered.
-    paint_gradient(&p, QRectF(rect()).adjusted(-1, -1, 1, 1));
+    paint_slideshow_gradient(&p, QRectF(rect()).adjusted(-1, -1, 1, 1));
     if (blur_ != theme::current().slideshow_blur) QTimer::singleShot(0, this, &Carousel::load);  // changed in Settings
     if (over_ != 0) {
         const QRectF side(over_ < 0 ? 0 : width() - kArrow, 0, kArrow, height());
