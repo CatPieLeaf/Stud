@@ -117,6 +117,16 @@ int main(int argc, char** argv) {
     set_glow_strength(2);
     check(with_glow(square, 14).pixelColor(11, 34).alpha() > near.alpha(), "more glow at strength 2");
 
+    {
+        // Ten minutes over midnight: five on each day.
+        const QDate day(2026, 12, 24);
+        const qint64 midnight = day.addDays(1).startOfDay().toSecsSinceEpoch();
+        stud::ui::history::Days days;
+        stud::ui::history::add_to_days(days, QStringLiteral("1"), midnight - 300, midnight + 300);
+        stud::ui::history::add_to_days(days, QStringLiteral("1"), midnight + 300, midnight + 360);
+        check(days.size() == 2 && days[day][QStringLiteral("1")] == 300 && days[day.addDays(1)][QStringLiteral("1")] == 360,
+              "play time is kept by the day it was played on");
+    }
     using stud::ui::history::flag_of_location;
     check(flag_of_location(QStringLiteral("São Paulo, Brazil")) == QStringLiteral("🇧🇷"), "Brazil's flag");
     check(flag_of_location(QStringLiteral("Singapore")) == QStringLiteral("🇸🇬"), "a country alone has its flag");

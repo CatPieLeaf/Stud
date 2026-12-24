@@ -1,8 +1,10 @@
 #pragma once
 
+#include <QDate>
 #include <QString>
 
 #include <cstdint>
+#include <map>
 #include <vector>
 
 // One entry per place played through Stud, in ~/.local/share/stud/history.json.
@@ -35,6 +37,13 @@ std::vector<Entry> load();
 void record(const QString& place, const QString& name, const QString& subplace, const QString& icon, const QString& job,
             int64_t start, int64_t end, const QString& location, bool keep_server);
 
+// Seconds played of each place on each local day, in ~/.local/share/stud/playtime.json; kept by
+// record(), a session over midnight counted on both days.
+using Days = std::map<QDate, std::map<QString, int64_t>>;
+Days load_days();
+void add_to_days(Days& days, const QString& place, int64_t start, int64_t end);
+
+// The history and the days.
 void clear();
 
 // "3 h 12 min", "12 min", "40 s".
