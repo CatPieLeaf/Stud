@@ -1,4 +1,7 @@
 #include "quotes.h"
+#include "carousel.h"
+#include "history.h"
+#include "screenshots.h"
 #include "theme.h"
 #include "theme_store.h"
 #include "title_bar.h"
@@ -25,6 +28,9 @@
 #include <QCoreApplication>
 #include <QEventLoop>
 #include <QFrame>
+#include <QScreen>
+#include <QDate>
+#include <QGroupBox>
 #include <QProcess>
 #include <QRandomGenerator>
 #include <QHBoxLayout>
@@ -269,23 +275,12 @@ private:
 
 }  // namespace
 
-void show_release_notes(QWidget* parent) {
-    auto* dialog = new QDialog(parent);
-    dialog->setAttribute(Qt::WA_DeleteOnClose);
-    dialog->setWindowTitle(
-        QCoreApplication::translate("stud::ui::Chooser", "Stud %1").arg(QString::fromLatin1(STUD_VERSION)));
-    auto* layout = new QVBoxLayout(dialog);
-    auto* notes = new NotesView(dialog);
-    notes->setOpenExternalLinks(true);
-    notes->setText(QCoreApplication::translate("stud::ui::Chooser", "Loading the release notes..."));
-    layout->addWidget(notes);
-    auto* close = new QDialogButtonBox(QDialogButtonBox::Close, dialog);
-    QObject::connect(close, &QDialogButtonBox::rejected, dialog, &QDialog::close);
-    layout->addWidget(close);
-    dialog->resize(dialog->sizeHint().width() * 2, dialog->sizeHint().height() * 2);
-    dialog->show();
+namespace {
 
-    auto* net = new QNetworkAccessManager(dialog);
+// This version's notes from GitHub, into `notes` when they arrive.
+void load_release_notes(NotesView* notes) {
+    notes->setText(QCoreApplication::translate("stud::ui::Chooser", "Loading the release notes..."));
+    auto* net = new QNetworkAccessManager(notes);
     QNetworkRequest request(QUrl(QStringLiteral("https://api.github.com/repos/CatPieLeaf/Stud/releases/tags/%1")
                                      .arg(QStringLiteral(STUD_VERSION))));
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Stud/" STUD_VERSION));
@@ -306,6 +301,25 @@ void show_release_notes(QWidget* parent) {
         notes->show_html((name.isEmpty() ? QString() : QStringLiteral("<h1>%1</h1>").arg(name.toHtmlEscaped())) +
                          body);
     });
+}
+
+}
+
+void show_release_notes(QWidget* parent) {
+    auto* dialog = new QDialog(parent);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setWindowTitle(
+        QCoreApplication::translate("stud::ui::Chooser", "Stud %1").arg(QString::fromLatin1(STUD_VERSION)));
+    auto* layout = new QVBoxLayout(dialog);
+    auto* notes = new NotesView(dialog);
+    notes->setOpenExternalLinks(true);
+    layout->addWidget(notes);
+    auto* close = new QDialogButtonBox(QDialogButtonBox::Close, dialog);
+    QObject::connect(close, &QDialogButtonBox::rejected, dialog, &QDialog::close);
+    layout->addWidget(close);
+    dialog->resize(dialog->sizeHint().width() * 2, dialog->sizeHint().height() * 2);
+    dialog->show();
+    load_release_notes(notes);
 }
 
 namespace {
@@ -412,12 +426,83 @@ const char* const kQuotes[] = {
 };
 }  // namespace
 
+namespace {
+
+// The middle of the large welcome screen: the release notes, with play time and screenshots beside.
+QLayout* large_page(QWidget* parent, bool history_on) {
+    const auto card = [parent](const QString& title, QWidget* inside) {
+        auto* box = new QGroupBox(title, parent);
+        auto* rows = new QVBoxLayout(box);
+        rows->addWidget(inside);
+        return box;
+    };
+    auto* page = new QHBoxLayout();
+    page->setSpacing(theme::layout_unit());
+
+    auto* notes = new NotesView(parent);
+    notes->setOpenExternalLinks(true);
+    notes->setFrameShape(QFrame::NoFrame);
+    load_release_notes(notes);
+    page->addWidget(card(QCoreApplication::translate("stud::ui::Chooser", "What's new"), notes), 3);
+
+    auto* side = new QVBoxLayout();
+    side->setSpacing(theme::layout_unit());
+    page->addLayout(side, 2);
+    auto* stats = new QLabel(parent);
+    stats->setWordWrap(true);
+    stats->setTextFormat(Qt::RichText);
+    if (!history_on) {
+        stats->setText(QCoreApplication::translate("stud::ui::Chooser", "Turn on game history in Settings to see your play time here.")
+                           .toHtmlEscaped());
+    } else {
+        const auto told = history::stats(history::load_days(), history::load(), QDate::currentDate());
+        const auto line = [](const QString& sentence, const QString& value) {
+            return QStringLiteral("<p>%1</p>").arg(sentence.toHtmlEscaped().arg(
+                QStringLiteral("<b style=\"color:%1\">%2</b>").arg(theme::kAccent.name(), value.toHtmlEscaped())));
+        };
+        QString text = line(QCoreApplication::translate("stud::ui::Chooser", "You played Roblox for %1 this week."),
+                            history::duration(told.week_seconds));
+        text += told.month_games == 1
+                    ? line(QCoreApplication::translate("stud::ui::Chooser", "You played %1 game this month."), QStringLiteral("1"))
+                    : line(QCoreApplication::translate("stud::ui::Chooser", "You played %1 games this month."),
+                           QString::number(told.month_games));
+        if (!told.most_played.isEmpty()) {
+            text += line(QCoreApplication::translate("stud::ui::Chooser", "Your most played game is %1."), told.most_played);
+        }
+        stats->setText(text);
+    }
+    side->addWidget(card(QCoreApplication::translate("stud::ui::Chooser", "Your play time"), stats));
+
+    const QStringList pictures = screenshots::all();
+    QWidget* shots = nullptr;
+    if (pictures.isEmpty()) {
+        auto* none = new QLabel(QCoreApplication::translate("stud::ui::Chooser", "Screenshots you take in Roblox show here."), parent);
+        none->setWordWrap(true);
+        none->setAlignment(Qt::AlignCenter);
+        shots = none;
+    } else {
+        shots = new Carousel(pictures, parent);
+    }
+    shots->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
+    side->addWidget(card(QCoreApplication::translate("stud::ui::Chooser", "Screenshots"), shots), 1);
+    return page;
+}
+
+}
+
 std::optional<client::Product> choose_product() {
     QDialog dialog;
     dialog.setProperty(title_bar::kMinimisableProperty, true);
     dialog.setWindowTitle(QStringLiteral("Stud"));
     auto* layout = new QVBoxLayout(&dialog);
-    layout->setSizeConstraint(QLayout::SetFixedSize);
+    bool large = false, history_on = false;
+    try {
+        const auto settings = stud::config::load_settings(stud::config::default_config_path());
+        large = settings.welcome_layout == "large";
+        history_on = settings.record_game_history;
+    } catch (const stud::config::SettingsError&) {
+    }
+    if (!large) layout->setSizeConstraint(QLayout::SetFixedSize);
 
     constexpr int kCube = 96;
     constexpr int kTitle = 138;
@@ -532,7 +617,11 @@ std::optional<client::Product> choose_product() {
         warning->setFixedWidth(top->sizeHint().width());
         layout->addWidget(warning, 0, Qt::AlignHCenter);
     }
-    layout->addSpacing(theme::layout_unit());
+    if (large) {
+        layout->addLayout(large_page(&dialog, history_on), 1);
+    } else {
+        layout->addSpacing(theme::layout_unit());
+    }
 
     std::optional<client::Product> chosen;
     auto* buttons = new QHBoxLayout();
@@ -557,7 +646,14 @@ std::optional<client::Product> choose_product() {
     auto* settings = new QPushButton(QCoreApplication::translate("stud::ui::Chooser", "Settings"), &dialog);
     settings->setIcon(mono_icon("configure", QStyle::SP_FileDialogDetailedView));
     QObject::connect(settings, &QPushButton::clicked, &dialog, [] { SettingsWindow::showSingleton(); });
-    layout->addWidget(settings, 0, Qt::AlignHCenter);
+    if (large) {
+        // One bar along the bottom, as the page is wide.
+        settings->setFixedHeight(buttons->sizeHint().height());
+        buttons->insertWidget(1, settings);
+        dialog.resize(dialog.sizeHint().expandedTo(QSize(960, 640)).boundedTo(dialog.screen()->availableSize()));
+    } else {
+        layout->addWidget(settings, 0, Qt::AlignHCenter);
+    }
 
     // Non-modal, so Settings opened from here takes input too.
     dialog.setWindowModality(Qt::NonModal);

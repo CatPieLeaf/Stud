@@ -215,6 +215,7 @@ StudSettings load_settings(const std::string& path) {
         throw SettingsError("stud: config '" + path + "' has a \"glow\" outside 0 to 200");
     }
     read_string("loadingLayout", result.loading_layout, {"square", "wide"});
+    read_string("welcomeLayout", result.welcome_layout, {"compact", "large"});
     read_text("welcomeQuotes", result.welcome_quotes);
     read_text("loadingQuotes", result.loading_quotes);
     read_bool("onlyOwnQuotes", result.only_own_quotes);
@@ -383,6 +384,7 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeBlur"), settings.theme_blur);
     doc.insert(QStringLiteral("themeElementOpacity"), settings.theme_element_opacity);
     doc.insert(QStringLiteral("loadingLayout"), text(settings.loading_layout));
+    doc.insert(QStringLiteral("welcomeLayout"), text(settings.welcome_layout));
     doc.insert(QStringLiteral("welcomeQuotes"), text(settings.welcome_quotes));
     doc.insert(QStringLiteral("loadingQuotes"), text(settings.loading_quotes));
     doc.insert(QStringLiteral("onlyOwnQuotes"), settings.only_own_quotes);
@@ -508,7 +510,7 @@ namespace {
 
 bool is_look_key(const QString& key) {
     static const QStringList others = {"studTexture", "studTextureFile", "studGradient", "studAnimation", "studSpeed",
-                                       "studDepth",   "studBlend",       "studRadius",   "glow",          "loadingLayout"};
+                                       "studDepth",   "studBlend",       "studRadius",   "glow",          "loadingLayout", "welcomeLayout"};
     return key.startsWith(QLatin1String("theme")) || key.startsWith(QLatin1String("logo")) || others.contains(key);
 }
 

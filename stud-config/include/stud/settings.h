@@ -161,6 +161,8 @@ struct StudSettings {
     int glow = 100;
     // "square" (the stud over its text) or "wide" (a horizontal window).
     std::string loading_layout = "square";
+    // The welcome screen: "compact", or "large" with the release notes, play time and screenshots.
+    std::string welcome_layout = "compact";
 
     // The user's own quotes, one a line, for the welcome page and while Roblox starts; beside
     // Stud's, or in their place.

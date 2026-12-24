@@ -39,7 +39,7 @@ on is left as you made it.
 ## `look`
 
 The settings of the Themes page by their names in `~/.config/stud/config.json`:
-those that start with `theme` or `logo`, and `glow`, `loadingLayout`,
+those that start with `theme` or `logo`, and `glow`, `loadingLayout`, `welcomeLayout`,
 `studTexture`, `studGradient`, `studAnimation`, `studSpeed`, `studDepth`,
 `studBlend` and `studRadius`. What a theme leaves out is as Stud has it. Other
 settings are ignored.

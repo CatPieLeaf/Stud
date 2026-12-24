@@ -1780,6 +1780,7 @@ void SettingsWindow::loadFromDisk() {
         themeOutlinesCheck_->setChecked(settings.theme_outlines);
     }
     select_data(loadingLayoutCombo_, settings.loading_layout);
+    select_data(welcomeLayoutCombo_, settings.welcome_layout);
     welcomeQuotesEdit_->setPlainText(QString::fromStdString(settings.welcome_quotes));
     loadingQuotesEdit_->setPlainText(QString::fromStdString(settings.loading_quotes));
     onlyOwnQuotesCheck_->setChecked(settings.only_own_quotes);
@@ -2117,6 +2118,7 @@ bool SettingsWindow::onSaveClicked() {
         *field = colour.isValid() ? colour.name(QColor::HexRgb).toStdString() : std::string();
     }
     settings.loading_layout = selected_data(loadingLayoutCombo_);
+    settings.welcome_layout = selected_data(welcomeLayoutCombo_);
     settings.welcome_quotes = welcomeQuotesEdit_->toPlainText().toStdString();
     settings.loading_quotes = loadingQuotesEdit_->toPlainText().toStdString();
     settings.only_own_quotes = onlyOwnQuotesCheck_->isChecked();
@@ -2848,12 +2850,17 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
         previewLogo();
     });
     appearanceRows->addRow(tr("Logo glow"), glowSpin_);
+    welcomeLayoutCombo_ = new QComboBox(appearance);
+    welcomeLayoutCombo_->addItem(tr("Compact"), QStringLiteral("compact"));
+    welcomeLayoutCombo_->addItem(tr("Large"), QStringLiteral("large"));
+    welcomeLayoutCombo_->setToolTip(tr("Large shows the release notes, your play time and your screenshots"));
+    appearanceRows->addRow(tr("Welcome screen"), welcomeLayoutCombo_);
     loadingLayoutCombo_ = new QComboBox(appearance);
     loadingLayoutCombo_->addItem(tr("Square"), QStringLiteral("square"));
     loadingLayoutCombo_->addItem(tr("Wide"), QStringLiteral("wide"));
     appearanceRows->addRow(tr("Loading screen"), loadingLayoutCombo_);
     same_width({themeModeCombo_, themeOverlaySpin_, themeBackgroundBlurSpin_, themeParallaxSpin_, themeOverlayTextureSpin_, themeBackgroundCombo_, themeBackgroundFitCombo_, themeRadiusSpin_, themeTransparencySpin_,
-                themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_});
+                themeElementOpacitySpin_, glowSpin_, loadingLayoutCombo_, welcomeLayoutCombo_});
     buildSharedThemesCard(parts[0]);
     parts[0]->addWidget(appearance);
     buildColoursCard(parts[1]);
