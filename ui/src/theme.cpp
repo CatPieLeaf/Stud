@@ -6,6 +6,7 @@
 #include <QAbstractButton>
 #include <QAbstractItemView>
 #include <QAbstractSlider>
+#include <QSlider>
 #include <QToolTip>
 #include <QScrollArea>
 #include <QTreeView>
@@ -761,8 +762,14 @@ public:
         }
         if (control == CC_Slider && slider != nullptr && slider->orientation == Qt::Horizontal && sub == SC_SliderHandle) {
             const int size = pixelMetric(PM_SliderLength, option, widget);
-            const int at = sliderPositionFromValue(slider->minimum, slider->maximum, slider->sliderPosition, r.width() - size,
-                                                   slider->upsideDown);
+            const int span = r.width() - size;
+            int at = sliderPositionFromValue(slider->minimum, slider->maximum, slider->sliderPosition, span, slider->upsideDown);
+            // On its way to a value it was not dragged to (the Animator).
+            const QVariant shown = widget != nullptr ? widget->property("gridSlide") : QVariant();
+            if (shown.isValid() && slider->maximum > slider->minimum) {
+                const double part = (shown.toDouble() - slider->minimum) / (double(slider->maximum) - slider->minimum);
+                at = int(std::lround(span * std::clamp(slider->upsideDown ? 1.0 - part : part, 0.0, 1.0)));
+            }
             return {r.left() + at, r.top() + (r.height() - size) / 2, size, size};
         }
         return QProxyStyle::subControlRect(control, option, sub, widget);
@@ -865,9 +872,10 @@ public:
             theme::fill(painter, groove, kLine);
             theme::fill(painter, QRect(groove.left(), groove.top(), handle.center().x() - groove.left(), 3),
                         enabled ? kSecondary : kMuted);
-            const bool hot = (option->state & State_Sunken) ||
-                             ((option->activeSubControls & SC_SliderHandle) && (option->state & State_MouseOver));
-            theme::fill(painter, handle, !enabled ? kMuted : hot ? kAccentHot : kAccent);
+            // The handle grows to its full size under the pointer.
+            const double near = option->state & State_Sunken ? 1.0 : hover;
+            const int inset = int(std::lround(handle.width() / 6.0 * (1.0 - near)));
+            theme::fill(painter, handle.adjusted(inset, inset, -inset, -inset), !enabled ? kMuted : mix(kAccent, kAccentHot, near));
             return;
         }
         QProxyStyle::drawComplexControl(control, option, painter, widget);
@@ -1187,6 +1195,10 @@ void fade(QWidget* widget, const char* property, double to, int ms) {
         running->stop();
         running->deleteLater();
     }
+    if (ms <= 0) {
+        widget->setProperty(property, to);
+        return widget->update();
+    }
     const QVariant now = widget->property(property);
     auto* animation = new QVariantAnimation(widget);
     animation->setObjectName(name);
@@ -1230,10 +1242,20 @@ protected:
         auto* widget = qobject_cast<QWidget*>(object);
         if (widget == nullptr) return false;
         if (!qobject_cast<QAbstractButton*>(widget) && !qobject_cast<QComboBox*>(widget) &&
-            !qobject_cast<QAbstractSpinBox*>(widget) && !qobject_cast<QLineEdit*>(widget)) {
+            !qobject_cast<QAbstractSpinBox*>(widget) && !qobject_cast<QLineEdit*>(widget) && !qobject_cast<QSlider*>(widget)) {
             return false;
         }
         if (type == QEvent::Polish) {
+            auto* slider = qobject_cast<QSlider*>(widget);
+            if (slider != nullptr && !slider->property("gridSlide").isValid()) {
+                slider->setProperty("gridSlide", double(slider->sliderPosition()));
+                // A dragged handle stays under the pointer; a key, the wheel or a click glides.
+                QObject::connect(slider, &QSlider::sliderMoved, slider, [slider](int at) { fade(slider, "gridSlide", at, 0); });
+                QObject::connect(slider, &QSlider::valueChanged, slider, [slider](int value) {
+                    fade(slider, "gridSlide", value, slider->isVisible() && !slider->isSliderDown() ? kHoverMs : 0);
+                });
+                QObject::connect(slider, &QSlider::rangeChanged, slider, [slider] { fade(slider, "gridSlide", slider->sliderPosition(), 0); });
+            }
             auto* button = qobject_cast<QAbstractButton*>(widget);
             if (button != nullptr && button->isCheckable() && !button->property("gridOn").isValid()) {
                 button->setProperty("gridOn", button->isChecked() ? 1.0 : 0.0);
