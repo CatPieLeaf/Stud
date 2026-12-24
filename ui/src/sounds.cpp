@@ -62,6 +62,8 @@ void start_music(const stud::config::StudSettings& settings) {
     g_music = play(settings.music, settings.sound_volume, QMediaPlayer::Infinite);
 }
 
+bool music_plays() { return g_music != nullptr; }
+
 void stop_music() {
     QMediaPlayer* const music = g_music;
     if (music == nullptr) return;

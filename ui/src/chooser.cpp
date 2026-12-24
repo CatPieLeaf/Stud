@@ -292,11 +292,14 @@ private:
 
 namespace {
 
+// While a picture of the welcome screen is made: without asking GitHub or the package manager.
+bool g_picture = false;
+
 // Calls `ready` with this version's notes from GitHub, "" for none, unless `owner` is gone by then.
 void with_release_notes(QObject* owner, std::function<void(const QString&)> ready) {
     // Kept, as the welcome screen is made again when its settings change.
     static QString kept;
-    if (!kept.isEmpty()) return ready(kept);
+    if (!kept.isEmpty() || g_picture) return ready(kept);
     auto* net = new QNetworkAccessManager(owner);
     QNetworkRequest request(QUrl(QStringLiteral("https://api.github.com/repos/CatPieLeaf/Stud/releases/tags/%1")
                                      .arg(QStringLiteral(STUD_VERSION))));
@@ -348,6 +351,7 @@ struct MissingWpe {
 };
 
 std::optional<MissingWpe> missing_wpe() {
+    if (g_picture) return std::nullopt;
     const QString stud = QCoreApplication::applicationFilePath();
     const auto succeeds = [](const QString& program, const QStringList& arguments) {
         QProcess process;
@@ -1270,6 +1274,18 @@ QWidget* welcome_page(QDialog& dialog, const stud::config::StudSettings& setting
     return page;
 }
 
+}
+
+std::unique_ptr<QWidget> welcome_picture(const stud::config::StudSettings& settings) {
+    static std::optional<client::Product> nothing;
+    auto dialog = std::make_unique<QDialog>();
+    auto* layout = new QVBoxLayout(dialog.get());
+    g_picture = true;
+    layout->addWidget(welcome_page(*dialog, settings, nothing));
+    g_picture = false;
+    if (Welcome::design(settings.welcome_layout) != nullptr) layout->setContentsMargins({});
+    dialog->resize(dialog->sizeHint());
+    return dialog;
 }
 
 std::optional<client::Product> choose_product() {

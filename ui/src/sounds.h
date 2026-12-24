@@ -15,5 +15,6 @@ void play_launch(const stud::config::StudSettings& settings);
 // Loops until stop_music(), which fades it out. Called again, it follows the settings.
 void start_music(const stud::config::StudSettings& settings);
 void stop_music();
+bool music_plays();
 
 }

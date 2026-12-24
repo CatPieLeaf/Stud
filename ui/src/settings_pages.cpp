@@ -382,6 +382,43 @@ QScrollArea* scroll_area(QWidget* parent) {
 
 // grid.css: Adwaita's clamp.
 constexpr int kColumn = 760;
+
+// A part of the settings and what stands right of it, when there is room for both.
+class Beside : public QWidget {
+public:
+    // `content`: what has to fit.
+    Beside(QWidget* content, QWidget* side, QWidget* parent) : QWidget(parent), content_(content), side_(side) {
+        setAutoFillBackground(theme::legacy());
+        auto* line = new QHBoxLayout(this);
+        line->setContentsMargins(0, 0, 0, 0);
+        line->setSpacing(0);
+    }
+    void hold(QWidget* main) {
+        auto* line = static_cast<QHBoxLayout*>(layout());
+        line->insertWidget(0, main_ = main, 1);
+        if (side_ == nullptr) return;
+        side_->hide();
+        line->addWidget(side_, 0, Qt::AlignTop);
+        fit();
+    }
+    // So the window can be as narrow as without it.
+    QSize minimumSizeHint() const override {
+        return {main_->minimumSizeHint().width(), QWidget::minimumSizeHint().height()};
+    }
+
+protected:
+    void resizeEvent(QResizeEvent*) override { fit(); }
+
+private:
+    void fit() {
+        // On another page of the settings, it is that one's.
+        if (side_ != nullptr && side_->parentWidget() == this) side_->setVisible(width() >= content_->minimumSizeHint().width() + side_->sizeHint().width());
+    }
+
+    QWidget* content_;
+    QWidget* side_;
+    QWidget* main_ = nullptr;
+};
 }
 
 QWidget* SettingsPages::Category::holder() const { return deck != nullptr ? deck : tabs != nullptr ? static_cast<QWidget*>(tabs) : parts.front().scroll; }
@@ -453,12 +490,14 @@ void SettingsPages::arrange(const QString& layout) {
         category.button = nullptr;
         category.place = nullptr;
         category.rest = nullptr;
-        for (const Part& part : category.parts) {
+        for (Part& part : category.parts) {
             if (part.scroll->widget() != part.content) {
                 part.scroll->setWidget(part.content);
                 part.content->setAutoFillBackground(theme::legacy());
                 part.content->show();
             }
+            part.section = nullptr;
+            if (part.side != nullptr) static_cast<Beside*>(part.page)->hold(part.scroll);
             part.content->setMinimumHeight(0);
             part.rows->set_two(layout == QLatin1String("tabs"));
             part.column->setMaximumWidth(part.rows->two() ? 2 * kColumn + PageLayout::kGap : kColumn);
@@ -710,7 +749,7 @@ QWidget* SettingsPages::long_page(QWidget* parent, bool folds) {
             category.place = heading(category.title, 1.5, all);
         }
         column->addLayout(centred(category.place));
-        for (const Part& part : category.parts) {
+        for (Part& part : category.parts) {
             const bool front = category.deck != nullptr && &part == &category.parts.front();
             if (category.deck != nullptr && !front && category.rest == nullptr) {
                 category.rest = new QWidget(body);
@@ -718,8 +757,17 @@ QWidget* SettingsPages::long_page(QWidget* parent, bool folds) {
                 into = rows_of(category.rest, {}, 12);
                 category.rest->setVisible(category.deck->currentIndex() > 0);
             }
-            if (category.tabs != nullptr && !front) into->addLayout(centred(heading(part.title, 1.15, category.rest != nullptr ? category.rest : body)));
-            into->addWidget(part.scroll->takeWidget());
+            part.section = new QWidget(category.rest != nullptr ? category.rest : body);
+            into->addWidget(part.section);
+            auto* section = rows_of(part.section, {}, 12);
+            auto* both = new Beside(part.content, part.side, part.section);
+            section->addWidget(both);
+            auto* own = new QWidget();
+            auto* under = rows_of(own, {}, 12);
+            if (category.tabs != nullptr && !front) under->addLayout(centred(heading(part.title, 1.15, own)));
+            under->addWidget(part.scroll->takeWidget());
+            both->hold(own);
+            part.section->setVisible(part.there);
             part.content->setAutoFillBackground(theme::legacy());
             part.content->show();
         }
@@ -779,10 +827,9 @@ void SettingsPages::open(int category, bool at_once) {
     scrolling_ = false;
 }
 
-void SettingsPages::open_parts(bool on, const QString& heading) {
+void SettingsPages::open_parts(bool on) {
     for (const Category& category : categories_) {
         if (category.deck == nullptr) continue;
-        if (on) category.heading->setText(heading);
         if (category.rest == nullptr) {
             turn_page(category.deck, on, transition_());
             continue;
@@ -790,10 +837,48 @@ void SettingsPages::open_parts(bool on, const QString& heading) {
         category.deck->setCurrentIndex(on);
         category.rest->setVisible(on);
         if (!on) continue;
-        // Once it has its place.
+        // Once it is laid out.
         QTimer::singleShot(0, category.rest, [this, rest = category.rest] {
             outer_->verticalScrollBar()->setValue(rest->mapTo(outer_->widget(), QPoint()).y());
         });
+    }
+}
+
+void SettingsPages::name_parts(const QString& heading) {
+    for (const Category& category : categories_) {
+        if (category.heading != nullptr) category.heading->setText(heading);
+    }
+}
+
+void SettingsPages::limit_parts(const std::function<bool(int)>& there) {
+    for (Category& category : categories_) {
+        if (category.deck == nullptr) continue;
+        const int before = category.tabs->currentIndex();
+        for (size_t i = 1; i < category.parts.size(); ++i) {
+            Part& part = category.parts[i];
+            part.there = there(int(i));
+            category.tabs->setTabVisible(int(i) - 1, part.there);
+            if (part.section != nullptr) part.section->setVisible(part.there);
+        }
+        const auto first = std::ranges::find(category.parts.begin() + 1, category.parts.end(), true, &Part::there);
+        category.tabs->setCurrentIndex(category.tabs->isTabVisible(before) || first == category.parts.end() ? before : int(first - category.parts.begin()) - 1);
+    }
+}
+
+void SettingsPages::put_beside(const QVBoxLayout* rows, QWidget* side) {
+    for (Category& category : categories_) {
+        for (Part& part : category.parts) {
+            if (part.rows != rows) continue;
+            const int at = category.tabs->indexOf(part.scroll);
+            category.tabs->removeTab(at);
+            part.side = side;
+            auto* page = new Beside(part.content, side, this);
+            page->hold(part.scroll);
+            part.page = page;
+            part.scroll->show();
+            category.tabs->insertTab(at, part.page, part.title);
+            category.tabs->setCurrentIndex(0);
+        }
     }
 }
 
@@ -803,6 +888,8 @@ void SettingsPages::reveal(QWidget* widget, bool mark) {
         for (size_t j = 0; j < category.parts.size(); ++j) {
             const Part& part = category.parts[j];
             if (!part.content->isAncestorOf(widget)) continue;
+            // Not for the theme in use: where the themes are instead.
+            if (!part.there) return reveal(category.parts.front().content->findChild<QWidget*>(), false);
             if (category.button != nullptr && category.button->isCheckable()) category.button->setChecked(true);
             else if (auto* names = chrome_->findChild<QButtonGroup*>(); names != nullptr && names->button(int(i)) != nullptr) names->button(int(i))->setChecked(true);
             open(int(i), true);

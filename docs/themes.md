@@ -1,7 +1,8 @@
 # Shared themes
 
 A theme is one JSON file. Add one in Settings, Themes, from a link or a file;
-Export there writes your saved look as one.
+Export there writes the theme in use as one. An installed theme can't be edited,
+but a duplicate of it can.
 
 ```json
 {
@@ -34,8 +35,8 @@ Stud refuses a theme with any other link.
 ## Updates
 
 Stud reads `updateUrl` when it starts and installs the theme again when
-`version` there is different. A look you changed yourself after putting the theme
-on is left as you made it.
+`version` there is different. The name it was given in Settings stays, and a
+duplicate of it is left as it is.
 
 ## `look`
 
@@ -44,6 +45,9 @@ those that start with `theme` or `logo`, and `glow`, `loadingLayout`, `welcomeLa
 `studTexture`, `studGradient`, `studAnimation`, `studSpeed`, `studDepth`,
 `studBlend` and `studRadius`. What a theme leaves out is as Stud has it. Other
 settings are ignored.
+
+`themeSwitch` is `block`, `pill`, `thin`, `filled` or `tick`, and `themeSlider`
+`block`, `round`, `filled`, `line` or `raised`.
 
 `themeBackground`, `themeOverlayTexture` and `themeButtonTexture` are links to
 PNG, JPEG, WebP, GIF or SVG pictures.
@@ -92,13 +96,12 @@ colours take one colour.
 
 Links by the name of the icon they replace. An icon keeps its own colours; one
 named with `-symbolic` after it takes the colour of the text beside it. A folder
-of PNG or SVG files with these names is an icon pack for Settings, Themes,
-Colours.
+of PNG or SVG files with these names is an icon pack for a custom theme.
 
 - Categories: `general`, `graphics`, `discord`, `themes`, `roblox`, `history`,
   `fflags`, `studio`, `debug`, `about`
 - Buttons: `configure`, `document-export`, `document-import`, `document-open`,
-  `document-save`, `document-save-as`, `edit-clear`, `edit-clear-history`,
+  `document-edit`, `document-save`, `document-save-as`, `edit-clear`, `edit-clear-history`,
   `edit-copy`, `edit-delete`, `edit-undo`, `folder-documents`, `folder-open`,
   `github`, `help-about`, `list-add`, `media-playback-start`, `text-x-generic`,
   `tools-wizard`, `view-refresh`

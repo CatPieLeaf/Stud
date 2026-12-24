@@ -120,10 +120,16 @@ void terminate_stud_session();
 void kill_stud_session();
 bool stud_session_is_running();
 void relaunch_stud();
+void refresh_stud();
 void deliver_link(const QString& link);
 }  // namespace stud::ui
 
 namespace stud::ui {
+namespace {
+// The pages of the Themes category.
+enum ThemePart { Gallery, Theme, Background, Colours, Elements, Windows, Screens, Logo, Sounds };
+}
+
 
 namespace {
 
@@ -714,6 +720,16 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     // The status on the left, centred on the buttons' height.
     statusLabel_->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     buttonRow->insertWidget(0, statusLabel_, 1);
+    refreshButton_ = new QPushButton(mono_icon("view-refresh", QStyle::SP_BrowserReload), tr("Refresh Stud"), this);
+    refreshButton_->setToolTip(tr("Save and start Stud again"));
+    refreshButton_->hide();
+    connect(refreshButton_, &QPushButton::clicked, this, &SettingsWindow::refreshStud);
+    buttonRow->addWidget(refreshButton_);
+    deleteThemes_ = new QPushButton(mono_icon("edit-delete", QStyle::SP_TrashIcon), tr("Delete"), this);
+    deleteThemes_->setToolTip(tr("Delete the selected themes"));
+    deleteThemes_->hide();
+    connect(deleteThemes_, &QPushButton::clicked, this, &SettingsWindow::deleteThemes);
+    buttonRow->addWidget(deleteThemes_);
     buttonRow->addWidget(saveButton);
     layout->addWidget(footer);
 
@@ -721,6 +737,7 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
             [this] { showIdleStatus(); });
     UpdateCheck::start();
 
+    connect(languageCombo_, &QComboBox::currentIndexChanged, this, &SettingsWindow::showRefresh);
     loadFromDisk();
     installResets();
     const auto arrange = [this] { pages_->arrange(theme::legacy() ? QStringLiteral("classic") : settingsLayoutCombo_->currentData().toString()); };
@@ -737,14 +754,10 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     welcomeTimer_->setInterval(100);
     connect(welcomeTimer_, &QTimer::timeout, this, [this] {
         try {
-            auto settings = stud::config::load_settings(stud::config::default_config_path());
-            settings.theme_icons = themeIcons_.file.toStdString();
-            settings.welcome_layout = selected_data(welcomeLayoutCombo_);
-            settings.welcome_quotes = welcomeQuotesEdit_->toPlainText().toStdString();
-            settings.only_own_quotes = onlyOwnQuotesCheck_->isChecked();
-            settings.record_game_history = historyGamesCheck_->isChecked();
-            settings.music = music_.file.toStdString();
-            settings.sound_volume = soundVolumeSpin_->value();
+            const auto settings = shownSettings();
+            if (musicPreview_) sounds::start_music(settings);
+            showSounds();
+            for (auto* picture : {welcomePicture_, loadingPicture_}) picture->renew();
             emit SettingsEvents::instance()->shown(settings);
         } catch (const stud::config::SettingsError&) {
         }
@@ -1649,6 +1662,7 @@ void SettingsWindow::onImportFlagsClicked() {
 }
 
 void SettingsWindow::loadFromDisk() {
+    themes::adopt();
     {
         QFile file(flags_path());
         flagsEdit_->setPlainText(file.open(QIODevice::ReadOnly) ? QString::fromUtf8(file.readAll())
@@ -1718,10 +1732,9 @@ void SettingsWindow::loadFromDisk() {
         themeWindowOpacitySpin_->setValue(100 - settings.theme_transparency);
         themeBlurCheck_->setChecked(settings.theme_blur);
         themeElementOpacitySpin_->setValue(settings.theme_element_opacity);
-        const QSignalBlocker quiet_legacy(legacyUiCheck_), quiet_overlay(themeOverlaySpin_), quiet_corner(themeWindowRadiusSpin_),
+        const QSignalBlocker quiet_overlay(themeOverlaySpin_), quiet_corner(themeWindowRadiusSpin_),
             quiet_title(themeTitleOpacitySpin_), quiet_blur_radius(themeShadowBlurSpin_), quiet_shadow(themeShadowOpacitySpin_),
             quiet_outlines(themeOutlinesCheck_);
-        legacyUiCheck_->setChecked(settings.legacy_ui);
         themeOverlaySpin_->setValue(settings.theme_overlay);
         const QSignalBlocker quiet_background(themeBackgroundBlurSpin_), quiet_texture(themeOverlayTextureSpin_);
         themeBackgroundBlurSpin_->setValue(settings.theme_background_blur);
@@ -1750,6 +1763,8 @@ void SettingsWindow::loadFromDisk() {
     select_data(themeMotionCombo_, settings.theme_motion);
     select_data(themeProgressCombo_, settings.theme_progress);
     select_data(themeScrollbarCombo_, settings.theme_scrollbar);
+    select_data(themeSwitchCombo_, settings.theme_switch);
+    select_data(themeSliderCombo_, settings.theme_slider);
     select_data(settingsLayoutCombo_, settings.settings_layout);
     select_data(slideshowGradientCombo_, settings.theme_slideshow_gradient);
     {
@@ -1798,6 +1813,7 @@ void SettingsWindow::loadFromDisk() {
     keyMapEditor_->set(settings.key_map);
     launchSound_.set(QString::fromStdString(settings.launch_sound));
     music_.set(QString::fromStdString(settings.music));
+    showSounds();
     soundVolumeSpin_->setValue(settings.sound_volume);
     setBackgroundFps(settings.background_fps);
     discordCheck_->setChecked(settings.discord_rich_presence);
@@ -1869,6 +1885,7 @@ void SettingsWindow::changeEvent(QEvent* event) {
 void SettingsWindow::closeEvent(QCloseEvent* event) {
     stop_loading_preview();
     saveWindowGeometry();
+    if (std::exchange(musicPreview_, false)) sounds::stop_music();
     // An Appearance change that was never saved goes back to the saved look.
     welcomeTimer_->stop();
     try {
@@ -2076,7 +2093,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_transparency = 100 - themeWindowOpacitySpin_->value();
     settings.theme_blur = themeBlurCheck_->isChecked();
     settings.theme_element_opacity = themeElementOpacitySpin_->value();
-    settings.legacy_ui = legacyUiCheck_->isChecked();
+    settings.legacy_ui = legacy();
     settings.theme_overlay = themeOverlaySpin_->value();
     settings.theme_background_blur = themeBackgroundBlurSpin_->value();
     settings.theme_parallax = themeParallax_->layers();
@@ -2107,6 +2124,8 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_hover = selected_data(themeHoverCombo_);
     settings.theme_progress = selected_data(themeProgressCombo_);
     settings.theme_scrollbar = selected_data(themeScrollbarCombo_);
+    settings.theme_switch = selected_data(themeSwitchCombo_);
+    settings.theme_slider = selected_data(themeSliderCombo_);
     settings.settings_layout = selected_data(settingsLayoutCombo_);
     settings.theme_slideshow_blur = slideshowBlurSpin_->value();
     settings.theme_slideshow_gradient = selected_data(slideshowGradientCombo_);
@@ -2176,7 +2195,7 @@ bool SettingsWindow::onSaveClicked() {
         screenshots::prepare(client::prefix_home(), screenshots::folder(settings.screenshots_folder));
         announceSaved();
         if (settings.language != language_before) {
-            statusLabel_->setText(tr("Language saved. Restart Stud to apply it."));
+            statusLabel_->setText(tr("Language saved. Refresh Stud to apply it."));
         } else {
             statusLabel_->setText(stud_session_is_running()
                                       ? tr("Settings saved. Roblox settings apply the next time it starts.")
@@ -2414,6 +2433,8 @@ void SettingsWindow::previewTheme() {
     look.hover = themeHoverCombo_->currentData().toString();
     look.progress = themeProgressCombo_->currentData().toString();
     look.scrollbar = themeScrollbarCombo_->currentData().toString();
+    look.toggle = themeSwitchCombo_->currentData().toString();
+    look.slider = themeSliderCombo_->currentData().toString();
     look.slideshow_blur = slideshowBlurSpin_->value();
     look.slideshow_gradient = slideshowGradientCombo_->currentData().toString();
     look.slideshow_gradient_opacity = slideshowGradientSpin_->value();
@@ -2433,9 +2454,6 @@ void SettingsWindow::previewTheme() {
     // Without their gradients these two follow the accent.
     if (studGradientCheck_ != nullptr && !studGradientCheck_->isChecked()) previewStud();
     if (logoGradientCheck_ != nullptr && !logoGradientCheck_->isChecked()) previewLogo();
-    // Legacy keeps these as they are but does not apply them.
-    const bool legacy = legacyUiCheck_->isChecked();
-    for (QWidget* control : themeControls_) control->setEnabled(!legacy);
     const bool picture = !themeBackground_.isEmpty();
     show_row(themeBackgroundFitCombo_, picture);
     show_row(themeBackgroundBlurSpin_, picture);
@@ -2444,7 +2462,7 @@ void SettingsWindow::previewTheme() {
     show_row(themeParallaxSpeedSpin_, !look.parallax.empty());
     show_row(themeBlurCheck_, look.transparency > 0);
     show_row(themeTitleReset_->parentWidget(), look.compact_title);
-    show_row(slideshowGradientSpin_, look.slideshow_gradient != QLatin1String("none"));
+    show_row(slideshowGradientSpin_, look.slideshow_gradient != QLatin1String("none") && !legacy());
     themeToneReset_->setVisible(themeTone_.isValid());
     themeAccentReset_->setVisible(themeAccent_.isValid() || isChanged(QStringLiteral("accent")));
     themeTitleReset_->setVisible(std::ranges::any_of(themeTitleColours_, [](const QColor& colour) { return colour.isValid(); }));
@@ -2459,25 +2477,87 @@ void SettingsWindow::previewTheme() {
 }
 
 
+bool SettingsWindow::legacy() const { return installedTheme_ == QLatin1String(stud::config::kLegacyTheme); }
+
 void SettingsWindow::refreshSharedThemes() {
     std::vector<ThemeGallery::Item> items;
-    QString worn = tr("Custom");
-    const auto add = [&items](const QString& id, const QString& name, const QString& author) {
+    QString worn;
+    using Kind = ThemeGallery::Kind;
+    for (const themes::Theme& theme : themes::installed()) {
         try {
-            items.push_back({id, name, author, theme::look_of(themes::settings_of(id))});
+            const theme::Look look = theme::look_of(themes::settings_of(theme.id));
+            items.push_back({theme.id, theme.name, theme.author, theme::shades_of(look), look.background, look.grid, theme.custom ? Kind::Custom : Kind::Installed});
+            if (theme.id == installedTheme_) worn = theme.name;
         } catch (const stud::config::SettingsError&) {
             // Its files are gone or broken: nothing to wear.
         }
-    };
-    add(QString(), worn, QString());
-    for (const themes::Theme& theme : themes::installed()) {
-        add(theme.id, theme.name, theme.author);
-        if (theme.id == installedTheme_) worn = theme.name;
     }
+    const QString legacy_name = tr("Legacy");
+    items.push_back({QString::fromLatin1(stud::config::kLegacyTheme), legacy_name, tr("Stud without a theme"), theme::legacy_shades(), QString(), false, Kind::Legacy});
+    if (legacy()) worn = legacy_name;
     themeGallery_->set(items, installedTheme_);
     themeName_ = worn;
-    themeEdit_->setText(tr("Edit %1").arg(fontMetrics().elidedText(worn, Qt::ElideRight, 12 * theme::layout_unit())));
-    sharedThemeRemove_->setVisible(!installedTheme_.isEmpty());
+    pages_->name_parts(worn);
+    // Legacy leaves the rest to the desktop.
+    pages_->limit_parts([on = legacy()](int part) { return !on || part >= Screens; });
+    for (QWidget* field : std::initializer_list<QWidget*>{slideshowBlurSpin_, slideshowGradientCombo_}) show_row(field, !legacy());
+    show_row(slideshowGradientSpin_, !legacy() && selected_data(slideshowGradientCombo_) != "none");
+    showRefresh();
+}
+
+// What Stud reads only as it starts: whether it has a theme at all, and its language.
+void SettingsWindow::showRefresh() {
+    if (refreshButton_ == nullptr) return;
+    refreshButton_->setVisible(legacy() != theme::legacy() || selected_data(languageCombo_) != translation::installed());
+}
+
+void SettingsWindow::refreshStud() {
+    if (stud_session_is_running()) {
+        if (QMessageBox::question(this, tr("Refresh Stud"), tr("Roblox is open. Close it and start it again too?")) == QMessageBox::Yes) onRestartClicked();
+        return;
+    }
+    if (onSaveClicked()) refresh_stud();
+}
+
+void SettingsWindow::editTheme(const QString& id) {
+    if (id != installedTheme_) wearTheme(id);
+    if (id == installedTheme_) pages_->open_parts(true);
+}
+
+void SettingsWindow::deleteThemes() {
+    const QStringList ids = themeGallery_->selection();
+    if (ids.isEmpty()) return;
+    if (QMessageBox::question(this, tr("Delete themes"), tr("Delete %n theme(s)?", nullptr, int(ids.size()))) != QMessageBox::Yes) return;
+    try {
+        const bool worn = ids.contains(installedTheme_);
+        themes::remove(ids);
+        if (worn) showTheme();
+        else refreshSharedThemes();
+    } catch (const stud::config::SettingsError& error) {
+        setThemeStatus(QString::fromStdString(error.what()));
+        refreshSharedThemes();
+    }
+}
+
+// The saved settings with what is on this page of the screens and the sounds.
+stud::config::StudSettings SettingsWindow::shownSettings() const {
+    auto settings = stud::config::load_settings(stud::config::default_config_path());
+    settings.theme_icons = themeIcons_.file.toStdString();
+    settings.welcome_layout = selected_data(welcomeLayoutCombo_);
+    settings.loading_layout = selected_data(loadingLayoutCombo_);
+    settings.welcome_quotes = welcomeQuotesEdit_->toPlainText().toStdString();
+    settings.only_own_quotes = onlyOwnQuotesCheck_->isChecked();
+    settings.record_game_history = historyGamesCheck_->isChecked();
+    settings.launch_sound = launchSound_.file.toStdString();
+    settings.music = music_.file.toStdString();
+    settings.sound_volume = soundVolumeSpin_->value();
+    return settings;
+}
+
+void SettingsWindow::showSounds() {
+    playLaunch_->setEnabled(!launchSound_.file.isEmpty());
+    playMusic_->setEnabled(!music_.file.isEmpty());
+    playMusic_->setText(musicPreview_ ? tr("Stop") : tr("Music"));
 }
 
 void SettingsWindow::setThemeStatus(const QString& text) {
@@ -2485,16 +2565,21 @@ void SettingsWindow::setThemeStatus(const QString& text) {
     sharedThemeStatus_->setVisible(!text.isEmpty());
 }
 
+// The theme the config now has, everywhere.
+void SettingsWindow::showTheme() {
+    const auto settings = stud::config::load_settings(stud::config::default_config_path());
+    loadFromDisk();
+    theme::apply(theme::look_of(settings));
+    set_cube_look(cube_look(settings));
+    set_logo_look(logo_look(settings));
+    announceSaved();
+}
+
 // On at once, and saved: a theme is a whole look, not one more change to the form.
 void SettingsWindow::wearTheme(const QString& id) {
     try {
         themes::wear(id);
-        const auto settings = stud::config::load_settings(stud::config::default_config_path());
-        loadFromDisk();
-        theme::apply(theme::look_of(settings));
-        set_cube_look(cube_look(settings));
-        set_logo_look(logo_look(settings));
-        announceSaved();
+        showTheme();
         setThemeStatus({});
     } catch (const stud::config::SettingsError& error) {
         setThemeStatus(QString::fromStdString(error.what()));
@@ -2514,9 +2599,7 @@ void SettingsWindow::buildThemeGallery(QVBoxLayout* tab) {
         buttons->addWidget(made);
         return made;
     };
-    themeEdit_ = button("document-edit", QStyle::SP_FileDialogDetailedView, QString());
     auto* share = button("document-export", QStyle::SP_DialogSaveButton, tr("Export"));
-    sharedThemeRemove_ = button("edit-delete", QStyle::SP_TrashIcon, tr("Remove"));
     buttons->addStretch();
     auto* update = button("view-refresh", QStyle::SP_BrowserReload, tr("Update all"));
     column->addLayout(buttons);
@@ -2547,19 +2630,40 @@ void SettingsWindow::buildThemeGallery(QVBoxLayout* tab) {
         setThemeStatus(tr("Downloading..."));
         themes::install(in.readAll(), added);
     };
-    themeGallery_ = new ThemeGallery([this](const QString& id) { wearTheme(id); },
-                                     [this, add_link, add_file](QWidget* from) {
-                                         auto* menu = new QMenu(from);
-                                         menu->setAttribute(Qt::WA_DeleteOnClose);
-                                         menu->addAction(tr("From a link"), this, add_link);
-                                         menu->addAction(tr("From a file"), this, add_file);
-                                         menu->popup(from->mapToGlobal(from->rect().center()));
-                                     },
-                                     page);
+    const auto attempt = [this](const std::function<void()>& change) {
+        try {
+            change();
+            setThemeStatus({});
+        } catch (const stud::config::SettingsError& error) {
+            setThemeStatus(QString::fromStdString(error.what()));
+        }
+    };
+    ThemeGallery::Actions actions;
+    actions.wear = [this](const QString& id) { wearTheme(id); };
+    actions.edit = [this](const QString& id) { editTheme(id); };
+    actions.duplicate = [this, attempt](const QString& id) {
+        attempt([&id] { themes::duplicate(id); });
+        refreshSharedThemes();
+    };
+    actions.rename = [this](const QString& id, const QString& name) {
+        themes::rename(id, name);
+        refreshSharedThemes();
+    };
+    actions.add = [this, add_link, add_file](QWidget* from) {
+        auto* menu = new QMenu(this);
+        menu->setAttribute(Qt::WA_DeleteOnClose);
+        menu->addAction(tr("New custom theme"), this, [this] { editTheme(themes::create()); });
+        menu->addAction(tr("From a link"), this, add_link);
+        menu->addAction(tr("From a file"), this, add_file);
+        menu->popup(from->mapToGlobal(from->rect().center()));
+    };
+    actions.selected = [this] {
+        if (deleteThemes_ != nullptr) deleteThemes_->setVisible(!themeGallery_->selection().isEmpty());
+    };
+    themeGallery_ = new ThemeGallery(std::move(actions), page);
     column->addWidget(themeGallery_);
-    connect(themeEdit_, &QPushButton::clicked, this, [this] { pages_->open_parts(true, themeName_); });
     connect(share, &QPushButton::clicked, this, [this] {
-        const QString name = QInputDialog::getText(this, tr("Export theme"), tr("The theme's name:")).trimmed();
+        const QString name = QInputDialog::getText(this, tr("Export theme"), tr("The theme's name:"), QLineEdit::Normal, themeName_).trimmed();
         if (name.isEmpty()) return;
         const QString author = QInputDialog::getText(this, tr("Export theme"), tr("Who made it (optional):")).trimmed();
         const QString path = QFileDialog::getSaveFileName(this, tr("Export theme"), QDir::homePath() + QStringLiteral("/theme.json"),
@@ -2585,15 +2689,6 @@ void SettingsWindow::buildThemeGallery(QVBoxLayout* tab) {
             window->setThemeStatus(tr("Updated: %1").arg(updated.join(QStringLiteral(", "))));
         });
     });
-    connect(sharedThemeRemove_, &QPushButton::clicked, this, [this] {
-        const QString id = installedTheme_;
-        if (QMessageBox::question(this, tr("Remove theme"), tr("Remove %1 and go back to the custom look?").arg(themeName_)) != QMessageBox::Yes) {
-            return;
-        }
-        wearTheme({});
-        themes::remove(id);
-        refreshSharedThemes();
-    });
     tab->addWidget(page);
 
     auto* card = new QGroupBox(this);
@@ -2602,13 +2697,7 @@ void SettingsWindow::buildThemeGallery(QVBoxLayout* tab) {
     updateThemesCheck_ = new QCheckBox(card);
     updateThemesCheck_->setToolTip(tr("Get new versions of installed themes when Stud starts"));
     form->addRow(tr("Keep up to date"), updateThemesCheck_);
-    themeModeCombo_ = new QComboBox(card);
-    themeModeCombo_->addItem(tr("Dark"), QStringLiteral("dark"));
-    themeModeCombo_->addItem(tr("Light"), QStringLiteral("light"));
-    connect(themeModeCombo_, &QComboBox::activated, this, &SettingsWindow::previewTheme);
-    form->addRow(tr("Mode"), themeModeCombo_);
     tab->addWidget(card);
-    themeControls_.append(themeModeCombo_);
 }
 
 bool SettingsWindow::isGradient(const QString& key) const { return theme::is_gradient(key.toStdString(), themeColours_, themeGradients_); }
@@ -2655,7 +2744,6 @@ void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
     };
     const auto card_in = [this, tab](const QString& title) {
         auto* card = new QGroupBox(title, this);
-        themeControls_.append(card);
         tab->addWidget(card);
         return card;
     };
@@ -2910,7 +2998,6 @@ void SettingsWindow::buildSoundsCard(QVBoxLayout* tab) {
 // The front page is the themes; behind Edit are the settings of the one in use, by what they
 // change, each page from what it is to how it looks to how it moves.
 void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
-    enum { Gallery, Theme, Background, Colours, Elements, Windows, Screens, Logo, Sounds };
     constexpr int kAny = std::numeric_limits<int>::max();
     const auto preview = [this] { previewTheme(); };
     // Without a title, a page's only card.
@@ -2978,13 +3065,12 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
         connect(combo, &QComboBox::activated, this, preview);
         return combo;
     };
+    look->addRow(tr("Mode"), look_choice(themeModeCombo_, {{tr("Dark"), "dark"}, {tr("Light"), "light"}}));
     look->addRow(tr("Font"), font_list(themeFontCombo_, tr("Default (Inter)"), false, tr("The font of Stud's windows")));
     look->addRow(tr("Title font"), font_list(themeMonoFontCombo_, tr("Default (mononoki)"), true, tr("The monospaced font of title bars")));
     QWidget* icons = choiceRow(themeIcons_, tr("Choose folder"), folder_icon, tr("PNG or SVG files named after the icons they replace, such as general.png"),
                                [this] { return QFileDialog::getExistingDirectory(this, tr("Icon pack"), themeIcons_.file); }, preview);
     look->addRow(tr("Icon pack"), icons);
-    look->addRow(tr("Legacy look"), toggle(legacyUiCheck_, false, tr("Stud's look before the grid theme. Takes effect when Stud starts again.")));
-    themeControls_.append({themeFontCombo_, themeMonoFontCombo_, icons});
 
     // ---- Background -----------------------------------------------------
     auto* background = form_in(Background);
@@ -3031,14 +3117,11 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
                                                      [this] { return choosePicture(tr("Button texture")); }, preview));
     elements->addRow(tr("Button hover"), look_choice(themeHoverCombo_, {{tr("Fade"), "fade"}, {tr("Sweep"), "sweep"}, {tr("Sink"), "sink"}, {tr("Outline"), "outline"},
                                                                        {tr("Still outline"), "outline-still"}, {tr("None"), "none"}}));
+    elements->addRow(tr("Switches"), look_choice(themeSwitchCombo_, {{tr("Block"), "block"}, {tr("Pill"), "pill"}, {tr("Thin"), "thin"}, {tr("Filled"), "filled"}, {tr("Tick box"), "tick"}}));
+    elements->addRow(tr("Sliders"), look_choice(themeSliderCombo_, {{tr("Block"), "block"}, {tr("Round"), "round"}, {tr("Filled"), "filled"}, {tr("Line"), "line"}, {tr("Raised"), "raised"}}));
     elements->addRow(tr("Progress bar"), look_choice(themeProgressCombo_, {{tr("Sweep"), "sweep"}, {tr("Stripes"), "stripes"}, {tr("Blocks"), "blocks"}, {tr("Pulse"), "pulse"}}));
-    auto* example = new QProgressBar(this);
-    example->setRange(0, 0);
-    example->setTextVisible(false);
-    example->setFixedHeight(theme::layout_unit() / 2);
-    elements->addRow(QString(), example);
     elements->addRow(tr("Scrollbars"), look_choice(themeScrollbarCombo_, {{tr("Bar"), "bar"}, {tr("Thin"), "thin"}, {tr("Track"), "track"}, {tr("Accent"), "accent"}, {tr("Raised"), "raised"}}));
-    same_width({themeRadiusSpin_, themeElementOpacitySpin_, themeHoverCombo_, themeProgressCombo_, example, themeScrollbarCombo_});
+    same_width({themeRadiusSpin_, themeElementOpacitySpin_, themeHoverCombo_, themeProgressCombo_, themeSwitchCombo_, themeSliderCombo_, themeScrollbarCombo_});
 
     // ---- Windows --------------------------------------------------------
     auto* windows = form_in(Windows);
@@ -3077,7 +3160,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     own->addRow(tr("Page change"), look_choice(themeTransitionCombo_, {{tr("Fade"), "fade"}, {tr("Slide"), "slide"}, {tr("None"), "none"}}));
     same_width({themeWindowRadiusSpin_, themeWindowOpacitySpin_, themeBorderCombo_, themeShadowBlurSpin_, themeShadowOpacitySpin_, themeTitleBarCombo_, themeTitleOpacitySpin_,
                 settingsLayoutCombo_, themeTransitionCombo_});
-    for (QFormLayout* form : {background, parallax, elements, windows, title_bar, own}) themeControls_.append(form->parentWidget());
+
 
     // ---- Screens --------------------------------------------------------
     const auto quotes = [this](QPlainTextEdit*& edit) {
@@ -3124,26 +3207,10 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     onlyOwnQuotesCheck_->setToolTip(tr("Leave out the default quotes"));
     every_quote->addRow(tr("Only custom quotes"), onlyOwnQuotesCheck_);
     same_width({welcomeLayoutCombo_, loadingLayoutCombo_, loadingPositionCombo_, slideshowBlurSpin_, slideshowGradientCombo_, slideshowGradientSpin_});
-    themeControls_.append({slideshowBlurSpin_, slideshowGradientCombo_, slideshowGradientSpin_});
+
 
     // ---- Logo: the spinning cube (cube.h), the title (logo.h) and their glow ---
-    const auto beside = [this, &parts](const QString& title, QWidget* picture) {
-        auto* card = new QGroupBox(title, this);
-        auto* line = new QHBoxLayout(card);
-        line->setSpacing(2 * theme::layout_unit());
-        line->addWidget(picture, 0, Qt::AlignTop);
-        auto* rows = new QWidget(card);
-        auto* form = new QFormLayout(rows);
-        form->setContentsMargins(0, 0, 0, 0);
-        form->setSpacing(12);
-        form->setFieldGrowthPolicy(QFormLayout::FieldsStayAtSizeHint);
-        line->addWidget(rows, 1, Qt::AlignTop);
-        parts[Logo]->addWidget(card);
-        return form;
-    };
-    auto* spinning = new CubeView(this);
-    spinning->setFixedSize(104, 104);
-    auto* cube = beside(tr("Cube"), spinning);
+    auto* cube = form_in(Logo, tr("Cube"));
     choice(studTextureCombo_, {{tr("Default"), "default"}, {tr("Theme"), "theme"}, {tr("Random"), "random"}});
     auto* choose_stud = new QPushButton(picture_icon, tr("Choose picture"), this);
     auto* studs_folder = new QToolButton(this);
@@ -3201,7 +3268,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     cube->addRow(tr("Speed"), studSpeedEdit_);
     same_width({studTextureCombo_, studBlendCombo_, studRadiusSpin_, studAnimationCombo_, studSpeedEdit_});
 
-    auto* title = beside(tr("Title"), new LogoView(220, false, this));
+    auto* title = form_in(Logo, tr("Title"));
     logoTextButton_ = new QToolButton(this);
     logoTextButton_->setToolTip(tr("Pick a colour"));
     connect(logoTextButton_, &QToolButton::clicked, this, [this] {
@@ -3262,6 +3329,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     glow->addRow(tr("Strength"), glowSpin_);
 
     buildSoundsCard(parts[Sounds]);
+    buildPreviews(parts);
     for (QVBoxLayout* part : parts) part->addStretch();
 
     connect(studTextureCombo_, &QComboBox::activated, this, &SettingsWindow::previewStud);
@@ -3293,6 +3361,44 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
         show_chosen(studTextureCombo_, name);
         previewStud();
     });
+}
+
+// What stands beside each page of the editor.
+void SettingsWindow::buildPreviews(const std::vector<QVBoxLayout*>& parts) {
+    const auto beside = [this, &parts](int part, const QList<QWidget*>& examples) {
+        QWidget* pane = theme_preview::pane(this);
+        for (QWidget* example : examples) theme_preview::rows_in(pane)->addWidget(example, 0, Qt::AlignHCenter);
+        pages_->put_beside(parts[size_t(part)], pane);
+    };
+    beside(Theme, {theme_preview::fonts_and_icons(this)});
+    beside(Background, {theme_preview::background(this)});
+    beside(Colours, {theme_preview::colours(this)});
+    beside(Elements, {theme_preview::elements(this)});
+    beside(Windows, {theme_preview::window(this)});
+    const auto picture = [this](const QString& name, std::unique_ptr<QWidget> (*make)(const stud::config::StudSettings&)) {
+        return new theme_preview::Picture(name, [this, make]() -> std::unique_ptr<QWidget> {
+            try {
+                return make(shownSettings());
+            } catch (const stud::config::SettingsError&) {
+                return nullptr;
+            }
+        }, this);
+    };
+    beside(Screens, {welcomePicture_ = picture(tr("Welcome"), welcome_picture), loadingPicture_ = picture(tr("Loading"), loading_picture)});
+    connect(loadingLayoutCombo_, &QComboBox::currentIndexChanged, loadingPicture_, &theme_preview::Picture::renew);
+    auto* spinning = new CubeView(this);
+    spinning->setFixedSize(160, 160);
+    beside(Logo, {spinning, new LogoView(200, false, this)});
+
+    playLaunch_ = new QPushButton(mono_icon("media-playback-start", QStyle::SP_MediaPlay), tr("Launch sound"), this);
+    connect(playLaunch_, &QPushButton::clicked, this, [this] { sounds::play_launch(shownSettings()); });
+    playMusic_ = new QPushButton(mono_icon("media-playback-start", QStyle::SP_MediaPlay), tr("Music"), this);
+    connect(playMusic_, &QPushButton::clicked, this, [this] {
+        musicPreview_ = !musicPreview_;
+        musicPreview_ ? sounds::start_music(shownSettings()) : sounds::stop_music();
+        showSounds();
+    });
+    beside(Sounds, {playLaunch_, playMusic_});
 }
 
 // The chosen colours on the About page's title and on the buttons that pick them.

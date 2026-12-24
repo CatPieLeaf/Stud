@@ -117,6 +117,7 @@ struct Look {
     QString hover = QStringLiteral("outline-still");
     QString progress = QStringLiteral("sweep");
     QString scrollbar;  // theme_scrollbar in settings.h
+    QString toggle, slider;  // theme_switch and theme_slider there
     int shadow_blur = 0;
     int shadow_opacity = 100;
     bool outlines = true;
@@ -153,6 +154,8 @@ void sink(QPainter* p, const QWidget* button);
 QColor blend(const QColor& a, const QColor& b, double t);
 // Black or white, whichever reads on the accent.
 QColor on_accent();
+// A square to tick, `on` from 0 to 1.
+void tick_box(QPainter* p, const QRect& box, double on, double hover, bool enabled = true);
 // How far past an element its shadow's blur spreads.
 int shadow_reach();
 bool compact_title();
@@ -167,6 +170,8 @@ struct Shades {
     QColor page, grid, bar, panel, button, text, accent, outline;
 };
 Shades shades_of(Look look);
+// Those of the desktop, which legacy() has.
+Shades legacy_shades();
 
 // A rectangle filled with its edges on whole device pixels, so a fractional display scale
 // cannot widen one side by a pixel.

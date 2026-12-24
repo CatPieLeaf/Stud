@@ -204,9 +204,12 @@ int main(int argc, char** argv) {
         stud::config::StudSettings look;
         look.loading_layout = layout;
         look.theme_scrollbar = "raised";
+        look.theme_switch = "pill";
+        look.theme_slider = "round";
         stud::config::save_settings(dir + "/loading.json", look);
         const auto back = stud::config::load_settings(dir + "/loading.json");
-        check(back.loading_layout == layout && back.theme_scrollbar == "raised", "a loading screen design and the scrollbars survive a save");
+        check(back.loading_layout == layout && back.theme_scrollbar == "raised" && back.theme_switch == "pill" && back.theme_slider == "round",
+              "a loading screen design, the scrollbars, the switches and the sliders survive a save");
     }
     for (const char* layout : {"classic", "grouped", "tabs", "tiles", "page", "folds"}) {
         stud::config::StudSettings look;

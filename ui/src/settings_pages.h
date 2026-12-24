@@ -34,8 +34,14 @@ public:
     // With `front`, the first of them is the page, and the others show when open_parts() is asked to.
     std::vector<QVBoxLayout*> add(const QString& title, const QIcon& icon, const QString& about, const QString& group,
                                   const QStringList& parts, bool front = false);
-    // The parts behind the front page, under `heading`; or the front page again.
-    void open_parts(bool on, const QString& heading = {});
+    // The parts behind the front page, or the front page again.
+    void open_parts(bool on);
+    // The name over them.
+    void name_parts(const QString& heading);
+    // Which of the category's parts there are, by their places in what add() returned; the front page always.
+    void limit_parts(const std::function<bool(int part)>& there);
+    // Puts `side` right of the part with `rows`, where it stays while the part scrolls.
+    void put_beside(const QVBoxLayout* rows, QWidget* side);
     // The first call ends the adding.
     void arrange(const QString& layout);
     // Goes to where `widget` is, and with `mark` points it out.
@@ -51,6 +57,10 @@ private:
         QWidget* content;
         QWidget* column;
         PageLayout* rows;
+        QWidget* page = nullptr;     // with something beside it: both
+        QWidget* side = nullptr;
+        QWidget* section = nullptr;  // on the long page and among the folds: all of it
+        bool there = true;
     };
     struct Category {
         QString title;

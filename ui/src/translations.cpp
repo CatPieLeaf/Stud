@@ -84,7 +84,14 @@ QString language_name(const QString& code) {
     return name;
 }
 
+namespace {
+std::string g_installed = "system";
+}
+
+const std::string& installed() { return g_installed; }
+
 void install(const std::string& language) {
+    g_installed = language;
     const QString code = pick(wanted_codes(language), catalogues());
 
     static QTranslator catalogue;

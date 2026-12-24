@@ -1414,8 +1414,10 @@ void deliver_link(const QString& link) {
     }
 }
 
-void relaunch_stud() {
-    g_relaunch_pending = true;
+namespace {
+
+// The environment Stud was started with.
+QProcessEnvironment environment_for_relaunch() {
     QProcessEnvironment env = environment_before_settings();
     env.remove(QStringLiteral("STUD_LOG_FILE"));
     if (g_layers_disable_was_set) {
@@ -1423,6 +1425,35 @@ void relaunch_stud() {
     } else if (::getenv("MANGOHUD") != nullptr || ::getenv("MANGOHUD_CONFIG") != nullptr) {
         env.remove(QStringLiteral("VK_LOADER_LAYERS_DISABLE"));
     }
+    return env;
+}
+
+}  // namespace
+
+void refresh_stud() {
+    // In place of this process, so nothing of it is left to wait for: its lock and its sockets close with it.
+    std::vector<std::string> environment;
+    for (const QString& each : environment_for_relaunch().toStringList()) environment.push_back(each.toStdString());
+    const bool alone = QCoreApplication::arguments().contains(QStringLiteral("--settings"));
+    std::vector<std::string> arguments{stud::ui::launcher_command().toStdString(), alone ? "--settings" : "--refreshed"};
+    const auto pointers = [](std::vector<std::string>& strings) {
+        std::vector<char*> all;
+        for (std::string& each : strings) all.push_back(each.data());
+        all.push_back(nullptr);
+        return all;
+    };
+    std::fflush(nullptr);
+    if (const int passthrough = stud::logging::passthrough_stdout_fd(); passthrough >= 0) {
+        ::dup2(passthrough, STDOUT_FILENO);
+        ::dup2(passthrough, STDERR_FILENO);
+    }
+    ::execve(arguments.front().c_str(), pointers(arguments).data(), pointers(environment).data());
+    std::fprintf(stderr, "stud: could not start Stud again: %s\n", std::strerror(errno));
+}
+
+void relaunch_stud() {
+    g_relaunch_pending = true;
+    const QProcessEnvironment env = environment_for_relaunch();
     const QString program = stud::ui::launcher_command();
     QObject::connect(qApp, &QCoreApplication::aboutToQuit, qApp, [program, env]() {
         if (g_lock_fd >= 0) {
@@ -1615,7 +1646,10 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "%s; launching with default settings\n", e.what());
     }
 
-    const bool welcome_page = !product && !settings.open_player_directly;
+    // Started again from Settings, which was open over the welcome page.
+    const bool refreshed = argc > 1 && std::string(argv[1]) == "--refreshed";
+    if (refreshed) QTimer::singleShot(0, qApp, [] { stud::ui::SettingsWindow::showSingleton(); });
+    const bool welcome_page = !product && (refreshed || !settings.open_player_directly);
     stud::ui::sounds::start_music(settings);
     if (!product) {
         product = welcome_page ? stud::ui::choose_product() : std::optional(stud::ui::client::Product::Player);

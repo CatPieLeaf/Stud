@@ -13,6 +13,7 @@
 
 #include "stud/settings.h"
 #include "theme.h"
+#include "theme_preview.h"
 
 class QComboBox;
 class QCheckBox;
@@ -130,7 +131,6 @@ private:
     QSpinBox* themeElementOpacitySpin_ = nullptr;
     QSpinBox* glowSpin_ = nullptr;
     QComboBox* themeBackgroundCombo_ = nullptr;
-    QCheckBox* legacyUiCheck_ = nullptr;
     QSpinBox* themeOverlaySpin_ = nullptr;
     QCheckBox* themeSnowCheck_ = nullptr;
     std::string themeSnow_ = "default";
@@ -145,11 +145,11 @@ private:
     QSpinBox* themeShadowBlurSpin_ = nullptr;
     QSpinBox* themeShadowOpacitySpin_ = nullptr;
     QCheckBox* themeOutlinesCheck_ = nullptr;
-    // What legacy leaves unapplied: dimmed while it is on.
-    QList<QWidget*> themeControls_;
     QComboBox* loadingLayoutCombo_ = nullptr;
     QComboBox* loadingPositionCombo_ = nullptr;
     QComboBox* themeScrollbarCombo_ = nullptr;
+    QComboBox* themeSwitchCombo_ = nullptr;
+    QComboBox* themeSliderCombo_ = nullptr;
     QComboBox* settingsLayoutCombo_ = nullptr;
     SettingsPages* pages_ = nullptr;
     QSpinBox* slideshowBlurSpin_ = nullptr;
@@ -177,10 +177,24 @@ private:
     Choice themeButtonTexture_;
     QString installedTheme_;
     ThemeGallery* themeGallery_ = nullptr;
-    QPushButton* themeEdit_ = nullptr;
     QString themeName_;  // of the one in use
     void setThemeStatus(const QString& text);
-    QPushButton* sharedThemeRemove_ = nullptr;
+    // In the footer: of the themes selected, and for what is only applied as Stud starts.
+    QPushButton* deleteThemes_ = nullptr;
+    QPushButton* refreshButton_ = nullptr;
+    bool legacy() const;
+    void editTheme(const QString& id);
+    void deleteThemes();
+    void refreshStud();
+    void showRefresh();
+    stud::config::StudSettings shownSettings() const;
+    // The previews beside the settings of the screens and the sounds.
+    theme_preview::Picture* welcomePicture_ = nullptr;
+    theme_preview::Picture* loadingPicture_ = nullptr;
+    QPushButton* playLaunch_ = nullptr;
+    QPushButton* playMusic_ = nullptr;
+    bool musicPreview_ = false;
+    void showSounds();
     QCheckBox* updateThemesCheck_ = nullptr;
     QLabel* sharedThemeStatus_ = nullptr;
     Choice themeIcons_;
@@ -253,11 +267,13 @@ private:
     QCheckBox* historyServersCheck_;
     QSpinBox* cleanerSpin_;
     void buildHistoryTab(QVBoxLayout* tab);
+    void buildPreviews(const std::vector<QVBoxLayout*>& parts);
     void buildThemesTab(const std::vector<QVBoxLayout*>& parts);
     void buildThemeGallery(QVBoxLayout* tab);
     void buildSoundsCard(QVBoxLayout* tab);
     void refreshSharedThemes();
     void wearTheme(const QString& id);
+    void showTheme();
     void buildColoursCard(QVBoxLayout* tab);
     bool isChanged(const QString& key) const;
     theme::Paint elementPaint(const theme::Element& element) const;

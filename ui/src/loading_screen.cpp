@@ -27,6 +27,7 @@
 #include <QPointer>
 #include <QProgressBar>
 #include <QPushButton>
+#include <QDialog>
 #include <QRandomGenerator>
 #include <QStringList>
 #include <QScreen>
@@ -266,7 +267,7 @@ QHBoxLayout* across(int spacing) {
 }
 
 QWidget* cube(int side) {
-    auto* stud = new CubeView(screen().window.get());
+    auto* stud = new CubeView();  // the layout it goes into gives it a parent
     stud->setFixedSize(side, side);
     return stud;
 }
@@ -472,6 +473,22 @@ void arrange(Screen& s, const std::string& design, const stud::config::StudSetti
     }
 }
 
+void make_parts(Screen& s, const std::string& design) {
+    s.label = new QLabel(s.window.get());
+    s.label->setTextFormat(Qt::PlainText);
+    s.label->setAlignment(Qt::AlignCenter);
+    s.label->setWordWrap(true);
+    s.bar = design == "studs"       ? new Progress(Progress::Row, s.window.get())
+            : design == "baseplate" ? new Progress(Progress::Baseplate, s.window.get())
+            : design == "ring"      ? new Progress(Progress::Ring, s.window.get())
+                                    : new QProgressBar(s.window.get());
+    s.bar->setRange(0, 0);
+    s.bar->setTextVisible(false);
+    if (design != "studs" && design != "baseplate" && design != "ring") s.bar->setFixedHeight(theme::layout_unit() / 2);
+    s.cancel = new QPushButton(QCoreApplication::translate("stud::ui::LoadingScreen", "Cancel"), s.window.get());
+    s.cancel->hide();
+}
+
 // `design`: one of loading_layout's in settings.h, or "" for the one saved.
 void build(std::string design = {}, const std::string& position = {}) {
     Screen& s = screen();
@@ -487,19 +504,7 @@ void build(std::string design = {}, const std::string& position = {}) {
     }
     if (design.empty()) design = settings.loading_layout;
     s.position = position.empty() ? settings.loading_position : position;
-    s.label = new QLabel(s.window.get());
-    s.label->setTextFormat(Qt::PlainText);
-    s.label->setAlignment(Qt::AlignCenter);
-    s.label->setWordWrap(true);
-    s.bar = design == "studs"       ? new Progress(Progress::Row, s.window.get())
-            : design == "baseplate" ? new Progress(Progress::Baseplate, s.window.get())
-            : design == "ring"      ? new Progress(Progress::Ring, s.window.get())
-                                    : new QProgressBar(s.window.get());
-    s.bar->setRange(0, 0);
-    s.bar->setTextVisible(false);
-    if (design != "studs" && design != "baseplate" && design != "ring") s.bar->setFixedHeight(theme::layout_unit() / 2);
-    s.cancel = new QPushButton(QCoreApplication::translate("stud::ui::LoadingScreen", "Cancel"), s.window.get());
-    s.cancel->hide();
+    make_parts(s, design);
     QObject::connect(s.cancel, &QPushButton::clicked, s.window.get(), []() {
         Screen& screen_ = screen();
         screen_.cancelled = !screen_.preview;
@@ -642,6 +647,21 @@ void close_loading_screen() {
     s.cancel = nullptr;
     s.bar = nullptr;
     s.timer = nullptr;
+}
+
+std::unique_ptr<QWidget> loading_picture(const stud::config::StudSettings& settings) {
+    Screen s;
+    s.window = std::make_unique<QDialog>();
+    s.window->setProperty(title_bar::kBarlessProperty, true);
+    make_parts(s, settings.loading_layout);
+    arrange(s, settings.loading_layout, settings);
+    s.label->setText(QCoreApplication::translate("stud::ui::LoadingScreen", kLoadingLines[0]));
+    s.bar->setRange(0, 100);
+    s.bar->setValue(60);
+    if (s.percent != nullptr) s.percent->setText(QStringLiteral("60%"));
+    s.cancel->show();
+    s.window->setFixedSize(s.size.width(), std::max(s.size.height(), s.window->layout()->totalHeightForWidth(s.size.width())));
+    return std::move(s.window);
 }
 
 void preview_loading_screen(const std::string& design, const std::string& position) {

@@ -14,6 +14,7 @@
 #include <QTreeView>
 #include <QAbstractSpinBox>
 #include <QApplication>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QFontDatabase>
 #include <QHash>
@@ -95,7 +96,7 @@ bool g_trace = false;
 bool g_still = false;  // the outline whole, fading, rather than traced
 bool g_fade = true;
 QString g_progress;
-QString g_scrollbar;
+QString g_scrollbar, g_switch, g_slider;
 
 // Whether any of Stud's windows is on screen; each is painted again when `update`.
 bool windows_on_screen(bool update) {
@@ -778,6 +779,87 @@ void draw_scroll_bar(QPainter* p, const QRect& r, const QRect& handle, bool acro
     theme::fill(p, handle, hot ? kOutline : kLine);
 }
 
+// A switch's or a box's edge is its shape, not decoration: kept with outlines off.
+void form_outline(QPainter* p, const QRect& r, const QColor& colour) {
+    const bool kept = g_outlines;
+    g_outlines = true;
+    outline(p, r, colour);
+    g_outlines = kept;
+}
+
+void draw_switch(QPainter* p, const QRect& r, double on, double hover, bool enabled) {
+    const QColor tone = !enabled ? kLine : mix(mix(kMuted, kSecondary, hover), kAccent, on);
+    const QRect track = r.adjusted(1, 0, -1, 0);
+    const auto travel = [&](int knob, int in) { return track.left() + in + int(std::lround((track.width() - 2 * in - knob) * on)); };
+    p->save();
+    p->setRenderHint(QPainter::Antialiasing);
+    if (g_switch == QLatin1String("pill")) {
+        const QRectF edge = QRectF(track).adjusted(0.5, 0.5, -0.5, -0.5);
+        p->setPen(tone);
+        p->setBrush(mix(QColor(240, 240, 240, 0), QColor(240, 240, 240, 36), on));
+        p->drawRoundedRect(edge, edge.height() / 2, edge.height() / 2);
+        const int knob = track.height() - 6;
+        p->setPen(Qt::NoPen);
+        p->setBrush(tone);
+        p->drawEllipse(QRect(travel(knob, 3), track.top() + 3, knob, knob));
+    } else if (g_switch == QLatin1String("thin")) {
+        const int knob = track.height() - 4;
+        theme::fill(p, QRect(track.left(), track.center().y() - 1, track.width(), 4), mix(kLine, tone, on / 2));
+        theme::fill(p, QRect(travel(knob, 0), track.top() + 2, knob, knob), tone);
+    } else if (g_switch == QLatin1String("filled")) {
+        const int knob = track.height() - 6;
+        theme::fill(p, track, mix(kLine, enabled ? kAccent : kLine, on));
+        theme::fill(p, QRect(travel(knob, 3), track.top() + 3, knob, knob), !enabled ? kMuted : mix(mix(kMuted, kSecondary, hover), theme::on_accent(), on));
+    } else if (g_switch == QLatin1String("tick")) {
+        theme::tick_box(p, QRect(r.left(), r.top() + (r.height() - 18) / 2, 18, 18), on, hover, enabled);
+    } else {
+        // Two halves, the filled one on the side it is switched to.
+        theme::fill(p, track, mix(QColor(240, 240, 240, 0), QColor(240, 240, 240, 36), on));
+        form_outline(p, track, tone);
+        const int w = track.width() / 2 - 3;
+        theme::fill(p, QRect(track.left() + 3 + int((track.width() - 6 - w) * on + 0.5), track.top() + 3, w, track.height() - 6), tone);
+    }
+    p->restore();
+}
+
+// `near`: 1 under the pointer or held, 0 away from it.
+void draw_slider(QPainter* p, const QRect& r, const QRect& handle, bool enabled, double near) {
+    const QColor tone = !enabled ? kMuted : mix(kAccent, kAccentHot, near);
+    const int middle = handle.center().x();
+    if (g_slider == QLatin1String("filled")) {
+        const QRect bar(r.left(), handle.top() + 1, r.width(), handle.height() - 2);
+        theme::fill(p, bar, kField);
+        theme::fill(p, QRect(bar.topLeft(), QPoint(handle.right(), bar.bottom())), tone);
+        return outline(p, bar, mix(kOutline, kAccent, enabled ? near : 0));
+    }
+    const QRect groove(r.left(), handle.center().y() - 1, r.width(), 3);
+    theme::fill(p, groove, kLine);
+    theme::fill(p, QRect(groove.left(), groove.top(), middle - groove.left(), 3), enabled ? kSecondary : kMuted);
+    if (g_slider == QLatin1String("line")) {
+        const int half = near > 0.5 ? 2 : 1;
+        return theme::fill(p, QRect(middle - half, handle.top(), 2 * half + 1, handle.height()), tone);
+    }
+    if (g_slider == QLatin1String("raised")) {
+        theme::fill(p, handle, mix(kRaised, kHot, near));
+        outline(p, handle, mix(kOutline, kAccent, enabled ? near : 0));
+        for (const int by : {-2, 1}) p->fillRect(QRect(middle + by, handle.top() + 3, 1, handle.height() - 6), tone);
+        return;
+    }
+    // Grows to its whole size under the pointer.
+    const double in = handle.width() / 6.0 * (1.0 - near);
+    if (g_slider == QLatin1String("round")) {
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing);
+        p->setPen(Qt::NoPen);
+        p->setBrush(tone);
+        p->drawEllipse(QRectF(handle).adjusted(in, in, -in, -in));
+        p->restore();
+        return;
+    }
+    const int inset = int(std::lround(in));
+    theme::fill(p, handle.adjusted(inset, inset, -inset, -inset), tone);
+}
+
 bool is_category(const QWidget* w) { return w != nullptr && w->property("gridCategory").toBool(); }
 
 // A field inside a spin box or combo box is laid out by its owner.
@@ -852,14 +934,6 @@ public:
     GridStyle() : QProxyStyle(QStyleFactory::create(QStringLiteral("Fusion"))) {}
 
     QPalette standardPalette() const override { return grid_palette(); }
-
-    // A switch's or a box's edge is its shape, not decoration: kept with outlines off.
-    static void form_outline(QPainter* p, const QRect& r, const QColor& colour) {
-        const bool kept = g_outlines;
-        g_outlines = true;
-        outline(p, r, colour);
-        g_outlines = kept;
-    }
 
     // A widget's own face's shadow: left to the surface under it when that has room for the
     // blur, drawn here otherwise. Only for a widget painting its whole self, not an item in a view.
@@ -936,7 +1010,7 @@ public:
     int pixelMetric(PixelMetric metric, const QStyleOption* option, const QWidget* widget) const override {
         switch (metric) {
             case PM_IndicatorWidth:
-                return 40;  // a switch
+                return g_switch == QLatin1String("tick") ? 18 : 40;  // a switch
             case PM_IndicatorHeight:
             case PM_ExclusiveIndicatorWidth:
             case PM_ExclusiveIndicatorHeight:
@@ -1189,14 +1263,7 @@ public:
         const auto* slider = qstyleoption_cast<const QStyleOptionSlider*>(option);
         if (control == CC_Slider && slider != nullptr && slider->orientation == Qt::Horizontal) {
             const QRect handle = subControlRect(control, option, SC_SliderHandle, widget);
-            const QRect groove(option->rect.left(), handle.center().y() - 1, option->rect.width(), 3);
-            theme::fill(painter, groove, kLine);
-            theme::fill(painter, QRect(groove.left(), groove.top(), handle.center().x() - groove.left(), 3),
-                        enabled ? kSecondary : kMuted);
-            // The handle grows to its full size under the pointer.
-            const double near = option->state & State_Sunken ? 1.0 : hover;
-            const int inset = int(std::lround(handle.width() / 6.0 * (1.0 - near)));
-            theme::fill(painter, handle.adjusted(inset, inset, -inset, -inset), !enabled ? kMuted : mix(kAccent, kAccentHot, near));
+            draw_slider(painter, option->rect, handle, enabled, option->state & State_Sunken ? 1.0 : hover);
             return;
         }
         QProxyStyle::drawComplexControl(control, option, painter, widget);
@@ -1465,13 +1532,7 @@ public:
             case PE_IndicatorCheckBox: {
                 // grid.css switch: a square track, a square slider that slides to the end it is set to.
                 const double on = on_of(option, widget);
-                const QRect track = r.adjusted(1, 0, -1, 0);
-                const QColor tone = !enabled ? kLine : mix(mix(kMuted, kSecondary, hover), kAccent, on);
-                theme::fill(painter, track, mix(QColor(240, 240, 240, 0), QColor(240, 240, 240, 36), on));
-                form_outline(painter, track, tone);
-                const int w = track.width() / 2 - 3, h = track.height() - 6;
-                const int travel = track.width() - 6 - w;
-                theme::fill(painter, QRect(track.left() + 3 + int(travel * on + 0.5), track.top() + 3, w, h), tone);
+                draw_switch(painter, r, on, hover, enabled);
                 return;
             }
             case PE_IndicatorRadioButton: {
@@ -1726,9 +1787,15 @@ void recolour() {
     }
 }
 
+// As the desktop has it, before the first of Stud's is set over it.
+const QPalette& desktop_palette() {
+    static const QPalette palette = QGuiApplication::palette();
+    return palette;
+}
+
 // The colours for g_look, with a rainbow at `hue` (0 to 1).
 void compute(double hue) {
-    static const QColor system_accent = QGuiApplication::palette().color(QPalette::Accent);
+    static const QColor system_accent = desktop_palette().color(QPalette::Accent);
     const std::vector<Base>& grid = bases();
     const auto dark_of = [&grid](const QColor* colour) {
         for (const Base& base : grid) {
@@ -1961,6 +2028,15 @@ void apply(const Look& look) {
             }
         });
     }
+    g_slider = look.slider;
+    if (std::exchange(g_switch, look.toggle) != look.toggle) {
+        // A tick takes less room than a switch.
+        for (QWidget* widget : QApplication::allWidgets()) {
+            if (!qobject_cast<QCheckBox*>(widget)) continue;
+            QEvent changed(QEvent::StyleChange);
+            QCoreApplication::sendEvent(widget, &changed);
+        }
+    }
     set_icon_pack(g_legacy ? QString() : look.icons);
     if (g_legacy) return legacy_colours();
     const bool rainbow = look.tone_source == Source::Rainbow || look.accent_source == Source::Rainbow;
@@ -2006,6 +2082,12 @@ void apply(const Look& look) {
 }
 
 const Look& current() { return g_look; }
+
+Shades legacy_shades() {
+    const QPalette& own = desktop_palette();
+    return {own.color(QPalette::Window), own.color(QPalette::Mid), own.color(QPalette::Window), own.color(QPalette::Base),
+            own.color(QPalette::Button), own.color(QPalette::WindowText), own.color(QPalette::Highlight), own.color(QPalette::Mid)};
+}
 
 Shades shades_of(Look look) {
     look.button_texture = g_look.button_texture;  // not among them, and slow to read
@@ -2062,6 +2144,8 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.hover = QString::fromStdString(settings.theme_hover);
     look.progress = QString::fromStdString(settings.theme_progress);
     look.scrollbar = QString::fromStdString(settings.theme_scrollbar);
+    look.toggle = QString::fromStdString(settings.theme_switch);
+    look.slider = QString::fromStdString(settings.theme_slider);
     look.font = QString::fromStdString(settings.theme_font);
     look.mono_font = QString::fromStdString(settings.theme_mono_font);
     look.shadow_blur = settings.theme_shadow_blur;
@@ -2091,7 +2175,8 @@ QImage blurred(const QImage& image, double radius) {
 namespace {
 
 bool is_window(const QPaintDevice* device) {
-    return std::ranges::any_of(QApplication::topLevelWidgets(), [device](const QWidget* w) { return static_cast<const QPaintDevice*>(w) == device; });
+    // The theme editor's preview too.
+    return std::ranges::any_of(QApplication::allWidgets(), [device](const QWidget* w) { return static_cast<const QPaintDevice*>(w) == device; });
 }
 
 // How many places between two pixels a layer can be in, each drawn once and kept.
@@ -2327,6 +2412,19 @@ void draw_stud(QPainter* p, const QRectF& r, bool on, double strength) {
 QRect button_face(const QWidget* button) {
     if (g_legacy) return button->rect();
     return face_of(button->rect());
+}
+void tick_box(QPainter* p, const QRect& box, double on, double hover, bool enabled) {
+    fill(p, box, mix(kField, enabled ? kAccent : kLine, on));
+    outline(p, box, !enabled ? kLine : mix(mix(kMuted, kSecondary, hover), kAccent, on));
+    if (on <= 0) return;
+    QColor colour = enabled ? on_accent() : kMuted;
+    colour.setAlphaF(float(on));
+    p->save();
+    p->setRenderHint(QPainter::Antialiasing);
+    p->setPen(QPen(colour, box.width() / 8.0));
+    const auto at = [&box](double x, double y) { return QPointF(box.left() + box.width() * x, box.top() + box.height() * y); };
+    p->drawPolyline(QPolygonF{at(0.24, 0.52), at(0.43, 0.71), at(0.78, 0.31)});
+    p->restore();
 }
 QColor on_accent() { return qGray(kAccent.rgb()) > 127 ? QColor(0x0c, 0x10, 0x16) : QColor(Qt::white); }
 bool compact_title() { return !g_legacy && g_look.compact_title; }

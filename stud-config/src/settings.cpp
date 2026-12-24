@@ -262,6 +262,8 @@ StudSettings load_settings(const std::string& path) {
     read_string("themeSlideshowGradient", result.theme_slideshow_gradient,
                 {"none", "top", "bottom", "left", "right", "top-left", "top-right", "bottom-left", "bottom-right", "edges"});
     read_string("settingsLayout", result.settings_layout, {"classic", "grouped", "tabs", "tiles", "page", "folds"});
+    read_string("themeSwitch", result.theme_switch, {"block", "pill", "thin", "filled", "tick"});
+    read_string("themeSlider", result.theme_slider, {"block", "round", "filled", "line", "raised"});
     read_string("themeProgress", result.theme_progress, {"sweep", "stripes", "blocks", "pulse"});
     for (const auto& [key, field] : {std::pair<const char*, std::string*>{"themeTone", &result.theme_tone},
                                      std::pair<const char*, std::string*>{"themeAccent", &result.theme_accent},
@@ -454,6 +456,8 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeTransition"), text(settings.theme_transition));
     doc.insert(QStringLiteral("themeProgress"), text(settings.theme_progress));
     doc.insert(QStringLiteral("themeScrollbar"), text(settings.theme_scrollbar));
+    doc.insert(QStringLiteral("themeSwitch"), text(settings.theme_switch));
+    doc.insert(QStringLiteral("themeSlider"), text(settings.theme_slider));
     doc.insert(QStringLiteral("studRadius"), settings.stud_radius);
     doc.insert(QStringLiteral("themeGrid"), settings.theme_grid);
     QJsonObject colours;
@@ -653,6 +657,7 @@ void wear_look(const std::string& config_path, const std::string& look, const st
     QJsonObject config = object_in(config_path).value_or(QJsonObject());
     for (auto it = all.begin(); it != all.end(); ++it) config.insert(it.key(), it.value());
     config.insert(QStringLiteral("installedTheme"), text(id));
+    config.insert(QStringLiteral("legacyUi"), id == kLegacyTheme);
     write_object(config_path, config);
 }
 

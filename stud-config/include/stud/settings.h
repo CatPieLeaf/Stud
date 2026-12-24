@@ -212,6 +212,10 @@ struct StudSettings {
     std::string theme_progress = "sweep";
     // How scrollbars look: "bar", "thin", "track", "accent" or "raised".
     std::string theme_scrollbar = "bar";
+    // How a switch looks: "block", "pill", "thin", "filled" or "tick".
+    std::string theme_switch = "block";
+    // How a slider looks: "block", "round", "filled", "line" or "raised".
+    std::string theme_slider = "block";
 
     // How the settings go from one category to the next: "fade", "slide" or "none".
     std::string theme_transition = "fade";
@@ -317,6 +321,9 @@ struct LaunchSettings {
 };
 LaunchSettings launch_settings_in(const std::string& text);
 // The part of the config that is Stud's look, as a JSON object: what a shared theme holds.
+// installed_theme while the look is legacy_ui's.
+inline constexpr char kLegacyTheme[] = "legacy";
+
 std::string look_in(const std::string& config_path);
 // `look` with only what a look may set. Throws SettingsError when Stud would refuse a value.
 std::string checked_look(const std::string& look);

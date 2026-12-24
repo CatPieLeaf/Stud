@@ -17,5 +17,7 @@ QString language_name(const QString& code);
 // own translations for it. Call before anything builds a window: a missing
 // catalogue, or English, leaves the strings as they are.
 void install(const std::string& language);
+// What install() was given: what is on screen is in it until Stud starts again.
+const std::string& installed();
 
 }  // namespace stud::ui::translation

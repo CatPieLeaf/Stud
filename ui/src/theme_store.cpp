@@ -7,7 +7,9 @@
 #include <QBuffer>
 #include <QCoreApplication>
 #include <QCryptographicHash>
+#include <QDateTime>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QImageReader>
 #include <QJsonArray>
@@ -17,7 +19,9 @@
 #include <QNetworkRequest>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QUuid>
 
+#include <algorithm>
 #include <memory>
 
 namespace stud::ui::themes {
@@ -61,6 +65,14 @@ QString tr(const char* text) { return QCoreApplication::translate("stud::ui::the
 
 QString folder() { return QString::fromStdString(stud::paths::data_dir()) + QStringLiteral("/themes"); }
 QString own_look() { return folder() + QStringLiteral("/own.json"); }
+
+// What a custom theme is: {"name", "look"}, with this machine's files as pictures; and for a copy,
+// the theme it was made from, whose links its pictures still have.
+const QString kCustomFile = QStringLiteral("custom.json");
+const QString kOriginFile = QStringLiteral("origin.json");
+const QString kLegacy = QString::fromLatin1(stud::config::kLegacyTheme);
+
+QString place_of(const QString& id) { return folder() + QLatin1Char('/') + id; }
 
 QByteArray read(const QString& path) {
     QFile file(path);
@@ -162,6 +174,7 @@ void next(const std::shared_ptr<Job>& job) {
 
 // The look with the files its links became.
 QJsonObject local_look(const Theme& theme) {
+    if (theme.custom) return theme.look;
     const QDir dir(folder() + QLatin1Char('/') + theme.id);
     QJsonObject look = theme.look;
     each_picture(look, [&dir](const QString& name, const QString&) {
@@ -180,6 +193,33 @@ QString worn() {
     } catch (const SettingsError&) {
         return {};
     }
+}
+
+QJsonObject object_of(const QByteArray& json) { return QJsonDocument::fromJson(json).object(); }
+
+// The names given here, by id.
+QString names_file() { return folder() + QStringLiteral("/names.json"); }
+
+bool keep(const QString& id, const QString& name, const QJsonObject& look) {
+    return write(place_of(id) + QLatin1Char('/') + kCustomFile, QJsonDocument(QJsonObject{{"name", name}, {"look", look}}).toJson());
+}
+
+QJsonObject config_look() { return object_of(QByteArray::fromStdString(stud::config::look_in(config_file()))); }
+
+// `name`, or with a number after it if there is one already.
+QString free_name(const QString& name) {
+    QStringList taken;
+    for (const Theme& theme : installed()) taken.append(theme.name);
+    QString free = name;
+    for (int n = 2; taken.contains(free); ++n) free = QStringLiteral("%1 %2").arg(name).arg(n);
+    return free;
+}
+
+QString make(const QString& name, const QJsonObject& look) {
+    // In the order they were made.
+    const QString id = QStringLiteral("custom-%1-%2").arg(QDateTime::currentMSecsSinceEpoch()).arg(QUuid::createUuid().toString(QUuid::Id128).left(8));
+    keep(id, free_name(name), look);
+    return id;
 }
 
 [[noreturn]] void refuse(const QString& why) { throw SettingsError(why.toStdString()); }
@@ -239,15 +279,28 @@ Theme parse(const QByteArray& json) {
 
 std::vector<Theme> installed() {
     std::vector<Theme> themes;
+    const QJsonObject names = object_of(read(names_file()));
     for (const QString& id : QDir(folder()).entryList(QDir::Dirs | QDir::NoDotAndDotDot, QDir::Name)) {
         try {
-            Theme theme = parse(read(folder() + QLatin1Char('/') + id + QLatin1Char('/') + kThemeFile));
+            Theme theme;
+            const QString custom = place_of(id) + QLatin1Char('/') + kCustomFile;
+            if (id == kLegacy) continue;
+            if (QFileInfo::exists(custom)) {
+                const QJsonObject all = object_of(read(custom));
+                theme.name = all.value(QStringLiteral("name")).toString();
+                theme.look = all.value(QStringLiteral("look")).toObject();
+                theme.custom = true;
+            } else {
+                theme = parse(read(place_of(id) + QLatin1Char('/') + kThemeFile));
+            }
             theme.id = id;
+            if (const QString name = names.value(id).toString(); !name.isEmpty()) theme.name = name;
             themes.push_back(std::move(theme));
         } catch (const SettingsError&) {
             // Half an installation, or a theme of a newer Stud.
         }
     }
+    std::ranges::stable_partition(themes, &Theme::custom);
     return themes;
 }
 
@@ -286,36 +339,110 @@ void install_from(const QUrl& url, const Done& done) {
     });
 }
 
-void remove(const QString& id) {
-    if (id.isEmpty()) return;
-    if (worn() == id) wear({});
-    QDir(folder() + QLatin1Char('/') + id).removeRecursively();
+void adopt() {
+    try {
+        const auto settings = stud::config::load_settings(config_file());
+        const QString now = QString::fromStdString(settings.installed_theme);
+        const auto wear_as = [](const QString& id) {
+            stud::config::wear_look(config_file(), stud::config::look_in(config_file()), id.toStdString());
+        };
+        const auto all = installed();
+        const bool known = std::ranges::any_of(all, [&now](const Theme& theme) { return theme.id == now; });
+        const QByteArray own = read(own_look());
+        // Kept while another was worn; without one worn it is an old copy of the config's.
+        if (!own.isEmpty() && known) make(tr("Custom"), object_of(own));
+        QFile::remove(own_look());
+        if (settings.legacy_ui) {
+            if (now == kLegacy) return;
+            if (!known) make(tr("Custom"), config_look());
+            return wear_as(kLegacy);
+        }
+        if (!known) wear_as(make(tr("Custom"), config_look()));
+    } catch (const SettingsError&) {
+        // The config can't be read; Settings says so.
+    }
+}
+
+QString create() { return make(tr("Custom"), {}); }
+
+QString duplicate(const QString& id) {
+    for (const Theme& theme : installed()) {
+        if (theme.id != id) continue;
+        QJsonObject look = id == worn() ? config_look() : local_look(theme);
+        const QString name = free_name(tr("%1 copy").arg(theme.name)), copy = make(name, look);
+        // Its pictures too, as the original can be removed.
+        const QString from = place_of(id) + QLatin1Char('/'), to = place_of(copy) + QLatin1Char('/');
+        QDirIterator files(place_of(id), QDir::Files, QDirIterator::Subdirectories);
+        while (files.hasNext()) {
+            QString file = files.next().mid(from.size());
+            if (file == kCustomFile) continue;
+            if (file == kThemeFile) file = kOriginFile;
+            QDir().mkpath(QFileInfo(to + file).path());
+            QFile::copy(files.filePath(), to + file);
+        }
+        const auto moved = [&from, &to](const QString& path) { return path.startsWith(from) ? to + path.mid(from.size()) : path; };
+        each_picture(look, [&moved](const QString&, const QString& picture) { return moved(picture); });
+        if (look.contains(kIcons)) look.insert(kIcons, moved(look.value(kIcons).toString()));
+        keep(copy, name, look);
+        return copy;
+    }
+    refuse(tr("The theme is not installed."));
+}
+
+void rename(const QString& id, const QString& name) {
+    QJsonObject names = object_of(read(names_file()));
+    names.insert(id, name.simplified());
+    write(names_file(), QJsonDocument(names).toJson());
+}
+
+void remove(const QStringList& ids) {
+    if (ids.contains(worn())) {
+        const auto all = installed();
+        auto next = std::ranges::find_if(all, [&ids](const Theme& theme) { return !ids.contains(theme.id); });
+        wear(next != all.end() ? next->id : create());
+    }
+    QJsonObject names = object_of(read(names_file()));
+    for (const QString& id : ids) {
+        // Only a theme's own folder.
+        if (id.isEmpty() || id == kLegacy || id.contains(QLatin1Char('/')) || id.startsWith(QLatin1Char('.'))) continue;
+        QDir(place_of(id)).removeRecursively();
+        names.remove(id);
+    }
+    write(names_file(), QJsonDocument(names).toJson());
+}
+
+namespace {
+
+// Theme `id`'s look as the config has it.
+QJsonObject look_for(const QString& id) {
+    if (id == kLegacy) {
+        const QByteArray own = read(place_of(kLegacy) + QLatin1Char('/') + kCustomFile);
+        // Until it has one of its own, as things are.
+        return own.isEmpty() ? config_look() : object_of(own).value(QStringLiteral("look")).toObject();
+    }
+    for (const Theme& theme : installed()) {
+        if (theme.id == id) return local_look(theme);
+    }
+    refuse(tr("The theme is not installed."));
+}
+
 }
 
 stud::config::StudSettings settings_of(const QString& id) {
     if (id == worn()) return stud::config::load_settings(config_file());
-    if (id.isEmpty()) {
-        const QByteArray own = read(own_look());
-        return stud::config::settings_of_look(own.isEmpty() ? "{}" : own.toStdString());
-    }
-    for (const Theme& theme : installed()) {
-        if (theme.id == id) return stud::config::settings_of_look(text_of(local_look(theme)));
-    }
-    refuse(tr("The theme is not installed."));
+    return stud::config::settings_of_look(text_of(look_for(id)));
 }
 
 void wear(const QString& id) {
     const QString now = worn();
-    if (now.isEmpty() && !id.isEmpty()) write(own_look(), QByteArray::fromStdString(stud::config::look_in(config_file())));
-    if (id.isEmpty()) {
-        const QByteArray own = read(own_look());
-        if (!now.isEmpty()) stud::config::wear_look(config_file(), own.isEmpty() ? "{}" : own.toStdString(), {});
-        return;
-    }
+    const QJsonObject look = look_for(id);
+    if (now == kLegacy && id != now) keep(kLegacy, QString(), config_look());
     for (const Theme& theme : installed()) {
-        if (theme.id == id) return stud::config::wear_look(config_file(), text_of(local_look(theme)), id.toStdString());
+        if (theme.id != now || !theme.custom) continue;
+        if (id == now) return;  // the config has its newest look
+        if (!keep(now, theme.name, config_look())) refuse(tr("Could not write to %1.").arg(place_of(now)));
     }
-    refuse(tr("The theme is not installed."));
+    stud::config::wear_look(config_file(), text_of(look), id.toStdString());
 }
 
 void update_installed(const std::function<void(const QStringList& updated)>& done) {
@@ -354,7 +481,7 @@ void update_installed(const std::function<void(const QStringList& updated)>& don
             install(json, [round, old, untouched](const QString& id, const QString&) {
                 if (!id.isEmpty()) round->updated.append(old.name);
                 try {
-                    if (!id.isEmpty() && untouched) wear(id);
+                    if (!id.isEmpty() && untouched) stud::config::wear_look(config_file(), text_of(look_for(id)), id.toStdString());
                 } catch (const SettingsError&) {
                 }
                 round->step();
@@ -372,15 +499,20 @@ QByteArray exported(const QString& name, const QString& author, QStringList& mis
     const QString id = worn();
     for (const Theme& theme : installed()) {
         if (theme.id != id) continue;
-        const QJsonObject local = local_look(theme);
-        QJsonObject linked = theme.look;
-        const QDir dir(folder() + QLatin1Char('/') + theme.id);
-        each_picture(linked, [&links, &dir](const QString& name, const QString& picture) {
+        // A copy's pictures have the links of the theme it was made from.
+        const QDir dir(place_of(theme.id));
+        Theme origin = theme;
+        if (theme.custom) {
+            const QByteArray json = read(dir.filePath(kOriginFile));
+            if (json.isEmpty()) break;
+            origin = parse(json);
+        }
+        each_picture(origin.look, [&links, &dir](const QString& name, const QString& picture) {
             const QStringList files = dir.entryList({name + QStringLiteral(".*")}, QDir::Files);
             if (!files.isEmpty()) links.insert(dir.filePath(files.first()), picture);
             return picture;
         });
-        if (look.value(kIcons) == local.value(kIcons)) icons = theme.icons;
+        if (look.value(kIcons).toString() == dir.filePath(QStringLiteral("icons"))) icons = origin.icons;
     }
     each_picture(look, [&links, &missing](const QString& name, const QString& picture) {
         const QString link = links.value(picture, picture);
