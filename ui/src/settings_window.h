@@ -11,6 +11,8 @@
 #include <string>
 #include <vector>
 
+#include "stud/settings.h"
+
 class QComboBox;
 class QCheckBox;
 class QLabel;
@@ -26,9 +28,21 @@ class QToolButton;
 
 namespace stud::ui {
 
-// Loads stud-config's JSON file on construction and writes it on Save.
 class KeyMapEditor;
 
+// What the rest of Stud hears from the Settings window.
+class SettingsEvents : public QObject {
+    Q_OBJECT
+public:
+    static SettingsEvents* instance();
+Q_SIGNALS:
+    // The settings as the window shows them, saved or not: for what can be previewed.
+    void shown(const stud::config::StudSettings& settings);
+    // The config has changed.
+    void saved(const stud::config::StudSettings& settings);
+};
+
+// Loads stud-config's JSON file on construction and writes it on Save.
 class SettingsWindow : public QWidget {
     Q_OBJECT
 
@@ -226,6 +240,10 @@ private:
     void previewStud();
     void previewLogo();
     void previewTheme();
+    // Tells SettingsEvents once the changes pause.
+    void previewWelcome();
+    static void announceSaved();
+    QTimer* welcomeTimer_ = nullptr;
     void refreshTitleSwatches();
     void chooseBackground();
     void buildRobloxTab(QVBoxLayout* tab);

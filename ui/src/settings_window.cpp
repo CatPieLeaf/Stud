@@ -48,6 +48,7 @@
 #include <QLocalSocket>
 #include <QGroupBox>
 #include <QMenu>
+#include <QTimer>
 #include <QToolButton>
 #include <QColorDialog>
 #include <QDoubleValidator>
@@ -540,12 +541,16 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
                 }
             }
             sound.set(kept);
+            previewWelcome();
         });
         row->addWidget(sound.choose);
         auto* none = new QToolButton(soundsBox);
         none->setIcon(mono_icon("edit-undo", QStyle::SP_DialogResetButton));
         none->setToolTip(tr("None"));
-        connect(none, &QToolButton::clicked, this, [&sound] { sound.set(QString()); });
+        connect(none, &QToolButton::clicked, this, [this, &sound] {
+            sound.set(QString());
+            previewWelcome();
+        });
         row->addWidget(none);
         row->addStretch();
         soundRows->addRow(label, row);
@@ -860,6 +865,28 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
 
     loadFromDisk();
     installResets();
+    welcomeTimer_ = new QTimer(this);
+    welcomeTimer_->setSingleShot(true);
+    welcomeTimer_->setInterval(100);
+    connect(welcomeTimer_, &QTimer::timeout, this, [this] {
+        try {
+            auto settings = stud::config::load_settings(stud::config::default_config_path());
+            settings.theme_icons = themeIcons_.toStdString();
+            settings.welcome_layout = selected_data(welcomeLayoutCombo_);
+            settings.welcome_quotes = welcomeQuotesEdit_->toPlainText().toStdString();
+            settings.only_own_quotes = onlyOwnQuotesCheck_->isChecked();
+            settings.record_game_history = historyGamesCheck_->isChecked();
+            settings.music = music_.file.toStdString();
+            settings.sound_volume = soundVolumeSpin_->value();
+            emit SettingsEvents::instance()->shown(settings);
+        } catch (const stud::config::SettingsError&) {
+        }
+    });
+    connect(welcomeLayoutCombo_, &QComboBox::currentIndexChanged, this, &SettingsWindow::previewWelcome);
+    connect(welcomeQuotesEdit_, &QPlainTextEdit::textChanged, this, &SettingsWindow::previewWelcome);
+    connect(onlyOwnQuotesCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewWelcome);
+    connect(historyGamesCheck_, &QCheckBox::toggled, this, &SettingsWindow::previewWelcome);
+    connect(soundVolumeSpin_, &QSpinBox::valueChanged, this, &SettingsWindow::previewWelcome);
     // The tray's check usually finished before this window opened, so the signal
     // has already fired; ask for the remembered answer now.
     showIdleStatus();
@@ -1463,6 +1490,7 @@ void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
             theme::apply(theme::look_of(settings));
             set_cube_look(cube_look(settings));
             set_logo_look(logo_look(settings));
+            announceSaved();
             status->setText(tr("Settings imported. A new language applies after a restart."));
         } catch (const stud::config::SettingsError& e) {
             status->setText(tr("Nothing was imported: %1").arg(QString::fromUtf8(e.what())).toHtmlEscaped());
@@ -1954,8 +1982,11 @@ void SettingsWindow::changeEvent(QEvent* event) {
 void SettingsWindow::closeEvent(QCloseEvent* event) {
     saveWindowGeometry();
     // An Appearance change that was never saved goes back to the saved look.
+    welcomeTimer_->stop();
     try {
-        theme::apply(theme::look_of(stud::config::load_settings(stud::config::default_config_path())));
+        const auto settings = stud::config::load_settings(stud::config::default_config_path());
+        theme::apply(theme::look_of(settings));
+        emit SettingsEvents::instance()->shown(settings);
     } catch (const stud::config::SettingsError&) {
     }
     QWidget::closeEvent(event);
@@ -2246,11 +2277,12 @@ bool SettingsWindow::onSaveClicked() {
         }
         set_cube_look(cube_look(settings));
         set_logo_look(logo_look(settings));
+        announceSaved();
         if (settings.language != language_before) {
             statusLabel_->setText(tr("Language saved. Restart Stud to apply it."));
         } else {
             statusLabel_->setText(stud_session_is_running()
-                                      ? tr("Settings saved. They apply the next time Roblox starts.")
+                                      ? tr("Settings saved. Roblox's own apply the next time it starts.")
                                       : tr("Settings saved."));
         }
         return true;
@@ -2401,6 +2433,29 @@ void SettingsWindow::chooseBackground() {
 }
 
 // Stud's look follows the Appearance card as it changes; Save keeps it.
+SettingsEvents* SettingsEvents::instance() {
+    static auto* events = [] {
+        auto* made = new SettingsEvents();
+        made->setParent(qApp);
+        return made;
+    }();
+    return events;
+}
+
+void SettingsWindow::announceSaved() {
+    try {
+        const auto settings = stud::config::load_settings(stud::config::default_config_path());
+        emit SettingsEvents::instance()->saved(settings);
+        emit SettingsEvents::instance()->shown(settings);
+    } catch (const stud::config::SettingsError&) {
+    }
+}
+
+void SettingsWindow::previewWelcome() {
+    // Not while the window is being built or filled in.
+    if (welcomeTimer_ != nullptr) welcomeTimer_->start();
+}
+
 void SettingsWindow::previewTheme() {
     theme::Look look;
     look.light = themeModeCombo_->currentData().toString() == QLatin1String("light");
@@ -2451,6 +2506,7 @@ void SettingsWindow::previewTheme() {
     look.shadow_opacity = themeShadowOpacitySpin_->value();
     look.outlines = themeOutlinesCheck_->isChecked();
     theme::apply(look);
+    previewWelcome();
     // Legacy keeps these as they are but does not apply them.
     const bool legacy = legacyUiCheck_->isChecked();
     for (QWidget* control : themeControls_) control->setEnabled(!legacy);
@@ -2514,6 +2570,7 @@ void SettingsWindow::wearTheme(const QString& id) {
         theme::apply(theme::look_of(settings));
         set_cube_look(cube_look(settings));
         set_logo_look(logo_look(settings));
+        announceSaved();
         sharedThemeStatus_->clear();
     } catch (const stud::config::SettingsError& error) {
         sharedThemeStatus_->setText(QString::fromStdString(error.what()));
@@ -2562,7 +2619,7 @@ void SettingsWindow::buildSharedThemesCard(QVBoxLayout* tab) {
         window->wearTheme(id);
     };
     connect(link, &QPushButton::clicked, this, [this, added] {
-        const QString address = QInputDialog::getText(this, tr("Add theme"), tr("A link to a theme on GitHub, Imgur or jsDelivr:")).trimmed();
+        const QString address = QInputDialog::getText(this, tr("Add theme"), tr("A link to a theme's JSON file on GitHub or jsDelivr:")).trimmed();
         if (address.isEmpty()) return;
         sharedThemeStatus_->setText(tr("Downloading..."));
         themes::install_from(QUrl(address), added);
@@ -2598,6 +2655,7 @@ void SettingsWindow::buildSharedThemesCard(QVBoxLayout* tab) {
             if (window == nullptr) return;
             if (updated.isEmpty()) return window->sharedThemeStatus_->setText(tr("Every theme is up to date."));
             window->loadFromDisk();
+            announceSaved();
             window->sharedThemeStatus_->setText(tr("Updated: %1").arg(updated.join(QStringLiteral(", "))));
         });
     });

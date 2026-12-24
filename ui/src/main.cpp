@@ -58,6 +58,7 @@
 #include <QLocale>
 #include <QMessageBox>
 #include <QPixmap>
+#include <QPointer>
 #include <QProcess>
 #include <QScreen>
 #include <QSaveFile>
@@ -984,6 +985,30 @@ bool reopen_in_new_session() {
     return false;
 }
 
+stud::ui::GameActivity::Options activity_options(const stud::config::StudSettings& settings) {
+    stud::ui::GameActivity::Options activity;
+    activity.discord = settings.discord_rich_presence;
+    activity.join_button = settings.discord_join_button;
+    activity.region = settings.server_region_notification;
+    activity.history_games = settings.record_game_history;
+    activity.history_servers = settings.record_server_history;
+    activity.close_on_leave = settings.close_on_leave;
+    return activity;
+}
+
+void show_tray(bool wanted) {
+    static QPointer<stud::ui::Tray> tray;
+    if (!wanted) {
+        delete tray;
+    } else if (tray == nullptr) {
+        tray = new stud::ui::Tray(qApp);
+        if (!tray->show()) {
+            std::fprintf(stderr, "stud: no system tray available\n");
+            delete tray;
+        }
+    }
+}
+
 bool launch_game(stud::ui::client::Product product, const std::optional<QString>& deep_link,
                  stud::config::StudSettings settings) {
     g_product = product;
@@ -1162,19 +1187,13 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
         std::printf("stud: frame generation by OpenFG\n");
     }
 
-    stud::ui::GameActivity::Options activity;
-    activity.discord = settings.discord_rich_presence;
-    activity.join_button = settings.discord_join_button;
-    activity.region = settings.server_region_notification;
+    stud::ui::GameActivity::Options activity = activity_options(settings);
     activity.studio = !player;
     if (!player) {
         if (const QString home = stud::ui::client::prefix_home(); !home.isEmpty()) {
             activity.studio_logs = home + QStringLiteral("/Library/Logs/Roblox");
         }
     }
-    activity.history_games = settings.record_game_history;
-    activity.history_servers = settings.record_server_history;
-    activity.close_on_leave = settings.close_on_leave;
     g_activity = new stud::ui::GameActivity(activity, qApp);
     QObject::connect(g_activity, &stud::ui::GameActivity::leftGame, qApp,
                      [] { stud::ui::terminate_stud_session(); }, Qt::QueuedConnection);
@@ -1634,10 +1653,13 @@ int main(int argc, char** argv) {
 
     // This process stays as the client's parent so it can report a crash.
     stud::ui::SettingsWindow::listenForOpenRequests();
-    if (settings.system_tray) {
-        auto* tray = new stud::ui::Tray(qApp);
-        if (!tray->show()) std::fprintf(stderr, "stud: no system tray available\n");
-    }
+    show_tray(settings.system_tray);
+    // What is Stud's own in a session follows Settings at once; what Roblox reads as it starts can't.
+    QObject::connect(stud::ui::SettingsEvents::instance(), &stud::ui::SettingsEvents::saved, qApp,
+                     [](const stud::config::StudSettings& saved) {
+                         if (g_activity != nullptr) g_activity->set_options(activity_options(saved));
+                         show_tray(saved.system_tray);
+                     });
     app.setQuitOnLastWindowClosed(false);
     return app.exec();
 }

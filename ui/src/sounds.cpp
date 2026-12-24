@@ -19,13 +19,17 @@ constexpr int kFadeMs = 800;
 
 QPointer<QMediaPlayer> g_music;
 
+// `volume` percent as loud as it sounds, not as the signal is scaled.
+float loudness(int volume) {
+    return float(QAudio::convertVolume(volume / 100.0f, QAudio::LogarithmicVolumeScale, QAudio::LinearVolumeScale));
+}
+
 // Plays `file` and deletes itself when it ends or can't be played.
 QMediaPlayer* play(const std::string& file, int volume, int loops) {
     if (file.empty() || volume <= 0) return nullptr;
     auto* player = new QMediaPlayer(qApp);
     auto* output = new QAudioOutput(player);
-    // As loud as it sounds, not as the signal is scaled.
-    output->setVolume(QAudio::convertVolume(volume / 100.0f, QAudio::LogarithmicVolumeScale, QAudio::LinearVolumeScale));
+    output->setVolume(loudness(volume));
     player->setAudioOutput(output);
     player->setLoops(loops);
     QObject::connect(player, &QMediaPlayer::mediaStatusChanged, player, [player](QMediaPlayer::MediaStatus status) {
@@ -49,7 +53,13 @@ void play_launch(const stud::config::StudSettings& settings) {
 }
 
 void start_music(const stud::config::StudSettings& settings) {
-    if (g_music == nullptr) g_music = play(settings.music, settings.sound_volume, QMediaPlayer::Infinite);
+    const bool wanted = !settings.music.empty() && settings.sound_volume > 0;
+    if (g_music != nullptr && wanted && g_music->source() == QUrl::fromLocalFile(QString::fromStdString(settings.music))) {
+        g_music->audioOutput()->setVolume(loudness(settings.sound_volume));
+        return;
+    }
+    stop_music();
+    g_music = play(settings.music, settings.sound_volume, QMediaPlayer::Infinite);
 }
 
 void stop_music() {

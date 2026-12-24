@@ -20,6 +20,8 @@
 
 #include <cstdio>
 
+#include <utility>
+
 namespace stud::ui {
 
 namespace {
@@ -36,14 +38,30 @@ QString first_image_url(const QJsonObject& reply) {
 GameActivity::GameActivity(const Options& options, QObject* parent)
     : QObject(parent), options_(options) {
     studio_since_ = now_seconds();
-    if (options_.discord) {
-        discord_rpc_start(kRobloxDiscordApplicationId);
-        publish();
-        // The account seen last time, so the avatar shows before the first join.
-        QFile saved(user_id_file());
-        if (!options_.studio && saved.open(QIODevice::ReadOnly)) signed_in(QString::fromLatin1(saved.readAll()).trimmed());
-    }
+    if (options_.discord) start_discord();
     if (options_.studio && !options_.studio_logs.isEmpty()) follow_studio_logs();
+}
+
+void GameActivity::start_discord() {
+    discord_rpc_start(kRobloxDiscordApplicationId);
+    publish();
+
+    QFile saved(user_id_file());
+    if (!options_.studio && saved.open(QIODevice::ReadOnly)) signed_in(QString::fromLatin1(saved.readAll()).trimmed());
+}
+
+void GameActivity::set_options(Options options) {
+    options.studio = options_.studio;
+    options.studio_logs = options_.studio_logs;
+    const Options before = std::exchange(options_, options);
+    if (before.discord && !options_.discord) discord_rpc_stop();
+    // Nothing asked about the game in progress while neither wanted its name.
+    if (!options_.studio && !place_.isEmpty() && name_.isEmpty()) look_up(place_);
+    if (!before.discord && options_.discord) {
+        start_discord();
+    } else {
+        publish();
+    }
 }
 
 void GameActivity::follow_studio_logs() {

@@ -2,6 +2,7 @@
 #include "carousel.h"
 #include "history.h"
 #include "screenshots.h"
+#include "sounds.h"
 #include "theme.h"
 #include "theme_store.h"
 #include "title_bar.h"
@@ -59,6 +60,7 @@
 #include <functional>
 #include <memory>
 #include <numbers>
+#include <tuple>
 
 namespace stud::ui {
 
@@ -279,6 +281,9 @@ namespace {
 
 // This version's notes from GitHub, into `notes` when they arrive.
 void load_release_notes(NotesView* notes) {
+    // Kept, as the welcome screen is made again when its settings change.
+    static QString kept;
+    if (!kept.isEmpty()) return notes->show_html(kept);
     notes->setText(QCoreApplication::translate("stud::ui::Chooser", "Loading the release notes..."));
     auto* net = new QNetworkAccessManager(notes);
     QNetworkRequest request(QUrl(QStringLiteral("https://api.github.com/repos/CatPieLeaf/Stud/releases/tags/%1")
@@ -298,8 +303,8 @@ void load_release_notes(NotesView* notes) {
             return;
         }
         const QString name = release.value(QStringLiteral("name")).toString();
-        notes->show_html((name.isEmpty() ? QString() : QStringLiteral("<h1>%1</h1>").arg(name.toHtmlEscaped())) +
-                         body);
+        kept = (name.isEmpty() ? QString() : QStringLiteral("<h1>%1</h1>").arg(name.toHtmlEscaped())) + body;
+        notes->show_html(kept);
     });
 }
 
@@ -428,6 +433,53 @@ const char* const kQuotes[] = {
 
 namespace {
 
+// What was played, with the numbers in the accent, also after that changes.
+class StatsLabel : public QLabel {
+public:
+    explicit StatsLabel(QWidget* parent) : QLabel(parent) {
+        setWordWrap(true);
+        setTextFormat(Qt::RichText);
+    }
+
+    void tell(bool history_on) {
+        lines_.clear();
+        const auto say = [this](const QString& sentence, const QString& value = QString()) { lines_.append({sentence, value}); };
+        if (!history_on) {
+            say(QCoreApplication::translate("stud::ui::Chooser", "Turn on game history in Settings to see your play time here."));
+        } else {
+            const auto told = history::stats(history::load_days(), history::load(), QDate::currentDate());
+            say(QCoreApplication::translate("stud::ui::Chooser", "You played Roblox for %1 this week."), history::duration(told.week_seconds));
+            say(told.month_games == 1 ? QCoreApplication::translate("stud::ui::Chooser", "You played %1 game this month.")
+                                      : QCoreApplication::translate("stud::ui::Chooser", "You played %1 games this month."),
+                QString::number(told.month_games));
+            if (!told.most_played.isEmpty()) {
+                say(QCoreApplication::translate("stud::ui::Chooser", "Your most played game is %1."), told.most_played);
+            }
+        }
+        write();
+    }
+
+protected:
+    void changeEvent(QEvent* event) override {
+        QLabel::changeEvent(event);
+        if (event->type() == QEvent::StyleChange && accent_ != theme::kAccent) write();
+    }
+
+private:
+    void write() {
+        accent_ = theme::kAccent;
+        QString text;
+        for (const auto& [sentence, value] : lines_) {
+            const QString shown = QStringLiteral("<b style=\"color:%1\">%2</b>").arg(accent_.name(), value.toHtmlEscaped());
+            text += QStringLiteral("<p>%1</p>").arg(value.isEmpty() ? sentence.toHtmlEscaped() : sentence.toHtmlEscaped().arg(shown));
+        }
+        setText(text);
+    }
+
+    QList<std::pair<QString, QString>> lines_;
+    QColor accent_;
+};
+
 // The middle of the large welcome screen: the release notes, with play time and screenshots beside.
 QLayout* large_page(QWidget* parent, bool history_on) {
     const auto card = [parent](const QString& title, QWidget* inside) {
@@ -448,29 +500,8 @@ QLayout* large_page(QWidget* parent, bool history_on) {
     auto* side = new QVBoxLayout();
     side->setSpacing(theme::layout_unit());
     page->addLayout(side, 2);
-    auto* stats = new QLabel(parent);
-    stats->setWordWrap(true);
-    stats->setTextFormat(Qt::RichText);
-    if (!history_on) {
-        stats->setText(QCoreApplication::translate("stud::ui::Chooser", "Turn on game history in Settings to see your play time here.")
-                           .toHtmlEscaped());
-    } else {
-        const auto told = history::stats(history::load_days(), history::load(), QDate::currentDate());
-        const auto line = [](const QString& sentence, const QString& value) {
-            return QStringLiteral("<p>%1</p>").arg(sentence.toHtmlEscaped().arg(
-                QStringLiteral("<b style=\"color:%1\">%2</b>").arg(theme::kAccent.name(), value.toHtmlEscaped())));
-        };
-        QString text = line(QCoreApplication::translate("stud::ui::Chooser", "You played Roblox for %1 this week."),
-                            history::duration(told.week_seconds));
-        text += told.month_games == 1
-                    ? line(QCoreApplication::translate("stud::ui::Chooser", "You played %1 game this month."), QStringLiteral("1"))
-                    : line(QCoreApplication::translate("stud::ui::Chooser", "You played %1 games this month."),
-                           QString::number(told.month_games));
-        if (!told.most_played.isEmpty()) {
-            text += line(QCoreApplication::translate("stud::ui::Chooser", "Your most played game is %1."), told.most_played);
-        }
-        stats->setText(text);
-    }
+    auto* stats = new StatsLabel(parent);
+    stats->tell(history_on);
     side->addWidget(card(QCoreApplication::translate("stud::ui::Chooser", "Your play time"), stats));
 
     const QStringList pictures = screenshots::all();
@@ -488,34 +519,25 @@ QLayout* large_page(QWidget* parent, bool history_on) {
     return page;
 }
 
-}
-
-std::optional<client::Product> choose_product() {
-    QDialog dialog;
-    dialog.setProperty(title_bar::kMinimisableProperty, true);
-    dialog.setWindowTitle(QStringLiteral("Stud"));
-    auto* layout = new QVBoxLayout(&dialog);
-    bool large = false, history_on = false;
-    try {
-        const auto settings = stud::config::load_settings(stud::config::default_config_path());
-        large = settings.welcome_layout == "large";
-        history_on = settings.record_game_history;
-    } catch (const stud::config::SettingsError&) {
-    }
-    if (!large) layout->setSizeConstraint(QLayout::SetFixedSize);
+// Everything in the welcome screen as `settings` has it.
+QWidget* welcome_page(QDialog& dialog, const stud::config::StudSettings& settings, std::optional<client::Product>& chosen) {
+    const bool large = settings.welcome_layout == "large";
+    auto* page = new QWidget(&dialog);
+    auto* layout = new QVBoxLayout(page);
+    layout->setContentsMargins(0, 0, 0, 0);
 
     constexpr int kCube = 96;
     constexpr int kTitle = 138;
     constexpr int kOverlap = 8;
     constexpr int kGap = 40 - kGlowReach;
-    auto* header = new Emblem(kCube, kTitle, kOverlap, &dialog);
+    auto* header = new Emblem(kCube, kTitle, kOverlap, page);
 
     auto* about = new QVBoxLayout();
     about->addStretch();
     auto* by = new QLabel(QCoreApplication::translate("stud::ui::Chooser", "By %1").arg(QStringLiteral("CatPieLeaf")),
-                          &dialog);
+                          page);
     auto* version = new QLabel(
-        QCoreApplication::translate("stud::ui::Chooser", "Version %1").arg(QString::fromLatin1(STUD_VERSION)), &dialog);
+        QCoreApplication::translate("stud::ui::Chooser", "Version %1").arg(QString::fromLatin1(STUD_VERSION)), page);
     by->setAlignment(Qt::AlignRight);
     version->setAlignment(Qt::AlignRight);
     // A newer Stud exists: the version turns into a red link to it.
@@ -534,29 +556,13 @@ std::optional<client::Product> choose_product() {
     QObject::connect(UpdateCheck::instance(), &UpdateCheck::updateFound, version,
                      [mark_outdated](const QString&) { mark_outdated(); });
     if (UpdateCheck::updateAvailable()) mark_outdated();
-    UpdateCheck::start();
-    static bool themes_checked = false;
-    if (!std::exchange(themes_checked, true)) {
-        try {
-            if (stud::config::load_settings(stud::config::default_config_path()).update_themes) {
-                themes::update_installed([](const QStringList& updated) {
-                    if (updated.isEmpty()) return;
-                    try {
-                        theme::apply(theme::look_of(stud::config::load_settings(stud::config::default_config_path())));
-                    } catch (const stud::config::SettingsError&) {
-                    }
-                });
-            }
-        } catch (const stud::config::SettingsError&) {
-        }
-    }
     about->addWidget(by, 0, Qt::AlignRight);
     about->addWidget(version, 0, Qt::AlignRight);
-    auto* notes = new QPushButton(&dialog);
+    auto* notes = new QPushButton(page);
     notes->setIcon(mono_icon("help-about", QStyle::SP_MessageBoxInformation));
     notes->setToolTip(QCoreApplication::translate("stud::ui::Chooser", "Release notes"));
-    QObject::connect(notes, &QPushButton::clicked, &dialog, [&dialog] { show_release_notes(&dialog); });
-    auto* discord = discord_button(&dialog, /*labelled=*/false);
+    QObject::connect(notes, &QPushButton::clicked, page, [&dialog] { show_release_notes(&dialog); });
+    auto* discord = discord_button(page, /*labelled=*/false);
     const int side = notes->sizeHint().height();
     notes->setFixedSize(side, side);
     discord->setFixedSize(side, side);
@@ -579,21 +585,17 @@ std::optional<client::Product> choose_product() {
     }
     // The user's own too, and one extra fact with an NVIDIA GPU, like the About cube.
     {
-        stud::config::StudSettings settings;
-        try {
-            settings = stud::config::load_settings(stud::config::default_config_path());
-        } catch (const stud::config::SettingsError&) {
-        }
-        const auto chosen = chosen_gpu_index(settings.gpu);
-        for (const auto& gpu : enumerate_gpus()) {
-            if (gpu.device_index == chosen && gpu.vendor_id == kVendorNvidia) {
+        static const auto gpus = enumerate_gpus();
+        const auto gpu_index = chosen_gpu_index(settings.gpu);
+        for (const auto& gpu : gpus) {
+            if (gpu.device_index == gpu_index && gpu.vendor_id == kVendorNvidia) {
                 quotes.append(QString::fromLatin1(kNvidiaNote));
             }
         }
         quotes = with_own_lines(quotes, settings.welcome_quotes, settings.only_own_quotes);
     }
     if (!quotes.isEmpty()) {
-        auto* quote = new QLabel(&dialog);
+        auto* quote = new QLabel(page);
         quote->setTextFormat(Qt::RichText);
         quote->setWordWrap(true);
         quote->setAlignment(Qt::AlignCenter);
@@ -612,29 +614,28 @@ std::optional<client::Product> choose_product() {
         header->on_click(show_quote);
     }
     if (const auto missing = missing_wpe()) {
-        QFrame* warning = command_warning(&dialog, missing->text, missing->command);
+        QFrame* warning = command_warning(page, missing->text, missing->command);
         // As wide as the header, so only the page's height grows.
         warning->setFixedWidth(top->sizeHint().width());
         layout->addWidget(warning, 0, Qt::AlignHCenter);
     }
     if (large) {
-        layout->addLayout(large_page(&dialog, history_on), 1);
+        layout->addLayout(large_page(page, settings.record_game_history), 1);
     } else {
         layout->addSpacing(theme::layout_unit());
     }
 
-    std::optional<client::Product> chosen;
     auto* buttons = new QHBoxLayout();
     buttons->setSpacing(theme::layout_unit() * 2);
     buttons->addStretch();
     const int icon = theme::layout_unit() * 2;
     for (const client::Product product : {client::Product::Studio, client::Product::Player}) {
-        auto* button = new QToolButton(&dialog);
+        auto* button = new QToolButton(page);
         button->setText(client::display_name(product));
         button->setIcon(icon_of(product));
         button->setIconSize(QSize(icon, icon));
         button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
-        QObject::connect(button, &QToolButton::clicked, &dialog, [&chosen, &dialog, product] {
+        QObject::connect(button, &QToolButton::clicked, page, [&chosen, &dialog, product] {
             chosen = product;
             dialog.accept();
         });
@@ -643,17 +644,84 @@ std::optional<client::Product> choose_product() {
     buttons->addStretch();
     layout->addLayout(buttons);
 
-    auto* settings = new QPushButton(QCoreApplication::translate("stud::ui::Chooser", "Settings"), &dialog);
-    settings->setIcon(mono_icon("configure", QStyle::SP_FileDialogDetailedView));
-    QObject::connect(settings, &QPushButton::clicked, &dialog, [] { SettingsWindow::showSingleton(); });
+    auto* open_settings = new QPushButton(QCoreApplication::translate("stud::ui::Chooser", "Settings"), page);
+    open_settings->setIcon(mono_icon("configure", QStyle::SP_FileDialogDetailedView));
+    QObject::connect(open_settings, &QPushButton::clicked, page, [] { SettingsWindow::showSingleton(); });
     if (large) {
         // One bar along the bottom, as the page is wide.
-        settings->setFixedHeight(buttons->sizeHint().height());
-        buttons->insertWidget(1, settings);
-        dialog.resize(dialog.sizeHint().expandedTo(QSize(960, 640)).boundedTo(dialog.screen()->availableSize()));
+        open_settings->setFixedHeight(buttons->sizeHint().height());
+        buttons->insertWidget(1, open_settings);
     } else {
-        layout->addWidget(settings, 0, Qt::AlignHCenter);
+        layout->addWidget(open_settings, 0, Qt::AlignHCenter);
     }
+    return page;
+}
+
+}
+
+std::optional<client::Product> choose_product() {
+    QDialog dialog;
+    dialog.setProperty(title_bar::kMinimisableProperty, true);
+    dialog.setWindowTitle(QStringLiteral("Stud"));
+    auto* layout = new QVBoxLayout(&dialog);
+    UpdateCheck::start();
+    static bool themes_checked = false;
+    if (!std::exchange(themes_checked, true)) {
+        try {
+            if (stud::config::load_settings(stud::config::default_config_path()).update_themes) {
+                themes::update_installed([](const QStringList& updated) {
+                    if (updated.isEmpty()) return;
+                    try {
+                        const auto settings = stud::config::load_settings(stud::config::default_config_path());
+                        theme::apply(theme::look_of(settings));
+                        emit SettingsEvents::instance()->shown(settings);
+                    } catch (const stud::config::SettingsError&) {
+                    }
+                });
+            }
+        } catch (const stud::config::SettingsError&) {
+        }
+    }
+
+    std::optional<client::Product> chosen;
+    QWidget* page = nullptr;
+    stud::config::StudSettings now;
+    const auto show = [&](const stud::config::StudSettings& settings) {
+        const auto parts = [](const stud::config::StudSettings& s) {
+            return std::tie(s.welcome_layout, s.welcome_quotes, s.only_own_quotes, s.record_game_history, s.gpu.device_index, s.theme_icons);
+        };
+        if (page != nullptr && parts(settings) == parts(now)) return;
+        const bool resize = page == nullptr || settings.welcome_layout != now.welcome_layout;
+        now = settings;
+        if (page != nullptr) {
+            layout->removeWidget(page);
+            page->hide();
+            page->deleteLater();
+        }
+        page = welcome_page(dialog, settings, chosen);
+        layout->addWidget(page);
+        if (!resize) return;
+        // Compact is as large as what it holds; large can be made any size.
+        const bool large = settings.welcome_layout == "large";
+        layout->setSizeConstraint(large ? QLayout::SetDefaultConstraint : QLayout::SetFixedSize);
+        if (large) {
+            dialog.setMinimumSize(0, 0);
+            dialog.setMaximumSize(QWIDGETSIZE_MAX, QWIDGETSIZE_MAX);
+            page->show();
+            layout->activate();
+            dialog.resize(dialog.sizeHint().expandedTo(QSize(960, 640)).boundedTo(dialog.screen()->availableSize()));
+        }
+    };
+    try {
+        show(stud::config::load_settings(stud::config::default_config_path()));
+    } catch (const stud::config::SettingsError&) {
+        show({});
+    }
+    QObject::connect(SettingsEvents::instance(), &SettingsEvents::shown, &dialog,
+                     [&show](const stud::config::StudSettings& settings) {
+                         show(settings);
+                         sounds::start_music(settings);
+                     });
 
     // Non-modal, so Settings opened from here takes input too.
     dialog.setWindowModality(Qt::NonModal);

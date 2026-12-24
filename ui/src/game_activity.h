@@ -42,6 +42,9 @@ public:
     explicit GameActivity(const Options& options, QObject* parent = nullptr);
     ~GameActivity() override;
 
+    // Follows changed settings during a session.
+    void set_options(Options options);
+
     void line(const QByteArray& text);
 
 Q_SIGNALS:
@@ -57,6 +60,7 @@ public:
 
 private:
     enum class Server { Public, Private, Reserved };
+    void start_discord();
     void studio_line(const QString& text);
     void follow_studio_logs();
     void read_studio_log(const QString& path);
