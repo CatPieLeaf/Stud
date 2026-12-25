@@ -24,7 +24,7 @@ the source and is missing from this file, so this list cannot quietly go stale.
 ## What Stud sets for the client
 
 These are Rosemary's own variables, set from Settings when Roblox starts. The
-`ROSEMARY_WINDOW_*`, `ROSEMARY_STATUS_ITEMS`, `ROSEMARY_BACKGROUND_FPS`, `ROSEMARY_NOTIFICATIONS`, `ROSEMARY_USER_NOTIFICATIONS`, `ROSEMARY_KEY_MAP`, `ROSEMARY_MAIN_THREAD_CORE`, `ROSEMARY_MAIN_THREAD_CORE_RESULT`, `ROSEMARY_SPARE_CPUS` and `ROSEMARY_REFUSED_PROGRAMS`
+`ROSEMARY_WINDOW_*`, `ROSEMARY_STATUS_ITEMS`, `ROSEMARY_BACKGROUND_FPS`, `ROSEMARY_NOTIFICATIONS`, `ROSEMARY_USER_NOTIFICATIONS`, `ROSEMARY_KEY_MAP`, `ROSEMARY_MAIN_THREAD_CORE`, `ROSEMARY_MAIN_THREAD_CORE_RESULT`, `ROSEMARY_SPARE_CPUS`, `ROSEMARY_MEMORY_SCOUT` and `ROSEMARY_REFUSED_PROGRAMS`
 switches come from Stud's fork of Rosemary, [rosemary-stud](https://github.com/CatPieLeaf/rosemary-stud). The
 ones below are Settings' to decide, `ROSEMARY_SCREEN_REFRESH_RATE` and
 `ROSEMARY_BACKGROUND_FPS` aside: set in Stud's own environment, the others are
@@ -55,6 +55,7 @@ log.
 | `ROSEMARY_KEY_MAP` | Keys (Roblox only) | Which keys act as another, as `from:to` SDL scancodes; unset when there are none. |
 | `ROSEMARY_MAIN_THREAD_CORE` | always | `auto`: a core only the main thread uses takes turns with the usual arrangement while the main thread limits the frame rate, and the faster one stays. |
 | `ROSEMARY_MAIN_THREAD_CORE_RESULT` | always | `~/.local/state/stud/main-thread-core` (`main-thread-core-studio` for Studio): which one was faster, kept until Roblox or Rosemary is updated. |
+| `ROSEMARY_MEMORY_SCOUT` | always | `1`: on Intel processors, a helper thread fetches memory for the main thread, whose core then stays reserved. |
 | `ROSEMARY_SPARE_CPUS` | a CPU with faster and slower cores | The processors Stud keeps the client off, such as a hybrid CPU's small cores, where its background threads go while a core is reserved. |
 | `ROSEMARY_PROC_TRANSLATED` | always | `0`: the client is told it runs on an Intel Mac, as the CPU it sees says, rather than translated by Rosetta on Apple silicon. |
 | `SDL_APP_ID` | always | Stud's application id with `.player` or `.studio` after it, whose hidden desktop entry gives the taskbar the red stud for Roblox and the blue one for Studio. |

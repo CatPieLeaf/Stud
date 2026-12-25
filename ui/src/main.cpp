@@ -422,7 +422,7 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
         QStringLiteral("ROSEMARY_REFUSED_PROGRAMS"), QStringLiteral("ROSEMARY_NOTIFICATIONS"),
         QStringLiteral("ROSEMARY_USER_NOTIFICATIONS"), QStringLiteral("ROSEMARY_KEY_MAP"),
         QStringLiteral("ROSEMARY_MAIN_THREAD_CORE"), QStringLiteral("ROSEMARY_MAIN_THREAD_CORE_RESULT"),
-        QStringLiteral("ROSEMARY_SPARE_CPUS"),
+        QStringLiteral("ROSEMARY_SPARE_CPUS"), QStringLiteral("ROSEMARY_MEMORY_SCOUT"),
     };
     for (const QString& name : env.keys()) {
         if (loads_code(name) || kFromSettings.contains(name)) env.remove(name);
@@ -505,6 +505,7 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
     // Ctrl for Command. The Player only for clipboard shortcuts, so games keep
     // Ctrl; Studio for every shortcut, as on Windows, with Super for Control.
     env.insert(QStringLiteral("ROSEMARY_MAIN_THREAD_CORE"), QStringLiteral("auto"));
+    env.insert(QStringLiteral("ROSEMARY_MEMORY_SCOUT"), QStringLiteral("1"));
     env.insert(QStringLiteral("ROSEMARY_MAIN_THREAD_CORE_RESULT"), main_thread_core_result(product));
     if (const std::string spare = stud::ui::cpu::spare(stud::ui::cpu::fastest()); !spare.empty()) {
         env.insert(QStringLiteral("ROSEMARY_SPARE_CPUS"), QString::fromStdString(spare));
