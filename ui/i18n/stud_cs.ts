@@ -1803,10 +1803,6 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Back to the default</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Colour %1</source>
         <translation type="unfinished"></translation>
     </message>
