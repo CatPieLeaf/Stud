@@ -507,7 +507,9 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
     env.insert(QStringLiteral("ROSEMARY_MAIN_THREAD_CORE"), QStringLiteral("auto"));
     env.insert(QStringLiteral("ROSEMARY_MEMORY_SCOUT"), QStringLiteral("1"));
     env.insert(QStringLiteral("ROSEMARY_MAIN_THREAD_CORE_RESULT"), main_thread_core_result(product));
-    if (const std::string spare = stud::ui::cpu::spare(stud::ui::cpu::fastest()); !spare.empty()) {
+    // Read once: GameMode narrows Stud's own processors after the first start.
+    static const std::string spare = stud::ui::cpu::spare(stud::ui::cpu::fastest());
+    if (!spare.empty()) {
         env.insert(QStringLiteral("ROSEMARY_SPARE_CPUS"), QString::fromStdString(spare));
     }
 
@@ -817,7 +819,11 @@ QString no_gpu_reason() {
     return reason;
 }
 
-void register_with_gamemode(qint64 pid) {
+// Stud registers itself, not Roblox: it stays open as long, and GameMode puts every
+// thread of the process it is given back on the fast cores every few seconds, which
+// undoes where Rosemary has put them.
+void register_with_gamemode() {
+    const qint64 pid = ::getpid();
     const bool sandboxed = stud::config::in_flatpak();
     QDBusReply<int> reply;
     if (sandboxed) {
@@ -1310,7 +1316,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
             QCoreApplication::translate("stud::ui::Main", "Roblox didn't start: %1").arg(g_client->errorString()));
         return false;
     }
-    if (settings.gamemode) register_with_gamemode(g_client->processId());
+    if (settings.gamemode) register_with_gamemode();
     if (QProcess::splitCommand(QString::fromStdString(settings.launch_wrapper)).isEmpty()) {
         raise_main_thread_priority(g_client->processId());
     } else {
