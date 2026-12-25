@@ -157,6 +157,8 @@ modules:
     buildsystem: cmake-ninja
     config-opts:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+      - -DCMAKE_PREFIX_PATH=/usr/lib/x86_64-linux-gnu/cmake
+      - -DCMAKE_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu
       - -DSTUD_BUILD_ROSEMARY=OFF
       - -DSTUD_BUILD_TESTS=OFF
       - -DSTUD_VERSION=2.1.4
