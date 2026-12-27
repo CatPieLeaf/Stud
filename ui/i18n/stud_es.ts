@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
-<TS version="2.1" sourcelanguage="en" language="es">
+<TS version="2.1" language="es" sourcelanguage="en">
 <context>
     <name>TitleBar</name>
     <message>
@@ -14,6 +14,13 @@
     <message>
         <source>Close</source>
         <translation>Cerrar</translation>
+    </message>
+</context>
+<context>
+    <name>stud::ui::Carousel</name>
+    <message>
+        <source>Screenshots</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -178,12 +185,76 @@
         <translation>Por %1</translation>
     </message>
     <message>
-        <source>Version %1</source>
-        <translation>Versión %1</translation>
+        <source>What&apos;s new in %1</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>&lt;a href=&quot;%1&quot; style=&quot;color:#d62f2f; text-decoration:underline;&quot;&gt;Version %2&lt;/a&gt;</source>
-        <translation>&lt;a href=&quot;%1&quot; style=&quot;color:#d62f2f; text-decoration:underline;&quot;&gt;Versión %2&lt;/a&gt;</translation>
+        <source>played this week</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn on game history in Settings to see play time here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 games</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>this month</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>this month, mostly %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screenshots you take in Roblox show here.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 out of %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screenshots</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Previous screenshot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next screenshot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Find and play games</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Last played: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Build and publish games</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 played this week</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Themes, graphics, sounds and keymapping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation>Versión %1</translation>
     </message>
     <message>
         <source>Stud %1 is available</source>
@@ -211,149 +282,6 @@
     <message>
         <source>Copy command</source>
         <translation>Copiar comando</translation>
-    </message>
-</context>
-<context>
-    <name>stud::ui::CustomizePage</name>
-    <message>
-        <source>Pointer</source>
-        <translation>Puntero</translation>
-    </message>
-    <message>
-        <source>Cursor</source>
-        <translation>Cursor</translation>
-    </message>
-    <message>
-        <source>Images (*.png)</source>
-        <translation>Imágenes (*.png)</translation>
-    </message>
-    <message>
-        <source>Shift lock</source>
-        <translation>Shift lock</translation>
-    </message>
-    <message>
-        <source>Interface</source>
-        <translation>Interfaz</translation>
-    </message>
-    <message>
-        <source>Emote wheel</source>
-        <translation>Rueda de emotes</translation>
-    </message>
-    <message>
-        <source>Game font</source>
-        <translation>Fuente del juego</translation>
-    </message>
-    <message>
-        <source>Fonts (*.ttf *.otf)</source>
-        <translation>Fuentes (*.ttf *.otf)</translation>
-    </message>
-    <message>
-        <source>Code font</source>
-        <translation>Fuente de código</translation>
-    </message>
-    <message>
-        <source>Emoji</source>
-        <translation>Emoji</translation>
-    </message>
-    <message>
-        <source>Fonts (*.ttf)</source>
-        <translation>Fuentes (*.ttf)</translation>
-    </message>
-    <message>
-        <source>Sounds</source>
-        <translation>Sonidos</translation>
-    </message>
-    <message>
-        <source>Death sound</source>
-        <translation>Sonido de muerte</translation>
-    </message>
-    <message>
-        <source>Sounds (*.ogg)</source>
-        <translation>Sonidos (*.ogg)</translation>
-    </message>
-    <message>
-        <source>Character sounds</source>
-        <translation>Sonidos de personajes</translation>
-    </message>
-    <message>
-        <source>Avatar</source>
-        <translation>Avatar</translation>
-    </message>
-    <message>
-        <source>Avatar background</source>
-        <translation>Fondo del Avatar</translation>
-    </message>
-    <message>
-        <source>Change</source>
-        <translation>Cambiar</translation>
-    </message>
-    <message>
-        <source>Back to Roblox&apos;s default</source>
-        <translation>Volver a la configuración predeterminada de Roblox</translation>
-    </message>
-    <message>
-        <source>Custom</source>
-        <translation>Personalizado</translation>
-    </message>
-    <message>
-        <source>Default</source>
-        <translation>Predeterminado</translation>
-    </message>
-    <message>
-        <source>Choose file</source>
-        <translation>Seleccionar archivo</translation>
-    </message>
-    <message>
-        <source>Colour</source>
-        <translation>Color</translation>
-    </message>
-    <message>
-        <source>Looking for more in other bootstrappers...</source>
-        <translation>Buscando algo más en otros bootstrappers...</translation>
-    </message>
-    <message>
-        <source>Nothing more from other bootstrappers</source>
-        <translation>Nada más de otros bootstrappers</translation>
-    </message>
-    <message>
-        <source>Couldn&apos;t reach them: %1</source>
-        <translation>No se pudieron alcanzar: %1</translation>
-    </message>
-    <message>
-        <source>From %1</source>
-        <translation>De %1</translation>
-    </message>
-    <message>
-        <source>Downloading from %1...</source>
-        <translation>Descargando desde %1...</translation>
-    </message>
-    <message>
-        <source>These change Roblox Player, and take effect the next time it starts.</source>
-        <translation>Estos modifican Roblox Player y surten efecto la próxima vez que se inicie.</translation>
-    </message>
-    <message>
-        <source>Login screen</source>
-        <translation>Pantalla de inicio de sesión</translation>
-    </message>
-    <message>
-        <source>Old login screen, from Froststrap</source>
-        <translation>Pantalla de inicio de sesión antigua, de Froststrap</translation>
-    </message>
-    <message>
-        <source>Import from Corestrap, Fishstrap or Froststrap...</source>
-        <translation>Importar desde Corestrap, Fishstrap o Froststrap...</translation>
-    </message>
-    <message>
-        <source>Open folder</source>
-        <translation>Abrir carpeta</translation>
-    </message>
-    <message>
-        <source>Studio customizations</source>
-        <translation>Personalizaciones de Studio</translation>
-    </message>
-    <message>
-        <source>Player customizations</source>
-        <translation>Personalizaciones de jugador</translation>
     </message>
 </context>
 <context>
@@ -405,6 +333,209 @@
     <message>
         <source>See game page</source>
         <translation>Ver pagina de juego</translation>
+    </message>
+</context>
+<context>
+    <name>stud::ui::KeyMapEditor</name>
+    <message>
+        <source>Cross</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation type="unfinished">Cuadrado</translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom button</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right button</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left button</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top button</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Guide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left stick press</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right stick press</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left bumper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right bumper</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>D-pad up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>D-pad down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>D-pad left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>D-pad right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right paddle 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left paddle 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right paddle 2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left paddle 2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Touchpad press</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Button %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left stick right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left stick left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left stick down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left stick up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right stick right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right stick left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right stick down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right stick up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left trigger</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right trigger</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Controller %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keymapping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keyboard, mouse or controller</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation type="unfinished">Cancelar</translation>
+    </message>
+    <message>
+        <source>That key can&apos;t be mapped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keypad %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left click</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right click</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Middle click</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mouse button %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 acts as %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Map a key or button</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press the key or button to change.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Press the key or button %1 should act as.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -600,6 +731,22 @@ Close the existing window before starting it again.</source>
 Cierra la ventana existente antes de volver a iniciarlo.</translation>
     </message>
     <message>
+        <source>Reopen in a new session</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The running Stud did not close. Close it from its tray icon, then start Stud again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Vulkan didn&apos;t start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Roblox runs on OpenGL this time, so textures can look blurry. Restarting the computer may fix it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Rosemary, which runs Roblox&apos;s macOS client, was not found. Install Stud again.</source>
         <translation>Rosemary, que ejecuta el cliente de Roblox para macOS, no se encontró. Vuelve a instalar Stud.</translation>
     </message>
@@ -620,16 +767,12 @@ Cierra la ventana existente antes de volver a iniciarlo.</translation>
         <translation>MAKO FG no se ha descargado. Descárgalo en Gráficos o desactiva la generación de fotogramas.</translation>
     </message>
     <message>
-        <source>OpenFG isn&apos;t installed. It has no downloadable build: install it from github.com/sky-is-green/openfg, or turn frame generation off.</source>
-        <translation>OpenFG no está instalado. No dispone de una versión descargable: instálalo desde github.com/sky-is-green/openfg o desactiva la generación de fotogramas.</translation>
+        <source>This Stud came without OpenFG. Pick MAKO FG in Graphics, or turn frame generation off.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Customizations turned off</source>
-        <translation>Personalizaciones desactivadas</translation>
-    </message>
-    <message>
-        <source>Roblox crashed the first time it ran with your new customizations, so Stud put back the last set that worked. The new ones are in %1.</source>
-        <translation>Roblox se cerró inesperadamente la primera vez que se ejecutó con tus nuevas personalizaciones, así que Stud restauró la última configuración que funcionaba. Las nuevas se encuentran en %1.</translation>
+        <source>Stud 1.x&apos;s Android files are gone (%1 freed). Settings and FFlags were kept. Log in to Roblox again in the new client.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Roblox didn&apos;t start: %1</source>
@@ -671,9 +814,51 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
         <source>Welcome to Stud 2.0</source>
         <translation>Bienvenido a Stud 2.0</translation>
     </message>
+</context>
+<context>
+    <name>stud::ui::ParallaxEditor</name>
     <message>
-        <source>Stud 1.x&apos;s Android files are gone (%1 freed). Your settings, FFlags and customizations were kept. Log in to Roblox again in the new client.</source>
-        <translation>Los archivos de Android de Stud 1.x han desaparecido (%1 liberado). Tus ajustes, FFlags y personalizaciones se conservaron. Inicia sesión en Roblox de nuevo con el nuevo cliente.</translation>
+        <source>Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source> px/s</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>stud::ui::SettingsPages</name>
+    <message>
+        <source>All settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Previous tabs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Next tabs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation type="unfinished">Versión %1</translation>
+    </message>
+    <message>
+        <source>Search</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -687,8 +872,16 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
         <translation>Ajustes de Stud</translation>
     </message>
     <message>
+        <source>Help</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>General</source>
         <translation>General</translation>
+    </message>
+    <message>
+        <source>Language, tray and notifications</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Language</source>
@@ -799,8 +992,16 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
         <translation>Usar mirror de jsDelivr en lugar de GitHub</translation>
     </message>
     <message>
+        <source>Update checks use jsDelivr&apos;s mirror of GitHub first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Graphics</source>
         <translation>Gráficos</translation>
+    </message>
+    <message>
+        <source>GPU, renderer, resolution and frame generation</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>GPU</source>
@@ -851,12 +1052,24 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
         <translation>%</translation>
     </message>
     <message>
+        <source>The share of the window&apos;s size the game is drawn at, and the filter that scales it up.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>RAVU-Zoom AR</source>
         <translation>RAVU-Zoom AR</translation>
     </message>
     <message>
         <source>SGSR1 ED</source>
         <translation>SGSR1 ED</translation>
+    </message>
+    <message>
+        <source>Show statistics</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Real and generated frames per second, over Roblox.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>MangoHud overlay</source>
@@ -871,6 +1084,10 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
         <translation>Discord RPC</translation>
     </message>
     <message>
+        <source>What Discord shows while you play</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Discord Rich Presence</source>
         <translation>Presencia rica de Discord</translation>
     </message>
@@ -879,16 +1096,48 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
         <translation>Mostrar un botón para unirse al servidor</translation>
     </message>
     <message>
-        <source>Customize</source>
-        <translation>Personalizar</translation>
-    </message>
-    <message>
         <source>Roblox</source>
         <translation>Roblox</translation>
     </message>
     <message>
+        <source>Looks, colours, animations and sounds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Elements</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Windows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screens</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sounds</source>
+        <translation type="unfinished">Sonidos</translation>
+    </message>
+    <message>
+        <source>Keymapping, notifications and in-game settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>History</source>
         <translation>Historial</translation>
+    </message>
+    <message>
+        <source>The games and servers you played</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>FFlags</source>
@@ -903,16 +1152,32 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
         <translation>Editor de FFlags</translation>
     </message>
     <message>
+        <source>Presets and the FFlag editor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Studio</source>
         <translation>Studio</translation>
+    </message>
+    <message>
+        <source>Roblox Studio and its FFlags</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Debug</source>
         <translation>Depuración</translation>
     </message>
     <message>
+        <source>Logs, storage and the settings file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>About</source>
         <translation>Acerca de</translation>
+    </message>
+    <message>
+        <source>Version, credits and links</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>&lt;div style=&apos;text-align:center&apos;&gt;&lt;p&gt;&lt;b&gt;Version %1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Runs Roblox&apos;s real, unmodified macOS client&lt;br&gt;on Linux.&lt;/p&gt;&lt;/div&gt;</source>
@@ -925,6 +1190,18 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     <message>
         <source>Save</source>
         <translation>Guardar</translation>
+    </message>
+    <message>
+        <source>Refresh Stud</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save and start Stud again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete the selected themes</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Reset to default. Save to keep it.</source>
@@ -945,14 +1222,6 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     <message>
         <source>Background frame rate: %1 FPS</source>
         <translation>Velocidad de fotogramas en segundo plano: %1 FPS</translation>
-    </message>
-    <message>
-        <source>{
-    &quot;FIntDebugForceMSAASamples&quot;: &quot;4&quot;
-}</source>
-        <translation>{
-    &quot;FIntDebugForceMSAASamples&quot;: &quot;4&quot;
-}</translation>
     </message>
     <message>
         <source>Fix the flags first: %1</source>
@@ -999,10 +1268,6 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
         <translation>JSON no válido: %1</translation>
     </message>
     <message>
-        <source>Roblox ignores flags not on its allowlist: %1</source>
-        <translation>Roblox ignora los flags que no están en su lista de permitidos: %1</translation>
-    </message>
-    <message>
         <source>%1%</source>
         <translation>%1%</translation>
     </message>
@@ -1035,14 +1300,6 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
         <translation>&lt;b&gt;FastFlags&lt;/b&gt;</translation>
     </message>
     <message>
-        <source>{
-    &quot;FFlagExample&quot;: true
-}</source>
-        <translation>{
-    &quot;FFlagExample&quot;: true
-}</translation>
-    </message>
-    <message>
         <source>Save Studio&apos;s flags</source>
         <translation>Guardar las banderas de Studio</translation>
     </message>
@@ -1069,10 +1326,6 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     <message>
         <source>Export the latest log</source>
         <translation>Exportar el ultimo registro</translation>
-    </message>
-    <message>
-        <source>Settings, FastFlags, customizations and logs will not be erased.</source>
-        <translation>La configuración, los FastFlags, las personalizaciones y los registros no se borrarán.</translation>
     </message>
     <message>
         <source>Repair Roblox</source>
@@ -1109,14 +1362,6 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     <message>
         <source>Some of Stud&apos;s cache could not be removed.</source>
         <translation>No se pudo eliminar parte de la caché de Stud.</translation>
-    </message>
-    <message>
-        <source>Remove the Roblox client and Studio, the macOS environment, the Roblox login and the game history?
-
-The next launch downloads and sets up everything again, and you sign in to Roblox again. Settings, FastFlags, customizations and logs are kept.</source>
-        <translation>¿Eliminar el cliente de Roblox y Studio, el entorno macOS, tu sesion de Roblox y tu historial de juego?
-
-El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesión en Roblox. Se guardan la configuración, los FastFlags, las personalizaciones y los registros.</translation>
     </message>
     <message>
         <source>Stud&apos;s data is cleared.</source>
@@ -1163,10 +1408,6 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>Ejecuta el cliente de macOS en Linux. GPL-3.0</translation>
     </message>
     <message>
-        <source>Frame generation, by Eugenio Segala. CC BY-NC 4.0</source>
-        <translation>Generación de cuadros, de Eugenio Segala. CC BY-NC 4.0</translation>
-    </message>
-    <message>
         <source>Frame generation, by sky-is-green. MIT</source>
         <translation>Generación de fotogramas, por sky-is-green. MIT</translation>
     </message>
@@ -1181,10 +1422,6 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
     <message>
         <source>The sharpening after RAVU. MIT</source>
         <translation>El afilado después de RAVU. MIT</translation>
-    </message>
-    <message>
-        <source>Classic cursors, character sounds and avatar background. MIT</source>
-        <translation>Cursores clásicos, sonidos de personajes y fondo para el avatar. MIT</translation>
     </message>
     <message>
         <source>Unpacks the client. MIT</source>
@@ -1255,20 +1492,12 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>Variables de entorno para Roblox; un NOMBRE=valor por linea.</translation>
     </message>
     <message>
-        <source>Update checks and customization downloads use jsDelivr&apos;s mirror of GitHub first.</source>
-        <translation>Las comprobaciones de actualizaciones y las descargas de personalizaciones usan primero el espejo de GitHub de jsDelivr.</translation>
-    </message>
-    <message>
         <source>Vulkan: the fast one. OpenGL: for GPUs without Vulkan.</source>
         <translation>Vulkan: la opción rápida. OpenGL: para GPU sin Vulkan.</translation>
     </message>
     <message>
         <source>How frames reach the screen. VSync is the smoothest; No VSync has the lowest latency and may tear.</source>
         <translation>Cómo llegan los fotogramas a la pantalla. VSync ofrece la mayor fluidez; sin VSync, la latencia es menor, pero puede producirse «desgarro» de imagen (tearing).</translation>
-    </message>
-    <message>
-        <source>The share of the window&apos;s size the game is drawn at, and the filter that scales it up. Vulkan only.</source>
-        <translation>La proporción del tamaño de la ventana en la que se dibuja el juego, y el filtro que lo escala. Solo para Vulkan.</translation>
     </message>
     <message>
         <source>RAVU-Zoom AR: sharper. SGSR1 ED: lighter.</source>
@@ -1315,10 +1544,6 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>Registro de cambios</translation>
     </message>
     <message>
-        <source>Roblox&apos;s in-game settings. Close Roblox before changing them.</source>
-        <translation>Ajustes dentro del juego de Roblox. Cierra Roblox antes de cambiarlos.</translation>
-    </message>
-    <message>
         <source>Studio&apos;s FastFlags, separate from the Player&apos;s.</source>
         <translation>FastFlags propios del estudio, independientes de los del jugador.</translation>
     </message>
@@ -1363,6 +1588,10 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>Almacenamiento</translation>
     </message>
     <message>
+        <source>Settings, FastFlags and logs will not be erased.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Stud&apos;s cache</source>
         <translation>Cache de Stud</translation>
     </message>
@@ -1395,12 +1624,71 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>Ajustes</translation>
     </message>
     <message>
+        <source>Export settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Stud&apos;s cache (%1)</source>
         <translation>Cache de Stud (%1)</translation>
     </message>
     <message>
         <source>Stud&apos;s data (%1)</source>
         <translation>Datos de Stud (%1)</translation>
+    </message>
+    <message>
+        <source>JSON files (*.json)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved settings and FFlags exported to %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing was exported: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replace the settings and FFlags with the ones in %1?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Launch wrapper: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Environment variables:
+%1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This file also sets what runs when Roblox starts. Only take it if you trust where the file came from.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Take these too?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings imported. A new language applies after a restart.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nothing was imported: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the Roblox client and Studio, the macOS environment, the Roblox login and the game history?
+
+The next launch downloads and sets up everything again, and you sign in to Roblox again. Settings, FastFlags and logs are kept.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Keeps each game you play, with the time played.</source>
@@ -1447,6 +1735,10 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>Olvida todos los juegos y servidores de aquí, y el tiempo jugado.</translation>
     </message>
     <message>
+        <source>Game link, share link or place ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Forget every game and server, and the time played?</source>
         <translation>¿Olvidar cada juego y servidor, y el tiempo jugado?</translation>
     </message>
@@ -1467,24 +1759,48 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>No se pudo escribir %1.</translation>
     </message>
     <message>
-        <source>Choose the Corestrap, Fishstrap or Froststrap folder</source>
-        <translation>Seleccione la carpeta Corestrap, Fishstrap o Froststrap</translation>
-    </message>
-    <message>
-        <source>That folder has no Modifications folder.</source>
-        <translation>Esa carpeta no tiene una carpeta de Modificaciones.</translation>
-    </message>
-    <message>
-        <source>Imported %1 customization file(s) and %2 flag(s). Save to keep the flags.</source>
-        <translation>Se importaron %1 archivo(s) de personalización y %2 indicadores. Guarde para conservar los indicadores.</translation>
-    </message>
-    <message>
         <source>Import FFlags</source>
         <translation>Importar FFlags</translation>
     </message>
     <message>
         <source>JSON files (*.json);;All files (*)</source>
         <translation>Archivos JSON (*.json);;Todos los Archivos (*)</translation>
+    </message>
+    <message>
+        <source>Frame generation, by Eugenio Segala. GPL-3.0-or-later, its model CC BY-NC 4.0</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Inspiration for Stud&apos;s theme.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The following FFlags are not allowed by Roblox and will be ignored: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notifications from Roblox</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Friends&apos; invitations and the like, on the desktop.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keymapping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keys and buttons that act as others in Roblox, except while typing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In-game settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close Roblox before changing them.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Could not read %1.</source>
@@ -1531,20 +1847,8 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>No se guardó nada. Primero, corrija o elimine el archivo de configuración: %1</translation>
     </message>
     <message>
-        <source>Language saved. Restart Stud to apply it.</source>
-        <translation>Idioma guardado. Reinicia Stud para aplicarlo.</translation>
-    </message>
-    <message>
-        <source>Settings saved. They apply the next time Roblox starts.</source>
-        <translation>Configuración guardada. Se aplicará la próxima vez que inicies Roblox.</translation>
-    </message>
-    <message>
         <source>Failed to save settings: %1</source>
         <translation>Error al guardar la configuración: %1</translation>
-    </message>
-    <message>
-        <source>Draws extra frames between the real ones. MAKO FG by Eugenio Segala, CC BY-NC 4.0.</source>
-        <translation>Dibuja fotogramas adicionales entre los del propio juego. MAKO FG por Eugenio Segala, CC BY-NC 4.0.</translation>
     </message>
     <message>
         <source>Draws extra frames between the real ones. OpenFG by sky-is-green, MIT.</source>
@@ -1557,6 +1861,30 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
     <message>
         <source>Not installed</source>
         <translation>No instalado</translation>
+    </message>
+    <message>
+        <source>Language saved. Refresh Stud to apply it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings saved. Roblox settings apply the next time it starts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frame generation always uses VSync.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>OpenGL upscales with SGSR1 ED.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draws extra frames between the real ones. MAKO FG by Eugenio Segala, GPL-3.0-or-later.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Included with Stud</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Version %1, installed</source>
@@ -1591,12 +1919,251 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>Descargando %1...</translation>
     </message>
     <message>
-        <source>Grid</source>
-        <translation>Cuadricula</translation>
+        <source>Images (%1)</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Appearance</source>
-        <translation>Apariencia</translation>
+        <source>Where Roblox saves screenshots: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Legacy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Qt UI</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Roblox is open. Close it and start it again too?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete themes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Delete %n theme(s)?</source>
+        <translation type="unfinished">
+            <numerusform></numerusform>
+            <numerusform></numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Music</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A link to a theme&apos;s JSON file on GitHub or jsDelivr:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloading...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New custom theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From a link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From a file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Export theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The theme&apos;s name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Who made it (optional):</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The saved look was exported to %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The saved look was exported to %1. Upload these pictures and put their links in it: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every theme is up to date.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Updated: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Get new versions of installed themes when Stud starts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep up to date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chosen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System accent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Surfaces</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Controls and text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hovered</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pressed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Buttons</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Main</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Secondary</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Muted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation type="unfinished">Color</translation>
+    </message>
+    <message>
+        <source>Fades to</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Down</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diagonal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sounds (*.ogg *.opus *.mp3 *.flac *.wav *.m4a)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Launch sound</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plays as Roblox starts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plays on the welcome and loading screens</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Font</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default (Inter)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The font of Stud&apos;s windows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Title font</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default (mononoki)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The monospaced font of title bars</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>PNG or SVG files named after the icons they replace, such as general.png</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Icon pack</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grid</source>
+        <translation>Cuadricula</translation>
     </message>
     <message>
         <source>Dark</source>
@@ -1619,10 +2186,6 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>Volver al de la propia cuadrícula</translation>
     </message>
     <message>
-        <source>System Accent</source>
-        <translation>Acento del sistema</translation>
-    </message>
-    <message>
         <source>Rainbow</source>
         <translation>Arcoíris</translation>
     </message>
@@ -1639,24 +2202,12 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>Ninguno</translation>
     </message>
     <message>
-        <source>Picture</source>
-        <translation>Imagen</translation>
-    </message>
-    <message>
         <source>Choose picture</source>
         <translation>Elige una imagen</translation>
     </message>
     <message>
         <source>Background</source>
         <translation>Fondo</translation>
-    </message>
-    <message>
-        <source>The theme Stud&apos;s look comes from, by aubree.wtf, made for Quadra. GPL-3.0</source>
-        <translation>El tema en el que se basa el estilo Stud, obra de aubree.wtf, fue creado para Quadra. GPL-3.0</translation>
-    </message>
-    <message>
-        <source>Images (*.png *.jpg *.jpeg *.webp)</source>
-        <translation>Imágenes (*.png *.jpg *.jpeg *.webp)</translation>
     </message>
     <message>
         <source>Fit</source>
@@ -1683,20 +2234,8 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>Desenfoque</translation>
     </message>
     <message>
-        <source>Background transparency</source>
-        <translation>Transparencia del fondo</translation>
-    </message>
-    <message>
-        <source>Element opacity</source>
-        <translation>Opacidad del elemento</translation>
-    </message>
-    <message>
         <source>Off</source>
         <translation>Apagado</translation>
-    </message>
-    <message>
-        <source>Logo glow</source>
-        <translation>Brillo del logotipo</translation>
     </message>
     <message>
         <source>Square</source>
@@ -1705,10 +2244,6 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
     <message>
         <source>Wide</source>
         <translation>Ancho</translation>
-    </message>
-    <message>
-        <source>Loading screen</source>
-        <translation>Pantalla de carga</translation>
     </message>
     <message>
         <source>Stud</source>
@@ -1721,10 +2256,6 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
     <message>
         <source>Theme</source>
         <translation>Tema</translation>
-    </message>
-    <message>
-        <source>Custom</source>
-        <translation>Personalizado</translation>
     </message>
     <message>
         <source>Random</source>
@@ -1743,16 +2274,512 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>Esquina %1</translation>
     </message>
     <message>
-        <source>Default colours</source>
-        <translation>De vuelta a los colores propios de Stud</translation>
-    </message>
-    <message>
         <source>Animate</source>
         <translation>Animar</translation>
     </message>
     <message>
         <source>Gradient</source>
         <translation>Degradado</translation>
+    </message>
+    <message>
+        <source>Studs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cubemap</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looks round inside a cross, a strip, a 360° picture or six pictures numbered 0 to 5</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blurs the picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The page colour over the background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Overlay texture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A picture over the background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Texture opacity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How strongly the texture shows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Motion</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drift</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lights</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Twinkle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How the grid or the studs move</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Snow falling over the background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Snow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parallax</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parallax layer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pictures that scroll over the background, the farthest first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Layers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Relative to each layer&apos;s speed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Opacity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outlines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Button texture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A picture on every button</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Button hover</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fade</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sweep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sink</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Still outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switches</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Block</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thin</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tick box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sliders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Round</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Raised</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Progress bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stripes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blocks</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pulse</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Scrollbars</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How solid the background is</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blurs what is behind the window</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Border</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chase</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shadow blur</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shadow opacity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Title bar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Compact</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation type="unfinished">Cerrar</translation>
+    </message>
+    <message>
+        <source>Minimise</source>
+        <translation type="unfinished">Minimizar</translation>
+    </message>
+    <message>
+        <source>Maximise</source>
+        <translation type="unfinished">Maximizar</translation>
+    </message>
+    <message>
+        <source>Layout</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Grouped sidebar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Classic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tabs and two columns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One long page</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folding sections</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Page change</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>One a line</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Welcome</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Design</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Large: Sidebar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Large: Banner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Large: Tiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Medium: Split</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Medium: Banner</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Medium: Tiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Medium: List</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Small: Tower</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Small: Card</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Small: Strip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Small: Tiles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Small: Side by side</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom quotes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Loading</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stud by stud</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tall card</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Baseplate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Splash</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screenshot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Strip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Corner note</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Centre</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Top right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bottom right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where on the display it shows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screenshots</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Screenshots folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the top</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the bottom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the top left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the top right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the bottom left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From the bottom right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From every edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The page colour over the screenshots</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gradient opacity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quotes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave out the default quotes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only custom quotes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cube</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Spin</source>
@@ -1781,6 +2808,18 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
     <message>
         <source>Rubik&apos;s cube</source>
         <translation>Cubo Rubik</translation>
+    </message>
+    <message>
+        <source>Glow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Strength</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cube texture</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Animation</source>
@@ -1819,16 +2858,12 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>Profundidad</translation>
     </message>
     <message>
+        <source>Swing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Title</source>
         <translation>Titulo</translation>
-    </message>
-    <message>
-        <source>Text colour</source>
-        <translation>Color del texto</translation>
-    </message>
-    <message>
-        <source>Back to the default</source>
-        <translation>Volviendo a lo propio del título</translation>
     </message>
     <message>
         <source>Colour %1</source>
@@ -1839,24 +2874,8 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>Color del contorno %1</translation>
     </message>
     <message>
-        <source>Outline gradient</source>
-        <translation>Degradado en el contorno</translation>
-    </message>
-    <message>
-        <source>Stud texture</source>
-        <translation>Textura de Stud</translation>
-    </message>
-    <message>
-        <source>Pictures (*.png *.jpg *.jpeg *.webp *.bmp)</source>
-        <translation>Imágenes (*.png *.jpg *.jpeg *.webp *.bmp)</translation>
-    </message>
-    <message>
         <source>Could not copy %1 into %2.</source>
         <translation>No se pudo copiar %1 en %2.</translation>
-    </message>
-    <message>
-        <source>Choose a picture.</source>
-        <translation>Elige una imagen.</translation>
     </message>
     <message>
         <source>No PNG in the textures folder yet.</source>
@@ -1872,6 +2891,92 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
     <message>
         <source>No theme includes a stud yet.</source>
         <translation>No hay ningún tema que traiga su propio stud aún.</translation>
+    </message>
+</context>
+<context>
+    <name>stud::ui::ThemeGallery</name>
+    <message>
+        <source>Select</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add a theme</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In use</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Duplicate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>stud::ui::ThemePreview</name>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Built stud by stud!</source>
+        <translation type="unfinished">¡Construido stud por stud!</translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Secondary text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Muted text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Button</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accent</source>
+        <translation type="unfinished">Acento</translation>
+    </message>
+    <message>
+        <source>Field</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Selected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Menu</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Switch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slider</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dropdown</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Number</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -1897,8 +3002,8 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>Salir de Stud</translation>
     </message>
     <message>
-        <source>⚠️ Update Stud</source>
-        <translation>⚠️ Actualizar Stud</translation>
+        <source>Update Stud</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Stud: version %1 is available</source>
@@ -2043,8 +3148,19 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
         <translation>No se pudo configurar el entorno de macOS (falló la creación del prefijo rosemary; el registro contiene los detalles).</translation>
     </message>
     <message>
+        <source>Preparing shaders</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Could not write ClientAppSettings.json.</source>
         <translation>No se pudo escribir ClientAppSettings.json.</translation>
+    </message>
+</context>
+<context>
+    <name>stud::ui::client_notifications</name>
+    <message>
+        <source>Open</source>
+        <translation type="unfinished">Abrir</translation>
     </message>
 </context>
 <context>
@@ -2067,62 +3183,141 @@ El siguiente inicio descarga y configura todo de nuevo, y vuelves a iniciar sesi
     </message>
 </context>
 <context>
-    <name>stud::ui::customization</name>
+    <name>stud::ui::theme</name>
     <message>
-        <source>could not apply the customization file %1</source>
-        <translation>No se pudo aplicar el archivo de personalización %1</translation>
+        <source>Page</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>could not point %1 at the custom font</source>
-        <translation>no se pudo apuntar %1 a la fuente personalizada</translation>
+        <source>Grid lines</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>could not record the applied customizations</source>
-        <translation>no se pudieron registrar las personalizaciones aplicadas</translation>
+        <source>Title bar</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>could not copy %1 into the customizations folder</source>
-        <translation>No se pudo copiar %1 en la carpeta de personalizaciones</translation>
+        <source>Menus</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Roblox is not installed yet; open it once first.</source>
-        <translation>Roblox aún no está instalado; ábrelo una vez primero.</translation>
+        <source>Cards</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>could not write %1</source>
-        <translation>no se pudo escribir %1</translation>
+        <source>Categories</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Roblox&apos;s default</source>
-        <translation>El valor predeterminado de Roblox</translation>
+        <source>Lists</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Recoloured</source>
-        <translation>Recoloreado</translation>
+        <source>Fields</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1&apos;s %2</source>
-        <translation>%2 de %1</translation>
+        <source>Buttons</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Corestrap&apos;s classic</source>
-        <translation>Clásico de Corestrap</translation>
+        <source>Hovered buttons</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Corestrap&apos;s %1</source>
-        <translation>%1 de Corestrap</translation>
+        <source>Pressed buttons</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Custom files</source>
-        <translation>Archivos personalizados</translation>
+        <source>Accent</source>
+        <translation type="unfinished">Acento</translation>
     </message>
     <message>
-        <source>could not keep the download</source>
-        <translation>no fue posible conservar la descarga</translation>
+        <source>Hovered accent</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Froststrap no longer offers it</source>
-        <translation>Froststrap ya no lo ofrece</translation>
+        <source>Selection</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Separators</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Outlines</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Secondary text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Muted text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shadows</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>stud::ui::themes</name>
+    <message>
+        <source>GitHub, jsDelivr or Imgur</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>GitHub or jsDelivr</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not on %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not download %1.</source>
+        <translation type="unfinished">No se pudo descargar %1.</translation>
+    </message>
+    <message>
+        <source>Could not write to %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is not a picture Stud can read.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This is not a theme: it is not a JSON object.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This is not a theme: it has no name or no look.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The theme&apos;s %1 is not a link to %2.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&quot;%1&quot; is not an icon&apos;s name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom</source>
+        <translation type="unfinished">Personalizado</translation>
+    </message>
+    <message>
+        <source>%1 copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The theme is not installed.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 </TS>

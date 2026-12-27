@@ -888,7 +888,7 @@ void SettingsWindow::onBackgroundFpsChanged(int value) {
 void SettingsWindow::buildFlagsTab(QVBoxLayout* presets_tab, QVBoxLayout* tab) {
     flagsEdit_ = new QPlainTextEdit(this);
     flagsEdit_->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
-    flagsEdit_->setPlaceholderText(tr("{\n    \"FIntDebugForceMSAASamples\": \"4\"\n}"));
+    flagsEdit_->setPlaceholderText(QStringLiteral("{\n    \"FIntDebugForceMSAASamples\": \"4\"\n}"));
 
     const auto edit_flags = [this](const std::function<void(QJsonObject&)>& change) {
         QString error;
@@ -1163,7 +1163,7 @@ void SettingsWindow::buildStudioTab(QVBoxLayout* tab) {
     tab->addWidget(note);
     auto* editor = new QPlainTextEdit(this);
     editor->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
-    editor->setPlaceholderText(tr("{\n    \"FFlagExample\": true\n}"));
+    editor->setPlaceholderText(QStringLiteral("{\n    \"FFlagExample\": true\n}"));
     const QString path = QString::fromStdString(stud::config::default_studio_flags_path());
     {
         QFile file(path);

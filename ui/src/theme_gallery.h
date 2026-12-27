@@ -2,6 +2,7 @@
 
 #include "theme.h"
 
+#include <QCoreApplication>
 #include <QStringList>
 #include <QWidget>
 
@@ -14,6 +15,7 @@ namespace stud::ui {
 
 // The themes to pick from, three across, each drawn in its own colours, and a place to add one.
 class ThemeGallery : public QWidget {
+    Q_DECLARE_TR_FUNCTIONS(stud::ui::ThemeGallery)
 public:
     // Legacy is Stud's own: it can be edited, but not selected, renamed or copied.
     enum class Kind { Custom, Installed, Legacy };

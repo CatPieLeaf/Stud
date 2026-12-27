@@ -15,26 +15,28 @@ namespace {
 constexpr uint32_t kInitGamepad = 0x2000;
 constexpr int kButtons = 26, kAxisCount = 6;
 
-QString said(const char* text) { return QCoreApplication::translate("stud::ui::KeyMapEditor", text); }
+struct Names {
+    Q_DECLARE_TR_FUNCTIONS(stud::ui::KeyMapEditor)
+public:
+    // `label` is SDL's name for what is printed on a face button.
+    static QString button_name(int button, int label) {
+        static const char* const kLabels[] = {nullptr, "A", "B", "X", "Y", QT_TR_NOOP("Cross"), QT_TR_NOOP("Circle"), QT_TR_NOOP("Square"), QT_TR_NOOP("Triangle")};
+        static const char* const kNames[] = {
+            QT_TR_NOOP("Bottom button"), QT_TR_NOOP("Right button"), QT_TR_NOOP("Left button"), QT_TR_NOOP("Top button"), QT_TR_NOOP("Back"), QT_TR_NOOP("Guide"), QT_TR_NOOP("Start"), QT_TR_NOOP("Left stick press"), QT_TR_NOOP("Right stick press"),
+            QT_TR_NOOP("Left bumper"), QT_TR_NOOP("Right bumper"), QT_TR_NOOP("D-pad up"), QT_TR_NOOP("D-pad down"), QT_TR_NOOP("D-pad left"), QT_TR_NOOP("D-pad right"), nullptr,
+            QT_TR_NOOP("Right paddle 1"), QT_TR_NOOP("Left paddle 1"), QT_TR_NOOP("Right paddle 2"), QT_TR_NOOP("Left paddle 2"), QT_TR_NOOP("Touchpad press")};
+        if (label > 0 && label < int(std::size(kLabels))) return tr(kLabels[label]);
+        if (button < int(std::size(kNames)) && kNames[button] != nullptr) return tr(kNames[button]);
+        return tr("Button %1").arg(button + 1);
+    }
 
-// `label` is SDL's name for what is printed on a face button.
-QString button_name(int button, int label) {
-    static const char* const kLabels[] = {nullptr, "A", "B", "X", "Y", "Cross", "Circle", "Square", "Triangle"};
-    static const char* const kNames[] = {
-        "Bottom button", "Right button", "Left button", "Top button", "Back", "Guide", "Start", "Left stick press", "Right stick press",
-        "Left bumper", "Right bumper", "D-pad up", "D-pad down", "D-pad left", "D-pad right", nullptr,
-        "Right paddle 1", "Left paddle 1", "Right paddle 2", "Left paddle 2", "Touchpad press"};
-    if (label > 0 && label < int(std::size(kLabels))) return said(kLabels[label]);
-    if (button < int(std::size(kNames)) && kNames[button] != nullptr) return said(kNames[button]);
-    return said("Button %1").arg(button + 1);
-}
-
-QString half_name(int half) {
-    static const char* const kNames[] = {"Left stick right", "Left stick left", "Left stick down", "Left stick up",
-                                         "Right stick right", "Right stick left", "Right stick down", "Right stick up",
-                                         "Left trigger", nullptr, "Right trigger", nullptr};
-    return said(kNames[half]);
-}
+    static QString half_name(int half) {
+        static const char* const kNames[] = {QT_TR_NOOP("Left stick right"), QT_TR_NOOP("Left stick left"), QT_TR_NOOP("Left stick down"), QT_TR_NOOP("Left stick up"),
+                                             QT_TR_NOOP("Right stick right"), QT_TR_NOOP("Right stick left"), QT_TR_NOOP("Right stick down"), QT_TR_NOOP("Right stick up"),
+                                             QT_TR_NOOP("Left trigger"), nullptr, QT_TR_NOOP("Right trigger"), nullptr};
+        return tr(kNames[half]);
+    }
+};
 
 }
 
@@ -117,9 +119,9 @@ Controllers::Press Controllers::pressed() {
         held_.insert(id, held);
         if (fresh == 0 || press.code >= 0) continue;
         press.code = qCountTrailingZeroBits(fresh);
-        press.name = said("Controller %1").arg(press.code < kAxes
-                                                   ? button_name(press.code, sdl_->GetGamepadButtonLabel(gamepad, press.code))
-                                                   : half_name(press.code - kAxes));
+        press.name = Names::tr("Controller %1").arg(press.code < kAxes
+                                                   ? Names::button_name(press.code, sdl_->GetGamepadButtonLabel(gamepad, press.code))
+                                                   : Names::half_name(press.code - kAxes));
     }
     return press;
 }
