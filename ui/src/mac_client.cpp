@@ -22,7 +22,6 @@
 #include <QProcessEnvironment>
 #include <QRegularExpression>
 #include <QSaveFile>
-#include <QStandardPaths>
 #include <QTimer>
 
 #include <vector>
@@ -473,9 +472,9 @@ QByteArray code_manifest(const QString& app) {
 }
 
 QString find_rosemary() {
-    if (const QString forced = qEnvironmentVariable("STUD_ROSEMARY"); !forced.isEmpty()) {
-        return QFileInfo(forced).isExecutable() ? forced : QString();
-    }
+#ifdef STUD_FOREIGN_ROSEMARY
+    if (const QString forced = qEnvironmentVariable(STUD_FOREIGN_ROSEMARY); !forced.isEmpty()) return forced;
+#endif
     const QString appdir = qEnvironmentVariable("APPDIR");
     const QString here = QCoreApplication::applicationDirPath();
     for (const QString& candidate :
@@ -487,7 +486,7 @@ QString find_rosemary() {
             return QFileInfo(candidate).absoluteFilePath();
         }
     }
-    return QStandardPaths::findExecutable(QStringLiteral("rosemary"));
+    return {};
 }
 
 namespace {

@@ -18,7 +18,7 @@ endif()
 
 option(STUD_BUILD_TESTS "Build Stud tests" ON)
 option(STUD_BUILD_UI "Build the Qt6 launcher" ON)
-# Off when Rosemary comes from elsewhere (STUD_ROSEMARY, or rosemary on PATH).
+# Off when a package puts Stud's Rosemary into libexec/stud itself.
 option(STUD_BUILD_ROSEMARY "Build Rosemary from github.com/CatPieLeaf/rosemary-stud" ON)
 # Upstream (microlift/rosemary) with Stud's changes, rebased onto its newest.
 set(STUD_ROSEMARY_REPOSITORY "https://github.com/CatPieLeaf/rosemary-stud.git" CACHE STRING

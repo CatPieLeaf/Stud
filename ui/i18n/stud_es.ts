@@ -600,8 +600,8 @@ Close the existing window before starting it again.</source>
 Cierra la ventana existente antes de volver a iniciarlo.</translation>
     </message>
     <message>
-        <source>Rosemary, which runs Roblox&apos;s macOS client, was not found. Install it, or set STUD_ROSEMARY to its path.</source>
-        <translation>Rosemary, que ejecuta el cliente de Roblox para macOS, no se encontró. Instálalo o establece STUD_ROSEMARY a su ruta.</translation>
+        <source>Rosemary, which runs Roblox&apos;s macOS client, was not found. Install Stud again.</source>
+        <translation>Rosemary, que ejecuta el cliente de Roblox para macOS, no se encontró. Vuelve a instalar Stud.</translation>
     </message>
     <message>
         <source>NVIDIA&apos;s Vulkan driver is missing</source>

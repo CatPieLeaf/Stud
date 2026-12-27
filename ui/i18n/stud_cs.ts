@@ -584,7 +584,7 @@ Close the existing window before starting it again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Rosemary, which runs Roblox&apos;s macOS client, was not found. Install it, or set STUD_ROSEMARY to its path.</source>
+        <source>Rosemary, which runs Roblox&apos;s macOS client, was not found. Install Stud again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

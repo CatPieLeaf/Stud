@@ -76,6 +76,13 @@ target_include_directories(stud_ui_mac_client PRIVATE "${CMAKE_CURRENT_BINARY_DI
 target_link_libraries(stud_ui_mac_client PUBLIC Qt6::Core Qt6::Gui Qt6::Network stud_config miniz
                                          PRIVATE OpenSSL::Crypto)
 target_compile_definitions(stud_ui_mac_client PRIVATE STUD_VERSION="${STUD_VERSION}" STUD_APP_ID="${STUD_APP_ID}")
+# For working on Rosemary only: a Debug build made by hand runs the one this variable names. No
+# release, package or CI build has it, and a foreign Rosemary gets no support. The name is the
+# friendliest warning we could fit into a variable.
+if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND "$ENV{CI}" STREQUAL "")
+    target_compile_definitions(stud_ui_mac_client PRIVATE
+        STUD_FOREIGN_ROSEMARY="STUD_BREAK_ROBLOX_AND_LOSE_ALL_SUPPORT_WITH_A_FOREIGN_ROSEMARY")
+endif()
 
 add_executable(stud-ui
     src/main.cpp

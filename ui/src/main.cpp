@@ -1119,7 +1119,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
         open_settings_for_launch_failure(
             QCoreApplication::translate("stud::ui::Main",
                                         "Rosemary, which runs Roblox's macOS client, was not found. "
-                                        "Install it, or set STUD_ROSEMARY to its path."));
+                                        "Install Stud again."));
         return false;
     }
     std::printf("stud: rosemary %s\n", qPrintable(rosemary));

@@ -600,8 +600,8 @@ Close the existing window before starting it again.</source>
 Закройте существующее окно, прежде чем снова запускать Stud.</translation>
     </message>
     <message>
-        <source>Rosemary, which runs Roblox&apos;s macOS client, was not found. Install it, or set STUD_ROSEMARY to its path.</source>
-        <translation>Не найдена Rosemary - программа, которая запускает клиент Roblox для macOS. Установите её или укажите путь к ней в STUD_ROSEMARY.</translation>
+        <source>Rosemary, which runs Roblox&apos;s macOS client, was not found. Install Stud again.</source>
+        <translation>Не найдена Rosemary - программа, которая запускает клиент Roblox для macOS. Установите Stud заново.</translation>
     </message>
     <message>
         <source>NVIDIA&apos;s Vulkan driver is missing</source>

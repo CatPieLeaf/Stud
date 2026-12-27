@@ -43,7 +43,8 @@ using Progress = std::function<void(const QString& text, int percent)>;
 // offline. nullopt with `error` set when there's nothing to run.
 std::optional<Build> ensure_current(Product product, const Progress& progress, QString* error);
 
-// STUD_ROSEMARY, then the copy installed with Stud, then PATH.
+// The copy installed with Stud, and no other: Stud and its Rosemary are made for each other. The
+// two were tested together, and have since asked to share a desk.
 QString find_rosemary();
 
 // Creates the prefix on first use, which downloads the Darwin base system.
