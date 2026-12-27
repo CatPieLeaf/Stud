@@ -73,6 +73,7 @@
 #include <QTimer>
 
 #include <algorithm>
+#include <array>
 #include <cerrno>
 #include <atomic>
 #include <chrono>
@@ -172,17 +173,19 @@ bool start_output_reader(int& write_end) {
     return true;
 }
 
-// One Stud at a time. The kernel drops the lock when its holder dies.
+// One Roblox and one Studio at a time, each with a Stud of its own. The kernel drops the lock when its holder dies.
 // O_CLOEXEC keeps it out of Rosemary's long-lived helper processes.
 int g_lock_fd = -1;
 
-std::string lock_path() { return stud::paths::runtime_dir() + "/stud.lock"; }
+std::string lock_path(stud::ui::client::Product product) {
+    return stud::paths::runtime_dir() +
+           (product == stud::ui::client::Product::Studio ? "/stud-studio.lock" : "/stud.lock");
+}
 
-bool another_instance_is_running() {
-    if (g_lock_fd >= 0) return false;
+bool is_running(stud::ui::client::Product product) {
     std::error_code ec;
     std::filesystem::create_directories(stud::paths::runtime_dir(), ec);
-    const int fd = ::open(lock_path().c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+    const int fd = ::open(lock_path(product).c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0600);
     if (fd < 0) return false;
     const bool free_to_take = ::flock(fd, LOCK_EX | LOCK_NB) == 0;
     if (free_to_take) ::flock(fd, LOCK_UN);
@@ -190,10 +193,18 @@ bool another_instance_is_running() {
     return !free_to_take;
 }
 
+// Roblox while this is Studio's Stud, or the other way round; either while this one runs neither.
+bool another_instance_is_running() {
+    using stud::ui::client::Product;
+    return std::ranges::any_of(std::array{Product::Player, Product::Studio}, [](Product product) {
+        return !(g_lock_fd >= 0 && product == g_product) && is_running(product);
+    });
+}
+
 bool take_instance_lock() {
     std::error_code ec;
     std::filesystem::create_directories(stud::paths::runtime_dir(), ec);
-    const int fd = ::open(lock_path().c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+    const int fd = ::open(lock_path(g_product).c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0600);
     if (fd < 0) return true;
     if (::flock(fd, LOCK_EX | LOCK_NB) != 0) {
         ::close(fd);
@@ -867,7 +878,10 @@ void register_with_gamemode() {
 
 // Names the session's log and the boot it runs in until Stud exits, so that the next one can tell
 // a session that was cut off.
-std::string open_session_path() { return stud::paths::state_dir() + "/open-session"; }
+std::string open_session_path() {
+    return stud::paths::state_dir() +
+           (g_product == stud::ui::client::Product::Studio ? "/open-session-studio" : "/open-session");
+}
 
 void note_open_session(const QString& log) {
     std::string boot;
@@ -914,7 +928,7 @@ void start_session_log() {
 void open_settings_for_launch_failure(const QString& reason) {
     stud::ui::sounds::stop_music();
     stud::ui::close_loading_screen();
-    stud::ui::SettingsWindow::listenForOpenRequests();
+    stud::ui::SettingsWindow::listenForOpenRequests(g_product == stud::ui::client::Product::Studio);
     stud::ui::SettingsWindow::showSingleton(reason);
 }
 
@@ -1031,13 +1045,13 @@ void check_flatpak_permissions() {
     if (box.clickedButton() == copy) QGuiApplication::clipboard()->setText(command);
 }
 
-std::vector<pid_t> client_process_ids();
+std::vector<pid_t> session_process_ids();
 
 // Rosemary's services stay a while after Roblox closes, then stop one by one. Started in that
-// time, Roblox would wait for them, many seconds at worst. This is the only session (the
-// instance lock is held), so whatever is left of the last one can go at once.
+// time, Roblox would wait for them, many seconds at worst. This is the only session of
+// its kind (the instance lock is held), so whatever is left of the last one can go at once.
 void end_leftover_session() {
-    const std::vector<pid_t> left = client_process_ids();
+    const std::vector<pid_t> left = session_process_ids();
     if (left.empty()) return;
     for (const pid_t pid : left) ::kill(pid, SIGKILL);
     QElapsedTimer waited;
@@ -1055,7 +1069,7 @@ constexpr int kReopenWaitMs = 10000;
 
 // Ends the running Stud and its session, as its Exit Stud does, and takes its place.
 bool reopen_in_new_session() {
-    if (!stud::ui::SettingsWindow::askRunningInstanceToExit()) return false;
+    if (!stud::ui::SettingsWindow::askRunningInstanceToExit(g_product == stud::ui::client::Product::Studio)) return false;
     QElapsedTimer waited;
     waited.start();
     while (waited.elapsed() < kReopenWaitMs) {
@@ -1101,7 +1115,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
 
     if (!take_instance_lock()) {
         // The running Stud delivers it: another Flatpak sandbox can't reach its Roblox.
-        if (deep_link && (stud::ui::SettingsWindow::handOffToRunningInstance(*deep_link) ||
+        if (deep_link && (stud::ui::SettingsWindow::handOffToRunningInstance(*deep_link, !player) ||
                           hand_link_to_client(product, *deep_link, settings))) {
             QMetaObject::invokeMethod(qApp, &QApplication::quit, Qt::QueuedConnection);
             return false;
@@ -1178,7 +1192,9 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
         open_settings_for_launch_failure(error);
         return false;
     }
-    if (!stud::ui::client::ensure_prefix(rosemary, progress, &error)) {
+    // Not changed under a Studio or a Roblox that is running in it.
+    const bool in_use = another_instance_is_running() && QFileInfo(stud::ui::client::prefix_dir() + QStringLiteral("/root")).isDir();
+    if (!in_use && !stud::ui::client::ensure_prefix(rosemary, progress, &error)) {
         if (stud::ui::loading_cancelled()) return false;
         open_settings_for_launch_failure(error);
         return false;
@@ -1431,6 +1447,26 @@ std::vector<pid_t> descendants_of(pid_t root) {
     return found;
 }
 
+// The processes to end with this session: all of the prefix's, or while Roblox and Studio both run
+// only its own, as they share Rosemary's services.
+std::vector<pid_t> session_process_ids() {
+    std::vector<pid_t> pids = client_process_ids();
+    if (another_instance_is_running()) {
+        const auto build = stud::ui::client::installed(g_product);
+        const QByteArray app = build ? QFile::encodeName(build->app) : QByteArray();
+        std::erase_if(pids, [&app](pid_t pid) {
+            QFile file(QStringLiteral("/proc/%1/cmdline").arg(pid));
+            return app.isEmpty() || !file.open(QIODevice::ReadOnly) || !file.readAll().contains(app);
+        });
+    }
+    if (const pid_t started = g_client != nullptr ? static_cast<pid_t>(g_client->processId()) : 0; started > 0) {
+        const std::vector<pid_t> below = descendants_of(started);
+        pids.insert(pids.end(), below.begin(), below.end());
+        pids.push_back(started);
+    }
+    return pids;
+}
+
 }  // namespace
 
 namespace stud::ui {
@@ -1440,13 +1476,7 @@ void kill_stud_session() {
     g_stop_requested = true;
     std::printf("stud: Exit Stud ends Roblox and every process of its session at once\n");
     std::fflush(stdout);
-    std::vector<pid_t> pids = client_process_ids();
-    if (const pid_t wrapper = static_cast<pid_t>(g_client->processId()); wrapper > 0) {
-        const std::vector<pid_t> below = descendants_of(wrapper);
-        pids.insert(pids.end(), below.begin(), below.end());
-        pids.push_back(wrapper);
-    }
-    for (const pid_t pid : pids) ::kill(pid, SIGKILL);
+    for (const pid_t pid : session_process_ids()) ::kill(pid, SIGKILL);
     // Reaped, and its output read to the end, so the session log is complete.
     // Bounded: a process stuck in the kernel outlives SIGKILL, and this is the interface thread.
     g_client->waitForFinished(2000);
@@ -1457,13 +1487,15 @@ void terminate_stud_session() {
     g_stop_requested = true;
     // Rosemary's services outlive the client and would serve the next session
     // stale state, so every process of the prefix is stopped with it.
-    std::vector<pid_t> pids = client_process_ids();
-    QProcess stop;
-    stop.setProgram(g_client->program());
-    stop.setArguments({QStringLiteral("server"), QStringLiteral("--stop")});
-    stop.setProcessEnvironment(g_client->processEnvironment());
-    stop.start();
-    stop.waitForFinished(2000);
+    const std::vector<pid_t> pids = session_process_ids();
+    if (!another_instance_is_running()) {
+        QProcess stop;
+        stop.setProgram(g_client->program());
+        stop.setArguments({QStringLiteral("server"), QStringLiteral("--stop")});
+        stop.setProcessEnvironment(g_client->processEnvironment());
+        stop.start();
+        stop.waitForFinished(2000);
+    }
     for (const pid_t pid : pids) ::kill(pid, SIGTERM);
     g_client->terminate();
     const auto all_gone = [&pids] {
@@ -1475,7 +1507,7 @@ void terminate_stud_session() {
         g_client->waitForFinished(100);
     }
     // Looked up again: a pid may have been reused while we waited.
-    for (const pid_t pid : client_process_ids()) ::kill(pid, SIGKILL);
+    for (const pid_t pid : session_process_ids()) ::kill(pid, SIGKILL);
     if (g_client->state() != QProcess::NotRunning) {
         g_client->kill();
         g_client->waitForFinished(2000);
@@ -1533,7 +1565,7 @@ void refresh_stud() {
         ::dup2(passthrough, STDOUT_FILENO);
         ::dup2(passthrough, STDERR_FILENO);
     }
-    ::unlink(open_session_path().c_str());
+    if (g_lock_fd >= 0) ::unlink(open_session_path().c_str());
     ::execve(arguments.front().c_str(), pointers(arguments).data(), pointers(environment).data());
     std::fprintf(stderr, "stud: could not start Stud again: %s\n", std::strerror(errno));
 }
@@ -1768,7 +1800,7 @@ int main(int argc, char** argv) {
     }
 
     // This process stays as the client's parent so it can report a crash.
-    stud::ui::SettingsWindow::listenForOpenRequests();
+    stud::ui::SettingsWindow::listenForOpenRequests(g_product == stud::ui::client::Product::Studio);
     show_tray(settings.system_tray);
     // What is Stud's own in a session follows Settings at once; what Roblox reads as it starts can't.
     QObject::connect(stud::ui::SettingsEvents::instance(), &stud::ui::SettingsEvents::saved, qApp,

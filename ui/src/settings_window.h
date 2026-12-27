@@ -60,11 +60,11 @@ public:
 
     // The desktop entry's Settings action starts a new stud-ui; this hands the
     // request to the running one. True when handed off and this process should exit.
-    static bool handOffToRunningInstance(const QString& link = QString());
+    static bool handOffToRunningInstance(const QString& link = QString(), bool studio = false);
     // Ends the running Stud and its Roblox, as its tray's Exit Stud does.
-    static bool askRunningInstanceToExit();
+    static bool askRunningInstanceToExit(bool studio);
 
-    static void listenForOpenRequests();
+    static void listenForOpenRequests(bool studio = false);
 
     // Explains why Stud opened this window, above Save.
     void setStatusMessage(const QString& text);

@@ -1833,10 +1833,11 @@ void SettingsWindow::loadFromDisk() {
 
 namespace {
 
-QString settings_socket_name() {
+// Roblox's Stud and Studio's each answer at their own.
+QString settings_socket_name(bool studio) {
     const QString dir = QString::fromStdString(stud::paths::runtime_dir());
     QDir().mkpath(dir);
-    return dir + QStringLiteral("/settings.sock");
+    return dir + (studio ? QStringLiteral("/settings-studio.sock") : QStringLiteral("/settings.sock"));
 }
 
 QPointer<SettingsWindow> g_open_window;
@@ -1916,21 +1917,24 @@ SettingsWindow* SettingsWindow::showSingleton(const QString& status) {
     return g_open_window;
 }
 
-bool SettingsWindow::handOffToRunningInstance(const QString& link) {
+bool SettingsWindow::handOffToRunningInstance(const QString& link, bool studio) {
     // One request a line: a line break in the link would make the rest a request of its own.
     if (link.contains(QLatin1Char('\n')) || link.contains(QLatin1Char('\r'))) return false;
     QLocalSocket socket;
-    socket.connectToServer(settings_socket_name());
-    if (!socket.waitForConnected(500)) return false;
+    socket.connectToServer(settings_socket_name(studio));
+    if (!socket.waitForConnected(500)) {
+        // Settings is wherever a Stud runs; a link is for one of the two.
+        return link.isEmpty() && !studio && handOffToRunningInstance(link, true);
+    }
     socket.write(link.isEmpty() ? QByteArray("show\n") : "link " + link.toUtf8() + '\n');
     if (!socket.waitForBytesWritten(500)) return false;
     socket.disconnectFromServer();
     return true;
 }
 
-bool SettingsWindow::askRunningInstanceToExit() {
+bool SettingsWindow::askRunningInstanceToExit(bool studio) {
     QLocalSocket socket;
-    socket.connectToServer(settings_socket_name());
+    socket.connectToServer(settings_socket_name(studio));
     if (!socket.waitForConnected(500)) return false;
     socket.write("exit\n");
     if (!socket.waitForBytesWritten(500)) return false;
@@ -1938,14 +1942,14 @@ bool SettingsWindow::askRunningInstanceToExit() {
     return true;
 }
 
-void SettingsWindow::listenForOpenRequests() {
+void SettingsWindow::listenForOpenRequests(bool studio) {
     if (g_open_server != nullptr) return;
     g_open_server = new QLocalServer(qApp);
     // A killed process leaves its socket behind and QLocalServer won't bind over it.
     // Anything still listening would have answered the hand-off attempt above.
     g_open_server->setSocketOptions(QLocalServer::UserAccessOption);
-    QLocalServer::removeServer(settings_socket_name());
-    if (!g_open_server->listen(settings_socket_name())) {
+    QLocalServer::removeServer(settings_socket_name(studio));
+    if (!g_open_server->listen(settings_socket_name(studio))) {
         std::fprintf(stderr, "stud: could not listen for settings requests: %s\n",
                      g_open_server->errorString().toUtf8().constData());
         return;
