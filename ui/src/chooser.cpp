@@ -558,6 +558,9 @@ QWidget* compact_page(QDialog& dialog, const stud::config::StudSettings& setting
         button->setIcon(icon_of(product));
         button->setIconSize(QSize(icon, icon));
         button->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        QFont bold = button->font();
+        bold.setBold(true);
+        button->setFont(bold);
         QObject::connect(button, &QToolButton::clicked, page, [&chosen, &dialog, product] {
             chosen = product;
             dialog.accept();
@@ -603,6 +606,8 @@ public:
         setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         setAttribute(Qt::WA_Hover);
     }
+
+    void set_bold() { bold_ = true; }
 
     QSize sizeHint() const override {
         const QFontMetrics name(name_font()), about(font());
@@ -674,11 +679,12 @@ private:
     QFont name_font() const {
         // Larger beside a larger icon; a list's are all alike.
         const int icon = shape_ == Row ? kRowIcon : std::min(iconSize().width(), 60);
-        return scaled(font(), 1 + icon / 100.0, shape_ == Tile || shape_ == Row);
+        return scaled(font(), 1 + icon / 100.0, bold_ || shape_ == Tile || shape_ == Row);
     }
 
     QString about_;
     Shape shape_;
+    bool bold_ = false;
 };
 
 // A number in the accent, also after that changes, with what it counts under it or beside it.
@@ -848,6 +854,7 @@ private:
     LaunchButton* launch(client::Product product, int height, int icon, Shape shape, const QString& name = {},
                          const QString& about = {}) {
         auto* button = new LaunchButton(icon_of(product), icon, name.isEmpty() ? client::display_name(product) : name, about, shape, page_);
+        button->set_bold();
         button->setMinimumHeight(height);
         QObject::connect(button, &QToolButton::clicked, page_, [this_chosen = &chosen_, dialog = &dialog_, product] {
             *this_chosen = product;
