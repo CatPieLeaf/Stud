@@ -6,6 +6,7 @@
 #include "history.h"
 #include "notifications.h"
 #include "stud/stud_paths.h"
+#include "translations.h"
 
 #include <QCoreApplication>
 #include <QDateTime>
@@ -472,6 +473,11 @@ void GameActivity::studio_line(const QString& text) {
 void GameActivity::fetch(const QString& url, std::function<void(const QJsonObject&)> done) {
     QNetworkRequest request{QUrl(url)};
     request.setHeader(QNetworkRequest::UserAgentHeader, QStringLiteral("Stud/" STUD_VERSION));
+    // Roblox translates a game's name. Left out, Qt asks for the desktop's language, not Stud's.
+    const std::string& language = translation::installed();
+    if (language != "system") {
+        request.setRawHeader("Accept-Language", QByteArray::fromStdString(language).replace('_', '-') + ", en;q=0.8, *;q=0.5");
+    }
     request.setTransferTimeout(10000);
     QNetworkReply* reply = net_.get(request);
     connect(reply, &QNetworkReply::finished, this, [reply, done = std::move(done)]() {
