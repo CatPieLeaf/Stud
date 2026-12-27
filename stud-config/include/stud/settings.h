@@ -92,7 +92,7 @@ struct StudSettings {
     // The outline's colours travel along it.
     bool logo_gradient_wave = false;
     // "spin", "side-spin", "inverted-spin", "up-spin", "down-spin", "diagonal-spin", "rubiks-cube" or "swing".
-    std::string stud_animation = "spin";
+    std::string stud_animation = "diagonal-spin";
     // Times the default speed; no upper limit.
     double stud_speed = 1.0;
     // Whether the stud is drawn with the close camera's perspective; off, it is nearly flat.
