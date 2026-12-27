@@ -7,12 +7,17 @@
 
 #include <cerrno>
 #include <cstdio>
+#include <ctime>
 #include <string>
+#include <string_view>
 
 // One log per session: stdout and stderr, which carry the client's output too, are
 // teed into it so users can send a log without a terminal or journal. A tee keeps
 // the output going where it already went.
 namespace stud::logging {
+
+// What of a line may be written to the log.
+using LineFilter = std::string (*)(std::string_view);
 
 namespace detail {
 
@@ -23,6 +28,7 @@ inline int& passthrough_fd_storage() {
 }
 
 struct TeeState {
+    LineFilter filter = nullptr;
     int read_fd = -1;
     int log_fd = -1;
     int passthrough_fd = -1;
@@ -47,9 +53,34 @@ inline bool passthrough_ready(int fd) {
     return ::poll(&p, 1, 0) > 0 && (p.revents & POLLOUT) != 0;
 }
 
+// "2026-12-27T13:58:56.123Z ", the clock and form Roblox's own lines start with. Those keep theirs,
+// and an indented line belongs to the one before it.
+inline std::string stamp(std::string_view line) {
+    if (line.empty() || line.front() == ' ') return {};
+    if (line.size() > 10 && line[4] == '-' && line[7] == '-' && line[10] == 'T') return {};
+    timespec now{};
+    ::clock_gettime(CLOCK_REALTIME, &now);
+    tm utc{};
+    ::gmtime_r(&now.tv_sec, &utc);
+    char day[24], text[40];
+    std::strftime(day, sizeof(day), "%Y-%m-%dT%H:%M:%S", &utc);
+    const int size = std::snprintf(text, sizeof(text), "%s.%03dZ ", day, static_cast<int>(now.tv_nsec / 1000000));
+    return std::string(text, static_cast<size_t>(size));
+}
+
+inline void write_line(const TeeState& state, std::string_view line) {
+    std::string text = stamp(line);
+    text += state.filter != nullptr ? state.filter(line) : std::string(line);
+    text += '\n';
+    write_fully(state.log_fd, text.data(), text.size());
+    // Onto the disk at once: a freeze these lines tell of may take the computer with it.
+    if (line.rfind("rosemary: health:", 0) == 0) ::fdatasync(state.log_fd);
+}
+
 inline void* tee_thread(void* arg) {
     auto* state = static_cast<TeeState*>(arg);
     char buffer[4096];
+    std::string pending;
     for (;;) {
         const ssize_t got = ::read(state->read_fd, buffer, sizeof(buffer));
         if (got < 0) {
@@ -61,8 +92,14 @@ inline void* tee_thread(void* arg) {
         if (state->passthrough_fd >= 0 && passthrough_ready(state->passthrough_fd)) {
             write_fully(state->passthrough_fd, buffer, static_cast<size_t>(got));
         }
-        write_fully(state->log_fd, buffer, static_cast<size_t>(got));
+        pending.append(buffer, static_cast<size_t>(got));
+        size_t start = 0;
+        for (size_t end; (end = pending.find('\n', start)) != std::string::npos; start = end + 1) {
+            write_line(*state, std::string_view(pending).substr(start, end - start));
+        }
+        pending.erase(0, start);
     }
+    if (!pending.empty()) write_line(*state, pending);
     ::close(state->read_fd);
     delete state;
     return nullptr;
@@ -71,7 +108,7 @@ inline void* tee_thread(void* arg) {
 }  // namespace detail
 
 // Does nothing for an empty path or a file that can't be opened.
-inline bool start_session_log(const std::string& path) {
+inline bool start_session_log(const std::string& path, LineFilter filter = nullptr) {
     if (path.empty()) return false;
     const int log_fd =
         ::open(path.c_str(), O_WRONLY | O_CREAT | O_APPEND | O_CLOEXEC | O_NOFOLLOW, 0600);
@@ -86,7 +123,7 @@ inline bool start_session_log(const std::string& path) {
     const int passthrough = ::fcntl(STDOUT_FILENO, F_DUPFD_CLOEXEC, 0);
     detail::passthrough_fd_storage() = passthrough;
 
-    auto* state = new detail::TeeState{pipe_fds[0], log_fd, passthrough};
+    auto* state = new detail::TeeState{filter, pipe_fds[0], log_fd, passthrough};
     pthread_t thread{};
     if (::pthread_create(&thread, nullptr, detail::tee_thread, state) != 0) {
         delete state;

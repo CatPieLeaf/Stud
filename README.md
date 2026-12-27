@@ -97,7 +97,7 @@ It's a one-person project, built because I wanted a launcher that stays out of t
  - **Themes**: light or dark, your own colours, your desktop's accent or a moving rainbow, a background picture, see-through and blurred windows, rounded corners, shadows, a compact title bar, any installed font, and a spinning stud you can restyle
  - Export your settings and FastFlags to one file, and import them back
  - Translated into Portuguese, Brazilian Portuguese, Spanish, Russian and Ukrainian, [on Weblate](https://hosted.weblate.org/engage/stud/)
- - Export every session log as one tarball, for when you file a bug; join tickets are kept out of them
+ - Export every session log as one tarball, for when you file a bug; join tickets, access codes, account ids, names and addresses are kept out of them
 
 <br>
 

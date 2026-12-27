@@ -91,8 +91,7 @@ QString export_latest_log(QWidget* parent) {
         QCoreApplication::translate("stud::ui::LogExport", "Log files (*.log);;All files (*)"));
     if (target.isEmpty()) return {};
     if (!target.endsWith(QStringLiteral(".log"))) target += QStringLiteral(".log");
-    QFile::remove(target);
-    if (!QFile::copy(latest, target)) {
+    if (!copy_scrubbed_log(latest, target)) {
         QMessageBox::warning(parent, QStringLiteral("Stud"),
                              QCoreApplication::translate("stud::ui::LogExport", "Could not write %1.").arg(target));
         return {};

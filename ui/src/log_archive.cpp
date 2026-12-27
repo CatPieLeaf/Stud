@@ -129,6 +129,24 @@ bool gzip_to_file(const QString& target, const std::vector<char>& payload, QStri
 
 }  // namespace
 
+QByteArray scrubbed_log(const QByteArray& log) {
+    QByteArray kept;
+    for (const QByteArray& line : log.split('\n')) {
+        const std::string scrubbed = scrub_log_line(std::string_view(line.constData(), line.size()));
+        kept.append(scrubbed.data(), static_cast<qsizetype>(scrubbed.size())).append('\n');
+    }
+    kept.chop(1);
+    return kept;
+}
+
+bool copy_scrubbed_log(const QString& from, const QString& to) {
+    QFile log(from);
+    if (!log.open(QIODevice::ReadOnly)) return false;
+    const QByteArray kept = scrubbed_log(log.readAll());
+    QFile copy(to);
+    return copy.open(QIODevice::WriteOnly | QIODevice::Truncate) && copy.write(kept) == kept.size() && copy.flush();
+}
+
 bool write_log_tarball(const QString& target, const QStringList& files, QString* error,
                        const QStringList& client_logs) {
     if (files.isEmpty()) {
@@ -150,7 +168,7 @@ bool write_log_tarball(const QString& target, const QStringList& files, QString*
     for (const QString& path : files) {
         QFile file(path);
         if (!file.open(QIODevice::ReadOnly)) continue;  // vanished mid-export
-        const QByteArray contents = file.readAll();
+        const QByteArray contents = scrubbed_log(file.readAll());  // an older Stud kept more
         file.close();
         const std::string name =
             (root + QStringLiteral("/") + QFileInfo(path).fileName()).toStdString();
@@ -167,13 +185,7 @@ bool write_log_tarball(const QString& target, const QStringList& files, QString*
     for (const QString& path : client_logs) {
         QFile file(path);
         if (!file.open(QIODevice::ReadOnly)) continue;
-        QByteArray contents;
-        for (const QByteArray& line : file.readAll().split('\n')) {
-            const std::string scrubbed =
-                scrub_client_log_line(std::string_view(line.constData(), line.size()));
-            contents.append(scrubbed.data(), static_cast<qsizetype>(scrubbed.size()));
-            contents.append('\n');
-        }
+        const QByteArray contents = scrubbed_log(file.readAll());
         const std::string name =
             (root + QStringLiteral("/roblox/") + QFileInfo(path).fileName()).toStdString();
         if (tar_split(name) == 0) continue;

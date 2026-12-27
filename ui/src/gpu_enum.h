@@ -29,6 +29,9 @@ std::vector<GpuInfo> enumerate_gpus();
 // driver that doesn't start leaves its GPU out while the others still work.
 bool vulkan_available(uint32_t vendor_id = 0);
 
+// Every device Vulkan offers with its driver's version, or why it offers none.
+std::string vulkan_devices();
+
 // A /dev/dri render node and whether this user can open it.
 struct RenderNode {
     std::string path;

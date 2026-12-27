@@ -14,7 +14,7 @@ the source and is missing from this file, so this list cannot quietly go stale.
 
 | variable | default | what it does |
 |---|---|---|
-| `STUD_LOG_FILE` | unset | The session log. Stud sets it at launch and writes its own output and the client's there; set beforehand, Stud uses that file instead of making one under `~/.local/state/stud/logs`. |
+| `STUD_LOG_FILE` | unset | The session log. Stud sets it at launch and writes its own output and the client's there; set beforehand, Stud uses that file instead of making one under `~/.local/state/stud/logs`. Tickets, tokens, access codes, account ids, player and home folder names, emails and most of an IP address are taken out of every line, and the same line is written once a minute with a count of the others. |
 | `STUD_TEST_CLIENT` | unset | Tests only: the Roblox `.app` `code_signature_test` checks, instead of the Player Stud installed. |
 | `STUD_TEST_IDENTIFIER` | unset | Tests only: the code identifier that client is signed as, `com.Roblox.RobloxStudio` for Studio; the Player's when unset. |
 | `STUD_HOST_LD_LIBRARY_PATH` | unset | The host's `LD_LIBRARY_PATH`, restored for programs Stud starts on the desktop's behalf. A bundle sets this. |
@@ -23,7 +23,7 @@ the source and is missing from this file, so this list cannot quietly go stale.
 ## What Stud sets for the client
 
 These are Rosemary's own variables, set from Settings when Roblox starts. The
-`ROSEMARY_WINDOW_*`, `ROSEMARY_STATUS_ITEMS`, `ROSEMARY_BACKGROUND_FPS`, `ROSEMARY_NOTIFICATIONS`, `ROSEMARY_USER_NOTIFICATIONS`, `ROSEMARY_KEY_MAP`, `ROSEMARY_MAIN_THREAD_CORE`, `ROSEMARY_MAIN_THREAD_CORE_RESULT`, `ROSEMARY_SPARE_CPUS`, `ROSEMARY_MEMORY_SCOUT` and `ROSEMARY_REFUSED_PROGRAMS`
+`ROSEMARY_WINDOW_*`, `ROSEMARY_STATUS_ITEMS`, `ROSEMARY_BACKGROUND_FPS`, `ROSEMARY_NOTIFICATIONS`, `ROSEMARY_USER_NOTIFICATIONS`, `ROSEMARY_KEY_MAP`, `ROSEMARY_MAIN_THREAD_CORE`, `ROSEMARY_MAIN_THREAD_CORE_RESULT`, `ROSEMARY_SPARE_CPUS`, `ROSEMARY_MEMORY_SCOUT`, `ROSEMARY_HEALTH_LOG` and `ROSEMARY_REFUSED_PROGRAMS`
 switches come from Stud's fork of Rosemary, [rosemary-stud](https://github.com/CatPieLeaf/rosemary-stud). The
 ones below are Settings' to decide, `ROSEMARY_SCREEN_REFRESH_RATE` and
 `ROSEMARY_BACKGROUND_FPS` aside: set in Stud's own environment, the others are
@@ -36,6 +36,7 @@ log.
 | `ROSEMARY_PREFIX` | always | Stud's prefix, `~/.local/share/stud/prefix`. |
 | `ROSEMARY_DECORATIONS` | MacOS title bar | `client` for the macOS title bar, `server` for the desktop's own. |
 | `ROSEMARY_MENU` | MacOS title bar | `titlebar` with the menu bar, `none` without. |
+| `ROSEMARY_HEALTH_LOG` | always | `1`: a line a minute in the session log with the frame rate and what may limit it, what each thread waits in when Roblox stops responding, crashes, and changes of the window, display and sound. |
 | `ROSEMARY_CONTROL_EDIT_KEYS` | the Player | `1`: Ctrl for copy, cut and paste. |
 | `ROSEMARY_PLAIN_CTRL_CLICK` | the Player | `1`: a left click with Ctrl held reaches the game as a left click, not as the right click a Mac makes of it. |
 | `ROSEMARY_COMMAND_KEY` | Studio | `ctrl`: Ctrl as Command in every shortcut, as Studio on Windows has it (Ctrl+S saves, Ctrl+1 to 4 pick tools, Ctrl-click adds to a selection); Super takes Control's place. |

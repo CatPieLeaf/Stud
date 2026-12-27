@@ -147,5 +147,5 @@ endif()
 
 # What of the client's output may reach the session log.
 add_executable(stud_log_scrub_test log_scrub_test.cpp)
-target_include_directories(stud_log_scrub_test PRIVATE ${CMAKE_SOURCE_DIR}/ui/src)
+target_link_libraries(stud_log_scrub_test PRIVATE stud_ui_log_archive)
 add_test(NAME log_scrub_test COMMAND stud_log_scrub_test)

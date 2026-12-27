@@ -10,6 +10,7 @@ target_compile_definitions(stud_ui_notifications PRIVATE STUD_APP_ID="${STUD_APP
 # Writes a gzipped tar by hand; see log_archive.cpp.
 add_library(stud_ui_log_archive STATIC
     src/log_archive.cpp
+    src/log_scrub.cpp
 )
 target_include_directories(stud_ui_log_archive PUBLIC src)
 target_link_libraries(stud_ui_log_archive PUBLIC Qt6::Core miniz)

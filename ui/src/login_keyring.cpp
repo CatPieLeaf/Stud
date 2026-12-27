@@ -50,6 +50,11 @@ bool store(const QString& name, const QByteArray& jar) {
     return report(error, "save") && saved;
 }
 
+// Where the login was found or went, and whether it is one. Nothing in it is ever logged.
+void say(const char* what, const QByteArray& jar) {
+    std::printf("stud: login %s (%s)\n", what, jar.contains("ROBLOSECURITY") ? "signed in" : "signed out");
+}
+
 bool write_private(const QString& path, const QByteArray& data) {
     QSaveFile out(path);
     if (!out.open(QIODevice::WriteOnly)) return false;
@@ -69,6 +74,7 @@ void restore(client::Product product) {
         const QByteArray jar = file.readAll();
         file.close();
         file.setPermissions(QFileDevice::ReadOwner | QFileDevice::WriteOwner);
+        say("found on disk, as the last session left it", jar);
         if (!jar.isEmpty()) store(jar_name(product), jar);
         return;
     }
@@ -76,14 +82,21 @@ void restore(client::Product product) {
     const QByteArray key = jar_name(product).toUtf8();
     gchar* jar = secret_password_lookup_sync(schema(), nullptr, &error, "jar", key.constData(), nullptr);
     if (!report(error, "read")) return;
-    if (jar == nullptr) return;
+    if (jar == nullptr) {
+        std::printf("stud: login not in the keyring; Roblox starts signed out\n");
+        return;
+    }
     const QByteArray data = decode_jar(jar);
     secret_password_free(jar);
     if (data.isEmpty()) {
         std::fprintf(stderr, "stud: invalid login data in the keyring\n");
         return;
     }
-    if (!write_private(path, data)) std::fprintf(stderr, "stud: could not write the login for Roblox\n");
+    if (!write_private(path, data)) {
+        std::fprintf(stderr, "stud: could not write the login for Roblox\n");
+        return;
+    }
+    say("read from the keyring", data);
 }
 
 void seal(client::Product product) {
@@ -92,11 +105,16 @@ void seal(client::Product product) {
     QFile file(path);
     // No file is never a sign-out: signing out leaves a file without the login, and the
     // file is only gone once another Stud has already put it in the keyring.
-    if (!file.open(QIODevice::ReadOnly)) return;
+    if (!file.open(QIODevice::ReadOnly)) {
+        std::printf("stud: login already put away by another session\n");
+        return;
+    }
     const QByteArray jar = file.readAll();
     file.close();
     // Only removed once the keyring holds it, so a missing keyring never signs anyone out.
-    if (!jar.isEmpty() && store(jar_name(product), jar)) QFile::remove(path);
+    const bool stored = !jar.isEmpty() && store(jar_name(product), jar);
+    if (stored) QFile::remove(path);
+    say(stored ? "saved to the keyring" : "left on disk", jar);
 }
 
 }  // namespace stud::ui::login

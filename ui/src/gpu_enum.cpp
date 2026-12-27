@@ -134,9 +134,13 @@ namespace {
 // Rosemary draws Roblox's Metal on a Vulkan 1.1 GPU. A CPU device does not
 // count: Mesa installs lavapipe's manifest everywhere, and Roblox drawn by it
 // is far slower than the real GPU's OpenGL.
-bool vulkan_gpu_present(uint32_t vendor_id) {
+// `devices_text` gets every device with its driver, or why there is none.
+bool vulkan_gpu_present(uint32_t vendor_id, std::string* devices_text = nullptr) {
     void* loader = dlopen("libvulkan.so.1", RTLD_NOW | RTLD_LOCAL);
-    if (loader == nullptr) return false;
+    if (loader == nullptr) {
+        if (devices_text != nullptr) *devices_text = "none (libvulkan.so.1 is missing)";
+        return false;
+    }
     const auto get = reinterpret_cast<PFN_vkGetInstanceProcAddr>(dlsym(loader, "vkGetInstanceProcAddr"));
     const auto create = get == nullptr ? nullptr
                         : reinterpret_cast<PFN_vkCreateInstance>(get(VK_NULL_HANDLE, "vkCreateInstance"));
@@ -148,21 +152,41 @@ bool vulkan_gpu_present(uint32_t vendor_id) {
     info.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
     info.pApplicationInfo = &app;
     VkInstance instance = VK_NULL_HANDLE;
-    if (create != nullptr && create(&info, nullptr, &instance) == VK_SUCCESS) {
+    const VkResult made = create == nullptr ? VK_ERROR_INITIALIZATION_FAILED : create(&info, nullptr, &instance);
+    if (made != VK_SUCCESS && devices_text != nullptr) {
+        *devices_text = made == VK_ERROR_INCOMPATIBLE_DRIVER ? "none (no installed driver works)"
+                                                             : "none (vkCreateInstance: " + std::to_string(made) + ")";
+    }
+    if (made == VK_SUCCESS) {
         const auto enumerate =
             reinterpret_cast<PFN_vkEnumeratePhysicalDevices>(get(instance, "vkEnumeratePhysicalDevices"));
         const auto properties =
             reinterpret_cast<PFN_vkGetPhysicalDeviceProperties>(get(instance, "vkGetPhysicalDeviceProperties"));
+        const auto properties2 =
+            reinterpret_cast<PFN_vkGetPhysicalDeviceProperties2>(get(instance, "vkGetPhysicalDeviceProperties2"));
         const auto destroy = reinterpret_cast<PFN_vkDestroyInstance>(get(instance, "vkDestroyInstance"));
         uint32_t count = 0;
         if (enumerate != nullptr && properties != nullptr && enumerate(instance, &count, nullptr) == VK_SUCCESS) {
             std::vector<VkPhysicalDevice> devices(count);
             if (enumerate(instance, &count, devices.data()) >= VK_SUCCESS) {
-                for (uint32_t i = 0; i < count && !found; ++i) {
+                for (uint32_t i = 0; i < count && (!found || devices_text != nullptr); ++i) {
                     VkPhysicalDeviceProperties device{};
                     properties(devices[i], &device);
-                    found = device.deviceType != VK_PHYSICAL_DEVICE_TYPE_CPU && device.apiVersion >= VK_API_VERSION_1_1 &&
-                            (vendor_id == 0 || device.vendorID == vendor_id);
+                    found |= device.deviceType != VK_PHYSICAL_DEVICE_TYPE_CPU && device.apiVersion >= VK_API_VERSION_1_1 &&
+                             (vendor_id == 0 || device.vendorID == vendor_id);
+                    if (devices_text == nullptr) continue;
+                    if (!devices_text->empty()) *devices_text += "; ";
+                    *devices_text += std::string(device.deviceName) + ", Vulkan " +
+                                     std::to_string(VK_API_VERSION_MAJOR(device.apiVersion)) + "." +
+                                     std::to_string(VK_API_VERSION_MINOR(device.apiVersion));
+                    if (properties2 == nullptr || device.apiVersion < VK_API_VERSION_1_2) continue;
+                    VkPhysicalDeviceDriverProperties driver{};
+                    driver.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DRIVER_PROPERTIES;
+                    VkPhysicalDeviceProperties2 all{};
+                    all.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
+                    all.pNext = &driver;
+                    properties2(devices[i], &all);
+                    *devices_text += std::string(", ") + driver.driverName + " " + driver.driverInfo;
                 }
             }
         }
@@ -174,6 +198,15 @@ bool vulkan_gpu_present(uint32_t vendor_id) {
 
 }
 #endif
+
+std::string vulkan_devices() {
+    std::string text;
+#if __has_include(<vulkan/vulkan.h>)
+    vulkan_gpu_present(0, &text);
+    if (text.empty()) text = "none";
+#endif
+    return text;
+}
 
 bool vulkan_available([[maybe_unused]] uint32_t vendor_id) {
 #if __has_include(<vulkan/vulkan.h>)

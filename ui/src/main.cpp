@@ -17,6 +17,7 @@
 #include "gpu_enum.h"
 #include "launch_uri.h"
 #include "loading_screen.h"
+#include "log_archive.h"
 #include "log_scrub.h"
 #include "mac_client.h"
 #include "customization.h"
@@ -108,12 +109,14 @@ bool g_relaunch_pending = false;
 QByteArray g_deep_link;
 stud::ui::GameActivity* g_activity = nullptr;
 stud::ui::client::Product g_product = stud::ui::client::Product::Player;
-// The client's stdout/stderr pipe; closed here once it has started.
+// The client's stdout and stderr pipes; closed here once it has started. Apart, so that an error
+// can't land in the middle of a line of Roblox's, which it writes in blocks.
 int g_output_write = -1;
+int g_errors_write = -1;
 // A Player that exits before its app starts failed to start, whatever its code.
 std::atomic<bool> g_client_app_started{false};
 
-void forward_line(QByteArray line) {
+void forward_line(QByteArray line, stud::ui::RepeatedLines& repeated) {
     if (!g_client_app_started.load(std::memory_order_relaxed) &&
         line.contains("[FLog::SingleSurfaceApp] initializeWithAppStarter")) {
         g_client_app_started.store(true, std::memory_order_relaxed);
@@ -126,25 +129,28 @@ void forward_line(QByteArray line) {
         }, Qt::QueuedConnection);
     }
     if (!g_deep_link.isEmpty()) line.replace(g_deep_link, "<deep link>");
-    const std::string scrubbed =
-        stud::ui::scrub_client_log_line(std::string_view(line.constData(), line.size()));
-    std::fwrite(scrubbed.data(), 1, scrubbed.size(), stdout);
-    std::fputc('\n', stdout);
+    const std::string scrubbed = stud::ui::scrub_log_line(std::string_view(line.constData(), line.size()));
+    // In one call: the other pipe's thread writes too.
+    std::string text;
+    const bool keep = repeated.keep(scrubbed, stud::ui::RepeatedLines::Clock::now(), text);
+    if (keep) text += scrubbed + '\n';
+    std::fwrite(text.data(), 1, text.size(), stdout);
 }
 
 // The client logs from any thread and a full pipe blocks it, so the pipe is as
 // large as allowed and a thread of its own drains it. False when the pipe
 // cannot be made; the client then writes to this process's stdout.
-bool start_output_reader() {
+bool start_output_reader(int& write_end) {
     int fds[2];
     if (::pipe2(fds, O_CLOEXEC) != 0) return false;
     if (std::ifstream max_size{"/proc/sys/fs/pipe-max-size"}) {
         int bytes = 0;
         if (max_size >> bytes && bytes > 0) ::fcntl(fds[0], F_SETPIPE_SZ, bytes);
     }
-    g_output_write = fds[1];
+    write_end = fds[1];
     std::thread([read_fd = fds[0]] {
         QByteArray pending;
+        stud::ui::RepeatedLines repeated;
         char buffer[1 << 16];
         for (;;) {
             const ssize_t got = ::read(read_fd, buffer, sizeof(buffer));
@@ -153,12 +159,13 @@ bool start_output_reader() {
             pending.append(buffer, got);
             qsizetype start = 0;
             for (qsizetype end; (end = pending.indexOf('\n', start)) >= 0; start = end + 1) {
-                forward_line(pending.mid(start, end - start));
+                forward_line(pending.mid(start, end - start), repeated);
             }
             pending.remove(0, start);
             std::fflush(stdout);
         }
-        if (!pending.isEmpty()) forward_line(pending);
+        if (!pending.isEmpty()) forward_line(pending, repeated);
+        std::fputs(repeated.counts().c_str(), stdout);
         std::fflush(stdout);
         ::close(read_fd);
     }).detach();
@@ -424,6 +431,7 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
         QStringLiteral("ROSEMARY_USER_NOTIFICATIONS"), QStringLiteral("ROSEMARY_KEY_MAP"),
         QStringLiteral("ROSEMARY_MAIN_THREAD_CORE"), QStringLiteral("ROSEMARY_MAIN_THREAD_CORE_RESULT"),
         QStringLiteral("ROSEMARY_SPARE_CPUS"), QStringLiteral("ROSEMARY_MEMORY_SCOUT"),
+        QStringLiteral("ROSEMARY_HEALTH_LOG"),
     };
     for (const QString& name : env.keys()) {
         if (loads_code(name) || kFromSettings.contains(name)) env.remove(name);
@@ -507,6 +515,7 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
     // Ctrl; Studio for every shortcut, as on Windows, with Super for Control.
     env.insert(QStringLiteral("ROSEMARY_MAIN_THREAD_CORE"), QStringLiteral("auto"));
     env.insert(QStringLiteral("ROSEMARY_MEMORY_SCOUT"), QStringLiteral("1"));
+    env.insert(QStringLiteral("ROSEMARY_HEALTH_LOG"), QStringLiteral("1"));
     env.insert(QStringLiteral("ROSEMARY_MAIN_THREAD_CORE_RESULT"), main_thread_core_result(product));
     // Read once: GameMode narrows Stud's own processors after the first start.
     static const std::string spare = stud::ui::cpu::spare(stud::ui::cpu::fastest());
@@ -856,6 +865,32 @@ void register_with_gamemode() {
     }
 }
 
+// Names the session's log and the boot it runs in until Stud exits, so that the next one can tell
+// a session that was cut off.
+std::string open_session_path() { return stud::paths::state_dir() + "/open-session"; }
+
+void note_open_session(const QString& log) {
+    std::string boot;
+    std::ifstream("/proc/sys/kernel/random/boot_id") >> boot;
+    std::string last_log, last_boot;
+    if (std::ifstream last{open_session_path()}; last >> last_log >> last_boot) {
+        std::printf("stud: the last session, %s, was cut off: %s\n", last_log.c_str(),
+                    last_boot == boot ? "Stud was killed or crashed" : "the computer has restarted since");
+    }
+    std::ofstream(open_session_path()) << log.toStdString() << '\n' << boot << '\n';
+    std::atexit([] { ::unlink(open_session_path().c_str()); });
+}
+
+// Programs the kernel has killed for want of memory since it started.
+long out_of_memory_kills() {
+    std::ifstream stats("/proc/vmstat");
+    std::string name;
+    for (long value = 0; stats >> name >> value;) {
+        if (name == "oom_kill") return value;
+    }
+    return 0;
+}
+
 // One log per session under ~/.local/state/stud/logs; the last ten are kept.
 void start_session_log() {
     if (!qEnvironmentVariable("STUD_LOG_FILE").isEmpty()) return;
@@ -871,8 +906,9 @@ void start_session_log() {
         QStringLiteral("session-%1.log")
             .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-hhmmss"))));
     qputenv("STUD_LOG_FILE", path.toUtf8());
-    stud::logging::start_session_log(path.toStdString());
+    stud::logging::start_session_log(path.toStdString(), stud::ui::scrub_log_line);
     std::printf("stud: session log %s\n", qPrintable(path));
+    note_open_session(QFileInfo(path).fileName());
 }
 
 void open_settings_for_launch_failure(const QString& reason) {
@@ -1281,15 +1317,14 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
         std::printf("stud: the client runs on its %d fastest processors (%d cores)\n",
                     stud::ui::cpu::logical_cpus(fastest), stud::ui::cpu::physical_cores(fastest));
     }
-    const int output = start_output_reader() ? g_output_write : -1;
-    g_client->setChildProcessModifier([output, cores, restrict = !fastest.empty()] {
-        if (output >= 0) {
-            ::dup2(output, STDOUT_FILENO);
-            ::dup2(output, STDERR_FILENO);
-        }
+    const int output = start_output_reader(g_output_write) ? g_output_write : -1;
+    const int errors = start_output_reader(g_errors_write) ? g_errors_write : output;
+    g_client->setChildProcessModifier([output, errors, cores, restrict = !fastest.empty()] {
+        if (output >= 0) ::dup2(output, STDOUT_FILENO);
+        if (errors >= 0) ::dup2(errors, STDERR_FILENO);
         if (restrict) ::sched_setaffinity(0, sizeof(cores), &cores);
     });
-    QObject::connect(g_client, &QProcess::finished, qApp, [product](int code, QProcess::ExitStatus status) {
+    QObject::connect(g_client, &QProcess::finished, qApp, [product, killed = out_of_memory_kills()](int code, QProcess::ExitStatus status) {
         const bool never_started = product == stud::ui::client::Product::Player &&
                                    !g_client_app_started.load(std::memory_order_relaxed);
         const bool crashed =
@@ -1299,6 +1334,9 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
         }
         std::printf("stud: Roblox exited (%s %d)\n",
                     status == QProcess::CrashExit ? "signal" : "code", code);
+        if (const long now = out_of_memory_kills(); now > killed) {
+            std::printf("stud: the system ran out of memory while Roblox ran and killed %ld program(s)\n", now - killed);
+        }
         if (g_activity != nullptr) g_activity->left();
         stud::ui::login::seal(product);
         stud::ui::close_loading_screen();
@@ -1318,9 +1356,9 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
     g_client->start();
     stud::ui::sounds::stop_music();
     // Close our copy so the reader sees EOF when the client and its children exit.
-    if (g_output_write >= 0) {
-        ::close(g_output_write);
-        g_output_write = -1;
+    for (int* end : {&g_output_write, &g_errors_write}) {
+        if (*end >= 0) ::close(*end);
+        *end = -1;
     }
     if (!g_client->waitForStarted(10000)) {
         open_settings_for_launch_failure(
@@ -1495,6 +1533,7 @@ void refresh_stud() {
         ::dup2(passthrough, STDOUT_FILENO);
         ::dup2(passthrough, STDERR_FILENO);
     }
+    ::unlink(open_session_path().c_str());
     ::execve(arguments.front().c_str(), pointers(arguments).data(), pointers(environment).data());
     std::fprintf(stderr, "stud: could not start Stud again: %s\n", std::strerror(errno));
 }
@@ -1564,8 +1603,7 @@ void show_crash_dialog(const QString& which_process) {
                     ? dialog.selectedFiles().first()
                     : QString();
             if (!target.isEmpty()) {
-                QFile::remove(target);
-                if (!QFile::copy(log, target)) {
+                if (!stud::ui::copy_scrubbed_log(log, target)) {
                     QMessageBox::warning(
                         nullptr, QStringLiteral("Stud"),
                         QCoreApplication::translate("stud::ui::Main", "Could not write %1.").arg(target));

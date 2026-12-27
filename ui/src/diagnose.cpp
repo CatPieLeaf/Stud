@@ -1,8 +1,17 @@
 #include "diagnose.h"
 
+#include <QtCore/QDir>
 #include <QtCore/QFileInfo>
 #include <QtCore/QProcess>
+#include <QtCore/QJsonDocument>
+#include <QtCore/QJsonObject>
+#include <QtCore/QStandardPaths>
+#include <QtCore/QStorageInfo>
 #include <QtCore/QString>
+#include <QtCore/QSysInfo>
+#include <QtGui/QGuiApplication>
+#include <QtGui/QInputMethod>
+#include <QtGui/QScreen>
 
 #include <array>
 #include <cstdarg>
@@ -23,6 +32,7 @@
 #include <sys/utsname.h>
 #include <unistd.h>
 
+#include "log_archive.h"
 #include "mac_client.h"
 #include "stud_commit.h"
 #include "gpu_enum.h"
@@ -149,11 +159,34 @@ void report_cpu() {
         }
         line("cpu instructions", present);
     }
+    // What decides how fast it may run. Each is missing on some computers.
+    const auto word = [](const std::string& path) {
+        std::string text;
+        std::ifstream(path) >> text;
+        return text.empty() ? std::string("unknown") : text;
+    };
+    std::string power = "profile " + word("/sys/firmware/acpi/platform_profile") + ", governor " +
+                        word("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor");
+    if (const std::string wish = word("/sys/devices/system/cpu/cpu0/cpufreq/energy_performance_preference");
+        wish != "unknown") {
+        power += " (" + wish + ")";
+    }
+    for (const QString& supply : QDir(QStringLiteral("/sys/class/power_supply")).entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+        const std::string path = "/sys/class/power_supply/" + supply.toStdString();
+        if (word(path + "/type") == "Battery" && word(path + "/scope") != "Device" && word(path + "/status") == "Discharging") {
+            power += ", on battery";
+        }
+    }
+    line("power", power);
     const std::string mem = proc_field("/proc/meminfo", "MemTotal");
     if (!mem.empty()) {
         // kB to MB, like the header's other memory figures.
         try {
-            line("memory", std::to_string(std::stoll(mem) / 1024) + " MB");
+            const auto megabytes = [](const char* field) {
+                return std::to_string(std::stoll("0" + proc_field("/proc/meminfo", field)) / 1024) + " MB";
+            };
+            line("memory", megabytes("MemTotal") + ", " + megabytes("MemAvailable") + " available");
+            line("swap", megabytes("SwapTotal") + ", " + megabytes("SwapFree") + " free");
         } catch (const std::exception&) {
             line("memory", mem);
         }
@@ -208,6 +241,25 @@ void report_gpus(const stud::config::StudSettings& settings) {
         add(text);
     }
     line("drm nodes", nodes);
+    line("vulkan devices", stud::ui::vulkan_devices());
+    for (const QScreen* screen : QGuiApplication::screens()) {
+        const QSize size = screen->size();
+        out("  %-22s %dx%d at %.0f Hz, scale %.2f%s\n", "screen", size.width(), size.height(), screen->refreshRate(),
+            screen->devicePixelRatio(), screen == QGuiApplication::primaryScreen() ? ", primary" : "");
+    }
+
+    // Where Vulkan's loader looks for drivers, the Flatpak runtime's folder included.
+    QStringList folders = QStandardPaths::locateAll(QStandardPaths::GenericDataLocation, QStringLiteral("vulkan/icd.d"),
+                                                    QStandardPaths::LocateDirectory);
+    folders << QStringLiteral("/etc/vulkan/icd.d") << QStringLiteral("/usr/lib/x86_64-linux-gnu/GL/vulkan/icd.d");
+    QStringList drivers;
+    for (const QString& folder : folders) drivers += QDir(folder).entryList({QStringLiteral("*.json")}, QDir::Files);
+    drivers.removeDuplicates();
+    drivers.removeIf([](const QString& name) { return name.contains(QLatin1String("i686")); });  // 32-bit
+    line("vulkan drivers", drivers.isEmpty() ? "none found" : drivers.join(QStringLiteral(", ")).toStdString());
+    for (const char* name : {"VK_DRIVER_FILES", "VK_ICD_FILENAMES", "VK_LOADER_DRIVERS_SELECT", "VK_LOADER_DRIVERS_DISABLE"}) {
+        if (qEnvironmentVariableIsSet(name)) line(name, qEnvironmentVariable(name).toStdString());
+    }
 }
 
 }  // namespace
@@ -246,6 +298,8 @@ void build_diagnostics() {
 
     out("system\n");
     line("kernel", std::string(uts.sysname) + " " + uts.release + " " + uts.machine);
+    line("distribution", QSysInfo::prettyProductName().toStdString());
+    line("package", stud::config::in_flatpak() ? "flatpak" : qEnvironmentVariableIsSet("APPIMAGE") ? "appimage" : "native");
     line("glibc", ::gnu_get_libc_version());
     line("session", qEnvironmentVariable("XDG_SESSION_TYPE").toStdString());
     line("desktop", qEnvironmentVariable("XDG_CURRENT_DESKTOP").toStdString());
@@ -260,8 +314,16 @@ void build_diagnostics() {
     line("data", stud::paths::data_dir());
     line("cache", stud::paths::cache_dir());
     line("logs", stud::paths::log_dir());
+    const QStorageInfo disk(QString::fromStdString(stud::paths::data_dir()));
+    line("disk", disk.fileSystemType().toStdString() + ", " + std::to_string(disk.bytesAvailable() / 1000000000) + " GB free");
     line("config file", exists_size(stud::config::default_config_path()));
-    line("flag overrides", exists_size(stud::config::default_flag_overrides_path()));
+    for (const auto& [label, path] : {std::pair("roblox flags", stud::config::default_flag_overrides_path()),
+                                      std::pair("studio flags", stud::config::default_studio_flags_path())}) {
+        QFile file(QString::fromStdString(path));
+        if (!file.open(QIODevice::ReadOnly)) continue;
+        const QJsonDocument flags = QJsonDocument::fromJson(file.readAll());
+        line(label, flags.isObject() ? flags.toJson(QJsonDocument::Compact).toStdString() : "unreadable");
+    }
     out("\n");
 
     out("configuration\n");
@@ -293,6 +355,20 @@ void build_diagnostics() {
         line("server region", yes_no(settings.server_region_notification));
         line("gamemode", yes_no(settings.gamemode));
         line("system tray", yes_no(settings.system_tray));
+        line("render scale", std::to_string(settings.render_scale) + "%, " + settings.upscaler);
+        line("frame generation", settings.frame_generation + ", " + settings.frame_generation_tool);
+        line("fast mix", yes_no(settings.fast_mix));
+        line("game controllers", yes_no(settings.game_controllers));
+        line("key map", std::to_string(settings.key_map.size()) + " key(s)");
+        line("language", settings.language);
+        line("launch wrapper", settings.launch_wrapper);
+        // Names only: a value may be anything, a key to something included.
+        std::string names;
+        for (const QString& each : QString::fromStdString(settings.environment).split(QLatin1Char('\n'))) {
+            const QString name = each.section(QLatin1Char('='), 0, 0).trimmed();
+            if (!name.isEmpty()) names += (names.empty() ? "" : ", ") + name.toStdString();
+        }
+        line("environment", names);
     }
     out("\n");
 
@@ -316,6 +392,7 @@ void build_diagnostics() {
     out("\n");
 
     out("input\n");
+    line("keyboard", QGuiApplication::inputMethod()->locale().name().toStdString());
     report_controllers();
     out("\n");
 
@@ -335,7 +412,7 @@ void write_diagnostics() {
 std::string diagnostics_text() {
     g_text.clear();
     build_diagnostics();
-    return std::move(g_text);
+    return scrubbed_log(QByteArray::fromStdString(g_text)).toStdString();
 }
 
 }  // namespace stud::ui
