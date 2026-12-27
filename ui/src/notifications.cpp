@@ -41,7 +41,8 @@ bool fullscreen(bool studio) {
 
 // Into a running client's banner, when the setting asks for it there; a client
 // that is not running refuses the connection.
-bool show_in_client(const QString& summary, const QString& body) {
+// Into the running client's banner, when the setting and its window ask for it there.
+static bool show_in_client(const QString& summary, const QString& body) {
     std::string where = stud::config::StudSettings().notifications;
     try {
         where = stud::config::load_settings(stud::config::default_config_path()).notifications;

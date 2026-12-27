@@ -1,6 +1,5 @@
 #include "client_notifications.h"
 
-#include "notifications.h"
 #include "stud/settings.h"
 #include "stud/stud_paths.h"
 
@@ -97,7 +96,6 @@ private:
         QStringList lines{fields[3], fields[4]};
         lines.removeAll(QString());
         const QString body = lines.join(QLatin1Char('\n'));
-        if (show_in_client(title, body)) return;
         const QString before = id_of(client, fields[1]);
         if (portal_) {
             const QString id = before.isEmpty() ? QStringLiteral("roblox-%1").arg(sent_++) : before;
