@@ -8,6 +8,8 @@
 #include <QRegularExpression>
 #include <QSaveFile>
 
+#include <algorithm>
+
 namespace stud::ui::roblox_settings {
 
 namespace {
@@ -77,6 +79,13 @@ void set_frame_cap(int value, const QList<int>& screen_rates) {
             if (out.open(QIODevice::WriteOnly) && out.write(lifted.toUtf8()) >= 0) out.commit();
         }
     }
+}
+
+bool cap_above_screens(const QString& xml, const QList<int>& screen_rates) {
+    const auto cap = read(xml, QStringLiteral("FramerateCap"));
+    if (!cap || screen_rates.isEmpty()) return false;
+    const int value = cap->second.toInt();
+    return value != kUncapped && value > *std::max_element(screen_rates.begin(), screen_rates.end());
 }
 
 }  // namespace stud::ui::roblox_settings

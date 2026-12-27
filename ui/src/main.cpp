@@ -24,6 +24,7 @@
 #include "notifications.h"
 #include "client_notifications.h"
 #include "key_map.h"
+#include "roblox_settings.h"
 #include "screenshots.h"
 #include "sounds.h"
 #include "settings_window.h"
@@ -531,7 +532,17 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
                             product == stud::ui::client::Product::Player;
     const bool mako = generating && settings.frame_generation == "mako";
     const bool openfg = generating && settings.frame_generation == "openfg";
-    const bool uncapped = generating || !stud::config::waits_for_refresh(settings);
+    // Told the screen's rate, Roblox never draws faster, whatever cap its own settings have. A cap
+    // above it is the user's choice, and VSync still shows only whole frames.
+    const auto own_cap = [&] {
+        if (product != stud::ui::client::Product::Player || settings.renderer == "opengl") return false;
+        QFile file(stud::ui::roblox_settings::player_file());
+        if (!file.open(QIODevice::ReadOnly)) return false;
+        QList<int> screen_rates;
+        for (const QScreen* each : QGuiApplication::screens()) screen_rates << qRound(each->refreshRate());
+        return stud::ui::roblox_settings::cap_above_screens(QString::fromUtf8(file.readAll()), screen_rates);
+    };
+    const bool uncapped = generating || !stud::config::waits_for_refresh(settings) || own_cap();
     if (uncapped && !env.contains(QStringLiteral("ROSEMARY_SCREEN_REFRESH_RATE"))) {
         env.insert(QStringLiteral("ROSEMARY_SCREEN_REFRESH_RATE"), QStringLiteral("9999"));
     }

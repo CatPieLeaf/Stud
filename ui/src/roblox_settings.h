@@ -31,4 +31,7 @@ QString with_frame_cap(const QString& xml, int value, const QList<int>& screen_r
 // stops at 240), or the screen's refresh rate for one that waits for it.
 void set_frame_cap(int value, const QList<int>& screen_rates);
 
+// Whether the user chose, in Roblox, a cap above every screen's rate.
+bool cap_above_screens(const QString& xml, const QList<int>& screen_rates);
+
 }  // namespace stud::ui::roblox_settings
