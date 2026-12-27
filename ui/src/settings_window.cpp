@@ -1731,7 +1731,7 @@ void SettingsWindow::loadFromDisk() {
         themeWindowOpacitySpin_->setValue(100 - settings.theme_transparency);
         themeBlurCheck_->setChecked(settings.theme_blur);
         themeElementOpacitySpin_->setValue(settings.theme_element_opacity);
-        const QSignalBlocker quiet_overlay(themeOverlaySpin_), quiet_corner(themeWindowRadiusSpin_),
+        const QSignalBlocker quiet_overlay(themeOverlaySpin_), quiet_corner(themeWindowRadiusSpin_), quiet_window_shadow(themeWindowShadowSpin_),
             quiet_title(themeTitleOpacitySpin_), quiet_blur_radius(themeShadowBlurSpin_), quiet_shadow(themeShadowOpacitySpin_),
             quiet_outlines(themeOutlinesCheck_);
         themeOverlaySpin_->setValue(settings.theme_overlay);
@@ -1747,6 +1747,7 @@ void SettingsWindow::loadFromDisk() {
         themeSnowCheck_->setChecked(theme::look_of(settings).snow);
         themeWindowRadiusSpin_->setValue(settings.theme_window_radius);
         themeTitleOpacitySpin_->setValue(settings.theme_title_bar_opacity);
+        themeWindowShadowSpin_->setValue(settings.theme_window_shadow_radius);
         themeShadowBlurSpin_->setValue(settings.theme_shadow_blur);
         themeShadowOpacitySpin_->setValue(settings.theme_shadow_opacity);
         themeOutlinesCheck_->setChecked(settings.theme_outlines);
@@ -2110,6 +2111,7 @@ bool SettingsWindow::onSaveClicked() {
     settings.theme_font = selected_data(themeFontCombo_);
     settings.theme_mono_font = selected_data(themeMonoFontCombo_);
     settings.theme_title_bar_opacity = themeTitleOpacitySpin_->value();
+    settings.theme_window_shadow_radius = themeWindowShadowSpin_->value();
     settings.theme_shadow_blur = themeShadowBlurSpin_->value();
     settings.theme_shadow_opacity = themeShadowOpacitySpin_->value();
     settings.theme_outlines = themeOutlinesCheck_->isChecked();
@@ -2449,6 +2451,7 @@ void SettingsWindow::previewTheme() {
     look.title_minimise = themeTitleColours_[1];
     look.title_maximise = themeTitleColours_[2];
     look.title_opacity = themeTitleOpacitySpin_->value();
+    look.window_shadow = themeWindowShadowSpin_->value();
     look.shadow_blur = themeShadowBlurSpin_->value();
     look.shadow_opacity = themeShadowOpacitySpin_->value();
     look.outlines = themeOutlinesCheck_->isChecked();
@@ -2842,7 +2845,7 @@ void SettingsWindow::buildColoursCard(QVBoxLayout* tab) {
     heads({tr("Main"), tr("Secondary"), tr("Muted")});
     states(tr("Text"), {"text", "textSecondary", "textMuted"});
 
-    strip(tr("Lines"), {"grid", "lines", "outlines", "shadows"});
+    strip(tr("Lines"), {"grid", "lines", "outlines", "shadows", "windowShadows"});
 }
 
 // The box a colour opens under it.
@@ -3115,6 +3118,8 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     elements->addRow(tr("Corner radius"), number(themeRadiusSpin_, kAny, px, 0));
     elements->addRow(tr("Opacity"), number(themeElementOpacitySpin_, 100, percent, 100));
     elements->addRow(tr("Outlines"), toggle(themeOutlinesCheck_, true));
+    elements->addRow(tr("Shadow blur"), number(themeShadowBlurSpin_, kAny, px, 0));
+    elements->addRow(tr("Shadow opacity"), number(themeShadowOpacitySpin_, 100, percent, 100));
     elements->addRow(tr("Button texture"), choiceRow(themeButtonTexture_, tr("Choose picture"), picture_icon, tr("A picture on every button"),
                                                      [this] { return choosePicture(tr("Button texture")); }, preview));
     elements->addRow(tr("Button hover"), look_choice(themeHoverCombo_, {{tr("Fade"), "fade"}, {tr("Sweep"), "sweep"}, {tr("Sink"), "sink"}, {tr("Outline"), "outline"},
@@ -3123,16 +3128,15 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     elements->addRow(tr("Sliders"), look_choice(themeSliderCombo_, {{tr("Block"), "block"}, {tr("Round"), "round"}, {tr("Filled"), "filled"}, {tr("Line"), "line"}, {tr("Raised"), "raised"}}));
     elements->addRow(tr("Progress bar"), look_choice(themeProgressCombo_, {{tr("Sweep"), "sweep"}, {tr("Stripes"), "stripes"}, {tr("Blocks"), "blocks"}, {tr("Pulse"), "pulse"}}));
     elements->addRow(tr("Scrollbars"), look_choice(themeScrollbarCombo_, {{tr("Bar"), "bar"}, {tr("Thin"), "thin"}, {tr("Track"), "track"}, {tr("Accent"), "accent"}, {tr("Raised"), "raised"}}));
-    same_width({themeRadiusSpin_, themeElementOpacitySpin_, themeHoverCombo_, themeProgressCombo_, themeSwitchCombo_, themeSliderCombo_, themeScrollbarCombo_});
+    same_width({themeRadiusSpin_, themeElementOpacitySpin_, themeShadowBlurSpin_, themeShadowOpacitySpin_, themeHoverCombo_, themeProgressCombo_, themeSwitchCombo_, themeSliderCombo_, themeScrollbarCombo_});
 
     // ---- Windows --------------------------------------------------------
     auto* windows = form_in(Windows);
     windows->addRow(tr("Corner radius"), number(themeWindowRadiusSpin_, kAny, px, 0));
     windows->addRow(tr("Opacity"), number(themeWindowOpacitySpin_, 100, percent, 100, tr("How solid the background is")));
     windows->addRow(tr("Blur"), toggle(themeBlurCheck_, false, tr("Blurs what is behind the window")));
-    windows->addRow(tr("Border"), look_choice(themeBorderCombo_, {{tr("None"), "none"}, {tr("Rainbow"), "rainbow"}, {tr("Chase"), "chase"}, {tr("Pulse"), "pulse"}}));
-    windows->addRow(tr("Shadow blur"), number(themeShadowBlurSpin_, kAny, px, 0));
-    windows->addRow(tr("Shadow opacity"), number(themeShadowOpacitySpin_, 100, percent, 100));
+    windows->addRow(tr("Border"), look_choice(themeBorderCombo_, {{tr("None"), "none"}, {tr("Glow"), "glow"}, {tr("Rainbow"), "rainbow"}, {tr("Chase"), "chase"}, {tr("Pulse"), "pulse"}}));
+    windows->addRow(tr("Shadow radius"), number(themeWindowShadowSpin_, kAny, px, theme::Look().window_shadow));
     auto* title_bar = form_in(Windows, tr("Title bar"));
     title_bar->addRow(tr("Style"), look_choice(themeTitleBarCombo_, {{tr("Standard"), "standard"}, {tr("Compact"), "compact"}}));
     // The compact bar's three buttons: one small swatch each, then one reset for all three.
@@ -3160,7 +3164,7 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
     own->addRow(tr("Layout"), choice(settingsLayoutCombo_, {{tr("Grouped sidebar"), "grouped"}, {tr("Classic"), "classic"}, {tr("Tabs and two columns"), "tabs"}, {tr("Tiles"), "tiles"},
                                                             {tr("One long page"), "page"}, {tr("Folding sections"), "folds"}}));
     own->addRow(tr("Page change"), look_choice(themeTransitionCombo_, {{tr("Fade"), "fade"}, {tr("Slide"), "slide"}, {tr("None"), "none"}}));
-    same_width({themeWindowRadiusSpin_, themeWindowOpacitySpin_, themeBorderCombo_, themeShadowBlurSpin_, themeShadowOpacitySpin_, themeTitleBarCombo_, themeTitleOpacitySpin_,
+    same_width({themeWindowRadiusSpin_, themeWindowOpacitySpin_, themeBorderCombo_, themeWindowShadowSpin_, themeTitleBarCombo_, themeTitleOpacitySpin_,
                 settingsLayoutCombo_, themeTransitionCombo_});
 
 

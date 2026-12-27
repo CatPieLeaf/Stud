@@ -226,6 +226,7 @@ QWidget* window(QWidget* parent) {
         const double corner = std::min<double>(theme::window_radius(), std::min(face.width(), face.height()) / 2.0);
         QPainterPath shape;
         shape.addRoundedRect(QRectF(face), corner, corner);
+        theme::window_shadow(&p, face, corner, theme::window_shadow_reach());
         p.save();
         p.setClipPath(shape);
         theme::paint_background(&p, face);

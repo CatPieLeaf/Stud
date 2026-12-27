@@ -2502,6 +2502,10 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Shadow radius</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Title bar</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3262,6 +3266,10 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Shadows</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Window shadows</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

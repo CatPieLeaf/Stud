@@ -64,76 +64,45 @@ bool resizable(const QWidget* window) { return window->minimumSize() != window->
 // A drawn title bar takes the compositor's frame away, and its shadow with it. KWin draws one
 // again from tiles a window hands it (KDE only; elsewhere this does nothing), as Breeze does
 // for its menus: one soft square, its corners as they are and its edges stretched.
-constexpr int kShadowReach = 24;  // how far the shadow spreads past the window
-constexpr int kShadowDrop = 6;    // how much lower it falls than the window
+// How far the shadow's image goes past the window: its reach, and as far as it falls.
+int shadow_pad(int reach) { return reach + reach / 4; }
 
-// The window's shape, softened: `corner` is the window's own radius, so the shadow's corners
-// curve with it. Its corner tiles hold the whole curve and reach in under the window, with
-// the window's own shape cut out of them.
-QImage shadow_image(int corner) {
-    const int r = kShadowReach, c = std::max(corner, 1);
-    const int size = 2 * r + 2 * c + 1;
-    QImage body(size, size, QImage::Format_ARGB32_Premultiplied);
-    body.fill(Qt::transparent);
-    {
-        QPainter p(&body);
-        p.setRenderHint(QPainter::Antialiasing);
-        p.setPen(Qt::NoPen);
-        p.setBrush(QColor(0, 0, 0, 128));
-        p.drawRoundedRect(QRectF(r, r + kShadowDrop, 2 * c + 1, 2 * c + 1), corner, corner);
-    }
-    std::vector<float> alpha(size_t(size) * size);
-    for (int y = 0; y < size; ++y) {
-        for (int x = 0; x < size; ++x) alpha[size_t(y) * size + x] = qAlpha(body.pixel(x, y)) / 255.0f;
-    }
-    // Three box blurs each way come close to a Gaussian.
-    const int b = r / 3;
-    std::vector<float> line(size);
-    for (int pass = 0; pass < 3; ++pass) {
-        for (int axis = 0; axis < 2; ++axis) {
-            for (int i = 0; i < size; ++i) {
-                const auto at = [&](int j) -> float& {
-                    return axis == 0 ? alpha[size_t(i) * size + j] : alpha[size_t(j) * size + i];
-                };
-                for (int j = 0; j < size; ++j) {
-                    float sum = 0;
-                    for (int k = j - b; k <= j + b; ++k) sum += (k >= 0 && k < size) ? at(k) : 0.0f;
-                    line[j] = sum / float(2 * b + 1);
-                }
-                for (int j = 0; j < size; ++j) at(j) = line[j];
-            }
-        }
-    }
-    QImage image(size, size, QImage::Format_ARGB32_Premultiplied);
-    for (int y = 0; y < size; ++y) {
-        auto* row = reinterpret_cast<QRgb*>(image.scanLine(y));
-        for (int x = 0; x < size; ++x) row[x] = qRgba(0, 0, 0, int(alpha[size_t(y) * size + x] * 255.0f + 0.5f));
-    }
-    // Nothing under the window itself: a see-through window would show it as a dark inner band.
-    {
-        QPainter p(&image);
-        p.setRenderHint(QPainter::Antialiasing);
-        p.setCompositionMode(QPainter::CompositionMode_Clear);
-        p.setPen(Qt::NoPen);
-        p.setBrush(Qt::black);
-        p.drawRoundedRect(QRectF(r, r, 2 * c + 1, 2 * c + 1), corner, corner);
-    }
+QImage shadow_image(int corner, int reach) {
+    // As wide as the blur reaches from either side, or the shadow washes out.
+    const int pad = shadow_pad(reach), side = 2 * (corner + reach) + 1;
+    QImage image(side + 2 * pad, side + 2 * pad, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    QPainter p(&image);
+    p.setRenderHint(QPainter::Antialiasing);
+    const QRect face(pad, pad, side, side);
+    theme::window_shadow(&p, face, corner, reach);
+    // Nothing under the window itself, which can be see-through.
+    p.setCompositionMode(QPainter::CompositionMode_Clear);
+    p.setPen(Qt::NoPen);
+    p.setBrush(Qt::black);
+    p.drawRoundedRect(face, corner, corner);
     return image;
 }
 
 void set_shadow(QWidget* window, bool shown) {
     if (window->windowHandle() == nullptr) return;
-    const char* const kCorner = "stud-title-bar-shadow-corner";
+    const char* const kMade = "stud-title-bar-shadow-made";
     const int corner = theme::window_radius();
+    // No wider than what fits beside a window in the middle of its screen.
+    const QSize screen = window->screen()->size();
+    const int reach = std::min(theme::window_shadow_reach(), std::min(screen.width(), screen.height()) / 2);
+    shown = shown && reach > 0;
+    const bool glow = backdrop::glowing();
+    const QString made = QStringLiteral("%1 %2 %3 %4").arg(corner).arg(reach).arg(glow).arg((glow ? theme::kAccent : theme::kWindowShadow).rgba());
     auto* shadow = window->findChild<KWindowShadow*>(QString(), Qt::FindDirectChildrenOnly);
-    // Made again for a new radius: its tiles are the corners' shape.
-    if (shadow != nullptr && window->property(kCorner).toInt() != corner) {
+    // Made again for another radius or colour: its tiles are pictures of them.
+    if (shadow != nullptr && window->property(kMade).toString() != made) {
         delete shadow;
         shadow = nullptr;
     }
-    if (shadow == nullptr) {
-        const QImage image = shadow_image(corner);
-        const int r = kShadowReach, c = std::max(corner, 1), edge = r + c, middle = r + c;
+    if (shadow == nullptr && shown) {
+        const QImage image = shadow_image(corner, reach);
+        const int pad = shadow_pad(reach), edge = pad + corner + reach, middle = edge;
         const auto tile = [&image](const QRect& part) {
             auto t = KWindowShadowTile::Ptr::create();
             t->setImage(image.copy(part));
@@ -149,12 +118,12 @@ void set_shadow(QWidget* window, bool shown) {
         shadow->setBottomTile(tile({middle, far, 1, edge}));
         shadow->setBottomLeftTile(tile({0, far, edge, edge}));
         shadow->setLeftTile(tile({0, middle, edge, 1}));
-        shadow->setPadding(QMargins(r, r, r, r));
+        shadow->setPadding(QMargins(pad, pad, pad, pad));
         shadow->setWindow(window->windowHandle());
-        window->setProperty(kCorner, corner);
+        window->setProperty(kMade, made);
     }
     if (shown && !shadow->isCreated()) shadow->create();
-    if (!shown && shadow->isCreated()) shadow->destroy();
+    if (!shown && shadow != nullptr && shadow->isCreated()) shadow->destroy();
 }
 
 bool is_popup(const QWidget* window) {

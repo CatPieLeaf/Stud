@@ -40,6 +40,7 @@ inline QColor kMuted{0x84, 0x93, 0xa7};
 inline QColor kAccent{0xa6, 0xc8, 0xff};
 inline QColor kOnAccent{0x0c, 0x18, 0x29};
 inline QColor kShadow{0x00, 0x00, 0x00};
+inline QColor kWindowShadow{0x00, 0x00, 0x00, 0x80};
 inline QColor kPanel{0x15, 0x1c, 0x25};
 
 // How long the rainbow, and the stud's gradient wave, take to go round once.
@@ -118,6 +119,7 @@ struct Look {
     QString progress = QStringLiteral("sweep");
     QString scrollbar;  // theme_scrollbar in settings.h
     QString toggle, slider;  // theme_switch and theme_slider there
+    int window_shadow = 24;  // theme_window_shadow_radius in settings.h
     int shadow_blur = 0;
     int shadow_opacity = 100;
     bool outlines = true;
@@ -139,6 +141,10 @@ void set_legacy(bool on);
 bool legacy();
 
 int window_radius();
+// The shadow a window at `face` casts, `reach` pixels out and a little down; with the glow for a
+// border, the accent all round it.
+void window_shadow(QPainter* p, const QRect& face, double radius, int reach);
+int window_shadow_reach();
 // One line of Stud's own font at its own size: the unit spacing and icons are laid out in, so
 // a chosen font changes the text and not the layout around it.
 int layout_unit();

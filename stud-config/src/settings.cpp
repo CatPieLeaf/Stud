@@ -178,6 +178,7 @@ StudSettings load_settings(const std::string& path) {
                                      std::pair<const char*, int*>{"themeBackgroundBlur", &result.theme_background_blur},
                                      std::pair<const char*, int*>{"themeSlideshowBlur", &result.theme_slideshow_blur},
                                      std::pair<const char*, int*>{"themeShadowBlur", &result.theme_shadow_blur},
+                                     std::pair<const char*, int*>{"themeWindowShadowRadius", &result.theme_window_shadow_radius},
                                      std::pair<const char*, int*>{"themeParallaxSpeed", &result.theme_parallax_speed}}) {
         if (read_int(key, *field, "an integer") && *field < 0) {
             throw SettingsError("stud: config '" + path + "' has a \"" + key + "\" below 0");
@@ -196,7 +197,7 @@ StudSettings load_settings(const std::string& path) {
     read_text("installedTheme", result.installed_theme);
     read_bool("updateThemes", result.update_themes);
     read_text("themeOverlayTexture", result.theme_overlay_texture);
-    read_string("themeBorder", result.theme_border, {"none", "rainbow", "chase", "pulse"});
+    read_string("themeBorder", result.theme_border, {"none", "glow", "rainbow", "chase", "pulse"});
     read_bool("themeOutlines", result.theme_outlines);
     read_string("themeTitleBar", result.theme_title_bar, {"standard", "compact"});
     read_text("themeFont", result.theme_font);
@@ -475,6 +476,7 @@ void save_settings(const std::string& path, const StudSettings& settings) {
     doc.insert(QStringLiteral("themeOverlay"), settings.theme_overlay);
     doc.insert(QStringLiteral("themeSnow"), text(settings.theme_snow));
     doc.insert(QStringLiteral("themeShadowBlur"), settings.theme_shadow_blur);
+    doc.insert(QStringLiteral("themeWindowShadowRadius"), settings.theme_window_shadow_radius);
     doc.insert(QStringLiteral("themeBackgroundBlur"), settings.theme_background_blur);
     doc.insert(QStringLiteral("themeSlideshowBlur"), settings.theme_slideshow_blur);
     doc.insert(QStringLiteral("themeSlideshowGradient"), text(settings.theme_slideshow_gradient));

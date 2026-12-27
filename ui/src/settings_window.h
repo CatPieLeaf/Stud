@@ -135,6 +135,7 @@ private:
     QCheckBox* themeSnowCheck_ = nullptr;
     std::string themeSnow_ = "default";
     QSpinBox* themeWindowRadiusSpin_ = nullptr;
+    QSpinBox* themeWindowShadowSpin_ = nullptr;
     QComboBox* themeTitleBarCombo_ = nullptr;
     QComboBox* themeFontCombo_ = nullptr;
     QComboBox* themeMonoFontCombo_ = nullptr;

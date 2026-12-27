@@ -39,7 +39,7 @@ struct Effects {
     int cell = 32;
     bool turning = false;  // the background is the inside of a cubemap
     std::vector<int> scrolling;  // the speeds of the parallax layers, in pixels a second
-    QString border;        // "rainbow", "chase", "pulse" or "none"
+    QString border;        // "glow", "rainbow", "chase", "pulse" or "none"
     int radius = 0;        // of the windows' corners
 };
 
@@ -57,7 +57,9 @@ double scrolled(int speed);
 void set_scroll_speed(int percent);
 // How many times a cubemap has gone round.
 double turns();
-// The animated edge of a window whose surface is `area`, with its corners' `radius`.
+// Whether the windows' edge is the glow, which stands still.
+bool glowing();
+// The glowing or animated edge of a window whose surface is `area`, with its corners' `radius`.
 void paint_border(QPainter* p, const QRectF& area, double radius);
 
 // Draws this frame on `window`, whose background covers `area`, and keeps it going while such a

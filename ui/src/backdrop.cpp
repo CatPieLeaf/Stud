@@ -40,7 +40,7 @@ bool is(const char* pattern) { return g_effects.pattern == QLatin1String(pattern
 bool bordered() { return !g_effects.border.isEmpty() && g_effects.border != QLatin1String("none"); }
 bool scrolling() { return g_scroll_percent > 0 && std::ranges::any_of(g_effects.scrolling, [](int speed) { return speed != 0; }); }
 bool moving() {
-    return g_effects.snow || g_effects.turning || scrolling() || bordered() || is("drift") || is("lights") || is("twinkle");
+    return g_effects.snow || g_effects.turning || scrolling() || (bordered() && !glowing()) || is("drift") || is("lights") || is("twinkle");
 }
 
 // The frame `width` wide just inside `area`, and round its corners.
@@ -97,7 +97,7 @@ void step(QTimer* timer) {
         rate = std::max(rate, double(window->screen()->refreshRate()));
         // Only where something was or is now: the rest of the window is not painted again.
         QRegion region = (moved ? QRegion(area) : touched(area, last) + touched(area, now)) & open_part(window, area);
-        if (bordered()) region += edge(area);
+        if (bordered() && !glowing()) region += edge(area);
         if (!region.isEmpty()) window->repaint(region);
     }
     // Nothing to do until a window paints again.
@@ -199,6 +199,8 @@ void set_scroll_speed(int percent) { g_scroll_percent = percent; }
 
 double turns() { return g_seconds / kTurnSeconds; }
 
+bool glowing() { return g_effects.border == QLatin1String("glow"); }
+
 void paint_border(QPainter* p, const QRectF& area, double radius) {
     if (!bordered() || area.isEmpty()) return;
     const double t = std::fmod(g_seconds / kBorderSeconds, 1.0);
@@ -207,7 +209,7 @@ void paint_border(QPainter* p, const QRectF& area, double radius) {
     if (g_effects.border == QLatin1String("pulse")) {
         colour.setAlphaF(float(0.55 + 0.45 * std::sin(2 * M_PI * t)));
         brush = colour;
-    } else {
+    } else if (!glowing()) {
         QConicalGradient round(area.center(), -360.0 * t);
         if (g_effects.border == QLatin1String("rainbow")) {
             constexpr int kHues = 12;

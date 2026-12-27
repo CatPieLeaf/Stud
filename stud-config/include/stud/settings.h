@@ -144,7 +144,7 @@ struct StudSettings {
     // A picture tiled over the background, "" for none, and how strongly, in percent.
     std::string theme_overlay_texture;
     int theme_overlay_texture_opacity = 50;
-    // What moves round a window's edge: "none", "rainbow", "chase" or "pulse".
+    // A window's edge: "none", "glow", or one that moves: "rainbow", "chase" or "pulse".
     std::string theme_border = "none";
     // The shared theme this look came from (ui/src/theme_store.h), "" for the user's own, and
     // whether shared themes are brought up to date when Stud starts.
@@ -173,6 +173,8 @@ struct StudSettings {
     // Snow over the background: "on", "off", or "default" until the user chooses, which follows
     // kSnowByDefault of the Stud that runs.
     std::string theme_snow = "default";
+    // How far the windows' own shadow spreads, in logical pixels; 0 is none. The two after it are of what is in them.
+    int theme_window_shadow_radius = 24;
     int theme_shadow_blur = 0;
     int theme_shadow_opacity = 100;
     bool theme_outlines = true;

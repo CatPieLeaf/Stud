@@ -82,6 +82,7 @@ bool g_blur = false;
 int g_window_radius = 0;
 int g_overlay = 0;
 int g_shadow_blur = 0;
+int g_window_shadow = 0;
 int g_shadow_opacity = 100;
 bool g_outlines = true;
 bool g_legacy = false;
@@ -332,6 +333,7 @@ std::vector<Element> elements() {
         {"textSecondary", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Secondary text")), &kSecondary, false},
         {"textMuted", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Muted text")), &kMuted, false},
         {"shadows", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Shadows")), &kShadow, false},
+        {"windowShadows", name(QT_TRANSLATE_NOOP("stud::ui::theme", "Window shadows")), &kWindowShadow, false},
     };
 }
 
@@ -457,15 +459,15 @@ namespace {
 // `body`, a rounded rectangle, blurred `reach` pixels out. One small piece is blurred per
 // radius and reach, and its straight middle stretched to any size, so a new blur value costs
 // a handful of blurs, not one per size of element.
-void draw_blurred(QPainter* p, const QRect& body, double radius, int reach, int cut = -1) {
+void draw_blurred(QPainter* p, const QRect& body, double radius, int reach, int cut = -1, const QColor& colour = kShadow) {
     // Wide enough that the middle row and column run clear of every curve, the cut's too.
     const int k = int(std::ceil(radius)) + reach + std::max(cut, 0), piece = 2 * k + 1;
     const QRect target = body.adjusted(-reach, -reach, reach, reach);
     if (body.width() < piece || body.height() < piece) {
-        p->drawImage(target.topLeft(), blurred_face(body.size(), radius, reach, kShadow, cut));
+        p->drawImage(target.topLeft(), blurred_face(body.size(), radius, reach, colour, cut));
         return;
     }
-    const QImage image = blurred_face(QSize(piece, piece), radius, reach, kShadow, cut);
+    const QImage image = blurred_face(QSize(piece, piece), radius, reach, colour, cut);
     const int c = k + reach, s = image.width();
     const int xs[] = {0, c, c + 1, s}, ys[] = {0, c, c + 1, s};
     const int xt[] = {target.left(), target.left() + c, target.right() + 1 - c, target.right() + 1};
@@ -1703,7 +1705,7 @@ namespace {
 struct Base {
     QColor* colour;
     QColor dark;
-    enum Role { Tone, Accent, Shadow } role;
+    enum Role { Tone, Accent, Shadow, Fixed } role;
 };
 
 const std::vector<Base>& bases() {
@@ -1717,6 +1719,7 @@ const std::vector<Base>& bases() {
             list.push_back({accent, *accent, Base::Accent});
         }
         list.push_back({&kShadow, kShadow, Base::Shadow});
+        list.push_back({&kWindowShadow, kWindowShadow, Base::Fixed});
         return list;
     }();
     return all;
@@ -1815,7 +1818,7 @@ void compute(double hue) {
                                  QColor::fromHslF(hue, grid_accent.hslSaturationF(), accent_light));
     for (const Base& base : grid) {
         QColor c = base.role == Base::Shadow && g_look.light ? QColor(0, 0, 0, 64)
-                   : g_look.light                           ? inverted(base.dark)
+                   : g_look.light && base.role != Base::Fixed ? inverted(base.dark)
                                                             : base.dark;
         // Mirrored, the surfaces sit too close to a light page and lose their colour: in light
         // mode they stand further from the page, and more saturated.
@@ -1851,6 +1854,7 @@ void compute(double hue) {
     g_window_radius = g_look.window_radius;
     g_overlay = g_look.overlay;
     g_shadow_blur = g_look.shadow_blur;
+    g_window_shadow = g_look.window_shadow;
     g_shadow_opacity = g_look.shadow_opacity;
     g_outlines = g_look.outlines;
     for (QColor* surface : {&kView, &kCard, &kRaised, &kBar, &kPanel, &kField, &kPressed, &kHot}) {
@@ -2148,6 +2152,7 @@ Look look_of(const stud::config::StudSettings& settings) {
     look.slider = QString::fromStdString(settings.theme_slider);
     look.font = QString::fromStdString(settings.theme_font);
     look.mono_font = QString::fromStdString(settings.theme_mono_font);
+    look.window_shadow = settings.theme_window_shadow_radius;
     look.shadow_blur = settings.theme_shadow_blur;
     look.shadow_opacity = settings.theme_shadow_opacity;
     look.outlines = settings.theme_outlines;
@@ -2385,6 +2390,13 @@ void paint_background(QPainter* p, const QRect& r) {
 
 int shadow_reach() { return g_shadow_opacity > 0 ? g_shadow_blur : 0; }
 int window_radius() { return g_window_radius; }
+int window_shadow_reach() { return g_window_shadow; }
+
+void window_shadow(QPainter* p, const QRect& face, double radius, int reach) {
+    if (reach <= 0) return;
+    const bool glow = backdrop::glowing();
+    draw_blurred(p, face.translated(0, glow ? 0 : reach / 4), radius, reach, -1, glow ? kAccent : kWindowShadow);
+}
 
 int layout_unit() {
     QFont font = g_body_family.isEmpty() ? QApplication::font() : QFont(g_body_family);
