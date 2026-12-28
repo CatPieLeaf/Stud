@@ -50,6 +50,7 @@
 #include <QScrollBar>
 #include <QTimer>
 #include <QDateTime>
+#include <QFileInfo>
 #include <algorithm>
 
 namespace stud::ui::theme {
@@ -73,6 +74,7 @@ QColor kClear{0x20, 0x2b, 0x38, 0};  // kRaised, fully transparent: fades in as 
 QColor kDisabled{0x5d, 0x68, 0x78};
 QColor kAccentHot{0xc1, 0xd8, 0xfa};
 QString g_background;
+int g_pictures = 0;  // moves on when a picture's file changed, so all are read again
 bool g_stretch = false;
 bool g_grid = true;
 bool g_studs = false;
@@ -125,9 +127,10 @@ QImage still(QImageReader& reader) {
 // An animated one is its current frame, and plays while a window is there to show it.
 const QImage& background_picture() {
     static QString path;
+    static int read = 0;
     static QImage picture;
     static QMovie* movie = nullptr;
-    if (path != g_background) {
+    if (std::exchange(read, g_pictures) != g_pictures || path != g_background) {
         path = g_background;
         delete movie;
         movie = nullptr;
@@ -1441,9 +1444,7 @@ public:
                 draw_progress(painter, option->rect, done, busy);
                 // Drawn again for as long as it is on screen: a hidden one is not painted.
                 if (widget != nullptr && (busy || g_progress == QLatin1String("stripes") || g_progress == QLatin1String("pulse"))) {
-                    QTimer::singleShot(16, widget, [bar_widget = QPointer<QWidget>(const_cast<QWidget*>(widget))] {
-                        if (bar_widget != nullptr) bar_widget->update();
-                    });
+                    paint_again(const_cast<QWidget*>(widget));
                 }
                 return;
             }
@@ -1865,8 +1866,8 @@ void compute(double hue) {
         const float own = g_look.colours.empty() ? 1.0f : surface->alphaF();
         surface->setAlphaF(own * float(g_look.element_opacity) / 100.0f);
     }
-    static QString texture;
-    if (std::exchange(texture, g_look.button_texture) != g_look.button_texture) {
+    static std::pair<QString, int> texture;
+    if (const std::pair now{g_look.button_texture, g_pictures}; std::exchange(texture, now) != now) {
         g_button_picture = g_look.button_texture.isEmpty() ? QImage() : QImage(g_look.button_texture);
     }
 }
@@ -2003,8 +2004,36 @@ void forget_layers() {
 
 }
 
-void apply(const Look& look) {
+void paint_again(QWidget* widget) {
+    static constexpr char kAsked[] = "studPaintAgain";
+    if (widget->property(kAsked).toBool()) return;
+    widget->setProperty(kAsked, true);
+    QTimer::singleShot(16, widget, [widget] {
+        widget->setProperty(kAsked, false);
+        widget->update();
+    });
+}
+
+void apply(Look look) {
+    // Nothing past half the screen shows, and a shadow's picture grows with the square of it.
+    if (const QScreen* screen = QGuiApplication::primaryScreen()) {
+        const int most = std::min(screen->size().width(), screen->size().height()) / 2;
+        for (int* reach : {&look.radius, &look.window_radius, &look.shadow_blur, &look.window_shadow}) *reach = std::min(*reach, most);
+    }
     g_look = look;
+    // A theme's new version, or a picture saved again, has the same name.
+    QStringList files = {look.background, look.button_texture, look.overlay_texture, look.icons};
+    for (const auto& layer : look.parallax) files.append(QString::fromStdString(layer.picture));
+    for (QString& file : files) {
+        if (!file.isEmpty()) file += QLatin1Char(' ') + QString::number(QFileInfo(file).lastModified().toMSecsSinceEpoch());
+    }
+    static QStringList seen;
+    if (std::exchange(seen, files) != files) {
+        ++g_pictures;
+        g_layers.clear();
+        g_fitted_layers.clear();
+        set_icon_pack(QString());
+    }
     forget_layers();
     std::vector<int> speeds;
     for (const auto& layer : look.parallax) speeds.push_back(layer.speed);
@@ -2311,9 +2340,9 @@ void paint_background(QPainter* p, const QRect& r) {
     };
     // And a picture tiled over both.
     const auto texture = [p, &r] {
-        static QString file;
+        static std::pair<QString, int> file;
         static QPixmap tile;
-        if (std::exchange(file, g_look.overlay_texture) != g_look.overlay_texture) tile = QPixmap(g_look.overlay_texture);
+        if (const std::pair now{g_look.overlay_texture, g_pictures}; std::exchange(file, now) != now) tile = QPixmap(g_look.overlay_texture);
         if (tile.isNull() || g_look.overlay_texture_opacity <= 0) return;
         p->save();
         p->setOpacity(g_look.overlay_texture_opacity / 100.0);
@@ -2334,11 +2363,11 @@ void paint_background(QPainter* p, const QRect& r) {
     }
     if (g_look.cubemap) {
         // Half the window's own pixels, and once for every part painted in one frame.
-        static QString file;
+        static std::pair<QString, int> file;
         static Panorama panorama;
         static QImage view;
         static double seen = -1;
-        if (std::exchange(file, g_background) != g_background) panorama = Panorama::load(g_background), seen = -1;
+        if (const std::pair now{g_background, g_pictures}; std::exchange(file, now) != now) panorama = Panorama::load(g_background), seen = -1;
         const QSize half = r.size() / 2;
         if (seen != backdrop::turns() || view.size() != half) {
             seen = backdrop::turns();

@@ -98,7 +98,7 @@ protected:
         }
         if (!busy) return;
         // Drawn again for as long as it is on screen: a hidden one is not painted.
-        QTimer::singleShot(16, this, [this] { update(); });
+        theme::paint_again(this);
     }
 
 private:

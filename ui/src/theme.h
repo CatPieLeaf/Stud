@@ -133,7 +133,11 @@ struct Look {
 
 // Applies the look to the whole application. Call once QApplication exists.
 // Sets the colours above, the style and the style sheet for `look`. Safe to call again.
-void apply(const Look& look = {});
+void apply(Look look = {});
+
+// The next frame of something that moves, asked for while painting this one. However often it is
+// painted meanwhile, once: one more for each would add up to painting without a pause.
+void paint_again(QWidget* widget);
 
 // Stud's look before the grid theme: the desktop's own style, palette, font and title bars.
 // Set once at startup, before the first apply(), which then leaves all of that alone.

@@ -27,6 +27,7 @@ if(STUD_BUILD_UI)
                    ${CMAKE_SOURCE_DIR}/ui/src/glow.cpp ${CMAKE_SOURCE_DIR}/ui/src/history.cpp
                    ${CMAKE_SOURCE_DIR}/ui/src/logo.cpp ${CMAKE_SOURCE_DIR}/ui/src/backdrop.cpp
                    ${CMAKE_SOURCE_DIR}/ui/src/panorama.cpp ${CMAKE_SOURCE_DIR}/ui/src/screenshots.cpp
+                   ${CMAKE_SOURCE_DIR}/ui/src/theme.cpp ${CMAKE_SOURCE_DIR}/ui/src/mono_icon.cpp
                    ${CMAKE_SOURCE_DIR}/ui/resources/resources.qrc)
     set_target_properties(stud_drawing_test PROPERTIES AUTORCC ON)
     target_include_directories(stud_drawing_test PRIVATE ${CMAKE_SOURCE_DIR}/ui/src)

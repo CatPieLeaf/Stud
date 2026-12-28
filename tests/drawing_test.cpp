@@ -8,14 +8,19 @@
 #include "quotes.h"
 #include "screenshots.h"
 #include "backdrop.h"
+#include "theme.h"
 
-#include <QGuiApplication>
+#include <QApplication>
+#include <QDateTime>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QImage>
 #include <QPainter>
 #include <QTemporaryDir>
 #include <QThread>
+#include <QTimer>
+#include <QWidget>
 
 #include <cmath>
 
@@ -43,10 +48,22 @@ int covered(const QImage& image) {
     return pixels;
 }
 
+// A busy bar.
+class Moving : public QWidget {
+public:
+    int painted = 0;
+
+protected:
+    void paintEvent(QPaintEvent*) override {
+        ++painted;
+        stud::ui::theme::paint_again(this);
+    }
+};
+
 }  // namespace
 
 int main(int argc, char** argv) {
-    QGuiApplication app(argc, argv);
+    QApplication app(argc, argv);
 
     {
         // Every flake stays by its window, and falls until it starts again from the top.
@@ -218,5 +235,45 @@ int main(int argc, char** argv) {
     }
     check(flag_of_location(QStringLiteral("Nowhere")).isEmpty() && flag_of_location({}).isEmpty(),
           "no flag for what isn't a country");
+    namespace theme = stud::ui::theme;
+    {
+        // Something over it that moves paints it too, and must not make it paint faster and faster.
+        Moving bar;
+        bar.show();
+        int others = 0;
+        QTimer other;
+        QObject::connect(&other, &QTimer::timeout, &bar, [&] {
+            ++others;
+            bar.update();
+        });
+        other.start(5);
+        QElapsedTimer clock;
+        clock.start();
+        while (clock.elapsed() < 600) QCoreApplication::processEvents(QEventLoop::WaitForMoreEvents);
+        check(bar.painted > 10 && bar.painted <= others + int(clock.elapsed()) / 16 + 5, "each frame asks for one more");
+    }
+    {
+        // A new version of a theme has its pictures under the same names.
+        QTemporaryDir dir;
+        theme::Look look;
+        look.background = dir.filePath(QStringLiteral("page.png"));
+        const auto page = [&look](Qt::GlobalColor colour, int second) {
+            QImage picture(8, 8, QImage::Format_RGB32);
+            picture.fill(colour);
+            QFile file(look.background);
+            check(picture.save(look.background) && file.open(QIODevice::ReadWrite) &&
+                      file.setFileTime(QDateTime::fromSecsSinceEpoch(1000 + second), QFileDevice::FileModificationTime), "a picture");
+            theme::apply(look);
+            QImage window(64, 64, QImage::Format_RGB32);
+            QPainter painter(&window);
+            theme::paint_background(&painter, window.rect());
+            return window.pixelColor(32, 32);
+        };
+        check(page(Qt::red, 1) == QColor(Qt::red) && page(Qt::blue, 2) == QColor(Qt::blue), "a picture with new contents is read again");
+        look.window_radius = look.shadow_blur = look.window_shadow = 1 << 30;
+        theme::apply(look);
+        check(theme::window_radius() < 1 << 14 && theme::shadow_reach() < 1 << 14 && theme::window_shadow_reach() < 1 << 14,
+              "no corner or shadow is larger than the screen");
+    }
     return g_failures;
 }
