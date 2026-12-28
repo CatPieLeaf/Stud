@@ -253,9 +253,15 @@ protected:
     }
 
     void mouseMoveEvent(QMouseEvent* event) override {
+        update_row(hover_);
         hover_ = event->position().toPoint();
-        viewport()->update();
+        update_row(hover_);
         QTreeWidget::mouseMoveEvent(event);
+    }
+
+    void scrollContentsBy(int dx, int dy) override {
+        QTreeWidget::scrollContentsBy(dx, dy);
+        viewport()->update();  // another row is under the pointer
     }
 
     void leaveEvent(QEvent* event) override {
@@ -275,6 +281,12 @@ protected:
     }
 
 private:
+    // Only the row at `at` looks different with the pointer there.
+    void update_row(const QPoint& at) {
+        const QRect row = visualRect(indexAt(at));
+        if (!row.isEmpty()) viewport()->update(0, row.top(), viewport()->width(), row.height());
+    }
+
     QPoint hover_{-1, -1};
 };
 
