@@ -1,14 +1,12 @@
 #include "screenshots.h"
 
+#include "flatpak_permissions.h"
 #include "stud/stud_paths.h"
 
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
-#include <QSettings>
 #include <QStandardPaths>
-
-#include <algorithm>
 
 namespace stud::ui::screenshots {
 
@@ -28,13 +26,9 @@ void move_pictures(const QString& from, const QString& to) {
 QString folder(const std::string& chosen) {
     if (const QFileInfo own(QString::fromStdString(chosen)); !chosen.empty() && own.isDir() && own.isWritable()) return own.absoluteFilePath();
     // In a Flatpak without access to it, what is written to Pictures is lost with the sandbox.
-    const QString sandbox = QStringLiteral("/.flatpak-info");
-    if (QFileInfo::exists(sandbox)) {
-        const QStringList shared = QSettings(sandbox, QSettings::IniFormat).value(QStringLiteral("Context/filesystems")).toString().split(QLatin1Char(';'));
-        const bool there = std::any_of(shared.begin(), shared.end(), [](const QString& place) {
-            return place.startsWith(QLatin1String("xdg-pictures")) || place == QLatin1String("home") || place == QLatin1String("host");
-        });
-        if (!there) return QString::fromStdString(stud::paths::data_dir()) + QStringLiteral("/screenshots");
+    QFile sandbox(QStringLiteral("/.flatpak-info"));
+    if (sandbox.open(QIODevice::ReadOnly) && !flatpak_shares_pictures(QString::fromUtf8(sandbox.readAll()))) {
+        return QString::fromStdString(stud::paths::data_dir()) + QStringLiteral("/screenshots");
     }
     return QStandardPaths::writableLocation(QStandardPaths::PicturesLocation) + QStringLiteral("/Roblox");
 }

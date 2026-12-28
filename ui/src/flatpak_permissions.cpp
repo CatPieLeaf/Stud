@@ -68,6 +68,18 @@ QStringList missing_controller_permissions(const QString& flatpak_info) {
     return {QStringLiteral("--device=input")};
 }
 
+bool flatpak_shares_pictures(const QString& flatpak_info) {
+    for (const QString& fs : context_of(flatpak_info).value(QStringLiteral("filesystems"))) {
+        const QString path = fs.section(QLatin1Char(':'), 0, 0);
+        if (fs.endsWith(QLatin1String(":ro"))) continue;
+        if (path == QLatin1String("xdg-pictures/Roblox") || path == QLatin1String("xdg-pictures") ||
+            path == QLatin1String("home") || path == QLatin1String("host")) {
+            return true;
+        }
+    }
+    return false;
+}
+
 QString flatpak_override_command(const QStringList& options) {
     return QStringLiteral("flatpak override --user %1 %2")
         .arg(options.join(QLatin1Char(' ')), qEnvironmentVariable("FLATPAK_ID", QStringLiteral(STUD_APP_ID)));

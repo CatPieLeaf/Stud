@@ -49,5 +49,15 @@ int main() {
     expect(missing_discord_permissions(QStringLiteral("[Context]\nfilesystems=!xdg-run/discord-ipc-0;\n")).size() == 3,
            "a revoked socket counts as missing");
 
+    // Screenshots: found wherever it is in the list, as an override can put another first.
+    const auto shares = [](const char* filesystems) {
+        return stud::ui::flatpak_shares_pictures(QStringLiteral("[Context]\nfilesystems=%1\n").arg(QLatin1String(filesystems)));
+    };
+    expect(shares("xdg-pictures/Roblox:create;"), "the manifest's own folder is shared");
+    expect(shares("xdg-run/discord-ipc-0;xdg-pictures/Roblox:create;"), "a Discord override keeps it shared");
+    expect(shares("home;"), "home covers it");
+    expect(!shares("xdg-config/kdeglobals:ro;!xdg-pictures/Roblox;"), "a revoked folder isn't shared");
+    expect(!shares("home:ro;"), "a read-only home can't take a screenshot");
+
     return finish("flatpak_permissions_test");
 }

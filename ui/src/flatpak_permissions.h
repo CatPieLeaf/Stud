@@ -15,6 +15,9 @@ QStringList missing_flatpak_permissions(const QString& flatpak_info);
 QStringList missing_discord_permissions(const QString& flatpak_info);
 QStringList missing_controller_permissions(const QString& flatpak_info);
 
+// Whether what is written to Pictures/Roblox reaches the host.
+bool flatpak_shares_pictures(const QString& flatpak_info);
+
 // The host command that grants `options` to this Flatpak.
 QString flatpak_override_command(const QStringList& options);
 
