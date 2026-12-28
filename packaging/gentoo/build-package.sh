@@ -24,6 +24,8 @@ tar -C /work --exclude=./.git --exclude='./build*' --exclude=./install-tree --ex
   --transform "s,^\.,Stud-$version," -czf "$distdir/stud-$version.tar.gz" .
 ebuild="$overlay/games-util/stud/stud-$version.ebuild"
 [ -f "$ebuild" ] || mv "$overlay"/games-util/stud/stud-*.ebuild "$ebuild"
+# A published version's checksum is listed already, and Portage would download that archive over this one.
+sed -i '/^DIST stud-/d' "$overlay/games-util/stud/Manifest"
 ebuild "$ebuild" manifest
 
 # Ready-made packages, so they install side by side.
