@@ -158,7 +158,8 @@ void KeyMapEditor::set(const std::vector<stud::config::StudSettings::KeyMapping>
 
 void KeyMapEditor::rebuild() {
     while (QLayoutItem* item = rows_->takeAt(0)) {
-        if (item->widget() != nullptr) item->widget()->deleteLater();
+        item->widget()->hide();
+        item->widget()->deleteLater();
         delete item;
     }
     for (const auto& key : map_) {
