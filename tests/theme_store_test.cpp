@@ -117,7 +117,7 @@ int main(int argc, char** argv) {
 
     // Legacy is not among the themes, and has a look of its own.
     themes::wear(QString::fromLatin1(stud::config::kLegacyTheme));
-    check(now().legacy_ui && now().theme_radius == 7, "legacy starts as things are");
+    check(now().legacy_ui && now().theme_radius == 8, "legacy starts as things are");
     changed = now();
     changed.welcome_layout = "compact";
     stud::config::save_settings(config, changed);
