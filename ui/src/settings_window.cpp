@@ -2585,6 +2585,7 @@ stud::config::StudSettings SettingsWindow::shownSettings() const {
     settings.welcome_quotes = welcomeQuotesEdit_->toPlainText().toStdString();
     settings.only_own_quotes = onlyOwnQuotesCheck_->isChecked();
     settings.record_game_history = historyGamesCheck_->isChecked();
+    settings.screenshots_folder = screenshots_.file.toStdString();
     settings.launch_sound = launchSound_.file.toStdString();
     settings.music = music_.file.toStdString();
     settings.sound_volume = soundVolumeSpin_->value();
