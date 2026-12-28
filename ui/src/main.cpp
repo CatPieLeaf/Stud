@@ -277,9 +277,6 @@ bool has_nvidia_driver_card() {
     return std::any_of(gpus.begin(), gpus.end(), on_nvidia_driver);
 }
 
-// The chosen GPU on a machine with several: PRIME offload for NVIDIA; for a
-// Mesa GPU its PCI slot, which tells two cards of one model apart, with every
-// other device hidden, since Rosemary would otherwise prefer a discrete one.
 // The GPU Roblox is sent to; none when there is only one to run on.
 std::optional<stud::ui::GpuInfo> selected_gpu(const stud::config::StudSettings& settings) {
     const auto gpus = stud::ui::enumerate_gpus();
@@ -289,6 +286,9 @@ std::optional<stud::ui::GpuInfo> selected_gpu(const stud::config::StudSettings& 
     return *chosen;
 }
 
+// The chosen GPU on a machine with several: PRIME offload for NVIDIA; for a
+// Mesa GPU its PCI slot, which tells two cards of one model apart, with every
+// other device hidden, since Rosemary would otherwise prefer a discrete one.
 void apply_gpu_selection(QProcessEnvironment& env, const stud::config::StudSettings& settings) {
     const auto chosen = selected_gpu(settings);
     if (!chosen) return;
@@ -395,8 +395,6 @@ QProcessEnvironment environment_before_settings() {
     return env;
 }
 
-// `for_wrapper`, when given, gets the same environment less the GPU choice and overlay, which are
-// the game's: a launch wrapper such as gamescope picks its own GPU and isn't the overlay's target.
 // Where Rosemary keeps which arrangement was faster.
 QString main_thread_core_result(stud::ui::client::Product product) {
     return QString::fromStdString(stud::paths::state_dir()) +
@@ -418,6 +416,8 @@ void forget_old_main_thread_core_result(const QString& result, const QStringList
     }
 }
 
+// `for_wrapper`, when given, gets the same environment less the GPU choice and overlay, which are
+// the game's: a launch wrapper such as gamescope picks its own GPU and isn't the overlay's target.
 QProcessEnvironment client_environment(const stud::config::StudSettings& settings,
                                        stud::ui::client::Product product,
                                        QProcessEnvironment* for_wrapper = nullptr) {
@@ -519,8 +519,6 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
                    QString::number(settings.background_fps));
     }
 
-    // Ctrl for Command. The Player only for clipboard shortcuts, so games keep
-    // Ctrl; Studio for every shortcut, as on Windows, with Super for Control.
     env.insert(QStringLiteral("ROSEMARY_MAIN_THREAD_CORE"), QStringLiteral("auto"));
     env.insert(QStringLiteral("ROSEMARY_MEMORY_SCOUT"), QStringLiteral("1"));
     env.insert(QStringLiteral("ROSEMARY_HEALTH_LOG"), QStringLiteral("1"));
@@ -531,6 +529,8 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
         env.insert(QStringLiteral("ROSEMARY_SPARE_CPUS"), QString::fromStdString(spare));
     }
 
+    // Ctrl for Command. The Player only for clipboard shortcuts, so games keep
+    // Ctrl; Studio for every shortcut, as on Windows, with Super for Control.
     if (product == stud::ui::client::Product::Studio) {
         env.insert(QStringLiteral("ROSEMARY_COMMAND_KEY"), QStringLiteral("ctrl"));
     } else {
