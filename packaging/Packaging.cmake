@@ -36,10 +36,12 @@ set(CPACK_RPM_PACKAGE_GROUP "Amusements/Games")
 set(CPACK_RPM_PACKAGE_URL "${CPACK_PACKAGE_HOMEPAGE_URL}")
 # Autoreqprov is off, so every library is listed: by SONAME where linked, by
 # package where opened at runtime (SDL3, the Vulkan loader, FFmpeg).
+# Qt's symbols are versioned: the launcher runs only on the Qt it was built against or newer.
 # Fedora's and RPM Fusion's FFmpeg both provide libavcodec-free and
 # libavutil-free.
+find_package(Qt6 QUIET COMPONENTS Core)
 set(CPACK_RPM_PACKAGE_REQUIRES
-    "qt6-qtbase-gui, qt6-qtmultimedia, vulkan-loader, SDL3 >= 3.4.0, libcurl.so.4()(64bit), libcrypto.so.3()(64bit), libsecret-1.so.0()(64bit), libKF6WindowSystem.so.6()(64bit), libLayerShellQtInterface.so.6()(64bit), libz.so.1()(64bit), libxkbcommon.so.0()(64bit), libudev.so.1()(64bit), (libavcodec-free or ffmpeg-libs), (libavutil-free or ffmpeg-libs), gamemode")
+    "qt6-qtbase-gui, libQt6Core.so.6(Qt_${Qt6_VERSION_MAJOR}.${Qt6_VERSION_MINOR})(64bit), qt6-qtmultimedia, vulkan-loader, SDL3 >= 3.4.0, libcurl.so.4()(64bit), libcrypto.so.3()(64bit), libsecret-1.so.0()(64bit), libKF6WindowSystem.so.6()(64bit), libLayerShellQtInterface.so.6()(64bit), libz.so.1()(64bit), libxkbcommon.so.0()(64bit), libudev.so.1()(64bit), (libavcodec-free or ffmpeg-libs), (libavutil-free or ffmpeg-libs), gamemode")
 # WPE WebKit comes from Terra, which plain Fedora lacks: wanted, so dnf installs
 # it wherever Terra is enabled, without failing the install where it is not.
 # Stud's welcome page then shows the command that adds it.
