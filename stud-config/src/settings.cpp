@@ -604,7 +604,7 @@ namespace {
 
 bool is_look_key(const QString& key) {
     static const QStringList others = {"studTexture", "studTextureFile", "studGradient", "studAnimation", "studSpeed",
-                                       "studDepth",   "studBlend",       "studRadius",   "glow",          "loadingLayout", "welcomeLayout", "settingsLayout"};
+                                       "studDepth",   "studBlend",       "studRadius",   "glow",          "loadingLayout", "loadingPosition", "welcomeLayout", "settingsLayout"};
     return key.startsWith(QLatin1String("theme")) || key.startsWith(QLatin1String("logo")) || others.contains(key);
 }
 
@@ -657,6 +657,10 @@ bool wears_look(const std::string& config_path, const std::string& look) {
 void wear_look(const std::string& config_path, const std::string& look, const std::string& id) {
     const QJsonObject all = complete_look(parsed_look(look));
     QJsonObject config = object_in(config_path).value_or(QJsonObject());
+    // An unset colour has no key at all, and the last look's would stay.
+    for (const QString& key : config.keys()) {
+        if (is_look_key(key)) config.remove(key);
+    }
     for (auto it = all.begin(); it != all.end(); ++it) config.insert(it.key(), it.value());
     config.insert(QStringLiteral("installedTheme"), text(id));
     config.insert(QStringLiteral("legacyUi"), id == kLegacyTheme);

@@ -276,6 +276,11 @@ int main(int argc, char** argv) {
         check(stud::config::wears_look(file, look) && !stud::config::wears_look(file, own), "the look worn is recognised");
         stud::config::wear_look(file, own, "");
         check(stud::config::load_settings(file).theme_radius == 9, "one's own look comes back");
+        stud::config::wear_look(file, R"({"logoText": "#112233", "studGradient": ["#112233", "#112233", "#112233", "#112233", "#112233", "#112233", "#112233", "#112233"], "loadingPosition": "top"})", "one");
+        check(!stud::config::load_settings(file).logo_text.empty() && stud::config::load_settings(file).loading_position == "top", "a look has the title's colour and the loading screen's place");
+        stud::config::wear_look(file, own, "");
+        const auto after = stud::config::load_settings(file);
+        check(after.logo_text.empty() && after.stud_gradient.empty() && after.loading_position == "center", "nothing of the last look stays");
         bool refused = false;
         try {
             stud::config::wear_look(file, R"({"themeRadius": -1})", "bad");
