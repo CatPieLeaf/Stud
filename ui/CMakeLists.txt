@@ -139,6 +139,9 @@ FetchContent_Declare(
     SOURCE_SUBDIR  none
 )
 FetchContent_MakeAvailable(mimalloc)
+install(FILES "${mimalloc_SOURCE_DIR}/LICENSE"
+        DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/stud/mimalloc"
+        RENAME "LICENSE-mimalloc.txt")
 add_library(stud_mimalloc OBJECT ${mimalloc_SOURCE_DIR}/src/static.c)
 target_include_directories(stud_mimalloc PRIVATE ${mimalloc_SOURCE_DIR}/include)
 # The flags mimalloc's own build gives an overriding static library.

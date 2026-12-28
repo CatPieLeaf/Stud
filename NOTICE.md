@@ -132,10 +132,11 @@ applying to that copy. The hook the RAVU-Zoom shader and its weight tables
 come from is in the fork, `crates/metal/upscale/`, as the Corresponding
 Source.
 
-One more is compiled into Stud's launcher, so its notice is installed there
+Two more are compiled into Stud's launcher, so their notices are installed there
 too:
 
  - miniz, which unpacks the client and writes the log export (MIT)
+ - mimalloc, the launcher's memory allocator (MIT)
 
 The frame generation layer in `openfg/`, installed to `libexec/stud/openfg`,
 is OpenFG by sky-is-green (MIT, https://github.com/sky-is-green/openfg) with

@@ -437,6 +437,7 @@ Roblox is a trademark of Roblox Corporation. Stud is an independent, non-commerc
  - [Snapdragon Game Super Resolution](https://github.com/SnapdragonStudios/snapdragon-gsr): the SGSR upscaler, compiled into Rosemary (BSD-3-Clause)
  - [AMD FidelityFX Super Resolution 1](https://github.com/GPUOpen-Effects/FidelityFX-FSR): RCAS, the sharpening pass after RAVU, compiled into Rosemary (MIT)
  - [miniz](https://github.com/richgel999/miniz) (MIT)
+ - [mimalloc](https://github.com/microsoft/mimalloc) (MIT)
  - [MAKO FG](https://github.com/eugeniosegala/MAKO): frame generation, by Eugenio Segala, downloaded when you choose it (GPL-3.0-or-later, its model [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/))
  - [OpenFG](https://github.com/sky-is-green/openfg): frame generation, by sky-is-green, with AMD's FidelityFX Optical Flow (MIT)
  - [Komi's Manga](https://github.com/komi-store/komi-store) and [Quadra's Grid](https://github.com/QuadraHQ/Quadra-Legacy): the inspiration for Stud's theme

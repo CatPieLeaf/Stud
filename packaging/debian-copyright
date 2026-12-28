@@ -22,6 +22,12 @@ License: MIT
 Comment:
  Compiled into the launcher: miniz.
 
+Files: (fetched at build time, not in this source tree either)
+Copyright: 2018-2025 Microsoft Corporation, Daan Leijen
+License: MIT
+Comment:
+ Compiled into the launcher: mimalloc.
+
 Files: openfg/*
 Copyright: 2026 openfg contributors
 License: MIT
