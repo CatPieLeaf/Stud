@@ -534,6 +534,9 @@ QWidget* surface_of(const QWidget* w) {
 
 }  // namespace
 
+// What casts on each surface, so painting one needn't look through all of its widgets.
+auto& g_casters = *new QHash<QWidget*, QList<QPointer<QWidget>>>;  // never gone before the last widget
+
 void mark_shadow_surface(QWidget* surface) { surface->setProperty(kSurface, true); }
 
 bool cast_shadow(const QWidget* w, const QRect& face, int drop) {
@@ -541,7 +544,14 @@ bool cast_shadow(const QWidget* w, const QRect& face, int drop) {
     QWidget* surface = surface_of(w);
     if (surface == nullptr) return false;
     auto* caster = const_cast<QWidget*>(w);
-    if (caster->property(kCastFace).toRect() != face || caster->property(kCastDrop).toInt() != drop) {
+    if (!g_casters.contains(surface)) QObject::connect(surface, &QObject::destroyed, [surface] { g_casters.remove(surface); });
+    auto& casters = g_casters[surface];
+    const bool known = casters.contains(caster);
+    if (!known) {
+        casters.removeAll(nullptr);
+        casters.append(caster);
+    }
+    if (!known || caster->property(kCastFace).toRect() != face || caster->property(kCastDrop).toInt() != drop) {
         caster->setProperty(kCastFace, face);
         caster->setProperty(kCastDrop, drop);
         surface->update();
@@ -552,7 +562,8 @@ bool cast_shadow(const QWidget* w, const QRect& face, int drop) {
 void paint_shadows(QPainter* p, QWidget* surface, const QRect& dirty) {
     const int reach = shadow_reach();
     if (g_legacy || reach == 0) return;
-    for (QWidget* w : surface->findChildren<QWidget*>()) {
+    for (const QPointer<QWidget>& w : g_casters.value(surface)) {
+        if (w == nullptr) continue;
         const QRect face = w->property(kCastFace).toRect();
         if (face.isEmpty() || !w->isVisible() || surface_of(w) != surface) continue;
         const int drop = w->property(kCastDrop).toInt();
