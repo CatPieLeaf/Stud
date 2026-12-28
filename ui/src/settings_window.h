@@ -69,6 +69,9 @@ public:
 
     static void listenForOpenRequests(bool studio = false);
 
+    // After these themes got a new version: shown here too when one of them is worn.
+    static void themesUpdated(const QStringList& names);
+
     // Explains why Stud opened this window, above Save.
     void setStatusMessage(const QString& text);
 
@@ -90,6 +93,7 @@ protected:
 private:
     void saveWindowGeometry() const;
     void loadFromDisk();
+    void loadLook(const stud::config::StudSettings& settings);
     void installResets();
     void setBackgroundFps(int fps);
     // Shows the chosen frame generation layer's installed and newest versions, and what the button does.

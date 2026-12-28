@@ -1291,13 +1291,7 @@ std::optional<client::Product> choose_product() {
         try {
             if (stud::config::load_settings(stud::config::default_config_path()).update_themes) {
                 themes::update_installed([](const QStringList& updated) {
-                    if (updated.isEmpty()) return;
-                    try {
-                        const auto settings = stud::config::load_settings(stud::config::default_config_path());
-                        show_look(settings);
-                        emit SettingsEvents::instance()->shown(settings);
-                    } catch (const stud::config::SettingsError&) {
-                    }
+                    if (!updated.isEmpty()) SettingsWindow::themesUpdated(updated);
                 });
             }
         } catch (const stud::config::SettingsError&) {

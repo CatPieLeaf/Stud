@@ -1728,6 +1728,48 @@ void SettingsWindow::loadFromDisk() {
         const QSignalBlocker quiet(frameGenSwitch_);
         frameGenSwitch_->setChecked(settings.frame_generation != "off");
     }
+    loadLook(settings);
+    updateThemesCheck_->setChecked(settings.update_themes);
+    welcomeQuotesEdit_->setPlainText(QString::fromStdString(settings.welcome_quotes));
+    loadingQuotesEdit_->setPlainText(QString::fromStdString(settings.loading_quotes));
+    onlyOwnQuotesCheck_->setChecked(settings.only_own_quotes);
+    fastMixCheck_->setChecked(settings.fast_mix);
+    refreshFrameGeneration();
+    select_data(rendererCombo_, settings.renderer);
+    lockUpscaler();
+    select_data(titleBarCombo_, settings.title_bar);
+    select_data(notificationsCombo_, settings.notifications);
+    robloxNotificationsCheck_->setChecked(settings.roblox_notifications);
+    select_data(displayBackendCombo_, settings.display_backend);
+    select_data(languageCombo_, settings.language);
+    mangohudCheck_->setChecked(settings.mangohud);
+    wrapperEdit_->setText(QString::fromStdString(settings.launch_wrapper));
+    setScreenshotsFolder(QString::fromStdString(settings.screenshots_folder));
+    environmentEdit_->setPlainText(QString::fromStdString(settings.environment));
+    keyMapEditor_->set(settings.key_map);
+    launchSound_.set(QString::fromStdString(settings.launch_sound));
+    music_.set(QString::fromStdString(settings.music));
+    showSounds();
+    soundVolumeSpin_->setValue(settings.sound_volume);
+    setBackgroundFps(settings.background_fps);
+    discordCheck_->setChecked(settings.discord_rich_presence);
+    discordJoinCheck_->setChecked(settings.discord_join_button);
+    discordJoinCheck_->setEnabled(settings.discord_rich_presence);
+    controllersCheck_->setChecked(settings.game_controllers);
+    closeOnLeaveCheck_->setChecked(settings.close_on_leave);
+    jsdelivrCheck_->setChecked(settings.use_jsdelivr);
+    serverRegionCheck_->setChecked(settings.server_region_notification);
+    historyGamesCheck_->setChecked(settings.record_game_history);
+    historyServersCheck_->setChecked(settings.record_server_history);
+    historyServersCheck_->setEnabled(settings.record_game_history);
+    gamemodeCheck_->setChecked(settings.gamemode);
+    trayCheck_->setChecked(settings.system_tray);
+    playerDirectlyCheck_->setChecked(settings.open_player_directly);
+    cleanerSpin_->setValue(settings.cleaner_days);
+}
+
+// What a theme is made of. The rest of the window keeps what was changed there and not saved yet.
+void SettingsWindow::loadLook(const stud::config::StudSettings& settings) {
     select_data(studBlendCombo_, settings.stud_blend);
     select_data(themeModeCombo_, settings.theme_mode);
     themeTone_ = QColor(QString::fromStdString(settings.theme_tone));
@@ -1747,7 +1789,6 @@ void SettingsWindow::loadFromDisk() {
     }
     themeButtonTexture_.set(QString::fromStdString(settings.theme_button_texture));
     installedTheme_ = QString::fromStdString(settings.installed_theme);
-    updateThemesCheck_->setChecked(settings.update_themes);
     refreshSharedThemes();
     themeIcons_.set(QString::fromStdString(settings.theme_icons));
     themePattern_ = settings.theme_pattern;
@@ -1792,9 +1833,6 @@ void SettingsWindow::loadFromDisk() {
     select_data(loadingLayoutCombo_, settings.loading_layout);
     select_data(loadingPositionCombo_, settings.loading_position);
     select_data(welcomeLayoutCombo_, settings.welcome_layout);
-    welcomeQuotesEdit_->setPlainText(QString::fromStdString(settings.welcome_quotes));
-    loadingQuotesEdit_->setPlainText(QString::fromStdString(settings.loading_quotes));
-    onlyOwnQuotesCheck_->setChecked(settings.only_own_quotes);
     select_data(themeHoverCombo_, settings.theme_hover);
     select_data(themeBorderCombo_, settings.theme_border);
     select_data(themeMotionCombo_, settings.theme_motion);
@@ -1833,40 +1871,7 @@ void SettingsWindow::loadFromDisk() {
     studDepthCheck_->setChecked(settings.stud_depth);
     studRadiusSpin_->setValue(settings.stud_radius);
     glowSpin_->setValue(settings.glow);
-    fastMixCheck_->setChecked(settings.fast_mix);
     previewStud();
-    refreshFrameGeneration();
-    select_data(rendererCombo_, settings.renderer);
-    lockUpscaler();
-    select_data(titleBarCombo_, settings.title_bar);
-    select_data(notificationsCombo_, settings.notifications);
-    robloxNotificationsCheck_->setChecked(settings.roblox_notifications);
-    select_data(displayBackendCombo_, settings.display_backend);
-    select_data(languageCombo_, settings.language);
-    mangohudCheck_->setChecked(settings.mangohud);
-    wrapperEdit_->setText(QString::fromStdString(settings.launch_wrapper));
-    setScreenshotsFolder(QString::fromStdString(settings.screenshots_folder));
-    environmentEdit_->setPlainText(QString::fromStdString(settings.environment));
-    keyMapEditor_->set(settings.key_map);
-    launchSound_.set(QString::fromStdString(settings.launch_sound));
-    music_.set(QString::fromStdString(settings.music));
-    showSounds();
-    soundVolumeSpin_->setValue(settings.sound_volume);
-    setBackgroundFps(settings.background_fps);
-    discordCheck_->setChecked(settings.discord_rich_presence);
-    discordJoinCheck_->setChecked(settings.discord_join_button);
-    discordJoinCheck_->setEnabled(settings.discord_rich_presence);
-    controllersCheck_->setChecked(settings.game_controllers);
-    closeOnLeaveCheck_->setChecked(settings.close_on_leave);
-    jsdelivrCheck_->setChecked(settings.use_jsdelivr);
-    serverRegionCheck_->setChecked(settings.server_region_notification);
-    historyGamesCheck_->setChecked(settings.record_game_history);
-    historyServersCheck_->setChecked(settings.record_server_history);
-    historyServersCheck_->setEnabled(settings.record_game_history);
-    gamemodeCheck_->setChecked(settings.gamemode);
-    trayCheck_->setChecked(settings.system_tray);
-    playerDirectlyCheck_->setChecked(settings.open_player_directly);
-    cleanerSpin_->setValue(settings.cleaner_days);
 }
 
 namespace {
@@ -2606,9 +2611,23 @@ void SettingsWindow::setThemeStatus(const QString& text) {
 // The theme the config now has, everywhere.
 void SettingsWindow::showTheme() {
     const auto settings = stud::config::load_settings(stud::config::default_config_path());
-    loadFromDisk();
+    loadLook(settings);
     show_look(settings);
     announceSaved();
+}
+
+void SettingsWindow::themesUpdated(const QStringList& names) {
+    try {
+        const auto settings = stud::config::load_settings(stud::config::default_config_path());
+        if (g_open_window != nullptr) {
+            // Else Save would put the old version's look back.
+            if (names.contains(g_open_window->themeName_)) g_open_window->loadLook(settings);
+            else return g_open_window->refreshSharedThemes();
+        }
+        show_look(settings);
+        emit SettingsEvents::instance()->shown(settings);
+    } catch (const stud::config::SettingsError&) {
+    }
 }
 
 // On at once, and saved: a theme is a whole look, not one more change to the form.
@@ -2725,8 +2744,7 @@ void SettingsWindow::buildThemeGallery(QVBoxLayout* tab) {
         themes::update_installed([window = QPointer<SettingsWindow>(this)](const QStringList& updated) {
             if (window == nullptr) return;
             if (updated.isEmpty()) return window->setThemeStatus(tr("Every theme is up to date."));
-            window->loadFromDisk();
-            announceSaved();
+            themesUpdated(updated);
             window->setThemeStatus(tr("Updated: %1").arg(updated.join(QStringLiteral(", "))));
         });
     });
