@@ -1,8 +1,8 @@
 # Fills the caches releases restore: Rosemary's Cargo downloads, and the Flatpak's
 # WPE WebKit build (its modules before Rosemary). Only the default branch's caches
-# are visible to every ref, so run it from main; releases only restore. Each run
-# deletes every other cache, so nothing stale is picked up. GitHub evicts caches
-# unused for a week, so run it before a release after a quiet spell.
+# are visible to every ref, so run it from main. Each run deletes every other cache
+# but the newest of Rosemary's compiled crates, so nothing stale is picked up. GitHub
+# evicts caches unused for a week, so run it before a release after a quiet spell.
 
 name: Dependency cache
 
@@ -106,11 +106,15 @@ jobs:
       CARGO_KEY: ${{ needs.cargo.outputs.key }}
       WPE_KEY: ${{ needs.flatpak-wpe.outputs.key }}
     steps:
-      - name: Delete every cache but the two above, on every ref
+      - name: Delete every cache but the two above and the newest compiled crates
         # Older Cargo keys would match the releases' restore-keys, and tag caches are never read.
+        # The compiled crates are the release's own, one cache a job (setup's target-cache).
         run: |
-          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/caches" \
-            --jq '.actions_caches[] | select(.key != env.CARGO_KEY and .key != env.WPE_KEY) | "\(.id) \(.ref) \(.key)"' |
+          gh cache list -R "$GITHUB_REPOSITORY" --limit 1000 --json id,key,ref,createdAt --jq '
+            (map(select(.ref == "refs/heads/main" and (.key | startswith("rosemary-target-"))))
+             | group_by(.key | sub("-cargo-.*"; "")) | map(max_by(.createdAt).id)) as $newest
+            | .[] | select(.key != env.CARGO_KEY and .key != env.WPE_KEY and (.id | IN($newest[]) | not))
+            | "\(.id) \(.ref) \(.key)"' |
           while read -r id ref key; do
             echo "deleting $key ($ref)"
             gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/caches/$id"

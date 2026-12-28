@@ -631,8 +631,24 @@ jobs:
           echo "WPE_KEY=$key" >> "$GITHUB_ENV"
 
       - name: Restore the WPE build
-        # Saved from main by the Dependency cache workflow; on a miss WPE is built here.
+        # Saved from main by the Dependency cache workflow, or below.
+        id: wpe
         uses: actions/cache/restore@v6
+        with:
+          path: .flatpak-builder
+          key: ${{ env.WPE_KEY }}
+
+      - name: Build the modules before Rosemary
+        # Missed whenever Flathub has updated the runtime since it was saved.
+        if: steps.wpe.outputs.cache-hit != 'true'
+        run: |
+          flatpak-builder --force-clean --disable-rofiles-fuse --stop-at=rosemary \
+            --install-deps-from=flathub build-dir \
+            packaging/flatpak/io.github.catpieleaf.Stud.yml
+
+      - name: Save the WPE build
+        if: github.ref == 'refs/heads/main' && steps.wpe.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
         with:
           path: .flatpak-builder
           key: ${{ env.WPE_KEY }}
