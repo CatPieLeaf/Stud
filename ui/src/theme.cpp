@@ -1638,6 +1638,16 @@ void restore_after_desktop_change();
 
 namespace {
 
+QTimer* g_rainbow = nullptr;
+
+// With a style sheet set, Qt leaves widgets inside a window on the palette they had, so
+// each one is told itself.
+void tell_palette(QWidget* widget) {
+    QEvent changed(QEvent::ApplicationPaletteChange);
+    QApplication::sendEvent(widget, &changed);
+    tint(widget);
+}
+
 class Animator : public QObject {
 protected:
     bool eventFilter(QObject* object, QEvent* event) override {
@@ -1649,6 +1659,8 @@ protected:
         if (type == QEvent::Move || type == QEvent::Resize || type == QEvent::Show || type == QEvent::Hide) {
             // A shadow reaches past its widget, so its surface repaints with it.
             auto* widget = qobject_cast<QWidget*>(object);
+            // The steps of a rainbow pass by what isn't on screen.
+            if (type == QEvent::Show && widget != nullptr && g_rainbow != nullptr && g_rainbow->isActive()) tell_palette(widget);
             // Hidden under the pointer, it would come back still lit.
             if (type == QEvent::Hide && widget != nullptr && widget->property("gridHover").toDouble() > 0) fade(widget, "gridHover", 0, 0);
             if (widget != nullptr && !widget->isWindow() && shadow_reach() > 0 && widget->property(kCastFace).isValid()) {
@@ -1758,7 +1770,6 @@ namespace {
 constexpr int kRainbowStepMs = 100;
 
 Look g_look;
-QTimer* g_rainbow = nullptr;
 
 // The elements the user coloured. Hovered and pressed keep their distance from what they are the
 // hovered and pressed form of, unless they were coloured themselves.
@@ -1887,8 +1898,8 @@ void compute(double hue) {
 bool g_repainting = false;
 
 // Puts the current colours on screen: a palette change and a repaint, cheap enough for every
-// step of a rainbow.
-void repaint() {
+// step of a rainbow, which leaves out the widgets not on screen.
+void repaint(bool step = false) {
     const QPalette palette = grid_palette();
     {
         // Qt says the palette changed at once: Stud's own change, not the desktop's.
@@ -1897,12 +1908,9 @@ void repaint() {
         QApplication::setPalette(palette);
     }
     QToolTip::setPalette(palette);
-    // With a style sheet set, Qt leaves widgets inside a window on the palette they had, so
-    // each one is told itself.
     for (QWidget* widget : QApplication::allWidgets()) {
-        QEvent changed(QEvent::ApplicationPaletteChange);
-        QApplication::sendEvent(widget, &changed);
-        tint(widget);
+        if (step && !widget->isVisible()) continue;
+        tell_palette(widget);
         if (widget->isWindow() && widget->isVisible()) widget->update();
     }
 }
@@ -2092,7 +2100,7 @@ void apply(Look look) {
             for (const QWidget* window : QApplication::topLevelWidgets()) {
                 if (window->isVisible() && !window->isMinimized()) {
                     compute(rainbow_hue());
-                    return repaint();
+                    return repaint(/*step=*/true);
                 }
             }
         });

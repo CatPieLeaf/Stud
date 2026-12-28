@@ -14,8 +14,11 @@
 #include <QDateTime>
 #include <QDir>
 #include <QElapsedTimer>
+#include <QEventLoop>
+#include <QTreeWidget>
 #include <QFile>
 #include <QImage>
+#include <QPaintEvent>
 #include <QPainter>
 #include <QTemporaryDir>
 #include <QThread>
@@ -59,6 +62,37 @@ protected:
         stud::ui::theme::paint_again(this);
     }
 };
+
+// A face that casts its shadow on what it is in, and a surface which paints it.
+class Caster : public QWidget {
+public:
+    using QWidget::QWidget;
+
+protected:
+    void paintEvent(QPaintEvent*) override {
+        QPainter p(this);
+        if (!stud::ui::theme::cast_shadow(this, rect(), 0)) p.fillRect(rect(), Qt::red);
+    }
+};
+
+class Ground : public QWidget {
+public:
+    using QWidget::QWidget;
+
+protected:
+    void paintEvent(QPaintEvent* event) override {
+        QPainter p(this);
+        p.fillRect(rect(), Qt::white);
+        stud::ui::theme::mark_shadow_surface(this);
+        stud::ui::theme::paint_shadows(&p, this, event->rect());
+    }
+};
+
+void wait(int ms) {
+    QEventLoop loop;
+    QTimer::singleShot(ms, &loop, &QEventLoop::quit);
+    loop.exec();
+}
 
 }  // namespace
 
@@ -274,6 +308,52 @@ int main(int argc, char** argv) {
         theme::apply(look);
         check(theme::window_radius() < 1 << 14 && theme::shadow_reach() < 1 << 14 && theme::window_shadow_reach() < 1 << 14,
               "no corner or shadow is larger than the screen");
+    }
+    {
+        theme::Look look;
+        look.shadow_blur = 8;
+        theme::apply(look);
+        QWidget window;
+        window.resize(200, 100);
+        auto *left = new Ground(&window), *right = new Ground(&window);
+        left->setGeometry(0, 0, 100, 100);
+        right->setGeometry(100, 0, 100, 100);
+        auto* caster = new Caster(left);
+        caster->setGeometry(30, 30, 40, 40);
+        window.show();
+        const auto shaded = [&window](int x) {
+            wait(60);
+            return window.grab().toImage().pixelColor(x, 27) != QColor(Qt::white);
+        };
+        check(shaded(50) && !shaded(150), "a shadow is on the surface under its widget");
+        caster->hide();
+        check(!shaded(50), "a hidden widget has none");
+        caster->setParent(right);
+        caster->show();
+        check(!shaded(50) && shaded(150), "a widget moved to another surface takes its shadow along");
+        delete caster;
+        check(!shaded(150), "a deleted widget leaves none");
+    }
+    {
+        // A rainbow passes by what isn't on screen, which has the colours of the moment once shown.
+        theme::Look look;
+        look.tone_source = look.accent_source = theme::Source::Rainbow;
+        theme::apply(look);
+        QWidget window;
+        auto* page = new QWidget(&window);
+        auto* list = new QTreeWidget(page);
+        page->hide();
+        window.show();
+        wait(50);
+        const QColor before = list->palette().color(QPalette::Base);
+        wait(1500);
+        page->show();
+        const QPalette now = list->palette(), app = QApplication::palette();
+        check(now.color(QPalette::Base) == theme::kView && now.color(QPalette::Base) != before &&
+                  now.color(QPalette::Link) == app.color(QPalette::Link) && page->palette().color(QPalette::Accent) == app.color(QPalette::Accent),
+              "a widget shown during a rainbow has its colours");
+        theme::apply({});
+        check(list->palette().color(QPalette::Base) == theme::kView, "and those that come after it");
     }
     return g_failures;
 }
