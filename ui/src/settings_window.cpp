@@ -752,13 +752,10 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     welcomeTimer_->setSingleShot(true);
     welcomeTimer_->setInterval(100);
     connect(welcomeTimer_, &QTimer::timeout, this, [this] {
-        try {
-            const auto settings = shownSettings();
-            if (musicPreview_) sounds::start_music(settings);
-            showSounds();
-            emit SettingsEvents::instance()->shown(settings);
-        } catch (const stud::config::SettingsError&) {
-        }
+        const auto settings = shownSettings();
+        if (musicPreview_) sounds::start_music(settings);
+        showSounds();
+        emit SettingsEvents::instance()->shown(settings);
     });
     connect(welcomeLayoutCombo_, &QComboBox::currentIndexChanged, this, &SettingsWindow::previewWelcome);
     connect(welcomeQuotesEdit_, &QPlainTextEdit::textChanged, this, &SettingsWindow::previewWelcome);
@@ -819,6 +816,19 @@ void SettingsWindow::installResets() {
     add(trayCheck_, [this, d] { trayCheck_->setChecked(d.system_tray); });
     add(playerDirectlyCheck_, [this, d] { playerDirectlyCheck_->setChecked(d.open_player_directly); });
     add(cleanerSpin_, [this, d] { cleanerSpin_->setValue(d.cleaner_days); });
+    add(frameGenSwitch_, [this, d] { frameGenSwitch_->setChecked(d.frame_generation != "off"); });
+    add(keyMapEditor_, [this, d] { keyMapEditor_->set(d.key_map); });
+    add(updateThemesCheck_, [this, d] { updateThemesCheck_->setChecked(d.update_themes); });
+    add(soundVolumeSpin_, [this, d] { soundVolumeSpin_->setValue(d.sound_volume); });
+    for (Choice* sound : {&launchSound_, &music_}) {
+        add(sound->choose, [this, sound] {
+            sound->set(QString());
+            previewWelcome();
+        });
+    }
+    add(welcomeQuotesEdit_, [this, d] { welcomeQuotesEdit_->setPlainText(QString::fromStdString(d.welcome_quotes)); });
+    add(loadingQuotesEdit_, [this, d] { loadingQuotesEdit_->setPlainText(QString::fromStdString(d.loading_quotes)); });
+    add(onlyOwnQuotesCheck_, [this, d] { onlyOwnQuotesCheck_->setChecked(d.only_own_quotes); });
 }
 
 bool SettingsWindow::eventFilter(QObject* watched, QEvent* event) {
@@ -1368,14 +1378,13 @@ void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
                 ask.setDefaultButton(QMessageBox::No);
                 take_launch = ask.exec() == QMessageBox::Yes;
             }
+            themes::keep_worn();
             stud::config::import_settings(text, stud::config::default_config_path(),
                                           stud::config::default_flag_overrides_path(),
                                           stud::config::default_studio_flags_path(), take_launch);
             loadFromDisk();
             const auto settings = stud::config::load_settings(stud::config::default_config_path());
-            theme::apply(theme::look_of(settings));
-            set_cube_look(cube_look(settings));
-            set_logo_look(logo_look(settings));
+            show_look(settings);
             announceSaved();
             status->setText(tr("Settings imported. A new language applies after a restart."));
         } catch (const stud::config::SettingsError& e) {
@@ -1409,7 +1418,14 @@ void SettingsWindow::buildDebugTab(QVBoxLayout* tab) {
                    "again, and you sign in to Roblox again. Settings, FastFlags and logs are kept.")) != QMessageBox::Yes) {
             return;
         }
-        const bool cleared = QDir(data).removeRecursively();
+        // What the player made or chose is not downloaded again.
+        const QStringList kept = {QStringLiteral("themes"), QStringLiteral("sounds"), QStringLiteral("screenshots")};
+        bool cleared = true;
+        for (const QFileInfo& entry : QDir(data).entryInfoList(QDir::AllEntries | QDir::Hidden | QDir::System | QDir::NoDotAndDotDot)) {
+            if (kept.contains(entry.fileName())) continue;
+            const bool folder = entry.isDir() && !entry.isSymLink();
+            cleared = (folder ? QDir(entry.filePath()).removeRecursively() : QFile::remove(entry.filePath())) && cleared;
+        }
         label_sizes();
         status->setText(cleared ? tr("Stud's data is cleared.")
                                 : tr("Some of Stud's data could not be removed."));
@@ -1460,7 +1476,7 @@ void SettingsWindow::buildHistoryTab(QVBoxLayout* tab) {
     tab->addWidget(total);
     auto* list = new HistoryTree(this);
     list->setColumnCount(3);
-    list->setHeaderLabels({"Game", "Played", "Last played"});
+    list->setHeaderLabels({tr("Game"), tr("Played"), tr("Last played")});
     list->header()->setSectionResizeMode(0, QHeaderView::Stretch);
     tab->addWidget(list, 1);
     const QString when = QStringLiteral("yyyy-MM-dd hh:mm");
@@ -1882,6 +1898,14 @@ void SettingsWindow::changeEvent(QEvent* event) {
     QWidget::changeEvent(event);
 }
 
+// The theme first: without gradients the cube and the title take its accent.
+void show_look(const stud::config::StudSettings& settings) {
+    theme::apply(theme::look_of(settings));
+    set_cube_look(cube_look(settings));
+    set_logo_look(logo_look(settings));
+    set_glow_strength(settings.glow / 100.0);
+}
+
 void SettingsWindow::closeEvent(QCloseEvent* event) {
     stop_loading_preview();
     saveWindowGeometry();
@@ -1890,7 +1914,7 @@ void SettingsWindow::closeEvent(QCloseEvent* event) {
     welcomeTimer_->stop();
     try {
         const auto settings = stud::config::load_settings(stud::config::default_config_path());
-        theme::apply(theme::look_of(settings));
+        show_look(settings);
         emit SettingsEvents::instance()->shown(settings);
     } catch (const stud::config::SettingsError&) {
     }
@@ -2178,8 +2202,7 @@ bool SettingsWindow::onSaveClicked() {
     try {
         stud::config::save_settings(stud::config::default_config_path(), settings);
         refreshSharedThemes();
-        set_cube_look(cube_look(settings));
-        set_logo_look(logo_look(settings));
+        show_look(settings);
         screenshots::prepare(client::prefix_home(), screenshots::folder(settings.screenshots_folder));
         announceSaved();
         if (settings.language != language_before) {
@@ -2530,7 +2553,11 @@ void SettingsWindow::deleteThemes() {
 
 // The saved settings with what is on this page of the screens and the sounds.
 stud::config::StudSettings SettingsWindow::shownSettings() const {
-    auto settings = stud::config::load_settings(stud::config::default_config_path());
+    stud::config::StudSettings settings;
+    try {
+        settings = stud::config::load_settings(stud::config::default_config_path());
+    } catch (const stud::config::SettingsError&) {
+    }
     settings.theme_icons = themeIcons_.file.toStdString();
     settings.welcome_layout = selected_data(welcomeLayoutCombo_);
     settings.welcome_quotes = welcomeQuotesEdit_->toPlainText().toStdString();
@@ -2557,9 +2584,7 @@ void SettingsWindow::setThemeStatus(const QString& text) {
 void SettingsWindow::showTheme() {
     const auto settings = stud::config::load_settings(stud::config::default_config_path());
     loadFromDisk();
-    theme::apply(theme::look_of(settings));
-    set_cube_look(cube_look(settings));
-    set_logo_look(logo_look(settings));
+    show_look(settings);
     announceSaved();
 }
 
@@ -2658,7 +2683,12 @@ void SettingsWindow::buildThemeGallery(QVBoxLayout* tab) {
                                                           tr("JSON files (*.json)"));
         if (path.isEmpty()) return;
         QStringList missing;
-        const QByteArray text = themes::exported(name, author, missing);
+        QByteArray text;
+        try {
+            text = themes::exported(name, author, missing);
+        } catch (const stud::config::SettingsError& error) {
+            return setThemeStatus(QString::fromStdString(error.what()));
+        }
         QSaveFile out(path);
         if (!out.open(QIODevice::WriteOnly) || out.write(text) != text.size() || !out.commit()) {
             return setThemeStatus(tr("Could not write %1.").arg(path));
@@ -2951,6 +2981,25 @@ QWidget* SettingsWindow::choiceRow(Choice& choice, const QString& none, const QI
     return row;
 }
 
+// `file` in `folder`, copied there unless it is there already, under a name of its own: another
+// file's stays. Empty when it can't be.
+static QString copied_into(const QString& folder, const QString& file) {
+    QDir().mkpath(folder);
+    const QDir dir(folder);
+    const QFileInfo source(file);
+    if (source.absoluteDir() == dir) return file;
+    const auto bytes = [](const QString& path) {
+        QFile in(path);
+        return in.open(QIODevice::ReadOnly) ? in.readAll() : QByteArray();
+    };
+    QString kept = dir.filePath(source.fileName());
+    for (int n = 2; QFileInfo::exists(kept); ++n) {
+        if (QFileInfo(kept).size() == source.size() && bytes(kept) == bytes(file)) return kept;
+        kept = dir.filePath(QStringLiteral("%1-%2.%3").arg(source.completeBaseName()).arg(n).arg(source.suffix()));
+    }
+    return QFile::copy(file, kept) ? kept : QString();
+}
+
 void SettingsWindow::buildSoundsCard(QVBoxLayout* tab) {
     auto* card = new QGroupBox(this);
     auto* form = new QFormLayout(card);
@@ -2960,15 +3009,8 @@ void SettingsWindow::buildSoundsCard(QVBoxLayout* tab) {
             const QString file = QFileDialog::getOpenFileName(this, label, QString(), tr("Sounds (*.ogg *.opus *.mp3 *.flac *.wav *.m4a)"));
             if (file.isEmpty()) return {};
             // Copied, so it stays if the original moves.
-            const QString kept = sounds::folder() + QLatin1Char('/') + QFileInfo(file).fileName();
-            if (QFileInfo(file) != QFileInfo(kept)) {
-                QDir().mkpath(sounds::folder());
-                QFile::remove(kept);
-                if (!QFile::copy(file, kept)) {
-                    QMessageBox::warning(this, label, tr("Could not copy %1 into %2.").arg(file, sounds::folder()));
-                    return {};
-                }
-            }
+            const QString kept = copied_into(sounds::folder(), file);
+            if (kept.isEmpty()) QMessageBox::warning(this, label, tr("Could not copy %1 into %2.").arg(file, sounds::folder()));
             return kept;
         };
         form->addRow(label, choiceRow(choice, tr("Choose a file"), mono_icon("document-open", QStyle::SP_DialogOpenButton), tip, choose,
@@ -3335,17 +3377,12 @@ void SettingsWindow::buildThemesTab(const std::vector<QVBoxLayout*>& parts) {
         const QString file = choosePicture(tr("Cube texture"));
         if (file.isEmpty()) return;
         // Into the textures folder, so the stud keeps it if the original moves.
-        const QDir dir(stud_textures_dir());
-        QDir().mkpath(dir.path());
-        const QFileInfo source(file);
-        QString name = source.fileName();
-        for (int n = 2; QFileInfo::exists(dir.filePath(name)) && source.absoluteFilePath() != dir.filePath(name); ++n) {
-            name = QStringLiteral("%1-%2.%3").arg(source.completeBaseName()).arg(n).arg(source.suffix());
-        }
-        if (source.absoluteFilePath() != dir.filePath(name) && !QFile::copy(file, dir.filePath(name))) {
-            QMessageBox::warning(this, tr("Cube texture"), tr("Could not copy %1 into %2.").arg(source.fileName(), dir.path()));
+        const QString kept = copied_into(stud_textures_dir(), file);
+        if (kept.isEmpty()) {
+            QMessageBox::warning(this, tr("Cube texture"), tr("Could not copy %1 into %2.").arg(QFileInfo(file).fileName(), stud_textures_dir()));
             return;
         }
+        const QString name = QFileInfo(kept).fileName();
         studTextureFile_ = name;
         show_chosen(studTextureCombo_, name);
         previewStud();

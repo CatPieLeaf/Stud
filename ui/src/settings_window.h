@@ -48,6 +48,9 @@ Q_SIGNALS:
 };
 
 // Loads stud-config's JSON file on construction and writes it on Save.
+// Stud's windows, the cube, the title and their glow as `settings` have them.
+void show_look(const stud::config::StudSettings& settings);
+
 class SettingsWindow : public QWidget {
     Q_OBJECT
 

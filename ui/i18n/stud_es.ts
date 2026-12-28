@@ -1699,6 +1699,18 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation>Registra cada servidor al que te unes y su ubicación (mediante ipwho.is), para que puedas volver a unirte a él.</translation>
     </message>
     <message>
+        <source>Game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Played</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Last played</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Place %1</source>
         <translation>Lugar %1</translation>
     </message>

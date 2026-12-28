@@ -61,6 +61,10 @@ stud::config::StudSettings settings_of(const QString& id);
 // kept in the theme as another is put on. Throws stud::config::SettingsError.
 void wear(const QString& id);
 
+// The worn theme's newest look, which the config has, into its own file, before another one's
+// replaces it there. Only a custom theme has a look of its own.
+void keep_worn();
+
 // Installs newer versions of the installed themes. The one being worn is put on again, unless
 // something about it was changed since. `done` gets the names of the updated ones.
 void update_installed(const std::function<void(const QStringList& updated)>& done);

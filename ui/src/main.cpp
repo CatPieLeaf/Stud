@@ -6,9 +6,6 @@
 
 #include "desktop_entry.h"
 #include "chooser.h"
-#include "cube.h"
-#include "glow.h"
-#include "logo.h"
 #include "cpu_cores.h"
 #include "diagnose.h"
 #include "flatpak_permissions.h"
@@ -1677,11 +1674,8 @@ int main(int argc, char** argv) {
         }
         // Legacy is read once: the desktop's style and frames can't be swapped under open windows.
         stud::ui::theme::set_legacy(look.legacy_ui);
-        stud::ui::theme::apply(stud::ui::theme::look_of(look));
+        stud::ui::show_look(look);
         if (!look.legacy_ui) stud::ui::title_bar::install();
-        set_cube_look(cube_look(look));
-        set_logo_look(logo_look(look));
-        set_glow_strength(look.glow / 100.0);
     }
 
     // Remove Stud 1.x's Android engine, APK and caches; its settings, flags,

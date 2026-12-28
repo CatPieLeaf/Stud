@@ -100,6 +100,14 @@ int main(int argc, char** argv) {
     themes::wear(own);
     check(now().theme_radius == 7 && themes::settings_of(copy).theme_radius == 9 && themes::settings_of(id).theme_radius == 2, "changes stay with their theme");
 
+    changed = now();
+    changed.theme_radius = 8;
+    stud::config::save_settings(config, changed);
+    themes::keep_worn();
+    stud::config::save_settings(config, mine);  // as an import does
+    check(themes::settings_of(own).theme_radius == 8, "a look the config loses stays with its theme");
+    themes::wear(own);
+
     themes::rename(id, QStringLiteral(" Renamed "));
     themes::install(R"({"name": "Test", "version": "2", "look": {"themeRadius": 3}})", [](const QString&, const QString&) {});
     check(named(QStringLiteral("Renamed")) == id && themes::settings_of(id).theme_radius == 3, "a new version keeps the name given here");

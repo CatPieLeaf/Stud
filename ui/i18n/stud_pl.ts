@@ -1699,6 +1699,18 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation>Zachowuje każdy serwer do którego dołączyłeś i skąd jest (za pomocą ipwho.is), więc możesz dołączyć ponownie do niego.</translation>
     </message>
     <message>
+        <source>Game</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Played</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Last played</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Place %1</source>
         <translation>Miejsce %1</translation>
     </message>

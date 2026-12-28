@@ -433,14 +433,23 @@ stud::config::StudSettings settings_of(const QString& id) {
     return stud::config::settings_of_look(text_of(look_for(id)));
 }
 
-void wear(const QString& id) {
+void keep_worn() {
     const QString now = worn();
-    const QJsonObject look = look_for(id);
-    if (now == kLegacy && id != now) keep(kLegacy, QString(), config_look());
+    if (now == kLegacy) keep(kLegacy, QString(), config_look());
     for (const Theme& theme : installed()) {
         if (theme.id != now || !theme.custom) continue;
-        if (id == now) return;  // the config has its newest look
         if (!keep(now, theme.name, config_look())) refuse(tr("Could not write to %1.").arg(place_of(now)));
+    }
+}
+
+void wear(const QString& id) {
+    const QJsonObject look = look_for(id);
+    if (id == worn()) {
+        const auto all = installed();
+        // The config has its newest look.
+        if (std::ranges::any_of(all, [&id](const Theme& theme) { return theme.id == id && theme.custom; })) return;
+    } else {
+        keep_worn();
     }
     stud::config::wear_look(config_file(), text_of(look), id.toStdString());
 }

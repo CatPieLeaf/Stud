@@ -1294,7 +1294,7 @@ std::optional<client::Product> choose_product() {
                     if (updated.isEmpty()) return;
                     try {
                         const auto settings = stud::config::load_settings(stud::config::default_config_path());
-                        theme::apply(theme::look_of(settings));
+                        show_look(settings);
                         emit SettingsEvents::instance()->shown(settings);
                     } catch (const stud::config::SettingsError&) {
                     }
