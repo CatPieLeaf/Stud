@@ -47,7 +47,6 @@
 #include <QClipboard>
 #include "open_location.h"
 #include <QGuiApplication>
-#include <QScreen>
 #include <QUrl>
 #include <QLocalServer>
 #include <QLocalSocket>
@@ -2038,7 +2037,6 @@ bool SettingsWindow::onSaveClicked() {
         return false;
     }
     const std::string language_before = settings.language;
-    const stud::config::StudSettings before = settings;
     // The "No GPUs found" placeholder carries no data and is never saved as a GPU.
     if (gpuCombo_->currentData().isValid()) {
         settings.gpu.device_index = static_cast<uint32_t>(gpuCombo_->currentData().toUInt());
@@ -2180,21 +2178,6 @@ bool SettingsWindow::onSaveClicked() {
     try {
         stud::config::save_settings(stud::config::default_config_path(), settings);
         refreshSharedThemes();
-        const auto uncapped = [](const stud::config::StudSettings& s) {
-            return (s.frame_generation != "off" && s.renderer != "opengl") ||
-                   !stud::config::waits_for_refresh(s);
-        };
-        const bool pacing_changed = settings.frame_generation != before.frame_generation ||
-                                    settings.renderer != before.renderer ||
-                                    settings.presentation != before.presentation;
-        QList<int> screen_rates;
-        for (const QScreen* each : QGuiApplication::screens()) screen_rates << qRound(each->refreshRate());
-        const QScreen* screen = QGuiApplication::primaryScreen();
-        if (pacing_changed && uncapped(settings)) {
-            roblox_settings::set_frame_cap(roblox_settings::kUncapped, screen_rates);
-        } else if (pacing_changed && screen != nullptr && qRound(screen->refreshRate()) > 0) {
-            roblox_settings::set_frame_cap(qRound(screen->refreshRate()), screen_rates);
-        }
         set_cube_look(cube_look(settings));
         set_logo_look(logo_look(settings));
         screenshots::prepare(client::prefix_home(), screenshots::folder(settings.screenshots_folder));

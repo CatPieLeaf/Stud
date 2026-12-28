@@ -28,17 +28,14 @@ int main() {
     expect(rs::write(xml, QStringLiteral("Missing"), QStringLiteral("1")) == xml,
            "an absent element is not added");
 
-    // Saving Stud's settings replaces a cap Stud wrote, never one chosen in Roblox's menu.
-    const auto capped = [](const char* cap, int value) {
+    // The 9999 an earlier Stud wrote goes; a cap chosen in Roblox's menu, a screen's rate or not, stays.
+    const auto restored = [](const char* cap) {
         const QString file = QStringLiteral("<int name=\"FramerateCap\">%1</int>").arg(QLatin1String(cap));
-        return rs::read(rs::with_frame_cap(file, value, {144, 171}), QStringLiteral("FramerateCap"))->second;
+        return rs::read(rs::without_lifted_cap(file), QStringLiteral("FramerateCap"))->second;
     };
-    expect(capped("180", rs::kUncapped) == "180", "a chosen cap survives turning frame generation on");
-    expect(capped("180", 171) == "180", "a chosen cap survives going back to VSync");
-    expect(capped("-1", rs::kUncapped) == "9999", "Roblox's default is lifted");
-    expect(capped("171", rs::kUncapped) == "9999", "a screen's rate is lifted");
-    expect(capped("9999", 171) == "171", "a lifted cap goes back to the screen's rate");
-    expect(rs::with_frame_cap(xml, rs::kUncapped, {}) == xml, "a file without the cap is left alone");
+    expect(restored("9999") == "-1", "a cap Stud lifted goes back to Roblox's default");
+    expect(restored("144") == "144" && restored("240") == "240", "a chosen cap is left alone");
+    expect(rs::without_lifted_cap(xml) == xml, "a file without the cap is left alone");
 
     const auto above = [](const char* cap) {
         const QString file = QStringLiteral("<int name=\"FramerateCap\">%1</int>").arg(QLatin1String(cap));
@@ -46,7 +43,6 @@ int main() {
     };
     expect(above("250"), "a cap above every screen's rate counts under VSync");
     expect(!above("144") && !above("60") && !above("-1"), "a cap a screen keeps to does not");
-    expect(!above("9999"), "a cap Stud lifted itself does not");
     expect(!rs::cap_above_screens(xml, {60}), "a file without the cap has none");
 
     return finish("roblox_settings_test");

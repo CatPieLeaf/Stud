@@ -19,17 +19,12 @@ std::optional<std::pair<QString, QString>> read(const QString& xml, const QStrin
 // Only replaces an existing element's text.
 QString write(const QString& xml, const QString& name, const QString& text);
 
-// The FramerateCap which lifts it.
-inline constexpr int kUncapped = 9999;
+// `xml` with its FramerateCap back at Roblox's default where it is 9999, which earlier
+// versions of Stud wrote to lift it: Roblox's menu has no such entry and shows none.
+QString without_lifted_cap(const QString& xml);
 
-// `xml` with its FramerateCap as `value`, unless the player chose the one it has: only
-// Roblox's default (-1), kUncapped and `screen_rates` are caps Stud may have written itself.
-QString with_frame_cap(const QString& xml, int value, const QList<int>& screen_rates);
-
-// Write FramerateCap in every settings file that has the entry: 9999, which
-// the client reads as uncapped, for a mode Stud runs uncapped (Roblox's menu
-// stops at 240), or the screen's refresh rate for one that waits for it.
-void set_frame_cap(int value, const QList<int>& screen_rates);
+// Apply it to every settings file. The cap is otherwise Roblox's menu's alone.
+void drop_lifted_cap();
 
 // Whether the user chose, in Roblox, a cap above every screen's rate.
 bool cap_above_screens(const QString& xml, const QList<int>& screen_rates);
