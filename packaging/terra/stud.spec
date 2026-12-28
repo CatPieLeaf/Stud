@@ -3,7 +3,7 @@
 %global debug_package %{nil}
 
 Name:           stud
-Version:        2.1.4
+Version:        2.1.5
 Release:        1%{?dist}
 Summary:        Play and create games on Roblox
 
@@ -75,6 +75,21 @@ cp -a usr %{buildroot}/
 %{_mandir}/man1/%{name}.1*
 
 %changelog
+* Mon Dec 28 2026 CatPieLeaf <catpieleaf@proton.me> - 2.1.5-1
+- New: themes. Make your own with colours, gradients, icons, backgrounds and window borders, or install one somebody shared
+- New: 13 welcome screens, 11 loading screens and 6 Settings layouts
+- New: Roblox's notifications show on the desktop while you're in another window
+- New: Keymapping, to make a key, mouse button or controller button act as another in Roblox
+- New: Roblox and Studio can be open at the same time
+- New: Roblox's screenshots go to Pictures/Roblox, or a folder you choose
+- New: snow falls over Stud's background for Christmas. You can turn it off in Themes
+- Changed: Roblox's shaders are prepared while it loads, once per update, so there's less of that while you play
+- Fixed: Roblox's Maximum Frame Rate was empty in its menu, and a limit above the screen's rate did nothing with VSync
+- Fixed: holding Ctrl to run didn't work while moving left
+- Fixed: a crash around the login screen (#84)
+- Fixed: on OpenGL, textures were broken and lights only reached a short way
+- Fixed: Gentoo's packages couldn't be installed
+
 * Thu Dec 24 2026 CatPieLeaf <catpieleaf@proton.me> - 2.1.4-1
 - Fixed: opening the Servers page froze Roblox on some NVIDIA GPUs
 - Fixed: on AZERTY keyboards, holding Ctrl while strafing left quit Roblox (#82)

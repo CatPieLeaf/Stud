@@ -94,6 +94,25 @@
   </content_rating>
 
   <releases>
+    <release version="2.1.5" date="2026-12-28">
+      <description>
+        <ul>
+          <li>New: themes. Make your own with colours, gradients, icons, backgrounds and window borders, or install one somebody shared</li>
+          <li>New: 13 welcome screens, 11 loading screens and 6 Settings layouts</li>
+          <li>New: Roblox's notifications show on the desktop while you're in another window</li>
+          <li>New: Keymapping, to make a key, mouse button or controller button act as another in Roblox</li>
+          <li>New: Roblox and Studio can be open at the same time</li>
+          <li>New: Roblox's screenshots go to Pictures/Roblox, or a folder you choose</li>
+          <li>New: snow falls over Stud's background for Christmas. You can turn it off in Themes</li>
+          <li>Changed: Roblox's shaders are prepared while it loads, once per update, so there's less of that while you play</li>
+          <li>Fixed: Roblox's Maximum Frame Rate was empty in its menu, and a limit above the screen's rate did nothing with VSync</li>
+          <li>Fixed: holding Ctrl to run didn't work while moving left</li>
+          <li>Fixed: a crash around the login screen (#84)</li>
+          <li>Fixed: on OpenGL, textures were broken and lights only reached a short way</li>
+          <li>Fixed: Gentoo's packages couldn't be installed</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.1.4" date="2026-12-24">
       <description>
         <ul>
