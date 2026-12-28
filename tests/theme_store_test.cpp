@@ -82,6 +82,9 @@ int main(int argc, char** argv) {
     check(now().theme_radius == 2 && now().installed_theme == id.toStdString(), "the theme is worn");
     check(now().launch_wrapper == "gamescope --", "a theme changes only the look");
     check(themes::settings_of(id).theme_radius == 2 && themes::settings_of(own).theme_radius == 7, "each look can be read without wearing it");
+    for (const auto& theme : themes::installed()) {
+        check(themes::settings_of(theme).theme_radius == themes::settings_of(theme.id).theme_radius, "a theme already read has the same look");
+    }
     QStringList missing;
     const auto again = themes::parse(themes::exported(QStringLiteral("Mine"), QStringLiteral("Me"), missing));
     check(again.look.value(QStringLiteral("themeRadius")).toInt() == 2 && missing.isEmpty(), "an exported look is a theme");

@@ -2497,7 +2497,7 @@ void SettingsWindow::refreshSharedThemes() {
     using Kind = ThemeGallery::Kind;
     for (const themes::Theme& theme : themes::installed()) {
         try {
-            const theme::Look look = theme::look_of(themes::settings_of(theme.id));
+            const theme::Look look = theme::look_of(themes::settings_of(theme));
             items.push_back({theme.id, theme.name, theme.author, theme::shades_of(look), look.background, look.grid, theme.custom ? Kind::Custom : Kind::Installed});
             if (theme.id == installedTheme_) worn = theme.name;
         } catch (const stud::config::SettingsError&) {

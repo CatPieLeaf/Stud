@@ -433,6 +433,11 @@ stud::config::StudSettings settings_of(const QString& id) {
     return stud::config::settings_of_look(text_of(look_for(id)));
 }
 
+stud::config::StudSettings settings_of(const Theme& theme) {
+    if (theme.id == worn()) return stud::config::load_settings(config_file());
+    return stud::config::settings_of_look(text_of(local_look(theme)));
+}
+
 void keep_worn() {
     const QString now = worn();
     if (now == kLegacy) keep(kLegacy, QString(), config_look());

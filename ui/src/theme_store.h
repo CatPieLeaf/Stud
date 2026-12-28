@@ -56,6 +56,7 @@ void remove(const QStringList& ids);
 
 // The settings with a theme's look, kLegacyTheme's too. Throws stud::config::SettingsError.
 stud::config::StudSettings settings_of(const QString& id);
+stud::config::StudSettings settings_of(const Theme& theme);
 
 // Changes the config to the theme's look. The look of a custom theme being worn is the config's, and
 // kept in the theme as another is put on. Throws stud::config::SettingsError.
