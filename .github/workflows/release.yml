@@ -659,7 +659,9 @@ jobs:
             --install-deps-from=flathub \
             --repo=flatpak-repo build-dir \
             packaging/flatpak/io.github.catpieleaf.Stud.yml
-          flatpak build-bundle flatpak-repo \
+          # Where to get the runtime, for whoever has no Flathub remote set up.
+          flatpak build-bundle \
+            --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo flatpak-repo \
             "stud-${VERSION}-x86_64.flatpak" io.github.catpieleaf.Stud
 
       - name: Validate Flatpak contents
