@@ -30,7 +30,7 @@
 
         src = pkgs.fetchurl {
           url = "https://github.com/CatPieLeaf/Stud/archive/refs/tags/2.1.5.tar.gz";
-          sha256 = "05be87c96066c0c5ea151c542494a4444214b38f0cb082ed254bdeff19a035e6";
+          sha256 = "375d3a1988fe43a8335a447686ad668980cb0d38407c1697ed20dd9b1ec4db96";
         };
 
         miniz = pkgs.fetchFromGitHub {

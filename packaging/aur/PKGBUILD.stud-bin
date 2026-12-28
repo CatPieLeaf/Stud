@@ -55,8 +55,8 @@ makedepends=(
 source=("$pkgname-$pkgver.tar.zst::$url/releases/download/$pkgver/stud-$pkgver-$CARCH.tar.zst"
         "$_pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgver.tar.gz")
 # Filled in at release time (updpkgsums or the release workflow's output).
-sha256sums=('d7e3b9e657a51f85e91dc153899b1a5241ef5f874b2b54e81f92932790eaff03'
-            '05be87c96066c0c5ea151c542494a4444214b38f0cb082ed254bdeff19a035e6')
+sha256sums=('e82d319e40d7dc4a9b464f746629a90b8f33a953c3bead4dc6072c771305d35e'
+            '375d3a1988fe43a8335a447686ad668980cb0d38407c1697ed20dd9b1ec4db96')
 
 build() {
   # Only the launcher; Rosemary comes from the archive.
