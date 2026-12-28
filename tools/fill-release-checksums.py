@@ -158,10 +158,11 @@ def write_gentoo_manifests(tag: str) -> bool:
         if not ebuild.exists():
             print(f"{package}: no ebuild for {tag}", file=sys.stderr)
             return False
-        miniz = re.search(r'^MINIZ_PV="(.+)"$', ebuild.read_text(), re.M).group(1)
-        files = [line(f"miniz-{miniz}.tar.gz",
-                      f"https://github.com/richgel999/miniz/archive/refs/tags/{miniz}.tar.gz"),
-                 line(f"stud-{tag}.tar.gz", source)]
+        files = [line(f"stud-{tag}.tar.gz", source)]
+        for name, repo, v in (("miniz", "richgel999/miniz", ""), ("mimalloc", "microsoft/mimalloc", "v")):
+            version = re.search(rf'^{name.upper()}_PV="(.+)"$', ebuild.read_text(), re.M).group(1)
+            files.append(line(f"{name}-{version}.tar.gz",
+                              f"https://github.com/{repo}/archive/refs/tags/{v}{version}.tar.gz"))
         if package == "stud-bin":
             files.append(line(f"stud-{tag}-x86_64.tar.zst", archive))
         (GENTOO / package / "Manifest").write_text("\n".join(sorted(files)) + "\n")
