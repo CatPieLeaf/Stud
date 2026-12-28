@@ -19,6 +19,7 @@
 #include <QNetworkRequest>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QTemporaryDir>
 #include <QUuid>
 
 #include <algorithm>
@@ -142,22 +143,20 @@ using Net = std::unique_ptr<QNetworkAccessManager, Later>;
 struct Job {
     Theme theme;
     QByteArray json;
-    QString part;
+    // Its own, as two may install the same theme at once. Not on the disk any more once it is in place.
+    QTemporaryDir part{folder() + QStringLiteral("/.XXXXXX")};
     std::vector<std::pair<QUrl, QString>> links;
     Net net{new QNetworkAccessManager()};
     Done done;
 };
 
 void next(const std::shared_ptr<Job>& job) {
-    const auto fail = [job](const QString& error) {
-        QDir(job->part).removeRecursively();
-        job->done({}, error);
-    };
+    const auto fail = [job](const QString& error) { job->done({}, error); };
     if (job->links.empty()) {
-        if (!write(job->part + QLatin1Char('/') + kThemeFile, job->json)) return fail(tr("Could not write to %1.").arg(job->part));
+        if (!write(job->part.path() + QLatin1Char('/') + kThemeFile, job->json)) return fail(tr("Could not write to %1.").arg(job->part.path()));
         const QString place = folder() + QLatin1Char('/') + job->theme.id;
         QDir(place).removeRecursively();
-        if (!QDir().rename(job->part, place)) return fail(tr("Could not write to %1.").arg(place));
+        if (!QDir().rename(job->part.path(), place)) return fail(tr("Could not write to %1.").arg(place));
         return job->done(job->theme.id, {});
     }
     const auto [url, file] = job->links.back();
@@ -166,7 +165,7 @@ void next(const std::shared_ptr<Job>& job) {
         if (!error.isEmpty()) return fail(error);
         const QString type = picture_type(bytes);
         if (type.isEmpty()) return fail(tr("%1 is not a picture Stud can read.").arg(url.toDisplayString()));
-        const QString path = job->part + QLatin1Char('/') + file + QLatin1Char('.') + type;
+        const QString path = job->part.path() + QLatin1Char('/') + file + QLatin1Char('.') + type;
         if (!write(path, bytes)) return fail(tr("Could not write to %1.").arg(path));
         next(job);
     });
@@ -305,6 +304,7 @@ std::vector<Theme> installed() {
 }
 
 void install(const QByteArray& json, const Done& done) {
+    QDir().mkpath(folder());
     auto job = std::make_shared<Job>();
     try {
         job->theme = parse(json);
@@ -313,8 +313,6 @@ void install(const QByteArray& json, const Done& done) {
     }
     job->json = json;
     job->done = done;
-    job->part = folder() + QStringLiteral("/.") + job->theme.id;
-    QDir(job->part).removeRecursively();
     each_picture(job->theme.look, [&job](const QString& name, const QString& picture) {
         job->links.emplace_back(QUrl(picture), name);
         return picture;
@@ -487,14 +485,11 @@ void update_installed(const std::function<void(const QStringList& updated)>& don
             } catch (const SettingsError&) {
                 return round->step();
             }
-            bool untouched = false;
-            try {
-                untouched = worn() == old.id && stud::config::wears_look(config_file(), text_of(local_look(old)));
-            } catch (const SettingsError&) {
-            }
-            install(json, [round, old, untouched](const QString& id, const QString&) {
+            install(json, [round, old, look = text_of(local_look(old))](const QString& id, const QString&) {
                 if (!id.isEmpty()) round->updated.append(old.name);
                 try {
+                    // Asked only now: another may have been put on, or this one changed, during the download.
+                    const bool untouched = worn() == old.id && stud::config::wears_look(config_file(), look);
                     if (!id.isEmpty() && untouched) stud::config::wear_look(config_file(), text_of(look_for(id)), id.toStdString());
                 } catch (const SettingsError&) {
                 }
