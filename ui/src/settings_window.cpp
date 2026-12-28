@@ -1022,7 +1022,7 @@ void SettingsWindow::buildFlagsTab(QVBoxLayout* presets_tab, QVBoxLayout* tab) {
     buttons->addStretch();
     tab->addLayout(buttons);
 
-    connect(flagsEdit_, &QPlainTextEdit::textChanged, this, [this] {
+    const auto read = [this] {
         QString error;
         const auto flags = parse_flags(flagsEdit_->toPlainText(), &error);
         if (!flags) {
@@ -1036,6 +1036,16 @@ void SettingsWindow::buildFlagsTab(QVBoxLayout* presets_tab, QVBoxLayout* tab) {
                                    : tr("The following FFlags are not allowed by Roblox and will be ignored: %1")
                                          .arg(ignored.join(QStringLiteral(", ")))
                                          .toHtmlEscaped());
+    };
+    auto* typed = new QTimer(this);
+    typed->setSingleShot(true);
+    typed->setInterval(200);
+    connect(typed, &QTimer::timeout, this, read);
+    connect(flagsEdit_, &QPlainTextEdit::textChanged, this, [this, typed, read] {
+        // Read once typing pauses; a text put there whole, which leaves nothing to undo, at once.
+        if (flagsEdit_->document()->isUndoAvailable()) return typed->start();
+        typed->stop();
+        read();
     });
 }
 
