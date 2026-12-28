@@ -191,7 +191,7 @@ StudSettings load_settings(const std::string& path) {
             if (!picture.isString() || !speed.isDouble()) {
                 throw SettingsError("stud: config '" + path + "' has a \"themeParallaxLayers\" entry without a picture and a speed");
             }
-            result.theme_parallax.push_back({picture.toString().toStdString(), speed.toInt()});
+            result.theme_parallax.push_back({picture.toString().toStdString(), qRound(speed.toDouble())});
         }
     }
     read_text("installedTheme", result.installed_theme);
