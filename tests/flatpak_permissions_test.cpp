@@ -40,13 +40,21 @@ int main() {
            "controllers need --device=input");
     expect(missing_controller_permissions(QStringLiteral("[Context]\ndevices=dri;input;\n")).isEmpty(),
            "an input override covers controllers");
-    expect(missing_discord_permissions(full).size() == 3, "Discord's sockets are missing by default");
-    expect(missing_discord_permissions(QStringLiteral("[Context]\nfilesystems=xdg-run/discord-ipc-0;\n")).isEmpty(),
-           "one Discord socket is enough");
+    expect(missing_discord_permissions(full).size() == 12, "Discord's sockets are missing by default");
+    expect(missing_discord_permissions(QStringLiteral("[Context]\nfilesystems=xdg-run/discord-ipc-0;"
+                                                      "xdg-run/app/com.discordapp.Discord:create;"
+                                                      "xdg-run/app/dev.vencord.Vesktop:create;\n"))
+               .contains(QStringLiteral("--filesystem=xdg-run/discord-ipc-1")),
+           "the first socket isn't enough: Discord can be on the next");
+    const QString asked = missing_discord_permissions(full).join(QLatin1Char(';')).remove(QStringLiteral("--filesystem="));
+    expect(missing_discord_permissions(QStringLiteral("[Context]\nfilesystems=%1;\n").arg(asked)).isEmpty(),
+           "what Stud asks for is enough");
+    expect(missing_discord_permissions(QStringLiteral("[Context]\nfilesystems=xdg-run;\n")).isEmpty(),
+           "the whole runtime directory is enough");
     expect(missing_discord_permissions(
                QStringLiteral("[Context]\nfilesystems=xdg-run/app/com.discordapp.Discord:create;\n")).isEmpty(),
            "a Flatpak Discord's directory is enough");
-    expect(missing_discord_permissions(QStringLiteral("[Context]\nfilesystems=!xdg-run/discord-ipc-0;\n")).size() == 3,
+    expect(missing_discord_permissions(QStringLiteral("[Context]\nfilesystems=!xdg-run/discord-ipc-0;\n")).size() == 12,
            "a revoked socket counts as missing");
 
     // Screenshots: found wherever it is in the list, as an override can put another first.

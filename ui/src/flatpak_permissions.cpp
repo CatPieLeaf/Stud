@@ -48,18 +48,30 @@ QStringList missing_flatpak_permissions(const QString& flatpak_info) {
 }
 
 QStringList missing_discord_permissions(const QString& flatpak_info) {
-    // Any one of Discord's sockets, or a sandboxed Discord's directory, is enough.
+    QStringList granted;
     for (const QString& fs : context_of(flatpak_info).value(QStringLiteral("filesystems"))) {
-        const QString path = fs.section(QLatin1Char(':'), 0, 0);
-        if (path == QLatin1String("xdg-run") || path.startsWith(QLatin1String("xdg-run/discord-ipc-")) ||
-            path == QLatin1String("xdg-run/app/com.discordapp.Discord") ||
-            path == QLatin1String("xdg-run/app/dev.vencord.Vesktop")) {
-            return {};
+        granted << fs.section(QLatin1Char(':'), 0, 0);
+    }
+    if (granted.contains(QLatin1String("xdg-run"))) return {};
+    // Discord takes the first free number of 0 to 9, so any of them can be the one that answers.
+    QStringList missing;
+    for (int i = 0; i < 10; ++i) {
+        const QString socket = QStringLiteral("xdg-run/discord-ipc-%1").arg(i);
+        if (!granted.contains(socket)) missing << QStringLiteral("--filesystem=") + socket;
+    }
+    const bool any_socket = missing.size() < 10;
+    bool any_directory = false;
+    for (const QString& directory : {QStringLiteral("xdg-run/app/com.discordapp.Discord"),
+                                     QStringLiteral("xdg-run/app/dev.vencord.Vesktop")}) {
+        if (granted.contains(directory)) {
+            any_directory = true;
+        } else {
+            missing << QStringLiteral("--filesystem=%1:create").arg(directory);
         }
     }
-    return {QStringLiteral("--filesystem=xdg-run/discord-ipc-0"),
-            QStringLiteral("--filesystem=xdg-run/app/com.discordapp.Discord:create"),
-            QStringLiteral("--filesystem=xdg-run/app/dev.vencord.Vesktop:create")};
+    // Only a sandboxed Discord's directory was granted: that is the Discord in use.
+    if (any_directory && !any_socket) return {};
+    return missing;
 }
 
 QStringList missing_controller_permissions(const QString& flatpak_info) {
