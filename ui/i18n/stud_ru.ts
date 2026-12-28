@@ -3110,10 +3110,6 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation>загруженный архив содержит ссылку на путь за пределами своей папки</translation>
     </message>
     <message>
-        <source>the download could not be unpacked</source>
-        <translation>загруженный архив не удалось распаковать</translation>
-    </message>
-    <message>
         <source>Checking for %1 updates</source>
         <translation>Проверяем обновления %1</translation>
     </message>
@@ -3136,6 +3132,18 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     <message>
         <source>Downloading %1 %2</source>
         <translation>Загружаем %1 %2</translation>
+    </message>
+    <message>
+        <source>there is not enough free space on the disk</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the download is damaged</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the disk&apos;s file system has no symbolic links</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Could not download %1.</source>

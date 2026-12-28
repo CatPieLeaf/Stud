@@ -3088,10 +3088,6 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>the download could not be unpacked</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Checking for %1 updates</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3113,6 +3109,18 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Downloading %1 %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>there is not enough free space on the disk</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the download is damaged</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the disk&apos;s file system has no symbolic links</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

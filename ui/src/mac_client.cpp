@@ -24,6 +24,8 @@
 #include <QSaveFile>
 #include <QTimer>
 
+#include <cerrno>
+#include <cstring>
 #include <vector>
 
 #include <miniz.h>
@@ -142,13 +144,20 @@ bool download(const QString& url, const QString& path, const Progress& progress,
     loop.exec();
     reply->deleteLater();
     if (g_cancelled || reply->error() != QNetworkReply::NoError || write_failed) {
-        file.cancelWriting();
         std::fprintf(stderr, "stud: download of %s failed: %s\n", qPrintable(url),
-                     qPrintable(reply->errorString()));
+                     qPrintable(write_failed ? file.errorString() : reply->errorString()));
+        file.cancelWriting();
         return false;
     }
     file.write(reply->readAll());
     return file.commit();
+}
+
+// Why an entry could not be written, from the errno its call left.
+QString write_failure(int code) {
+    if (code == ENOSPC || code == EDQUOT)
+        return QCoreApplication::translate("stud::ui::client", "there is not enough free space on the disk");
+    return qt_error_string(code);
 }
 
 }  // namespace
@@ -170,6 +179,17 @@ bool extract_zip(const QString& zip_path, const QString& dir, QString* error,
     };
     std::vector<std::pair<QString, QByteArray>> links;
     bool ok = true;
+    const auto damaged = [&](const QString& name) {
+        std::fprintf(stderr, "stud: unpacking %s failed: %s\n", qPrintable(name),
+                     mz_zip_get_error_string(mz_zip_peek_last_error(&zip)));
+        *error = QCoreApplication::translate("stud::ui::client", "the download is damaged");
+        ok = false;
+    };
+    const auto unwritten = [&](const QString& name, int code) {
+        std::fprintf(stderr, "stud: writing %s failed: %s\n", qPrintable(name), std::strerror(code));
+        *error = write_failure(code);
+        ok = false;
+    };
     const mz_uint count = mz_zip_reader_get_num_files(&zip);
     int shown = -1;
     for (mz_uint i = 0; i < count && ok; ++i) {
@@ -186,7 +206,7 @@ bool extract_zip(const QString& zip_path, const QString& dir, QString* error,
         }
         mz_zip_archive_file_stat stat;
         if (!mz_zip_reader_file_stat(&zip, i, &stat)) {
-            ok = false;
+            damaged(QStringLiteral("entry %1").arg(i));
             break;
         }
         const QString name = QString::fromUtf8(stat.m_filename);
@@ -197,14 +217,14 @@ bool extract_zip(const QString& zip_path, const QString& dir, QString* error,
             break;
         }
         if (mz_zip_reader_is_file_a_directory(&zip, i)) {
-            ok = QDir().mkpath(target);
+            if (!QDir().mkpath(target)) unwritten(name, errno);
             continue;
         }
         if (S_ISLNK(stat.m_external_attr >> 16)) {
             size_t size = 0;
             void* data = mz_zip_reader_extract_to_heap(&zip, i, &size, 0);
             if (data == nullptr) {
-                ok = false;
+                damaged(name);
                 break;
             }
             const QByteArray link_target(static_cast<const char*>(data), qsizetype(size));
@@ -219,10 +239,20 @@ bool extract_zip(const QString& zip_path, const QString& dir, QString* error,
             links.emplace_back(target, link_target);
             continue;
         }
-        QDir().mkpath(QFileInfo(target).absolutePath());
+        if (!QDir().mkpath(QFileInfo(target).absolutePath())) {
+            unwritten(name, errno);
+            break;
+        }
         const QByteArray target_name = QFile::encodeName(target);
         if (!mz_zip_reader_extract_to_file(&zip, i, target_name.constData(), 0)) {
-            ok = false;
+            const int code = errno;
+            const mz_zip_error reason = mz_zip_peek_last_error(&zip);
+            if (reason == MZ_ZIP_FILE_OPEN_FAILED || reason == MZ_ZIP_WRITE_CALLBACK_FAILED ||
+                reason == MZ_ZIP_FILE_CLOSE_FAILED) {
+                unwritten(name, code);
+            } else {
+                damaged(name);
+            }
             break;
         }
         const mode_t mode = (stat.m_external_attr >> 16) & 0777;
@@ -234,10 +264,13 @@ bool extract_zip(const QString& zip_path, const QString& dir, QString* error,
         QDir().mkpath(QFileInfo(path).absolutePath());
         const QByteArray path_name = QFile::encodeName(path);
         ::unlink(path_name.constData());
-        ok = ::symlink(link_target.constData(), path_name.constData()) == 0;
+        if (::symlink(link_target.constData(), path_name.constData()) == 0) continue;
+        const int code = errno;
+        unwritten(path.mid(root.size()), code);
+        // What Linux answers on exFAT and FAT.
+        if (code == EPERM || code == EOPNOTSUPP)
+            *error = QCoreApplication::translate("stud::ui::client", "the disk's file system has no symbolic links");
     }
-    if (!ok && error->isEmpty())
-        *error = QCoreApplication::translate("stud::ui::client", "the download could not be unpacked");
     return ok;
 }
 

@@ -3108,10 +3108,6 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
         <translation>la descarga apunta a una ruta fuera de su carpeta</translation>
     </message>
     <message>
-        <source>the download could not be unpacked</source>
-        <translation>No se pudo descomprimir la descarga</translation>
-    </message>
-    <message>
         <source>Checking for %1 updates</source>
         <translation>Buscando actualizaciones de %1</translation>
     </message>
@@ -3134,6 +3130,18 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     <message>
         <source>Downloading %1 %2</source>
         <translation>Descargando %1 %2</translation>
+    </message>
+    <message>
+        <source>there is not enough free space on the disk</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the download is damaged</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>the disk&apos;s file system has no symbolic links</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Could not download %1.</source>

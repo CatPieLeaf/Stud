@@ -121,6 +121,27 @@ int main(int argc, char** argv) {
     check(!QFileInfo::exists(QString::fromStdString(dir + "/escaped-file")),
           "the refused entry is not written");
 
+    // The reason shown tells a bad download from a disk that can't take it.
+    write_zip(dir + "/damaged.zip", {{"App.app/file", "data", file}});
+    {
+        std::fstream zip(dir + "/damaged.zip", std::ios::in | std::ios::out | std::ios::binary);
+        zip.seekp(30 + std::string("App.app/file").size());
+        zip << "D";
+    }
+    QString error;
+    check(!stud::ui::client::extract_zip(QString::fromStdString(dir + "/damaged.zip"),
+                                         QString::fromStdString(dir + "/damaged"), &error) &&
+              error == QLatin1String("the download is damaged"),
+          "a damaged download is called that");
+    fresh_dir(dir + "/taken");
+    std::ofstream(dir + "/taken/App.app") << "a file where the folder goes";
+    write_zip(dir + "/taken.zip", {{"App.app/file", "data", file}});
+    error.clear();
+    check(!stud::ui::client::extract_zip(QString::fromStdString(dir + "/taken.zip"),
+                                         QString::fromStdString(dir + "/taken"), &error) &&
+              !error.isEmpty() && error != QLatin1String("the download is damaged"),
+          "a file that can't be written isn't blamed on the download");
+
     // Last: a cancel holds for the rest of the process.
     stud::ui::client::cancel();
     check(!unpacks(dir, "cancelled", {{"App.app/file", "data", file}}), "a cancelled unpack fails");
