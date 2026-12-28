@@ -763,7 +763,8 @@ jobs:
         run: gh release edit "$TAG" --prerelease=false --latest
 
   # Commits the version bump and recipe checksums (Flathub, AUR, cpak) to main.
-  # Its own job, so a failure can't undo the upload and can be re-run alone.
+  # Its own job, so a failure can't undo the upload and can be re-run alone. The release
+  # is out by now, so its network steps go through tools/retry.sh.
   bump:
     name: Version and checksums
     permissions:
@@ -816,7 +817,7 @@ jobs:
           archive_sha="$(find artifacts -name 'stud-*-x86_64.tar.zst' -exec sha256sum {} + | cut -d' ' -f1)"
           digest="$(find artifacts -name cpak-image-digest.txt -exec cat {} + | cut -d@ -f2)"
           rm -rf artifacts
-          python3 tools/fill-release-checksums.py "$TAG" \
+          tools/retry.sh python3 tools/fill-release-checksums.py "$TAG" \
             --archive-sha "$archive_sha" --image-digest "$digest"
           git status --short
 
@@ -827,8 +828,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tools/update-flatpak-rosemary.sh "$RUNNER_TEMP/rosemary-flatpak"
-          podman run --rm -v "$PWD":/work:z -w /work \
+          tools/retry.sh tools/update-flatpak-rosemary.sh "$RUNNER_TEMP/rosemary-flatpak"
+          # Nix retries too, but gives up within a second.
+          tools/retry.sh podman run --rm -v "$PWD":/work:z -w /work \
             -e NIX_CONFIG="experimental-features = nix-command flakes
           access-tokens = github.com=$GH_TOKEN" \
             docker.io/nixos/nix:latest nix flake update rosemary
@@ -846,8 +848,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git commit -m "chore: $VERSION release checksums"
-          git push origin HEAD:main ||
-            { git pull --rebase origin main && git push origin HEAD:main; }
+          tools/retry.sh sh -c 'git push origin HEAD:main ||
+            { git pull --rebase origin main && git push origin HEAD:main; }'
 
   # Last, as it can take hours and nothing waits for it.
   nix-cache:

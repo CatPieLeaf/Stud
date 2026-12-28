@@ -23,6 +23,10 @@ the build shares.
   sources (`packaging/flatpak/rosemary-cargo-sources.json`). The release
   workflow runs it before every Flatpak build and after each release.
 
+- **`retry.sh`**: runs a command that needs the network until it works,
+  waiting longer after each failure. The release workflow uses it for the
+  steps that run after a release is out.
+
 - **`flatpak-wpe-cache-key.sh`**: prints the Actions cache key for the
   Flatpak's modules before Rosemary (WPE WebKit and what it needs), from those
   modules as flatpak-builder parses them (so comments and formatting don't
