@@ -173,6 +173,8 @@ void Carousel::showEvent(QShowEvent*) {
 void Carousel::hideEvent(QHideEvent*) {
     next_.stop();
     fading_.stop();
+    before_ = QPixmap();
+    fade_ = 1;
 }
 
 void Carousel::mousePressEvent(QMouseEvent* event) {
