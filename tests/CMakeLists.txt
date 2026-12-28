@@ -95,6 +95,11 @@ if(STUD_BUILD_UI)
     target_link_libraries(stud_flatpak_permissions_test PRIVATE stud_ui_mac_client)
     add_test(NAME flatpak_permissions_test COMMAND stud_flatpak_permissions_test)
 
+    # Discord presence: a socket that hangs up doesn't hide a working one.
+    add_executable(stud_discord_rpc_test discord_rpc_test.cpp ../ui/src/discord_rpc.cpp)
+    target_link_libraries(stud_discord_rpc_test PRIVATE stud_ui_mac_client)
+    add_test(NAME discord_rpc_test COMMAND stud_discord_rpc_test)
+
     # The client's code manifest: changed code noticed, FFlags and
     # customizations ignored.
     add_executable(stud_client_integrity_test client_integrity_test.cpp)

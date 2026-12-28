@@ -15,6 +15,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <mutex>
+#include <set>
 #include <string>
 #include <thread>
 #include <vector>
@@ -34,6 +35,11 @@ int64_t g_nonce = 0;
 // Kept so a Discord that starts later gets it too.
 DiscordActivity g_presence;
 bool g_has_presence = false;
+// Discord answered the handshake. A socket can accept and hang up without it.
+bool g_ready = false;
+// Where the next search starts: past the socket that last hung up.
+size_t g_next_path = 0;
+std::string g_path;
 
 std::string runtime_dir() {
     if (const char* xdg = std::getenv("XDG_RUNTIME_DIR")) return xdg;
@@ -43,34 +49,52 @@ std::string runtime_dir() {
 constexpr uint32_t kOpClose = 2;
 std::string g_inbox;
 
-// Reads pending replies without waiting, so they don't pile up, and reports the
-// CLOSE frame Discord sends for a bad handshake. False when Discord closed.
+// Once per message, since a refused connection is tried again every few seconds.
+void log_once(const std::string& message) {
+    static std::set<std::string> logged;
+    if (!logged.insert(message).second) return;
+    std::printf("stud: Discord rich presence: %s\n", message.c_str());
+    std::fflush(stdout);
+}
+
+// Reads pending replies without waiting, so they don't pile up. False when Discord
+// closed, after reading what it sent first: a refusal is a CLOSE frame, then the end.
+// Only codes are logged from other frames, since READY names the account.
 bool drain_replies() {
     char buf[4096];
+    bool open = true;
     for (;;) {
         const ssize_t n = ::recv(g_fd, buf, sizeof(buf), MSG_DONTWAIT);
         if (n > 0) {
             g_inbox.append(buf, static_cast<size_t>(n));
             continue;
         }
-        if (n == 0) return false;
-        if (errno == EINTR) continue;
-        if (errno == EAGAIN || errno == EWOULDBLOCK) break;
-        return false;
+        if (n < 0 && errno == EINTR) continue;
+        open = n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK);
+        break;
     }
     while (g_inbox.size() >= 8) {
         uint32_t header[2];
         std::memcpy(header, g_inbox.data(), sizeof(header));
         if (g_inbox.size() - 8 < header[1]) break;
+        const std::string payload = g_inbox.substr(8, header[1]);
+        g_inbox.erase(0, 8 + static_cast<size_t>(header[1]));
         if (header[0] == kOpClose) {
-            std::printf("stud: Discord closed rich presence: %s\n",
-                        g_inbox.substr(8, header[1]).c_str());
-            std::fflush(stdout);
+            log_once(g_path + " refused: " + payload);
             return false;
         }
-        g_inbox.erase(0, 8 + static_cast<size_t>(header[1]));
+        const QJsonObject reply = QJsonDocument::fromJson(QByteArray::fromStdString(payload)).object();
+        const QString event = reply.value(QStringLiteral("evt")).toString();
+        if (event == QLatin1String("READY")) {
+            g_ready = true;
+            log_once("connected: " + g_path);
+        } else if (event == QLatin1String("ERROR")) {
+            const int code = reply.value(QStringLiteral("data")).toObject().value(QStringLiteral("code")).toInt();
+            log_once("Discord refused an update, error " + std::to_string(code));
+        }
     }
-    return true;
+    if (!open) log_once(g_path + (g_ready ? " closed" : " hung up without answering"));
+    return open;
 }
 
 // Non-blocking, so a Discord that stopped reading costs this update, not the thread.
@@ -101,11 +125,13 @@ void close_connection() {
         ::close(g_fd);
         g_fd = -1;
     }
+    g_ready = false;
     g_inbox.clear();
 }
 
 // discord-ipc-0 to 9, since several Discord builds can run at once; also inside
-// the Flatpak (app/<id>/) and Snap (snap.discord/) directories.
+// the Flatpak (app/<id>/) and Snap (snap.discord/) directories. The search goes on
+// from the last one, so a socket that hangs up doesn't hide a working one.
 bool connect_locked() {
     if (g_fd >= 0) return true;
     static const char* const kDirs[] = {"", "/app/com.discordapp.Discord",
@@ -116,7 +142,9 @@ bool connect_locked() {
             paths.push_back(runtime_dir() + dir + "/discord-ipc-" + std::to_string(i));
         }
     }
-    for (const std::string& path : paths) {
+    for (size_t tried = 0; tried < paths.size(); ++tried) {
+        const size_t index = (g_next_path + tried) % paths.size();
+        const std::string& path = paths[index];
         const int fd = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
         if (fd < 0) return false;
         sockaddr_un addr{};
@@ -125,14 +153,14 @@ bool connect_locked() {
         if (::connect(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) == 0) {
             ::fcntl(fd, F_SETFL, ::fcntl(fd, F_GETFL) | O_NONBLOCK);
             g_fd = fd;
+            g_path = path;
+            g_next_path = index + 1;
             const std::string handshake = json(
                 {{QStringLiteral("v"), 1}, {QStringLiteral("client_id"), QString::fromStdString(g_application_id)}});
             if (!send_frame(kOpHandshake, handshake)) {
                 close_connection();
                 return false;
             }
-            std::printf("stud: Discord rich presence connected: %s\n", path.c_str());
-            std::fflush(stdout);
             return true;
         }
         ::close(fd);
@@ -176,14 +204,34 @@ void send_presence_locked() {
 // Discord can start after Stud or restart (Equibop and Vesktop replace their socket
 // each time), so the connection is watched and the presence resent on reconnect.
 void keep_connected() {
-    constexpr auto kRetryInterval = std::chrono::seconds(5);
+    using namespace std::chrono_literals;
+    constexpr auto kRetryInterval = 5s;
+    auto waiting = 0ms;
+    auto pause = 100ms;
     for (;;) {
-        std::this_thread::sleep_for(kRetryInterval);
+        std::this_thread::sleep_for(pause);
         std::lock_guard<std::mutex> lock(g_mutex);
         if (g_application_id.empty()) return;
-        if (g_fd >= 0 && drain_replies()) continue;
+        const bool was_ready = g_ready;
+        const bool open = g_fd >= 0 && drain_replies();
+        if (open && g_ready) {
+            if (!was_ready && g_has_presence) send_presence_locked();
+            pause = kRetryInterval;
+            waiting = 0ms;
+            continue;
+        }
+        // Connected, and Discord's answer is still to come.
+        if (open && waiting < kRetryInterval) {
+            pause = 100ms;
+            waiting += pause;
+            continue;
+        }
+        if (open) log_once(g_path + " never answered");
+        const bool dropped = g_fd >= 0;
         close_connection();
-        if (connect_locked() && g_has_presence) send_presence_locked();
+        waiting = 0ms;
+        // A socket that just hung up is given time before the next try.
+        pause = !dropped && connect_locked() ? 100ms : kRetryInterval;
     }
 }
 
@@ -203,7 +251,8 @@ void discord_rpc_set(const DiscordActivity& presence) {
     if (g_application_id.empty()) return;
     g_presence = presence;
     g_has_presence = true;
-    if (connect_locked()) send_presence_locked();
+    // Without an answer yet, keep_connected() sends it once there is one.
+    if (g_ready) send_presence_locked();
 }
 
 void discord_rpc_stop() {
