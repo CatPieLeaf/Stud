@@ -30,6 +30,8 @@ Rosemary that release built.
 - **SDL3**, newer than the KDE runtime's. Rosemary opens SDL3 by name, and
   `/app/lib` is searched before the runtime's.
 - **wl-clipboard**, for copying a server link from the tray menu.
+- **WPE WebKit**, which shows Roblox's sign-in and web pages. **libyaml** and
+  **ruby** only build it and are not shipped.
 - **Rosemary**, from the fork, offline, as above. The SDK's `glslc`
   compiles its upscalers' shaders, and CI counts them in the binary.
 - **The launcher**, with `STUD_BUILD_ROSEMARY=OFF`.
@@ -53,10 +55,18 @@ build rather than installing the wrong thing.
 
 ## Filesystem access
 
-None is requested. Customizations and FFlag imports are chosen through a
-`QFileDialog`, which Qt routes to the file chooser portal inside a sandbox;
-the portal returns a path under `/run/user/<uid>/doc/` that stays readable
-afterwards.
+Only `xdg-pictures/Roblox`, where Roblox's screenshots go. Customizations and
+FFlag imports are chosen through a `QFileDialog`, which Qt routes to the file
+chooser portal inside a sandbox; the portal returns a path under
+`/run/user/<uid>/doc/` that stays readable afterwards.
+
+## Permissions left out
+
+Two features are off until the user grants what they need. Settings shows the
+`flatpak override` command next to each:
+
+- **Game controllers**: `--device=input`.
+- **Discord Rich Presence**: Discord's socket.
 
 ## Testing it locally
 
