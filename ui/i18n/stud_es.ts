@@ -300,7 +300,7 @@
     </message>
     <message>
         <source>Idling</source>
-        <translation>inactivo</translation>
+        <translation>Inactivo</translation>
     </message>
     <message>
         <source>Developing %1</source>
@@ -347,7 +347,7 @@
     </message>
     <message>
         <source>Square</source>
-        <translation type="unfinished">Cuadrado</translation>
+        <translation>Cuadrado</translation>
     </message>
     <message>
         <source>Triangle</source>
@@ -491,7 +491,7 @@
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Cancelar</translation>
+        <translation>Cancelar</translation>
     </message>
     <message>
         <source>That key can&apos;t be mapped.</source>
@@ -819,11 +819,11 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     <name>stud::ui::ParallaxEditor</name>
     <message>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Izquierda</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Derecha</translation>
     </message>
     <message>
         <source> px/s</source>
@@ -831,26 +831,26 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar</translation>
     </message>
     <message>
         <source>Add a layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Añadir una capa</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::SettingsPages</name>
     <message>
         <source>All settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Todos los ajustes</translation>
     </message>
     <message>
         <source>Previous tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>Pestañas anteriores</translation>
     </message>
     <message>
         <source>Next tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>Siguientes pestañas</translation>
     </message>
     <message>
         <source>Version %1</source>
@@ -858,7 +858,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar</translation>
     </message>
 </context>
 <context>
@@ -873,7 +873,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation>Ayuda</translation>
     </message>
     <message>
         <source>General</source>
@@ -881,7 +881,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Language, tray and notifications</source>
-        <translation type="unfinished"></translation>
+        <translation>Idioma, bandeja y notificaciones</translation>
     </message>
     <message>
         <source>Language</source>
@@ -1001,7 +1001,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>GPU, renderer, resolution and frame generation</source>
-        <translation type="unfinished"></translation>
+        <translation>GPU, renderizador, resolución y generación de fotogramas</translation>
     </message>
     <message>
         <source>GPU</source>
@@ -1065,11 +1065,11 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Show statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar estadísticas</translation>
     </message>
     <message>
         <source>Real and generated frames per second, over Roblox.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fotogramas reales generados cada segundo, encima de Roblox.</translation>
     </message>
     <message>
         <source>MangoHud overlay</source>
@@ -1085,7 +1085,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>What Discord shows while you play</source>
-        <translation type="unfinished"></translation>
+        <translation>Lo que muestra Discord mientras juegas</translation>
     </message>
     <message>
         <source>Discord Rich Presence</source>
@@ -1101,27 +1101,27 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Looks, colours, animations and sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>Aspecto, colores, animaciones y sonidos</translation>
     </message>
     <message>
         <source>Colours</source>
-        <translation type="unfinished"></translation>
+        <translation>Colores</translation>
     </message>
     <message>
         <source>Elements</source>
-        <translation type="unfinished"></translation>
+        <translation>Elementos</translation>
     </message>
     <message>
         <source>Windows</source>
-        <translation type="unfinished"></translation>
+        <translation>Ventanas</translation>
     </message>
     <message>
         <source>Screens</source>
-        <translation type="unfinished"></translation>
+        <translation>Pantallas</translation>
     </message>
     <message>
         <source>Logo</source>
-        <translation type="unfinished"></translation>
+        <translation>Logo</translation>
     </message>
     <message>
         <source>Sounds</source>
@@ -1129,7 +1129,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Keymapping, notifications and in-game settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Mapeado de teclas, notificaciones, y ajustes del juego</translation>
     </message>
     <message>
         <source>History</source>
@@ -1137,7 +1137,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>The games and servers you played</source>
-        <translation type="unfinished"></translation>
+        <translation>Los juegos y servidores en los que has jugado</translation>
     </message>
     <message>
         <source>FFlags</source>
@@ -1153,7 +1153,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Presets and the FFlag editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Preajustes y el editor FFlag</translation>
     </message>
     <message>
         <source>Studio</source>
@@ -1161,7 +1161,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Roblox Studio and its FFlags</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox Studio y sus FFlags</translation>
     </message>
     <message>
         <source>Debug</source>
@@ -1169,7 +1169,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Logs, storage and the settings file</source>
-        <translation type="unfinished"></translation>
+        <translation>Registros, almacenamiento y el archivo de ajustes</translation>
     </message>
     <message>
         <source>About</source>
@@ -1177,7 +1177,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Version, credits and links</source>
-        <translation type="unfinished"></translation>
+        <translation>Versión, créditos y links</translation>
     </message>
     <message>
         <source>&lt;div style=&apos;text-align:center&apos;&gt;&lt;p&gt;&lt;b&gt;Version %1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Runs Roblox&apos;s real, unmodified macOS client&lt;br&gt;on Linux.&lt;/p&gt;&lt;/div&gt;</source>
@@ -1193,15 +1193,15 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Refresh Stud</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualizar Stud</translation>
     </message>
     <message>
         <source>Save and start Stud again</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar e iniciar stud de vuelta</translation>
     </message>
     <message>
         <source>Delete the selected themes</source>
-        <translation type="unfinished"></translation>
+        <translation>Borrar los temas seleccionados</translation>
     </message>
     <message>
         <source>Reset to default. Save to keep it.</source>
@@ -1477,7 +1477,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Linux native title bar</source>
-        <translation>barra de título nativa de Linux</translation>
+        <translation>Barra de título nativa de Linux</translation>
     </message>
     <message>
         <source>Where Stud&apos;s notifications show while Roblox or Studio is open.</source>
@@ -1589,7 +1589,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Settings, FastFlags and logs will not be erased.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajustes, FastFlags y registros no serán borrados.</translation>
     </message>
     <message>
         <source>Stud&apos;s cache</source>
@@ -1625,15 +1625,15 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Export settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar ajustes</translation>
     </message>
     <message>
         <source>Import settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Importar ajustes</translation>
     </message>
     <message>
         <source>Import</source>
-        <translation type="unfinished"></translation>
+        <translation>Importar</translation>
     </message>
     <message>
         <source>Stud&apos;s cache (%1)</source>
@@ -1700,11 +1700,11 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Game</source>
-        <translation type="unfinished"></translation>
+        <translation>Juego</translation>
     </message>
     <message>
         <source>Played</source>
-        <translation type="unfinished"></translation>
+        <translation>Jugados</translation>
     </message>
     <message>
         <source>Last played</source>
