@@ -35,7 +35,7 @@
     </message>
     <message>
         <source>There are no release notes for Stud %1 on GitHub.</source>
-        <translation>Không có dòng ghi chú phát hành nào cho Stud %1 trên GitHub.</translation>
+        <translation>Không có ghi chú phát hành nào cho Stud %1 trên GitHub.</translation>
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, from Gentoo&apos;s GURU repository. It compiles for an hour or more. Install it, then restart Stud:</source>
@@ -214,7 +214,7 @@
     </message>
     <message>
         <source>Screenshots you take in Roblox show here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ảnh chụp màn hình mà bạn chụp ở Roblox hiện ở đây.</translation>
     </message>
     <message>
         <source>%1 out of %2</source>
@@ -222,55 +222,55 @@
     </message>
     <message>
         <source>Screenshots</source>
-        <translation type="unfinished"></translation>
+        <translation>Ảnh chụp màn hình</translation>
     </message>
     <message>
         <source>Previous screenshot</source>
-        <translation type="unfinished"></translation>
+        <translation>Ảnh chụp màn hình trước</translation>
     </message>
     <message>
         <source>Next screenshot</source>
-        <translation type="unfinished"></translation>
+        <translation>Ảnh chụp màn hình sau</translation>
     </message>
     <message>
         <source>Find and play games</source>
-        <translation type="unfinished"></translation>
+        <translation>Xem và chơi trò chơi</translation>
     </message>
     <message>
         <source>Last played: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Chơi lần cuối: %1</translation>
     </message>
     <message>
         <source>Build and publish games</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạo và phát hành trò chơi</translation>
     </message>
     <message>
         <source>%1 played this week</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 đã chơi tuần trước</translation>
     </message>
     <message>
         <source>Themes, graphics, sounds and keymapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Themes, đồ hoạ, âm thanh và gán phím</translation>
     </message>
     <message>
         <source>Version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Phiên bản %1</translation>
     </message>
     <message>
         <source>Stud %1 is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud %1 đã có sẵn</translation>
     </message>
     <message>
         <source>Release notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Ghi chú phát hành</translation>
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which Fedora doesn&apos;t package. Add the Terra repository and install it, then restart Stud:</source>
-        <translation type="unfinished"></translation>
+        <translation>Trang web và đăng nhập của Roblox cần WPE WebKit, thứ mà Fedora không có gói. Thêm kho Terra và cài đặt nó, rồi khởi động lại Stud:</translation>
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which nixpkgs doesn&apos;t have yet. Install stud-wpe in place of stud, then start Stud again:</source>
-        <translation type="unfinished"></translation>
+        <translation>Trang web và đăng nhập của Roblox cần WPE WebKit, thứ mà nixpkgs không có. Cài đặt stud-wpe thay cho stud, rồi khởi động lại Stud lần nữa:</translation>
     </message>
     <message>
         <source>Settings</source>
@@ -288,15 +288,15 @@
     <name>stud::ui::GameActivity</name>
     <message>
         <source>Server region</source>
-        <translation type="unfinished"></translation>
+        <translation>Khu vực máy chủ</translation>
     </message>
     <message>
         <source>Developing a place</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạo ra một nơi</translation>
     </message>
     <message>
         <source>In Roblox Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Ở Roblox Studio</translation>
     </message>
     <message>
         <source>Idling</source>
@@ -308,31 +308,31 @@
     </message>
     <message>
         <source>Editing a script</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉnh sửa một script</translation>
     </message>
     <message>
         <source>Roblox Studio</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roblox Studio</translation>
     </message>
     <message>
         <source>In the Roblox app</source>
-        <translation type="unfinished"></translation>
+        <translation>Ở trong ứng dụng Roblox</translation>
     </message>
     <message>
         <source>In a game</source>
-        <translation type="unfinished"></translation>
+        <translation>Ở trong game</translation>
     </message>
     <message>
         <source>by %1</source>
-        <translation type="unfinished"></translation>
+        <translation>bởi %1</translation>
     </message>
     <message>
         <source>Join server</source>
-        <translation type="unfinished"></translation>
+        <translation>Vào máy chủ</translation>
     </message>
     <message>
         <source>See game page</source>
-        <translation type="unfinished"></translation>
+        <translation>Xem trang trò chơi</translation>
     </message>
 </context>
 <context>
@@ -343,43 +343,43 @@
     </message>
     <message>
         <source>Circle</source>
-        <translation type="unfinished"></translation>
+        <translation>Hình tròn</translation>
     </message>
     <message>
         <source>Square</source>
-        <translation type="unfinished"></translation>
+        <translation>Hình vuông</translation>
     </message>
     <message>
         <source>Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Hình tam giác</translation>
     </message>
     <message>
         <source>Bottom button</source>
-        <translation type="unfinished"></translation>
+        <translation>Nút bên dưới</translation>
     </message>
     <message>
         <source>Right button</source>
-        <translation type="unfinished"></translation>
+        <translation>Nút bên phải</translation>
     </message>
     <message>
         <source>Left button</source>
-        <translation type="unfinished"></translation>
+        <translation>Nút bên trái</translation>
     </message>
     <message>
         <source>Top button</source>
-        <translation type="unfinished"></translation>
+        <translation>Nút bên trên</translation>
     </message>
     <message>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Quay lại</translation>
     </message>
     <message>
         <source>Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Hướng dẫn</translation>
     </message>
     <message>
         <source>Start</source>
-        <translation type="unfinished"></translation>
+        <translation>Bắt đầu</translation>
     </message>
     <message>
         <source>Left stick press</source>
@@ -542,19 +542,19 @@
     <name>stud::ui::LoadingScreen</name>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Huỷ</translation>
     </message>
     <message>
         <source>Preparing Roblox...</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuẩn bị Roblox...</translation>
     </message>
     <message>
         <source>Spawning noobs...</source>
-        <translation type="unfinished"></translation>
+        <translation>Triệu hồi các noob...</translation>
     </message>
     <message>
         <source>Invoking guests...</source>
-        <translation type="unfinished"></translation>
+        <translation>Thức dậy các guest...</translation>
     </message>
     <message>
         <source>Measuring studs...</source>
@@ -562,7 +562,7 @@
     </message>
     <message>
         <source>Harvesting Tix...</source>
-        <translation type="unfinished"></translation>
+        <translation>Thu hoạch Tix...</translation>
     </message>
     <message>
         <source>Anchoring parts...</source>
@@ -1940,33 +1940,33 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Roblox is open. Close it and start it again too?</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox đang mở. Đóng nó và khởi động lại lần nữa?</translation>
     </message>
     <message>
         <source>Delete themes</source>
-        <translation type="unfinished"></translation>
+        <translation>Xoá theme</translation>
     </message>
     <message numerus="yes">
         <source>Delete %n theme(s)?</source>
-        <translation type="unfinished">
-            <numerusform></numerusform>
+        <translation>
+            <numerusform>Xoá %n theme?</numerusform>
         </translation>
     </message>
     <message>
         <source>Stop</source>
-        <translation type="unfinished"></translation>
+        <translation>Dừng</translation>
     </message>
     <message>
         <source>Music</source>
-        <translation type="unfinished"></translation>
+        <translation>Âm nhạc</translation>
     </message>
     <message>
         <source>Update all</source>
-        <translation type="unfinished"></translation>
+        <translation>Cập nhật tất cả</translation>
     </message>
     <message>
         <source>Add a theme</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm một theme</translation>
     </message>
     <message>
         <source>A link to a theme&apos;s JSON file on GitHub or jsDelivr:</source>
@@ -1994,7 +1994,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>The theme&apos;s name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Tên của theme:</translation>
     </message>
     <message>
         <source>Who made it (optional):</source>
@@ -2014,15 +2014,15 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Every theme is up to date.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tất cả các theme đều được cập nhật.</translation>
     </message>
     <message>
         <source>Updated: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Cập nhật: %1</translation>
     </message>
     <message>
         <source>Get new versions of installed themes when Stud starts</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhận các phiên bản mới của các theme đã cài đặt khi Studs khởi động</translation>
     </message>
     <message>
         <source>Keep up to date</source>
@@ -2030,19 +2030,19 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Chosen</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn</translation>
     </message>
     <message>
         <source>System accent</source>
-        <translation type="unfinished"></translation>
+        <translation>Màu chủ đạo hệ thống</translation>
     </message>
     <message>
         <source>Surfaces</source>
-        <translation type="unfinished"></translation>
+        <translation>Bề mặt</translation>
     </message>
     <message>
         <source>Controls and text</source>
-        <translation type="unfinished"></translation>
+        <translation>Điều khiển và chữ</translation>
     </message>
     <message>
         <source>Hovered</source>
@@ -2054,7 +2054,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Buttons</source>
-        <translation type="unfinished"></translation>
+        <translation>Nút</translation>
     </message>
     <message>
         <source>Selection</source>
@@ -2110,7 +2110,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Choose a file</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một tệp</translation>
     </message>
     <message>
         <source>Launch sound</source>
@@ -2162,11 +2162,11 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Icon pack</source>
-        <translation type="unfinished"></translation>
+        <translation>Gói biểu tượng</translation>
     </message>
     <message>
         <source>Grid</source>
-        <translation type="unfinished"></translation>
+        <translation>Lưới</translation>
     </message>
     <message>
         <source>Dark</source>
@@ -2174,23 +2174,23 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Light</source>
-        <translation type="unfinished"></translation>
+        <translation>Sáng</translation>
     </message>
     <message>
         <source>Mode</source>
-        <translation type="unfinished"></translation>
+        <translation>Chế độ</translation>
     </message>
     <message>
         <source>Pick a colour</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn một màu</translation>
     </message>
     <message>
         <source>Back to the default</source>
-        <translation type="unfinished"></translation>
+        <translation>Trở lại mặc định</translation>
     </message>
     <message>
         <source>Rainbow</source>
-        <translation type="unfinished"></translation>
+        <translation>Cầu vồng</translation>
     </message>
     <message>
         <source>Background tone</source>
@@ -2198,19 +2198,19 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Accent</source>
-        <translation type="unfinished"></translation>
+        <translation>Màu chủ đạo</translation>
     </message>
     <message>
         <source>None</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có</translation>
     </message>
     <message>
         <source>Choose picture</source>
-        <translation type="unfinished"></translation>
+        <translation>Chọn ảnh</translation>
     </message>
     <message>
         <source>Background</source>
-        <translation type="unfinished"></translation>
+        <translation>Nền</translation>
     </message>
     <message>
         <source>Fit</source>
@@ -2230,7 +2230,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source> %</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished"> %</translation>
     </message>
     <message>
         <source>Blur</source>
@@ -2286,7 +2286,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Studs</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Studs</translation>
     </message>
     <message>
         <source>Type</source>
@@ -2366,7 +2366,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Layers</source>
-        <translation type="unfinished"></translation>
+        <translation>Lớp</translation>
     </message>
     <message>
         <source>Relative to each layer&apos;s speed</source>
@@ -2386,7 +2386,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>A picture on every button</source>
-        <translation type="unfinished"></translation>
+        <translation>Một bức ảnh cho mỗi nút bấm</translation>
     </message>
     <message>
         <source>Button hover</source>
@@ -2490,7 +2490,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Border</source>
-        <translation type="unfinished"></translation>
+        <translation>Viền</translation>
     </message>
     <message>
         <source>Chase</source>
@@ -2530,11 +2530,11 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Minimise</source>
-        <translation type="unfinished"></translation>
+        <translation>Thu nhỏ</translation>
     </message>
     <message>
         <source>Maximise</source>
-        <translation type="unfinished"></translation>
+        <translation>Phóng to</translation>
     </message>
     <message>
         <source>Layout</source>
