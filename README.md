@@ -43,8 +43,8 @@
 
 <table align="center">
   <tr>
-    <td><a href="packaging/screenshots/welcome.png"><img src="packaging/screenshots/welcome.png" height="340" alt="Stud's welcome screen"></a></td>
-    <td><a href="packaging/screenshots/settings.png"><img src="packaging/screenshots/settings.png" height="340" alt="Stud's settings"></a></td>
+    <td><a href="packaging/screenshots/welcome.png"><img src="packaging/screenshots/welcome.png" height="320" alt="Stud's welcome screen"></a></td>
+    <td><a href="packaging/screenshots/settings.png"><img src="packaging/screenshots/settings.png" height="320" alt="Stud's settings"></a></td>
   </tr>
 </table>
 
