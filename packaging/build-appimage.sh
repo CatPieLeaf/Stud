@@ -144,10 +144,13 @@ say "bundling"
 # quick-sharun rewrites the /usr/lib paths in executables, but Rosemary's are the
 # macOS guest's and its host libc lookup, so it keeps the original.
 strip -o "$appdir/shared/bin/rosemary" /usr/lib/stud/rosemary
+# The same file under the name Discord knows Roblox by.
+ln "$appdir/shared/bin/rosemary" "$appdir/shared/bin/roblox.app"
 
 # stud-ui finds Rosemary in lib/stud; a hardlink to sharun there runs it.
 mkdir -p "$appdir/lib/stud"
 ln -f "$appdir/sharun" "$appdir/lib/stud/rosemary"
+ln -f "$appdir/sharun" "$appdir/lib/stud/roblox.app"
 # The desktop entry and icons Stud installs, and redistributed licences.
 (cd /usr/share && cp -a --parents \
     "applications/$app_id.desktop" "applications/$app_id.player.desktop" \

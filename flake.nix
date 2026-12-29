@@ -79,6 +79,10 @@
         postInstall = ''
           mkdir -p $out/libexec/stud
           ln -s ${lib.getExe rosemaryPackage} $out/libexec/stud/rosemary
+          # The name Discord knows Roblox by, where the locked Rosemary has it.
+          if [ -e ${rosemaryPackage}/libexec/roblox.app ]; then
+            ln -s ${rosemaryPackage}/libexec/roblox.app $out/libexec/stud/roblox.app
+          fi
           install -Dm644 ${rosemary}/LICENSE $out/share/licenses/stud/rosemary/LICENSE-Rosemary.txt
           patchelf --add-rpath ${lib.makeLibraryPath [ pkgs.vulkan-loader ]} $out/bin/stud
         '';
