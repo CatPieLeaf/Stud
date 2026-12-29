@@ -827,10 +827,9 @@ QString no_gpu_access_reason(KernelGpu gpu) {
     }
     return QCoreApplication::translate(
                "stud::ui::Main",
-               "Roblox needs the graphics card at %1, and this account cannot open it: it belongs to the "
-               "group \"%2\", which you are not in. Without it, Roblox only shows an empty window.\n\n"
-               "Join the group with\n\n    sudo usermod -aG %2 $USER\n\nthen sign out and back in, and "
-               "start Stud again.")
+               "Roblox can't start because this account has no access to the graphics card (%1).\n\n"
+               "To give it access, run this in a terminal:\n\n    sudo usermod -aG %2 $USER\n\n"
+               "Then sign out, sign back in, and open Stud again.")
         .arg(gpu.blocked, gpu.group);
 }
 

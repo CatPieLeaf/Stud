@@ -683,13 +683,13 @@ Then restart the Chromebook and open Stud again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and this account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
+        <source>Roblox can&apos;t start because this account has no access to the graphics card (%1).
 
-Join the group with
+To give it access, run this in a terminal:
 
     sudo usermod -aG %2 $USER
 
-then sign out and back in, and start Stud again.</source>
+Then sign out, sign back in, and open Stud again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

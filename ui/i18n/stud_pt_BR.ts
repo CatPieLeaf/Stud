@@ -695,20 +695,20 @@ Para ativar, abra este endereço no Chrome e habilite a opção:
 Depois reinicie o Chromebook e abra o Stud novamente.</translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and this account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
+        <source>Roblox can&apos;t start because this account has no access to the graphics card (%1).
 
-Join the group with
-
-    sudo usermod -aG %2 $USER
-
-then sign out and back in, and start Stud again.</source>
-        <translation>Roblox precisa da placa gráfica no %1, e a sua conta não pode ser aberta sem ela: ela pertece ao grupo &quot;%2&quot;, que você não está no momento. Sem ela, o Roblox apenas mostrará uma janela vazia.
-
-Entre no grupo executando o seguinte comando
+To give it access, run this in a terminal:
 
     sudo usermod -aG %2 $USER
 
-E então deslogue e entre novamente, aí sim inicie o Stud novamente.</translation>
+Then sign out, sign back in, and open Stud again.</source>
+        <translation>O Roblox não pode iniciar porque esta conta não tem acesso à placa gráfica (%1).
+
+Para dar acesso, execute isto em um terminal:
+
+    sudo usermod -aG %2 $USER
+
+Depois saia da sessão, entre novamente e abra o Stud.</translation>
     </message>
     <message>
         <source>Roblox needs a graphics card, and this Linux system has none it can use: Vulkan finds no device, and there is nothing in /dev/dri. Without one, Roblox only shows an empty window.</source>
