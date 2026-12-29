@@ -61,5 +61,13 @@ int main(int argc, char** argv) {
     QApplication app(argc, argv);
     check_scheme(QColor(0xfc, 0xfc, 0xfc), QColor(0x70, 0x70, 0x70), "dark");
     check_scheme(QColor(0x23, 0x26, 0x29), QColor(0xa0, 0xa0, 0xa0), "light");
+    // The settings button's is Stud's own, whatever the icon theme has.
+    QIcon::setThemeName(QStringLiteral("stud-no-such-theme"));
+    const auto drawn = [](const QIcon& icon) { return icon.pixmap(QSize(32, 32)).toImage(); };
+    const QImage own = drawn(stud::ui::mono_resource_icon(QStringLiteral(":/icons/general.png")));
+    if (own.isNull() || drawn(stud::ui::mono_icon("configure", QStyle::SP_FileDialogDetailedView)) != own) {
+        std::fprintf(stderr, "the settings icon is not Stud's own\n");
+        ++g_failures;
+    }
     return finish("mono icons");
 }

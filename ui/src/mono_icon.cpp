@@ -99,6 +99,8 @@ void set_icon_pack(const QString& folder) {
 
 QIcon mono_icon(const char* name, QStyle::StandardPixmap fallback) {
     const QString plain = QLatin1String(name);
+    // Stud's own, for a name that many icon themes lack.
+    if (const QString own = QStringLiteral(":/icons/%1.png").arg(plain); QFileInfo::exists(own)) return mono_resource_icon(own);
     QIcon source = QIcon::fromTheme(plain + QStringLiteral("-symbolic"));
     if (source.isNull()) source = QIcon::fromTheme(plain);
     if (source.isNull()) source = QApplication::style()->standardIcon(fallback);

@@ -10,6 +10,7 @@
         <file>github.png</file>
         <file>discord.png</file>
         <file>icons/general.png</file>
+        <file alias="icons/configure.png">icons/general.png</file>
         <file>icons/graphics.png</file>
         <file>icons/themes.png</file>
         <file>icons/roblox.png</file>

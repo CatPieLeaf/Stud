@@ -17,7 +17,8 @@ if(STUD_BUILD_UI)
     add_test(NAME stud1_cleanup_test COMMAND stud_stud1_cleanup_test)
 
     # Monochrome button icons in a dark and a light scheme.
-    add_executable(stud_mono_icon_test mono_icon_test.cpp)
+    add_executable(stud_mono_icon_test mono_icon_test.cpp ${CMAKE_SOURCE_DIR}/ui/resources/resources.qrc)
+    set_target_properties(stud_mono_icon_test PROPERTIES AUTORCC ON)
     target_link_libraries(stud_mono_icon_test PRIVATE stud_ui_mono_icon)
     add_test(NAME mono_icon_test COMMAND stud_mono_icon_test)
     set_tests_properties(mono_icon_test PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
