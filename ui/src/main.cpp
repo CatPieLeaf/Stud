@@ -792,8 +792,16 @@ KernelGpu kernel_gpu() {
     return gpu;
 }
 
-QString no_gpu_access_reason(const KernelGpu& gpu) {
-    const bool chromebook = QFileInfo::exists(QStringLiteral("/opt/google/cros-containers"));
+// ChromeOS's Linux; the Flatpak can't see its folder, only the desktop name it sets.
+bool on_chromebook() {
+    return QFileInfo::exists(QStringLiteral("/opt/google/cros-containers")) ||
+           qEnvironmentVariable("XDG_CURRENT_DESKTOP") == QLatin1String("X-Generic");
+}
+
+QString no_gpu_access_reason(KernelGpu gpu) {
+    const bool chromebook = on_chromebook();
+    // Flatpak shows every group of the host's as nobody; render nodes belong to "render".
+    if (stud::config::in_flatpak()) gpu.group = QStringLiteral("render");
     if (gpu.group.isEmpty() && chromebook) {
         return QCoreApplication::translate(
                    "stud::ui::Main",
@@ -834,7 +842,7 @@ QString no_gpu_reason() {
         "Roblox needs a graphics card, and this Linux system has none it can use: Vulkan finds no "
         "device, and there is nothing in /dev/dri. Without one, Roblox only shows an empty window.");
     // ChromeOS's Linux container gets the GPU only when enabled.
-    if (QFileInfo::exists(QStringLiteral("/opt/google/cros-containers"))) {
+    if (on_chromebook()) {
         reason += QStringLiteral(
             "\n\nOn a Chromebook, turn on GPU acceleration for Linux: open "
             "chrome://flags/#crostini-gpu-support in Chrome, enable it, restart the Chromebook, "
@@ -923,10 +931,17 @@ void start_session_log() {
 }
 
 void open_settings_for_launch_failure(const QString& reason) {
+    std::printf("stud: Roblox did not start: %s\n", qPrintable(reason.simplified()));
     stud::ui::sounds::stop_music();
     stud::ui::close_loading_screen();
     stud::ui::SettingsWindow::listenForOpenRequests(g_product == stud::ui::client::Product::Studio);
-    stud::ui::SettingsWindow::showSingleton(reason);
+    // A box too: the window's status line is easy to miss.
+    auto* box = new QMessageBox(QMessageBox::Warning, QStringLiteral("Stud"), reason, QMessageBox::Close,
+                                stud::ui::SettingsWindow::showSingleton(reason));
+    box->setAttribute(Qt::WA_DeleteOnClose);
+    box->setTextFormat(Qt::PlainText);
+    box->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    box->open();
 }
 
 // Where the Flatpak mounts its Vulkan layer extensions (Flathub ships gamescope as
