@@ -30,6 +30,8 @@ constexpr uint32_t kOpFrame = 1;
 
 int g_fd = -1;
 std::string g_application_id;
+// 0 for Stud itself.
+pid_t g_game_pid = 0;
 std::mutex g_mutex;
 int64_t g_nonce = 0;
 // Kept so a Discord that starts later gets it too.
@@ -113,7 +115,7 @@ std::string json(const QJsonObject& object) {
 
 // SET_ACTIVITY with `activity`; without one, the presence is cleared.
 std::string set_activity(const QJsonObject* activity) {
-    QJsonObject args{{QStringLiteral("pid"), qint64(::getpid())}};
+    QJsonObject args{{QStringLiteral("pid"), qint64(g_game_pid > 0 ? g_game_pid : ::getpid())}};
     if (activity != nullptr) args.insert(QStringLiteral("activity"), *activity);
     return json({{QStringLiteral("cmd"), QStringLiteral("SET_ACTIVITY")},
                  {QStringLiteral("args"), args},
@@ -253,6 +255,15 @@ void discord_rpc_set(const DiscordActivity& presence) {
     g_has_presence = true;
     // Without an answer yet, keep_connected() sends it once there is one.
     if (g_ready) send_presence_locked();
+}
+
+void discord_rpc_set_game(pid_t pid) {
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (pid == g_game_pid) return;
+    // Discord keeps one activity per process, so the old one is cleared first.
+    if (g_ready && g_has_presence) send_frame(kOpFrame, set_activity(nullptr));
+    g_game_pid = pid;
+    if (g_ready && g_has_presence) send_presence_locked();
 }
 
 void discord_rpc_stop() {

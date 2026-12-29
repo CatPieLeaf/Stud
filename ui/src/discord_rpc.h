@@ -1,5 +1,7 @@
 #pragma once
 
+#include <sys/types.h>
+
 #include <cstdint>
 #include <string>
 #include <utility>
@@ -31,6 +33,9 @@ struct DiscordActivity {
 
 void discord_rpc_start(const std::string& application_id);
 void discord_rpc_set(const DiscordActivity& activity);
+// The process the presence belongs to, which Discord's overlay looks for a window of;
+// Stud's own until this is set.
+void discord_rpc_set_game(pid_t pid);
 void discord_rpc_stop();
 
 }  // namespace stud::ui

@@ -1391,6 +1391,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
             QCoreApplication::translate("stud::ui::Main", "Roblox didn't start: %1").arg(g_client->errorString()));
         return false;
     }
+    stud::ui::discord_rpc_set_game(static_cast<pid_t>(g_client->processId()));
     if (settings.gamemode) register_with_gamemode();
     if (QProcess::splitCommand(QString::fromStdString(settings.launch_wrapper)).isEmpty()) {
         raise_main_thread_priority(g_client->processId());

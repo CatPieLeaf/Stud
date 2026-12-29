@@ -72,6 +72,16 @@ int run(const std::string& dir) {
     if (readable(client, 300)) return fail("nothing is sent before READY");
     write_frame(client, 1, R"({"cmd":"DISPATCH","evt":"READY"})");
     if (read_frame(client).find("a game") == std::string::npos) return fail("the presence follows READY");
+    const std::string own = "\"pid\":" + std::to_string(::getpid()) + "}";
+    stud::ui::discord_rpc_set_game(1);
+    const std::string cleared = read_frame(client);
+    if (cleared.find(own) == std::string::npos || cleared.find("a game") != std::string::npos) {
+        return fail("Stud's own presence is cleared once the game has a process");
+    }
+    const std::string moved = read_frame(client);
+    if (moved.find("\"pid\":1}") == std::string::npos || moved.find("a game") == std::string::npos) {
+        return fail("the presence moves to the game's process");
+    }
     stud::ui::discord_rpc_stop();
     return 0;
 }
