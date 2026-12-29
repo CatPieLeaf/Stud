@@ -820,11 +820,9 @@ QString no_gpu_access_reason(KernelGpu gpu) {
     if (chromebook) {
         return QCoreApplication::translate(
                    "stud::ui::Main",
-                   "Roblox needs the graphics card at %1, and this account cannot open it: it belongs to "
-                   "the group \"%2\", which you are not in. Without it, Roblox only shows an empty "
-                   "window.\n\nJoin the group with\n\n    sudo usermod -aG %2 $USER\n\nthen sign out and "
-                   "back in (on a Chromebook, restart Linux: right-click the Terminal app and choose "
-                   "Shut down Linux), and start Stud again.")
+                   "Roblox can't start because this account has no access to the graphics card (%1).\n\n"
+                   "To give it access, run this in the Terminal app:\n\n    sudo usermod -aG %2 $USER\n\n"
+                   "Then right-click the Terminal app, choose Shut down Linux, and open Stud again.")
             .arg(gpu.blocked, gpu.group);
     }
     return QCoreApplication::translate(
@@ -837,22 +835,22 @@ QString no_gpu_access_reason(KernelGpu gpu) {
 }
 
 QString no_gpu_reason() {
-    QString reason = QCoreApplication::translate(
-        "stud::ui::Main",
-        "Roblox needs a graphics card, and this Linux system has none it can use: Vulkan finds no "
-        "device, and there is nothing in /dev/dri. Without one, Roblox only shows an empty window.");
     // ChromeOS's Linux container gets the GPU only when enabled.
     if (on_chromebook()) {
-        reason += QStringLiteral(
-            "\n\nOn a Chromebook, turn on GPU acceleration for Linux: open "
-            "chrome://flags/#crostini-gpu-support in Chrome, enable it, restart the Chromebook, "
-            "and start Stud again.");
-    } else {
-        reason += QStringLiteral(
-            "\n\nCheck that the graphics driver is installed. In a virtual machine, turn on its 3D "
-            "acceleration.");
+        return QCoreApplication::translate(
+            "stud::ui::Main",
+            "Roblox can't start because Linux on this Chromebook has no access to the graphics card.\n\n"
+            "To turn it on, open this address in Chrome and enable the option:\n\n"
+            "    chrome://flags/#crostini-gpu-support\n\n"
+            "Then restart the Chromebook and open Stud again.");
     }
-    return reason;
+    return QCoreApplication::translate(
+               "stud::ui::Main",
+               "Roblox needs a graphics card, and this Linux system has none it can use: Vulkan finds no "
+               "device, and there is nothing in /dev/dri. Without one, Roblox only shows an empty window.") +
+           QStringLiteral(
+               "\n\nCheck that the graphics driver is installed. In a virtual machine, turn on its 3D "
+               "acceleration.");
 }
 
 // Stud registers itself, not Roblox: it stays open as long, and GameMode puts every

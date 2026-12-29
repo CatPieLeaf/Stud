@@ -663,20 +663,36 @@
         <translation>Roblox necesita la tarjeta gráfica al %1, y tu cuenta no puede abrirlo. Sin ella, Roblox solo muestra una ventana vacía.</translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and this account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
+        <source>Roblox can&apos;t start because this account has no access to the graphics card (%1).
 
-Join the group with
-
-    sudo usermod -aG %2 $USER
-
-then sign out and back in (on a Chromebook, restart Linux: right-click the Terminal app and choose Shut down Linux), and start Stud again.</source>
-        <translation>Roblox necesita la tarjeta gráfica %1, y tu cuenta no puede abrirla: pertenece al grupo &quot;%2&quot;, al que no perteneces. Sin ella, Roblox solo muestra una ventana vacía.
-
-Únete al grupo con
+To give it access, run this in the Terminal app:
 
     sudo usermod -aG %2 $USER
 
-luego, cierra sesión y vuelve a iniciarla (en un Chromebook, reinicia Linux: haz clic con el botón derecho en la aplicación Terminal y elige Apagar Linux), y vuelve a iniciar Stud.</translation>
+Then right-click the Terminal app, choose Shut down Linux, and open Stud again.</source>
+        <translation>Roblox no puede iniciarse porque esta cuenta no tiene acceso a la tarjeta gráfica (%1).
+
+Para darle acceso, ejecuta esto en la aplicación Terminal:
+
+    sudo usermod -aG %2 $USER
+
+Luego haz clic con el botón derecho en la aplicación Terminal, elige Apagar Linux y vuelve a abrir Stud.</translation>
+    </message>
+    <message>
+        <source>Roblox can&apos;t start because Linux on this Chromebook has no access to the graphics card.
+
+To turn it on, open this address in Chrome and enable the option:
+
+    chrome://flags/#crostini-gpu-support
+
+Then restart the Chromebook and open Stud again.</source>
+        <translation>Roblox no puede iniciarse porque Linux no tiene acceso a la tarjeta gráfica en este Chromebook.
+
+Para activarlo, abre esta dirección en Chrome y habilita la opción:
+
+    chrome://flags/#crostini-gpu-support
+
+Luego reinicia el Chromebook y vuelve a abrir Stud.</translation>
     </message>
     <message>
         <source>Roblox needs the graphics card at %1, and this account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.

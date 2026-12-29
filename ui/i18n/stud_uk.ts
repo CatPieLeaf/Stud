@@ -663,20 +663,36 @@
         <translation>Roblox потребує доступу до відеокарти (%1), але ваш обліковий запис не може її відкрити. Без цього Roblox показує лише порожнє вікно.</translation>
     </message>
     <message>
-        <source>Roblox needs the graphics card at %1, and this account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
+        <source>Roblox can&apos;t start because this account has no access to the graphics card (%1).
 
-Join the group with
-
-    sudo usermod -aG %2 $USER
-
-then sign out and back in (on a Chromebook, restart Linux: right-click the Terminal app and choose Shut down Linux), and start Stud again.</source>
-        <translation>Roblox потребує доступу до відеокарти (%1), але ваш обліковий запис не може її відкрити: вона належить до групи &quot;%2&quot;, до якої ви не входите. Без цього Roblox показує лише порожнє вікно.
-
-Приєднайтеся до групи командою
+To give it access, run this in the Terminal app:
 
     sudo usermod -aG %2 $USER
 
-потім вийдіть із системи й увійдіть знову (на Chromebook перезапустіть Linux: клацніть правою кнопкою миші по застосунку &quot;Термінал&quot; та оберіть &quot;Завершити роботу Linux&quot;), а тоді знову запустіть Stud.</translation>
+Then right-click the Terminal app, choose Shut down Linux, and open Stud again.</source>
+        <translation>Roblox не може запуститися, бо цей обліковий запис не має доступу до відеокарти (%1).
+
+Щоб надати доступ, виконайте це в застосунку «Термінал»:
+
+    sudo usermod -aG %2 $USER
+
+Потім клацніть правою кнопкою миші по застосунку «Термінал», виберіть «Завершити роботу Linux» і знову відкрийте Stud.</translation>
+    </message>
+    <message>
+        <source>Roblox can&apos;t start because Linux on this Chromebook has no access to the graphics card.
+
+To turn it on, open this address in Chrome and enable the option:
+
+    chrome://flags/#crostini-gpu-support
+
+Then restart the Chromebook and open Stud again.</source>
+        <translation>Roblox не може запуститися, бо Linux на цьому Chromebook не має доступу до відеокарти.
+
+Щоб увімкнути його, відкрийте цю адресу в Chrome і ввімкніть параметр:
+
+    chrome://flags/#crostini-gpu-support
+
+Потім перезавантажте Chromebook і знову відкрийте Stud.</translation>
     </message>
     <message>
         <source>Roblox needs the graphics card at %1, and this account cannot open it: it belongs to the group &quot;%2&quot;, which you are not in. Without it, Roblox only shows an empty window.
