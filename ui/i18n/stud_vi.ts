@@ -5,143 +5,143 @@
     <name>TitleBar</name>
     <message>
         <source>Minimise</source>
-        <translation type="unfinished"></translation>
+        <translation>Thu nhỏ</translation>
     </message>
     <message>
         <source>Maximise</source>
-        <translation type="unfinished"></translation>
+        <translation>Phóng to</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::Carousel</name>
     <message>
         <source>Screenshots</source>
-        <translation type="unfinished"></translation>
+        <translation>Ảnh chụp màn hình</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::Chooser</name>
     <message>
         <source>Stud %1</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Stud %1</translation>
     </message>
     <message>
         <source>Loading the release notes...</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang tải ghi chú phát hành...</translation>
     </message>
     <message>
         <source>There are no release notes for Stud %1 on GitHub.</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có dòng ghi chú phát hành nào cho Stud %1 trên GitHub.</translation>
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, from Gentoo&apos;s GURU repository. It compiles for an hour or more. Install it, then restart Stud:</source>
-        <translation type="unfinished"></translation>
+        <translation>Trang web và đăng nhập của Roblox cần WPE WebKit, từ kho GURU của Gentoo. Nó biên dịch trong một giờ hoặc hơn. Cài đặt nó, rồi khởi động lại Stud:</translation>
     </message>
     <message>
         <source>Also known as &quot;Roblox opener&quot;!</source>
-        <translation type="unfinished"></translation>
+        <translation>Hay còn được biết đến là &quot;Trình mở Roblox&quot;!</translation>
     </message>
     <message>
         <source>Not a virus, I swear!</source>
-        <translation type="unfinished"></translation>
+        <translation>Không phải vi-rút đâu, tôi thề!</translation>
     </message>
     <message>
         <source>Press Alt+F4 for free Robux! (Just kidding!)</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấn giữ Alt+F4 để có Robux miễn phí (Đùa thôi!)</translation>
     </message>
     <message>
         <source>Oof!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ôi!</translation>
     </message>
     <message>
         <source>Powered by Studs. Obviously ;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Được cung cấp bởi Studs. Rõ ràng rồi :)</translation>
     </message>
     <message>
         <source>It works on my machine!</source>
-        <translation type="unfinished"></translation>
+        <translation>Nó chạy trên máy của tôi!</translation>
     </message>
     <message>
         <source>## ##### ## ## #######!</source>
         <extracomment>A censored swear; keep the hashes.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">## ##### ## ## #######!</translation>
     </message>
     <message>
         <source>This message has been rephrased.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tin nhắn này đã được diễn đạt lại.</translation>
     </message>
     <message>
         <source>Hello World!</source>
-        <translation type="unfinished"></translation>
+        <translation>Xin chào thế giới!</translation>
     </message>
     <message>
         <source>Built stud by stud!</source>
-        <translation type="unfinished"></translation>
+        <translation>Tạo ra stud từ stud!</translation>
     </message>
     <message>
         <source>Now with 50% more studs!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ngay bây giờ với thêm 50% stud!</translation>
     </message>
     <message>
         <source>Error 404: Roblox not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Lỗi 404: Roblox không tìm thấy.</translation>
     </message>
     <message>
         <source>Wayland compatible!</source>
-        <translation type="unfinished"></translation>
+        <translation>Tương thích với Wayland!</translation>
     </message>
     <message>
         <source>Linux is better than Windows ;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Linux tốt hơn so với Windows ;)</translation>
     </message>
     <message>
         <source>&quot;I use Arch btw!&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;Tôi dùng Arch, nhân tiện!&quot;</translation>
     </message>
     <message>
         <source>Did you know Xenia?</source>
-        <translation type="unfinished"></translation>
+        <translation>Bạn có biết Xenia không?</translation>
     </message>
     <message>
         <source>No telemetry included!</source>
-        <translation type="unfinished"></translation>
+        <translation>Không chứa theo dõi!</translation>
     </message>
     <message>
         <source>Tux approved!</source>
-        <translation type="unfinished"></translation>
+        <translation>Tux chấp thuận!</translation>
     </message>
     <message>
         <source>I&apos;m root, I know what I&apos;m doing!</source>
-        <translation type="unfinished"></translation>
+        <translation>Tôi ở quyền root đấy, tôi biết tôi đang làm gì mà!</translation>
     </message>
     <message>
         <source>No Penguins were Harmed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Không một con chim cánh cụt nào bị Tổn hại!</translation>
     </message>
     <message>
         <source>IT&apos;S FREE!</source>
-        <translation type="unfinished"></translation>
+        <translation>MIỄN PHÍ!</translation>
     </message>
     <message>
         <source>Mmm, cheeseburger!</source>
-        <translation type="unfinished"></translation>
+        <translation>Mmm, burger phô mai!</translation>
     </message>
     <message>
         <source>Do not step on the red bricks!</source>
-        <translation type="unfinished"></translation>
+        <translation>Đừng có đứng lên những cục màu đỏ!</translation>
     </message>
     <message>
         <source>Yum!</source>
-        <translation type="unfinished"></translation>
+        <translation>Năm!</translation>
     </message>
     <message>
         <source>/e dance2</source>
         <extracomment>A Roblox chat emote; leave it as it is.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">/e dance2</translation>
     </message>
     <message>
         <source>You have been kicked from this experience!</source>
@@ -149,68 +149,68 @@
     </message>
     <message>
         <source>Click here for free Tix!</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấp vào đây để có Tix miễn phí!</translation>
     </message>
     <message>
         <source>Pizza!</source>
-        <translation type="unfinished"></translation>
+        <translation>Pizza!</translation>
     </message>
     <message>
         <source>Can I have free Robux?</source>
-        <translation type="unfinished"></translation>
+        <translation>Tôi có thể có Robux miễn phí không?</translation>
     </message>
     <message>
         <source>1x1x1x1 is watching!</source>
-        <translation type="unfinished"></translation>
+        <translation>1x1x1x1 đang xem đó!</translation>
     </message>
     <message>
         <source>Nom nom nom!</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhăm nhăm nhăm!</translation>
     </message>
     <message>
         <source>It&apos;s raining tacos!</source>
-        <translation type="unfinished"></translation>
+        <translation>Một cơn mưa taco!</translation>
     </message>
     <message>
         <source>Do not play at 3 AM!</source>
-        <translation type="unfinished"></translation>
+        <translation>Đừng chơi game lúc 3 giờ sáng!</translation>
     </message>
     <message>
         <source>:btools me</source>
         <extracomment>A Roblox chat command; leave it as it is.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">:btools me</translation>
     </message>
     <message>
         <source>By %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Bởi %1</translation>
     </message>
     <message>
         <source>What&apos;s new in %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Có gì mới ở %1</translation>
     </message>
     <message>
         <source>played this week</source>
-        <translation type="unfinished"></translation>
+        <translation>đã chơi tuần này</translation>
     </message>
     <message>
         <source>Turn on game history in Settings to see play time here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bật tính năng lịch sử trò chơi ở phần Cài đặt để xem thời gian chơi ở đây.</translation>
     </message>
     <message>
         <source>%1 game</source>
-        <translation type="unfinished"></translation>
+        <translation>trò chơi %1</translation>
     </message>
     <message>
         <source>%1 games</source>
-        <translation type="unfinished"></translation>
+        <translation>Những trò chơi %1</translation>
     </message>
     <message>
         <source>this month</source>
-        <translation type="unfinished"></translation>
+        <translation>tháng này</translation>
     </message>
     <message>
         <source>this month, mostly %1</source>
-        <translation type="unfinished"></translation>
+        <translation>tháng này, hầu hết là %1</translation>
     </message>
     <message>
         <source>Screenshots you take in Roblox show here.</source>
@@ -274,14 +274,14 @@
     </message>
     <message>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Cài đặt</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::CommandWarning</name>
     <message>
         <source>Copy command</source>
-        <translation type="unfinished"></translation>
+        <translation>Sao chép câu lệnh</translation>
     </message>
 </context>
 <context>
