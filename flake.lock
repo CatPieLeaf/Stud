@@ -46,11 +46,11 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1798442253,
-        "narHash": "sha256-zaCwkKB2DQnoUEytSVQ0qcdTxIQL9Qct1NNqPFUGqlI=",
+        "lastModified": 1798579888,
+        "narHash": "sha256-3UC/kebnBFnNSUHDKApvSf4v0BO9SqxRgIuIWvJu/to=",
         "owner": "CatPieLeaf",
         "repo": "rosemary-stud",
-        "rev": "e2c3eb0e610da3835e83bdeb4035ed85fa861265",
+        "rev": "00024664c146b183a52daa8c754faad919ffe43d",
         "type": "github"
       },
       "original": {
