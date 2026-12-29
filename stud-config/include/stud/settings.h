@@ -19,7 +19,7 @@ inline constexpr int kBackgroundFpsUnlimited = 240;
 inline constexpr int kBackgroundFpsNoLimit = 0;
 
 // Whether it snows for someone who never chose: only in the Christmas release.
-inline constexpr bool kSnowByDefault = true;
+inline constexpr bool kSnowByDefault = false;
 
 struct GpuSelection {
     // vkEnumeratePhysicalDevices order when chosen; name and UUID find it again if that changes.
