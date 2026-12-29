@@ -132,12 +132,20 @@ if(STUD_BUILD_ROSEMARY)
                 COMMAND "${CMAKE_COMMAND}" -E rename
                         "${CMAKE_CURRENT_BINARY_DIR}/rosemary/rosemary.new"
                         "${CMAKE_CURRENT_BINARY_DIR}/rosemary/rosemary"
+                COMMAND "${CMAKE_COMMAND}" -E create_hardlink
+                        "${CMAKE_CURRENT_BINARY_DIR}/rosemary/rosemary"
+                        "${CMAKE_CURRENT_BINARY_DIR}/rosemary/roblox.app"
                 COMMAND "${CMAKE_COMMAND}" -E copy <SOURCE_DIR>/LICENSE
                         "${CMAKE_CURRENT_BINARY_DIR}/rosemary/LICENSE"
         USES_TERMINAL_BUILD ON
     )
     install(PROGRAMS "${CMAKE_CURRENT_BINARY_DIR}/rosemary/rosemary"
             DESTINATION "${STUD_LIBEXEC_DIR}")
+    # The same file under the name Discord knows Roblox by.
+    install(CODE "
+        set(libexec \"${STUD_LIBEXEC_DIR}\")
+        cmake_path(ABSOLUTE_PATH libexec BASE_DIRECTORY \"\${CMAKE_INSTALL_PREFIX}\")
+        file(CREATE_LINK \"\$ENV{DESTDIR}\${libexec}/rosemary\" \"\$ENV{DESTDIR}\${libexec}/roblox.app\")")
     install(FILES "${CMAKE_CURRENT_BINARY_DIR}/rosemary/LICENSE"
             DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/stud/rosemary"
             RENAME "LICENSE-Rosemary.txt")

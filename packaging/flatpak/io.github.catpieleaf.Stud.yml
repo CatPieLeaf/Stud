@@ -140,6 +140,7 @@ modules:
         --components=rustc,cargo,rust-std-x86_64-unknown-linux-gnu
       - cargo --offline build --release --locked --package rosemary --bin rosemary
       - install -Dm755 target/release/rosemary -t /app/libexec/stud/
+      - ln /app/libexec/stud/rosemary /app/libexec/stud/roblox.app
       - install -Dm644 LICENSE /app/share/licenses/io.github.catpieleaf.Stud/rosemary/LICENSE-Rosemary.txt
     sources:
       - type: git

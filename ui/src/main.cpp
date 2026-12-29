@@ -1305,9 +1305,17 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
                      [] { stud::ui::terminate_stud_session(); }, Qt::QueuedConnection);
     g_client = new QProcess(qApp);
     QProcessEnvironment wrapper_env;
-    const QProcessEnvironment client_env = client_environment(settings, product, &wrapper_env);
+    QProcessEnvironment client_env = client_environment(settings, product, &wrapper_env);
+    // Discord finds games by their program file's name, and only then shows its overlay. Rosemary
+    // has a second name for that, which its own helpers don't take.
+    QString game = rosemary;
+    const QString named = QFileInfo(rosemary).absolutePath() + QStringLiteral("/roblox.app");
+    if (player && settings.discord_rich_presence && QFileInfo(named).isExecutable()) {
+        game = named;
+        client_env.insert(QStringLiteral("ROSEMARY_EXE"), rosemary);
+    }
     if (wrapper.isEmpty()) {
-        g_client->setProgram(rosemary);
+        g_client->setProgram(game);
         g_client->setArguments(args);
         g_client->setProcessEnvironment(client_env);
     } else {
@@ -1327,7 +1335,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
         g_client->setProgram(wrapper.takeFirst());
         g_client->setArguments(wrapper +
                                (game_only.isEmpty() ? QStringList{} : QStringList{QStringLiteral("env")} + game_only) +
-                               QStringList{rosemary} + args);
+                               QStringList{game} + args);
         g_client->setProcessEnvironment(wrapper_env);
     }
     g_client->setStandardInputFile(QProcess::nullDevice());
@@ -1418,7 +1426,8 @@ std::vector<pid_t> client_process_ids() {
         if (name.empty() || !std::all_of(name.begin(), name.end(), ::isdigit)) continue;
         const std::string cmdline = read(entry.path() / "cmdline");
         const std::string program = cmdline.substr(0, cmdline.find('\0'));
-        if (std::filesystem::path(program).filename() != "rosemary") continue;
+        const std::filesystem::path file = std::filesystem::path(program).filename();
+        if (file != "rosemary" && file != "roblox.app") continue;
         const std::string environ = '\0' + read(entry.path() / "environ") + '\0';
         if (environ.find('\0' + prefix + '\0') == std::string::npos) continue;
         pids.push_back(static_cast<pid_t>(std::stol(name)));
