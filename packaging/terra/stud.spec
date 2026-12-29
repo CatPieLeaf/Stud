@@ -3,7 +3,7 @@
 %global debug_package %{nil}
 
 Name:           stud
-Version:        2.1.5
+Version:        2.1.6
 Release:        1%{?dist}
 Summary:        Play and create games on Roblox
 
@@ -75,6 +75,23 @@ cp -a usr %{buildroot}/
 %{_mandir}/man1/%{name}.1*
 
 %changelog
+* Tue Dec 29 2026 CatPieLeaf <catpieleaf@proton.me> - 2.1.6-1
+- The first launch after this update takes longer. Stud downloads a newer version of the macOS system files Roblox needs (about 58 MB) and prepares Roblox's shaders again, both only once.
+- New: Discord's new Linux overlay (Phoenix) can show over Roblox
+- New: controllers vibrate in games that use it
+- New: Vietnamese translation, still in progress
+- Changed: Roblox's shaders read their settings in a way graphics cards handle faster. You may get more fps if your card is the limit, mostly on NVIDIA
+- Changed: snow is off by default now that Christmas is over. If you turned it on yourself, it stays on
+- Fixed: Stud's Discord status didn't show for some people
+- Fixed: with a frame rate limit, one slow frame could delay every frame after it
+- Fixed: faint dots and lines around the cursor on Wayland
+- Fixed: the settings button on the welcome screen had a wrong or missing icon
+- When Roblox can't start, Stud opens a box that says why. If the graphics card is blocked for your account or your Chromebook's Linux, it also says how to fix that
+- Fixed: on OpenGL, objects could flicker on an older Intel chip
+- Fixed: the Flatpak from GitHub couldn't be installed without the KDE runtime already there
+- Spanish, Portuguese and Brazilian Portuguese have more text translated
+- Rosemary has the latest changes from upstream, including fixes for copy and paste and for choosing a microphone
+
 * Mon Dec 28 2026 CatPieLeaf <catpieleaf@proton.me> - 2.1.5-1
 - New: themes. Make your own with colours, gradients, icons, backgrounds and window borders, or install one somebody shared
 - New: 13 welcome screens, 11 loading screens and 6 Settings layouts

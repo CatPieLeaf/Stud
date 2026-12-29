@@ -162,7 +162,7 @@ modules:
       - -DCMAKE_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu
       - -DSTUD_BUILD_ROSEMARY=OFF
       - -DSTUD_BUILD_TESTS=OFF
-      - -DSTUD_VERSION=2.1.5
+      - -DSTUD_VERSION=2.1.6
       - -DFETCHCONTENT_FULLY_DISCONNECTED=ON
       - -DFETCHCONTENT_SOURCE_DIR_MINIZ=/run/build/stud/deps/miniz
       - -DFETCHCONTENT_SOURCE_DIR_MIMALLOC=/run/build/stud/deps/mimalloc
@@ -176,7 +176,7 @@ modules:
       - /share/doc
     sources:
       - type: archive
-        url: https://github.com/CatPieLeaf/Stud/archive/refs/tags/2.1.5.tar.gz
+        url: https://github.com/CatPieLeaf/Stud/archive/refs/tags/2.1.6.tar.gz
         sha256: 375d3a1988fe43a8335a447686ad668980cb0d38407c1697ed20dd9b1ec4db96
       - type: archive
         url: https://github.com/richgel999/miniz/archive/refs/tags/3.1.2.tar.gz

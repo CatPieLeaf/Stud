@@ -94,6 +94,27 @@
   </content_rating>
 
   <releases>
+    <release version="2.1.6" date="2026-12-29">
+      <description>
+        <p>The first launch after this update takes longer. Stud downloads a newer version of the macOS system files Roblox needs (about 58 MB) and prepares Roblox's shaders again, both only once.</p>
+        <ul>
+          <li>New: Discord's new Linux overlay (Phoenix) can show over Roblox</li>
+          <li>New: controllers vibrate in games that use it</li>
+          <li>New: Vietnamese translation, still in progress</li>
+          <li>Changed: Roblox's shaders read their settings in a way graphics cards handle faster. You may get more fps if your card is the limit, mostly on NVIDIA</li>
+          <li>Changed: snow is off by default now that Christmas is over. If you turned it on yourself, it stays on</li>
+          <li>Fixed: Stud's Discord status didn't show for some people</li>
+          <li>Fixed: with a frame rate limit, one slow frame could delay every frame after it</li>
+          <li>Fixed: faint dots and lines around the cursor on Wayland</li>
+          <li>Fixed: the settings button on the welcome screen had a wrong or missing icon</li>
+          <li>When Roblox can't start, Stud opens a box that says why. If the graphics card is blocked for your account or your Chromebook's Linux, it also says how to fix that</li>
+          <li>Fixed: on OpenGL, objects could flicker on an older Intel chip</li>
+          <li>Fixed: the Flatpak from GitHub couldn't be installed without the KDE runtime already there</li>
+          <li>Spanish, Portuguese and Brazilian Portuguese have more text translated</li>
+          <li>Rosemary has the latest changes from upstream, including fixes for copy and paste and for choosing a microphone</li>
+        </ul>
+      </description>
+    </release>
     <release version="2.1.5" date="2026-12-28">
       <description>
         <ul>
