@@ -1308,9 +1308,10 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
     QProcessEnvironment client_env = client_environment(settings, product, &wrapper_env);
     // Discord finds games by their program file's name, and only then shows its overlay. Rosemary
     // has a second name for that, which its own helpers don't take.
+    // Rich Presence is off by default in the Flatpak, for the permission it needs; the name needs none.
     QString game = rosemary;
     const QString named = QFileInfo(rosemary).absolutePath() + QStringLiteral("/roblox.app");
-    if (player && settings.discord_rich_presence && QFileInfo(named).isExecutable()) {
+    if (player && (settings.discord_rich_presence || stud::config::in_flatpak()) && QFileInfo(named).isExecutable()) {
         game = named;
         client_env.insert(QStringLiteral("ROSEMARY_EXE"), rosemary);
     }
