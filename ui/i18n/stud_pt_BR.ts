@@ -5,15 +5,15 @@
     <name>TitleBar</name>
     <message>
         <source>Minimise</source>
-        <translation type="unfinished"></translation>
+        <translation>Minimizar</translation>
     </message>
     <message>
         <source>Maximise</source>
-        <translation type="unfinished"></translation>
+        <translation>Maximizar</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Fechar</translation>
     </message>
 </context>
 <context>
@@ -39,11 +39,11 @@
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which nixpkgs doesn&apos;t have yet. Install stud-wpe in place of stud, then start Stud again:</source>
-        <translation type="unfinished"></translation>
+        <translation>As páginas de login do Roblox precisam do WPE WebKit, o qual nixpkgs ainda não possui. Instale stud-wpe ao invés de stud, e então inicie o Stud novamente:</translation>
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, from Gentoo&apos;s GURU repository. It compiles for an hour or more. Install it, then restart Stud:</source>
-        <translation type="unfinished"></translation>
+        <translation>As páginas de login do Roblox precisam do WPE WebKit, disponível no repositório GURU do Gentoo. Isto compilará por uma hora ou mais. Instale e então reinicie o Stud:</translation>
     </message>
     <message>
         <source>Also known as &quot;Roblox opener&quot;!</source>
@@ -764,7 +764,7 @@ Feche a janela existente antes de o começar novamente.</translation>
     </message>
     <message>
         <source>MAKO FG isn&apos;t downloaded. Download it in Graphics, or turn frame generation off.</source>
-        <translation type="unfinished"></translation>
+        <translation>MAKO F ainda não foi baixado. Baixe-o nas configurações gráficas ou desligue a geração de quadros.</translation>
     </message>
     <message>
         <source>This Stud came without OpenFG. Pick MAKO FG in Graphics, or turn frame generation off.</source>
@@ -1409,19 +1409,19 @@ O log para essa sessão pode ser escrita e exportada.</translation>
     </message>
     <message>
         <source>Runs the macOS client on Linux. GPL-3.0</source>
-        <translation type="unfinished"></translation>
+        <translation>Executa o cliente do macOS no Linux. GPL-3.0</translation>
     </message>
     <message>
         <source>Frame generation, by sky-is-green. MIT</source>
-        <translation type="unfinished"></translation>
+        <translation>Geração de quadros, por sky-is-green. MIT</translation>
     </message>
     <message>
         <source>The RAVU-Zoom upscaler. LGPL-3.0-or-later</source>
-        <translation type="unfinished"></translation>
+        <translation>O redimensionador RAVU-Zoom. LGPL-3.0-or-later</translation>
     </message>
     <message>
         <source>The SGSR upscaler. BSD-3-Clause</source>
-        <translation type="unfinished"></translation>
+        <translation>O redimensionador SGSR. BSD-3-Clause</translation>
     </message>
     <message>
         <source>The sharpening after RAVU. MIT</source>

@@ -20,7 +20,7 @@
     <name>stud::ui::Carousel</name>
     <message>
         <source>Screenshots</source>
-        <translation type="unfinished"></translation>
+        <translation>Capturas de pantalla</translation>
     </message>
 </context>
 <context>
@@ -186,71 +186,71 @@
     </message>
     <message>
         <source>What&apos;s new in %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Novedades en %1</translation>
     </message>
     <message>
         <source>played this week</source>
-        <translation type="unfinished"></translation>
+        <translation>Jugado esta semana</translation>
     </message>
     <message>
         <source>Turn on game history in Settings to see play time here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Activa el historial de partidas en Ajustes para ver el tiempo de juego aquí.</translation>
     </message>
     <message>
         <source>%1 game</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 juego</translation>
     </message>
     <message>
         <source>%1 games</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 juegos</translation>
     </message>
     <message>
         <source>this month</source>
-        <translation type="unfinished"></translation>
+        <translation>este mes</translation>
     </message>
     <message>
         <source>this month, mostly %1</source>
-        <translation type="unfinished"></translation>
+        <translation>este mes, principalmente %1</translation>
     </message>
     <message>
         <source>Screenshots you take in Roblox show here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aquí se muestran las capturas de pantalla que tomas en Roblox.</translation>
     </message>
     <message>
         <source>%1 out of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 de %2</translation>
     </message>
     <message>
         <source>Screenshots</source>
-        <translation type="unfinished"></translation>
+        <translation>Capturas de pantalla</translation>
     </message>
     <message>
         <source>Previous screenshot</source>
-        <translation type="unfinished"></translation>
+        <translation>Captura de pantalla anterior</translation>
     </message>
     <message>
         <source>Next screenshot</source>
-        <translation type="unfinished"></translation>
+        <translation>Siguiente captura de pantalla</translation>
     </message>
     <message>
         <source>Find and play games</source>
-        <translation type="unfinished"></translation>
+        <translation>Encuentra y juega a juegos</translation>
     </message>
     <message>
         <source>Last played: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Última reproducción: %1</translation>
     </message>
     <message>
         <source>Build and publish games</source>
-        <translation type="unfinished"></translation>
+        <translation>Crear y publicar juegos</translation>
     </message>
     <message>
         <source>%1 played this week</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 jugado esta semana</translation>
     </message>
     <message>
         <source>Themes, graphics, sounds and keymapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Temas, gráficos, sonidos y asignación de teclas</translation>
     </message>
     <message>
         <source>Version %1</source>
@@ -300,7 +300,7 @@
     </message>
     <message>
         <source>Idling</source>
-        <translation>inactivo</translation>
+        <translation>Inactivo</translation>
     </message>
     <message>
         <source>Developing %1</source>
@@ -339,203 +339,203 @@
     <name>stud::ui::KeyMapEditor</name>
     <message>
         <source>Cross</source>
-        <translation type="unfinished"></translation>
+        <translation>Cruz</translation>
     </message>
     <message>
         <source>Circle</source>
-        <translation type="unfinished"></translation>
+        <translation>Circulo</translation>
     </message>
     <message>
         <source>Square</source>
-        <translation type="unfinished">Cuadrado</translation>
+        <translation>Cuadrado</translation>
     </message>
     <message>
         <source>Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Triángulo</translation>
     </message>
     <message>
         <source>Bottom button</source>
-        <translation type="unfinished"></translation>
+        <translation>Botón inferior</translation>
     </message>
     <message>
         <source>Right button</source>
-        <translation type="unfinished"></translation>
+        <translation>Botón derecho</translation>
     </message>
     <message>
         <source>Left button</source>
-        <translation type="unfinished"></translation>
+        <translation>Botón izquierdo</translation>
     </message>
     <message>
         <source>Top button</source>
-        <translation type="unfinished"></translation>
+        <translation>Botón superior</translation>
     </message>
     <message>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Atrás</translation>
     </message>
     <message>
         <source>Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Guía</translation>
     </message>
     <message>
         <source>Start</source>
-        <translation type="unfinished"></translation>
+        <translation>Comenzar</translation>
     </message>
     <message>
         <source>Left stick press</source>
-        <translation type="unfinished"></translation>
+        <translation>Presione el joystick izquierdo</translation>
     </message>
     <message>
         <source>Right stick press</source>
-        <translation type="unfinished"></translation>
+        <translation>Presione el joystick derecho</translation>
     </message>
     <message>
         <source>Left bumper</source>
-        <translation type="unfinished"></translation>
+        <translation>Botón superior izquierdo</translation>
     </message>
     <message>
         <source>Right bumper</source>
-        <translation type="unfinished"></translation>
+        <translation>Botón superior derecho</translation>
     </message>
     <message>
         <source>D-pad up</source>
-        <translation type="unfinished"></translation>
+        <translation>Cruceta arriba</translation>
     </message>
     <message>
         <source>D-pad down</source>
-        <translation type="unfinished"></translation>
+        <translation>Cruceta abajo</translation>
     </message>
     <message>
         <source>D-pad left</source>
-        <translation type="unfinished"></translation>
+        <translation>Cruceta izquierda</translation>
     </message>
     <message>
         <source>D-pad right</source>
-        <translation type="unfinished"></translation>
+        <translation>Cruceta derecha</translation>
     </message>
     <message>
         <source>Right paddle 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Palanca trasera derecha 1</translation>
     </message>
     <message>
         <source>Left paddle 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Palanca trasera izquierda 1</translation>
     </message>
     <message>
         <source>Right paddle 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Palanca trasera derecha 2</translation>
     </message>
     <message>
         <source>Left paddle 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Palanca trasera izquierda 2</translation>
     </message>
     <message>
         <source>Touchpad press</source>
-        <translation type="unfinished"></translation>
+        <translation>Presionar panel táctil</translation>
     </message>
     <message>
         <source>Button %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Botón %1</translation>
     </message>
     <message>
         <source>Left stick right</source>
-        <translation type="unfinished"></translation>
+        <translation>Stick izquierdo derecha</translation>
     </message>
     <message>
         <source>Left stick left</source>
-        <translation type="unfinished"></translation>
+        <translation>Stick izquierdo izquierda</translation>
     </message>
     <message>
         <source>Left stick down</source>
-        <translation type="unfinished"></translation>
+        <translation>Stick izquierdo abajo</translation>
     </message>
     <message>
         <source>Left stick up</source>
-        <translation type="unfinished"></translation>
+        <translation>Stick izquierdo arriba</translation>
     </message>
     <message>
         <source>Right stick right</source>
-        <translation type="unfinished"></translation>
+        <translation>Stick derecho derecha</translation>
     </message>
     <message>
         <source>Right stick left</source>
-        <translation type="unfinished"></translation>
+        <translation>Stick derecho izquierda</translation>
     </message>
     <message>
         <source>Right stick down</source>
-        <translation type="unfinished"></translation>
+        <translation>Stick derecho abajo</translation>
     </message>
     <message>
         <source>Right stick up</source>
-        <translation type="unfinished"></translation>
+        <translation>Stick derecho arriba</translation>
     </message>
     <message>
         <source>Left trigger</source>
-        <translation type="unfinished"></translation>
+        <translation>Gatillo izquierdo</translation>
     </message>
     <message>
         <source>Right trigger</source>
-        <translation type="unfinished"></translation>
+        <translation>Gatillo derecho</translation>
     </message>
     <message>
         <source>Controller %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Control %1</translation>
     </message>
     <message>
         <source>Keymapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Asignación de teclas</translation>
     </message>
     <message>
         <source>Keyboard, mouse or controller</source>
-        <translation type="unfinished"></translation>
+        <translation>Teclado, ratón o control</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished">Cancelar</translation>
+        <translation>Cancelar</translation>
     </message>
     <message>
         <source>That key can&apos;t be mapped.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esa tecla no se puede asignar.</translation>
     </message>
     <message>
         <source>Keypad %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Teclado numérico %1</translation>
     </message>
     <message>
         <source>Left click</source>
-        <translation type="unfinished"></translation>
+        <translation>Clic izquierdo</translation>
     </message>
     <message>
         <source>Right click</source>
-        <translation type="unfinished"></translation>
+        <translation>Clic derecho</translation>
     </message>
     <message>
         <source>Middle click</source>
-        <translation type="unfinished"></translation>
+        <translation>Clic central</translation>
     </message>
     <message>
         <source>Mouse button %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Botón del ratón %1</translation>
     </message>
     <message>
         <source>%1 acts as %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 actúa como %2</translation>
     </message>
     <message>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar</translation>
     </message>
     <message>
         <source>Map a key or button</source>
-        <translation type="unfinished"></translation>
+        <translation>Asignar una tecla o botón</translation>
     </message>
     <message>
         <source>Press the key or button to change.</source>
-        <translation type="unfinished"></translation>
+        <translation>Presiona la tecla o botón que quieres cambiar.</translation>
     </message>
     <message>
         <source>Press the key or button %1 should act as.</source>
-        <translation type="unfinished"></translation>
+        <translation>Presiona la tecla o botón como el que debe actuar %1.</translation>
     </message>
 </context>
 <context>
@@ -732,19 +732,19 @@ Cierra la ventana existente antes de volver a iniciarlo.</translation>
     </message>
     <message>
         <source>Reopen in a new session</source>
-        <translation type="unfinished"></translation>
+        <translation>Volver a abrir en una sesión nueva</translation>
     </message>
     <message>
         <source>The running Stud did not close. Close it from its tray icon, then start Stud again.</source>
-        <translation type="unfinished"></translation>
+        <translation>La instancia de Stud que se está ejecutando no se cerró. Ciérrala desde su icono en la bandeja del sistema y, a continuación, vuelve a iniciar Stud.</translation>
     </message>
     <message>
         <source>Vulkan didn&apos;t start</source>
-        <translation type="unfinished"></translation>
+        <translation>Vulkan no inició</translation>
     </message>
     <message>
         <source>Roblox runs on OpenGL this time, so textures can look blurry. Restarting the computer may fix it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esta vez, Roblox funciona mediante OpenGL, por lo que las texturas pueden verse borrosas. Reiniciar el equipo podría solucionar el problema.</translation>
     </message>
     <message>
         <source>Rosemary, which runs Roblox&apos;s macOS client, was not found. Install Stud again.</source>
@@ -768,7 +768,7 @@ Cierra la ventana existente antes de volver a iniciarlo.</translation>
     </message>
     <message>
         <source>This Stud came without OpenFG. Pick MAKO FG in Graphics, or turn frame generation off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Esta versión no incluye OpenFG. Selecciona MAKO FG en el apartado de gráficos o desactiva la generación de fotogramas.</translation>
     </message>
     <message>
         <source>Stud 1.x&apos;s Android files are gone (%1 freed). Settings and FFlags were kept. Log in to Roblox again in the new client.</source>
@@ -819,11 +819,11 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     <name>stud::ui::ParallaxEditor</name>
     <message>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Izquierda</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Derecha</translation>
     </message>
     <message>
         <source> px/s</source>
@@ -831,26 +831,26 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>Eliminar</translation>
     </message>
     <message>
         <source>Add a layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Añadir una capa</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::SettingsPages</name>
     <message>
         <source>All settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Todos los ajustes</translation>
     </message>
     <message>
         <source>Previous tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>Pestañas anteriores</translation>
     </message>
     <message>
         <source>Next tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>Siguientes pestañas</translation>
     </message>
     <message>
         <source>Version %1</source>
@@ -858,7 +858,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Buscar</translation>
     </message>
 </context>
 <context>
@@ -873,7 +873,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation>Ayuda</translation>
     </message>
     <message>
         <source>General</source>
@@ -881,7 +881,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Language, tray and notifications</source>
-        <translation type="unfinished"></translation>
+        <translation>Idioma, bandeja y notificaciones</translation>
     </message>
     <message>
         <source>Language</source>
@@ -1001,7 +1001,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>GPU, renderer, resolution and frame generation</source>
-        <translation type="unfinished"></translation>
+        <translation>GPU, renderizador, resolución y generación de fotogramas</translation>
     </message>
     <message>
         <source>GPU</source>
@@ -1065,11 +1065,11 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Show statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>Mostrar estadísticas</translation>
     </message>
     <message>
         <source>Real and generated frames per second, over Roblox.</source>
-        <translation type="unfinished"></translation>
+        <translation>Fotogramas reales generados cada segundo, encima de Roblox.</translation>
     </message>
     <message>
         <source>MangoHud overlay</source>
@@ -1085,7 +1085,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>What Discord shows while you play</source>
-        <translation type="unfinished"></translation>
+        <translation>Lo que muestra Discord mientras juegas</translation>
     </message>
     <message>
         <source>Discord Rich Presence</source>
@@ -1101,27 +1101,27 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Looks, colours, animations and sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>Aspecto, colores, animaciones y sonidos</translation>
     </message>
     <message>
         <source>Colours</source>
-        <translation type="unfinished"></translation>
+        <translation>Colores</translation>
     </message>
     <message>
         <source>Elements</source>
-        <translation type="unfinished"></translation>
+        <translation>Elementos</translation>
     </message>
     <message>
         <source>Windows</source>
-        <translation type="unfinished"></translation>
+        <translation>Ventanas</translation>
     </message>
     <message>
         <source>Screens</source>
-        <translation type="unfinished"></translation>
+        <translation>Pantallas</translation>
     </message>
     <message>
         <source>Logo</source>
-        <translation type="unfinished"></translation>
+        <translation>Logo</translation>
     </message>
     <message>
         <source>Sounds</source>
@@ -1129,7 +1129,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Keymapping, notifications and in-game settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Mapeado de teclas, notificaciones, y ajustes del juego</translation>
     </message>
     <message>
         <source>History</source>
@@ -1137,7 +1137,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>The games and servers you played</source>
-        <translation type="unfinished"></translation>
+        <translation>Los juegos y servidores en los que has jugado</translation>
     </message>
     <message>
         <source>FFlags</source>
@@ -1153,7 +1153,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Presets and the FFlag editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Preajustes y el editor FFlag</translation>
     </message>
     <message>
         <source>Studio</source>
@@ -1161,7 +1161,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Roblox Studio and its FFlags</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox Studio y sus FFlags</translation>
     </message>
     <message>
         <source>Debug</source>
@@ -1169,7 +1169,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Logs, storage and the settings file</source>
-        <translation type="unfinished"></translation>
+        <translation>Registros, almacenamiento y el archivo de ajustes</translation>
     </message>
     <message>
         <source>About</source>
@@ -1177,7 +1177,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Version, credits and links</source>
-        <translation type="unfinished"></translation>
+        <translation>Versión, créditos y links</translation>
     </message>
     <message>
         <source>&lt;div style=&apos;text-align:center&apos;&gt;&lt;p&gt;&lt;b&gt;Version %1&lt;/b&gt;&lt;/p&gt;&lt;p&gt;Runs Roblox&apos;s real, unmodified macOS client&lt;br&gt;on Linux.&lt;/p&gt;&lt;/div&gt;</source>
@@ -1193,15 +1193,15 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Refresh Stud</source>
-        <translation type="unfinished"></translation>
+        <translation>Actualizar Stud</translation>
     </message>
     <message>
         <source>Save and start Stud again</source>
-        <translation type="unfinished"></translation>
+        <translation>Guardar e iniciar stud de vuelta</translation>
     </message>
     <message>
         <source>Delete the selected themes</source>
-        <translation type="unfinished"></translation>
+        <translation>Borrar los temas seleccionados</translation>
     </message>
     <message>
         <source>Reset to default. Save to keep it.</source>
@@ -1477,7 +1477,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Linux native title bar</source>
-        <translation>barra de título nativa de Linux</translation>
+        <translation>Barra de título nativa de Linux</translation>
     </message>
     <message>
         <source>Where Stud&apos;s notifications show while Roblox or Studio is open.</source>
@@ -1589,7 +1589,7 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Settings, FastFlags and logs will not be erased.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ajustes, FastFlags y registros no serán borrados.</translation>
     </message>
     <message>
         <source>Stud&apos;s cache</source>
@@ -1625,15 +1625,15 @@ El registro de esta sesión se ha generado y puede exportarse.</translation>
     </message>
     <message>
         <source>Export settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Exportar ajustes</translation>
     </message>
     <message>
         <source>Import settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Importar ajustes</translation>
     </message>
     <message>
         <source>Import</source>
-        <translation type="unfinished"></translation>
+        <translation>Importar</translation>
     </message>
     <message>
         <source>Stud&apos;s cache (%1)</source>
@@ -1700,11 +1700,11 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Game</source>
-        <translation type="unfinished"></translation>
+        <translation>Juego</translation>
     </message>
     <message>
         <source>Played</source>
-        <translation type="unfinished"></translation>
+        <translation>Jugados</translation>
     </message>
     <message>
         <source>Last played</source>

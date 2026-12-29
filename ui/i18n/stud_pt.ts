@@ -5,22 +5,22 @@
     <name>TitleBar</name>
     <message>
         <source>Minimise</source>
-        <translation type="unfinished"></translation>
+        <translation>Minimizar</translation>
     </message>
     <message>
         <source>Maximise</source>
-        <translation type="unfinished"></translation>
+        <translation>Maximizar</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Fechar</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::Carousel</name>
     <message>
         <source>Screenshots</source>
-        <translation type="unfinished"></translation>
+        <translation>Capturas de Ecrã</translation>
     </message>
 </context>
 <context>
@@ -35,7 +35,7 @@
     </message>
     <message>
         <source>There are no release notes for Stud %1 on GitHub.</source>
-        <translation type="unfinished"></translation>
+        <translation>Não existe notas de versão para Stud %1 no GitHub.</translation>
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which nixpkgs doesn&apos;t have yet. Install stud-wpe in place of stud, then start Stud again:</source>
@@ -84,11 +84,11 @@
     </message>
     <message>
         <source>Built stud by stud!</source>
-        <translation type="unfinished"></translation>
+        <translation>Construído stud por stud!</translation>
     </message>
     <message>
         <source>Now with 50% more studs!</source>
-        <translation type="unfinished"></translation>
+        <translation>Agora com 50% de studs a mais!</translation>
     </message>
     <message>
         <source>Error 404: Roblox not found.</source>
@@ -128,7 +128,7 @@
     </message>
     <message>
         <source>IT&apos;S FREE!</source>
-        <translation type="unfinished"></translation>
+        <translation>É GRÁTIS!</translation>
     </message>
     <message>
         <source>Mmm, cheeseburger!</source>
@@ -136,7 +136,7 @@
     </message>
     <message>
         <source>Do not step on the red bricks!</source>
-        <translation type="unfinished"></translation>
+        <translation>Não pises nos tijolos vermelhos!</translation>
     </message>
     <message>
         <source>Yum!</source>
@@ -165,7 +165,7 @@
     </message>
     <message>
         <source>1x1x1x1 is watching!</source>
-        <translation type="unfinished"></translation>
+        <translation>O 1x1x1x1 está a observar!</translation>
     </message>
     <message>
         <source>Nom nom nom!</source>
@@ -706,7 +706,7 @@ then sign out and back in, and start Stud again.</source>
     </message>
     <message>
         <source>Copy command</source>
-        <translation type="unfinished">Copiar comando</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Stud is already running.
@@ -3021,7 +3021,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Version %1</source>
-        <translation type="unfinished">Versão %1</translation>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>By %1</source>
