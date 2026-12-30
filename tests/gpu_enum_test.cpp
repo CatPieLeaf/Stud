@@ -87,6 +87,13 @@ int main() {
           "llvmpipe stays chosen while its driver is installed");
     check(stud::ui::default_gpu_index() != stud::ui::kSoftwareGpuIndex, "llvmpipe is never the default");
 
+    check(stud::ui::nvidia_driver_version("NVRM version: NVIDIA UNIX x86_64 Kernel Module  580.95.05  Tue Sep 23") ==
+                  "580.95.05" &&
+              stud::ui::nvidia_driver_version("NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  620.85.02  "
+                                              "Release Build") == "620.85.02" &&
+              stud::ui::nvidia_driver_version("nothing").empty(),
+          "the driver's version is read from the kernel module's text");
+
     std::printf("all gpu-enum checks passed\n");
     return 0;
 }

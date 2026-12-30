@@ -34,6 +34,9 @@ std::optional<GpuInfo> software_gpu();
 // searches, plus NixOS's driver directory, which its own loader adds.
 std::string vulkan_driver_file(const std::string& driver);
 
+// The version in the text of /proc/driver/nvidia/version, such as "580.95.05", or empty.
+std::string nvidia_driver_version(const std::string& text);
+
 // Whether any Vulkan driver is installed; without one Roblox runs on OpenGL.
 // Whether Vulkan runs on a real GPU; with a vendor, on one of that vendor's. A
 // driver that doesn't start leaves its GPU out while the others still work.

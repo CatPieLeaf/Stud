@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <regex>
 #include <string>
 
 #include <dlfcn.h>
@@ -128,6 +129,12 @@ std::vector<GpuInfo> read_gpus() {
 std::vector<GpuInfo> enumerate_gpus() {
     static const std::vector<GpuInfo> gpus = read_gpus();
     return gpus;
+}
+
+std::string nvidia_driver_version(const std::string& text) {
+    static const std::regex kVersion("(^|\\s)(\\d+(\\.\\d+)+)(\\s|$)");
+    std::smatch match;
+    return std::regex_search(text, match, kVersion) ? match[2].str() : std::string();
 }
 
 std::string vulkan_driver_file(const std::string& driver) {

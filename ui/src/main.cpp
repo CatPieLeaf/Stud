@@ -264,6 +264,16 @@ bool on_nvidia_driver(const stud::ui::GpuInfo& gpu) {
     return gpu.vendor_id == stud::ui::kVendorNvidia && gpu.kernel_driver == "nvidia";
 }
 
+// The Flatpak runtime's extension with the driver for the running kernel module, whose version
+// must match it exactly. Empty when the version can't be read.
+QString nvidia_flatpak_driver() {
+    QFile file(QStringLiteral("/proc/driver/nvidia/version"));
+    if (!file.open(QIODevice::ReadOnly)) return {};
+    QString version = QString::fromStdString(stud::ui::nvidia_driver_version(file.readAll().toStdString()));
+    if (version.isEmpty()) return {};
+    return QStringLiteral("org.freedesktop.Platform.GL.nvidia-") + version.replace(QLatin1Char('.'), QLatin1Char('-'));
+}
+
 bool has_nvidia_driver_card() {
     const auto gpus = stud::ui::enumerate_gpus();
     return std::any_of(gpus.begin(), gpus.end(), on_nvidia_driver);
@@ -283,8 +293,15 @@ std::optional<stud::ui::GpuInfo> selected_gpu(const stud::config::StudSettings& 
 // Mesa GPU its PCI slot, which tells two cards of one model apart, with every
 // other device hidden, since Rosemary would otherwise prefer a discrete one.
 void apply_gpu_selection(QProcessEnvironment& env, const stud::config::StudSettings& settings) {
-    const auto chosen = selected_gpu(settings);
+    auto chosen = selected_gpu(settings);
     if (!chosen) return;
+    // Without its Vulkan driver, what makes programs pick the NVIDIA card would only mislead them.
+    if (settings.renderer != "opengl" && on_nvidia_driver(*chosen) && nvidia_vulkan_driver().isEmpty()) {
+        const auto gpus = stud::ui::enumerate_gpus();
+        const auto other = std::ranges::find_if_not(gpus, on_nvidia_driver);
+        if (other == gpus.end()) return;
+        chosen = *other;
+    }
     if (chosen->device_index == stud::ui::kSoftwareGpuIndex) {
         env.insert(QStringLiteral("VK_DRIVER_FILES"), QString::fromStdString(stud::ui::vulkan_driver_file("lvp")));
     } else if (on_nvidia_driver(*chosen)) {
@@ -1215,11 +1232,14 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
         std::printf("stud: removed what Roblox's own installer left: %s\n", qPrintable(leftover));
     }
     if (has_nvidia_driver_card() && nvidia_vulkan_driver().isEmpty()) {
-        std::printf("stud: an NVIDIA card without NVIDIA's Vulkan driver\n");
-        stud::ui::send_notification(
-            QCoreApplication::translate("stud::ui::Main", "NVIDIA's Vulkan driver is missing"),
-            QCoreApplication::translate("stud::ui::Main",
-                                        "Roblox runs on another GPU until NVIDIA's Vulkan driver is installed."));
+        const QString extension = stud::config::in_flatpak() ? nvidia_flatpak_driver() : QString();
+        std::printf("stud: an NVIDIA card without NVIDIA's Vulkan driver%s\n",
+                    extension.isEmpty() ? "" : qPrintable(QStringLiteral(", which is in ") + extension));
+        QString text = QCoreApplication::translate("stud::ui::Main",
+                                                   "Roblox runs on another GPU until NVIDIA's Vulkan driver is installed.");
+        if (!extension.isEmpty()) text += QStringLiteral("\nflatpak install flathub ") + extension;
+        stud::ui::send_notification(QCoreApplication::translate("stud::ui::Main", "NVIDIA's Vulkan driver is missing"),
+                                    text);
     }
     clean_old_files(settings.cleaner_days);
     stud::ui::customization::restore(*build);
