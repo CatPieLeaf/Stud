@@ -93,6 +93,7 @@
 namespace stud::ui {
 void terminate_stud_session();
 void show_crash_dialog(const QString& which_process);
+void show_gpu_fault_dialog();
 }  // namespace stud::ui
 
 namespace {
@@ -118,6 +119,10 @@ void forward_line(QByteArray line, stud::ui::RepeatedLines& repeated) {
     if (!g_client_app_started.load(std::memory_order_relaxed) &&
         line.contains("[FLog::SingleSurfaceApp] initializeWithAppStarter")) {
         g_client_app_started.store(true, std::memory_order_relaxed);
+    }
+    // Roblox plays on without a picture, so its exit won't tell.
+    if (line.startsWith("rosemary: Metal: Vulkan logical device lost")) {
+        QMetaObject::invokeMethod(qApp, [] { stud::ui::show_gpu_fault_dialog(); }, Qt::QueuedConnection);
     }
     // Studio's presence follows its log files (GameActivity::Options::studio_logs).
     if (g_activity != nullptr && g_product == stud::ui::client::Product::Player &&
@@ -914,14 +919,18 @@ long out_of_memory_kills() {
     return 0;
 }
 
+// The end of the name of a log kept past the last ten: a GPU fault is too rare to lose.
+const QString kGpuFaultLog = QStringLiteral("-gpu-fault.log");
+
 // One log per session under ~/.local/state/stud/logs; the last ten are kept.
 void start_session_log() {
     if (!qEnvironmentVariable("STUD_LOG_FILE").isEmpty()) return;
     QDir log_dir(QString::fromStdString(stud::paths::log_dir()));
     log_dir.mkpath(QStringLiteral("."));
     constexpr int kSessionsKept = 10;
-    const QStringList old =
+    QStringList old =
         log_dir.entryList({QStringLiteral("session-*.log")}, QDir::Files, QDir::Name);
+    old.removeIf([](const QString& name) { return name.endsWith(kGpuFaultLog); });
     for (int i = 0; i < old.size() - (kSessionsKept - 1); ++i) {
         QFile::remove(log_dir.filePath(old.at(i)));
     }
@@ -1672,6 +1681,33 @@ void show_crash_dialog(const QString& which_process) {
         QMetaObject::invokeMethod(qApp, &QApplication::quit, Qt::QueuedConnection);
     });
     box->exec();
+}
+
+void show_gpu_fault_dialog() {
+    if (g_client == nullptr || g_client->state() == QProcess::NotRunning) return;
+    // Still being written; the open file follows its new name.
+    if (const QString log = qEnvironmentVariable("STUD_LOG_FILE"); log.endsWith(QStringLiteral(".log"))) {
+        const QString kept = log.chopped(4) + kGpuFaultLog;
+        if (QFile::rename(log, kept)) {
+            qputenv("STUD_LOG_FILE", kept.toUtf8());
+            std::printf("stud: this log is kept as %s\n", qPrintable(QFileInfo(kept).fileName()));
+        }
+    }
+    auto* box = new QMessageBox(QMessageBox::Warning, QStringLiteral("Stud"),
+                                QCoreApplication::translate("stud::ui::Main", "The graphics card stopped responding"));
+    box->setAttribute(Qt::WA_DeleteOnClose);
+    box->setInformativeText(QCoreApplication::translate(
+        "stud::ui::Main", "Roblox is still running, but its picture won't come back until it restarts."));
+    QPushButton* restart = box->addButton(QCoreApplication::translate("stud::ui::Main", "Restart Roblox"),
+                                          QMessageBox::AcceptRole);
+    box->addButton(QMessageBox::Close);
+    QObject::connect(g_client, &QProcess::finished, box, &QMessageBox::close);
+    QObject::connect(box, &QMessageBox::finished, qApp, [box, restart] {
+        if (box->clickedButton() != restart) return;
+        terminate_stud_session();
+        relaunch_stud();
+    });
+    box->open();
 }
 
 }  // namespace stud::ui
