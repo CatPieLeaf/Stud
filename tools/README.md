@@ -20,7 +20,8 @@ the build shares.
 
 - **`update-flatpak-rosemary.sh`**: points the Flatpak manifest's Rosemary
   module at the head of the fork's branch and regenerates its offline Cargo
-  sources (`packaging/flatpak/rosemary-cargo-sources.json`). The release
+  sources (`packaging/flatpak/rosemary-cargo-sources.json`), and OpenFG's
+  source at the head of its own. The release
   workflow runs it before every Flatpak build and after each release.
 
 - **`retry.sh`**: runs a command that needs the network until it works,

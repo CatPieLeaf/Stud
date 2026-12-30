@@ -1,6 +1,6 @@
 #!/bin/sh
 # Usage: tools/update-flatpak-rosemary.sh WORKDIR
-# Points the Flatpak manifest at the head of Rosemary's branch and regenerates the
+# Points the Flatpak manifest at the heads of Rosemary's and OpenFG's branches and regenerates the
 # offline Cargo sources (Flatpak builds have no network). Leaves the checkout in
 # WORKDIR/rosemary for the shader check and prints the commit.
 set -eu
@@ -27,6 +27,11 @@ curl -fsSL --retry 5 --retry-all-errors -o "$work/flatpak-cargo-generator.py" \
 # The commit sits on the line after the fork's url.
 sed -i "\#url: $repo\$#{n;s/^\( *commit: \).*/\1$commit/}" "$manifest"
 grep -q "commit: $commit" "$manifest" || { echo "no Rosemary commit line in $manifest" >&2; exit 1; }
+
+openfg=https://github.com/sky-is-green/openfg.git
+openfg_commit=$(git ls-remote "$openfg" refs/heads/main | cut -f1)
+sed -i "\#url: $openfg\$#{n;s/^\( *commit: \).*/\1$openfg_commit/}" "$manifest"
+grep -q "commit: ${openfg_commit:?no OpenFG head}" "$manifest" || { echo "no OpenFG commit line in $manifest" >&2; exit 1; }
 
 # Current stable Rust from Rust's channel listing, used only to build: Flathub's
 # Rust extension can trail what Rosemary needs.

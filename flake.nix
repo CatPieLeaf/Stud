@@ -15,10 +15,15 @@
       url = "github:CatPieLeaf/rosemary-stud/stud";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # OpenFG's frame generation layer.
+    openfg = {
+      url = "github:sky-is-green/openfg";
+      flake = false;
+    };
   };
 
   outputs =
-    { self, nixpkgs, rosemary }:
+    { self, nixpkgs, rosemary, openfg }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
@@ -47,6 +52,8 @@
           qt6.wrapQtAppsHook
           qt6.qttools
           shaderc
+          glslang
+          python3
         ];
 
         buildInputs = with pkgs; [
@@ -69,6 +76,7 @@
           "-DFETCHCONTENT_FULLY_DISCONNECTED=ON"
           "-DFETCHCONTENT_SOURCE_DIR_MINIZ=${miniz}"
           "-DFETCHCONTENT_SOURCE_DIR_MIMALLOC=${pkgs.mimalloc.src}"
+          "-DFETCHCONTENT_SOURCE_DIR_OPENFG=${openfg}"
         ];
 
         dontWrapQtApps = true;

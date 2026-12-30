@@ -28,13 +28,13 @@ License: MIT
 Comment:
  Compiled into the launcher: mimalloc.
 
-Files: openfg/*
+Files: (fetched at build time, not in this source tree)
 Copyright: 2026 openfg contributors
 License: MIT
 Comment:
  OpenFG's frame generation Vulkan layer (https://github.com/sky-is-green/openfg).
 
-Files: openfg/src/openfg/shaders/ffx/*
+Files: (fetched at build time with OpenFG)
 Copyright: Advanced Micro Devices, Inc.
 License: MIT
 Comment:

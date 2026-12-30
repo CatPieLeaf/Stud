@@ -41,6 +41,8 @@ makedepends=(
   'git'
   'rust'
   'shaderc'
+  'glslang'
+  'python'
   'vulkan-headers'
   'qt6-tools'
 )

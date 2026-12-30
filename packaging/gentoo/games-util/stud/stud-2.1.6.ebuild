@@ -23,7 +23,7 @@ LICENSE="AGPL-3+ GPL-3 LGPL-3+ Apache-2.0 BSD MIT"
 SLOT="0"
 KEYWORDS="~amd64"
 IUSE="test"
-# Rosemary and its git dependencies are fetched while it builds.
+# Rosemary, its git dependencies and OpenFG are fetched while it builds.
 RESTRICT="network-sandbox !test? ( test )"
 
 # SDL3, the Vulkan loader and FFmpeg are opened by name, not linked.
@@ -49,6 +49,7 @@ BDEPEND="
 	llvm-core/lld
 	dev-qt/qttools:6[linguist]
 	dev-vcs/git
+	dev-util/glslang
 	dev-util/vulkan-headers
 	media-libs/shaderc
 	virtual/pkgconfig

@@ -166,6 +166,7 @@ modules:
       - -DFETCHCONTENT_FULLY_DISCONNECTED=ON
       - -DFETCHCONTENT_SOURCE_DIR_MINIZ=/run/build/stud/deps/miniz
       - -DFETCHCONTENT_SOURCE_DIR_MIMALLOC=/run/build/stud/deps/mimalloc
+      - -DFETCHCONTENT_SOURCE_DIR_OPENFG=/run/build/stud/deps/openfg
     post-install:
       - mkdir -p /app/share/licenses/io.github.catpieleaf.Stud
       - cp -a /app/share/licenses/stud/. /app/share/licenses/io.github.catpieleaf.Stud/
@@ -186,3 +187,7 @@ modules:
         url: https://github.com/microsoft/mimalloc/archive/refs/tags/v3.7.2.tar.gz
         sha256: 17dc88504eeb6afd06608fb3ee9ded73e1b482a8a606fbccf195a0fd3200b7eb
         dest: deps/mimalloc
+      - type: git
+        url: https://github.com/sky-is-green/openfg.git
+        commit: aa100018e041049e7b368e38a475830dac9a99b0
+        dest: deps/openfg

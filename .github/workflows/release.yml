@@ -88,7 +88,7 @@ jobs:
           dnf install -y --setopt=install_weak_deps=False --setopt=max_parallel_downloads=10 \
             clang mold cmake ninja-build git pkgconf-pkg-config rpm-build gzip \
             qt6-qtbase-devel qt6-qtmultimedia-devel qt6-qttools-devel \
-            rust cargo glslc vulkan-headers libcurl-devel openssl-devel libsecret-devel zlib-devel systemd-devel libxkbcommon-devel SDL3-devel \
+            rust cargo glslc glslang vulkan-headers libcurl-devel openssl-devel libsecret-devel zlib-devel systemd-devel libxkbcommon-devel SDL3-devel \
             kf6-kwindowsystem-devel layer-shell-qt-devel wayland-devel curl tar xz zstd python3 findutils cpio
 
       - uses: actions/checkout@v7
@@ -415,7 +415,7 @@ jobs:
         run: |
           pacman -Syu --noconfirm --needed \
             base-devel clang mold cmake ninja git python curl zstd nasm vulkan-headers \
-            rust shaderc sdl3 ffmpeg \
+            rust shaderc glslang sdl3 ffmpeg \
             qt6-base qt6-svg qt6-multimedia qt6-multimedia-ffmpeg qt6-tools breeze wpewebkit bubblewrap xdg-dbus-proxy openssl libsecret kwindowsystem layer-shell-qt \
             vulkan-icd-loader libglvnd mesa libx11 libxext libxi libxrandr \
             libxcursor libxfixes libxss wayland libxkbcommon libxkbcommon-x11 libdecor \
@@ -497,7 +497,7 @@ jobs:
             build-essential clang mold cmake ninja-build pkg-config git curl ca-certificates \
             file dpkg-dev tar xz-utils zstd python3 \
             qt6-base-dev qt6-multimedia-dev qt6-base-dev-tools qt6-tools-dev qt6-l10n-tools libgles-dev \
-            glslc libvulkan-dev libcurl4-openssl-dev libssl-dev libsecret-1-dev zlib1g-dev libudev-dev libxkbcommon-dev libsdl3-dev libkf6windowsystem-dev \
+            glslc glslang-tools libvulkan-dev libcurl4-openssl-dev libssl-dev libsecret-1-dev zlib1g-dev libudev-dev libxkbcommon-dev libsdl3-dev libkf6windowsystem-dev \
             liblayershellqtinterface-dev libwayland-dev
 
       - uses: actions/checkout@v7
@@ -823,8 +823,8 @@ jobs:
             --archive-sha "$archive_sha" --image-digest "$digest"
           git status --short
 
-      - name: Rosemary in the Flatpak manifest and the flake
-        # The Rosemary commit this release built, so Flathub and Nix build the same one.
+      - name: Rosemary and OpenFG in the Flatpak manifest and the flake
+        # The commits this release built, so Flathub and Nix build the same ones.
         # Nix asks GitHub's API for the commit; without a token a shared runner's
         # address hits the anonymous rate limit and the request fails with 403.
         env:
@@ -835,7 +835,7 @@ jobs:
           tools/retry.sh podman run --rm -v "$PWD":/work:z -w /work \
             -e NIX_CONFIG="experimental-features = nix-command flakes
           access-tokens = github.com=$GH_TOKEN" \
-            docker.io/nixos/nix:latest nix flake update rosemary
+            docker.io/nixos/nix:latest nix flake update rosemary openfg
           git status --short
 
       - name: Commit to main

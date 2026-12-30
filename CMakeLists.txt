@@ -154,11 +154,11 @@ endif()
 # OpenFG's layer. A build of the launcher alone, for a package whose other files are ready-made,
 # goes without it where its tools are missing.
 find_program(STUD_GLSLC glslc)
-find_path(STUD_VULKAN_HPP vulkan/vulkan.hpp DOC "Where the Vulkan headers are")
-if(STUD_BUILD_ROSEMARY OR (STUD_GLSLC AND STUD_VULKAN_HPP))
+find_program(STUD_GLSLANG NAMES glslangValidator glslang)
+if(STUD_BUILD_ROSEMARY OR (STUD_GLSLC AND STUD_GLSLANG))
     add_subdirectory(openfg)
 else()
-    message(WARNING "Building without OpenFG: it needs glslc and the Vulkan headers")
+    message(WARNING "Building without OpenFG: it needs glslc and glslang")
 endif()
 
 if(STUD_BUILD_UI)

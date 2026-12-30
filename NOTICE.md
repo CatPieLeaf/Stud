@@ -138,10 +138,9 @@ too:
  - miniz, which unpacks the client and writes the log export (MIT)
  - mimalloc, the launcher's memory allocator (MIT)
 
-The frame generation layer in `openfg/`, installed to `libexec/stud/openfg`,
-is OpenFG by sky-is-green (MIT, https://github.com/sky-is-green/openfg) with
-AMD's FidelityFX Optical Flow (MIT) and Stud's changes, which
-`openfg/README.md` lists. Both licences are installed to
-`/usr/share/licenses/stud/openfg/`.
+The frame generation layer installed to `libexec/stud/openfg` is OpenFG by
+sky-is-green (MIT, https://github.com/sky-is-green/openfg) with AMD's
+FidelityFX Optical Flow (MIT), unmodified and fetched when Stud is built. Both
+licences are installed to `/usr/share/licenses/stud/openfg/`.
 
 The full credits are in the README.

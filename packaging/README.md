@@ -34,7 +34,8 @@ The build compiles Rosemary with cargo, from Stud's fork,
 [rosemary-stud](https://github.com/CatPieLeaf/rosemary-stud), branch `stud`.
 It needs Rust 1.99 or newer, git (Rosemary's Microlift dependencies are git
 dependencies), and `glslc` for the upscalers' shaders, which is required: the
-build stops without it rather than ship Rosemary without its upscalers.
+build stops without it rather than ship Rosemary without its upscalers. OpenFG,
+fetched from upstream's newest, needs `glslang` and Python too.
 
 The AppImage builds in an Arch container with [quick-sharun] from the
 [Anylinux AppImages] project. It bundles every library, glibc and mesa
