@@ -375,8 +375,13 @@ std::optional<MissingWpe> missing_wpe() {
                           QStringLiteral("nix profile remove stud && nix profile add github:CatPieLeaf/Stud#stud-wpe")};
     }
     // The AppImage and the Flatpak bring their own.
-    if (!stud.startsWith(QStringLiteral("/usr/")) ||
-        QFileInfo::exists(QStringLiteral("/usr/lib64/libWPEWebKit-2.0.so.1"))) {
+    if (qEnvironmentVariableIsSet("APPIMAGE") || stud::config::in_flatpak()) return std::nullopt;
+    const QString library = QStringLiteral("libWPEWebKit-2.0.so.1");
+    QStringList folders = {QStringLiteral("/usr/lib64"), QStringLiteral("/usr/lib"),
+                           QStringLiteral("/usr/lib/x86_64-linux-gnu"), QStringLiteral("/usr/local/lib64"),
+                           QStringLiteral("/usr/local/lib")};
+    folders += qEnvironmentVariable("LD_LIBRARY_PATH").split(QLatin1Char(':'), Qt::SkipEmptyParts);
+    if (std::ranges::any_of(folders, [&](const QString& folder) { return QFileInfo::exists(QDir(folder).filePath(library)); })) {
         return std::nullopt;
     }
     if (QFileInfo::exists(QStringLiteral("/etc/gentoo-release"))) {
@@ -398,7 +403,11 @@ std::optional<MissingWpe> missing_wpe() {
                                          "'terra,https://repos.fyralabs.com/terra$releasever' terra-release && "
                                          "sudo dnf install wpewebkit")};
     }
-    return std::nullopt;
+    return MissingWpe{QCoreApplication::translate("stud::ui::Chooser",
+                                                  "Roblox's sign-in and web pages need WPE WebKit 2.0, which isn't "
+                                                  "installed. Install it from the distribution, or use Stud's AppImage "
+                                                  "or Flatpak, which include it."),
+                      QString()};
 }
 
 // Shown in rotation on the welcome page, translated like any other string.

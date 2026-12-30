@@ -26,6 +26,8 @@ QFrame* command_warning(QWidget* parent, const QString& text, const QString& com
     auto* label = new QLabel(text, box);
     label->setWordWrap(true);
     column->addWidget(label);
+    row->addLayout(column, 1);
+    if (command.isEmpty()) return box;
     auto* line = new QLabel(command, box);
     line->setWordWrap(true);
     line->setTextInteractionFlags(Qt::TextSelectableByMouse);
@@ -35,7 +37,6 @@ QFrame* command_warning(QWidget* parent, const QString& text, const QString& com
     QObject::connect(copy, &QPushButton::clicked, box,
                      [command] { QGuiApplication::clipboard()->setText(command); });
     column->addWidget(copy, 0, Qt::AlignRight);
-    row->addLayout(column, 1);
     return box;
 }
 

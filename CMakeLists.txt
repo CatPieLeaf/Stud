@@ -63,6 +63,14 @@ if(NOT STUD_VERSION STREQUAL PROJECT_VERSION)
     "-DSTUD_VERSION=${PROJECT_VERSION} to build what the tree says it is.")
 endif()
 
+# Opened by Rosemary at runtime, so nothing links it and a build without it succeeds.
+find_file(STUD_WPE_WEBKIT libWPEWebKit-2.0.so.1
+  PATHS ENV LD_LIBRARY_PATH PATH_SUFFIXES lib lib64 lib/x86_64-linux-gnu)
+mark_as_advanced(STUD_WPE_WEBKIT)
+if(NOT STUD_WPE_WEBKIT)
+  message(WARNING "WPE WebKit 2.0 isn't installed: Roblox's sign-in and web pages will stay blank")
+endif()
+
 # Before any add_subdirectory(), which would otherwise see these empty.
 include(GNUInstallDirs)
 set(STUD_LIBEXEC_DIR "${CMAKE_INSTALL_LIBEXECDIR}/stud")

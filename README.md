@@ -171,6 +171,8 @@ Ubuntu has no WPE WebKit 2.0; without it the client's sign-in and web pages stay
 Ubuntu's cargo is older than Rosemary needs; install Rust with [rustup](https://rustup.rs) instead.
 </details>
 
+On a distribution without WPE WebKit 2.0, such as Void Linux, use the AppImage or the Flatpak. Its libraries can't be copied out of the AppImage for a build: they only work from inside it.
+
 Rosemary needs Rust 1.99 or newer, and SDL 3.4, FFmpeg and WPE WebKit at runtime. See [its README](https://github.com/microlift/rosemary#building).
 
 ### 2 - Build and run
