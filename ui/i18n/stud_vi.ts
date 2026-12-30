@@ -511,11 +511,11 @@
     </message>
     <message>
         <source>Middle click</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuột giữa</translation>
     </message>
     <message>
         <source>Mouse button %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Nút chuột %1</translation>
     </message>
     <message>
         <source>%1 acts as %2</source>
@@ -523,15 +523,15 @@
     </message>
     <message>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>Loại bỏ</translation>
     </message>
     <message>
         <source>Map a key or button</source>
-        <translation type="unfinished"></translation>
+        <translation>Đặt một phím hoặc nút</translation>
     </message>
     <message>
         <source>Press the key or button to change.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấn phím hoặc nút để thay đổi</translation>
     </message>
     <message>
         <source>Press the key or button %1 should act as.</source>
@@ -566,101 +566,101 @@
     </message>
     <message>
         <source>Anchoring parts...</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang neo các mảnh ghép...</translation>
     </message>
     <message>
         <source>Warming up the baseplate...</source>
-        <translation type="unfinished"></translation>
+        <translation>Sưởi ấm tấm nền...</translation>
     </message>
     <message>
         <source>Teaching noobs to jump...</source>
-        <translation type="unfinished"></translation>
+        <translation>Dạy noob cách nhảy...</translation>
     </message>
     <message>
         <source>Waking the server up...</source>
-        <translation type="unfinished"></translation>
+        <translation>Đánh thức máy chủ dậy...</translation>
     </message>
     <message>
         <source>Spinning the stud...</source>
-        <translation type="unfinished"></translation>
+        <translation>Xoay vòng khối stud...</translation>
     </message>
     <message>
         <source>Finding the last checkpoint...</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang tìm điểm hồi sinh cuối cùng...</translation>
     </message>
     <message>
         <source>Checking under the map...</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang xem dưới cái map...</translation>
     </message>
     <message>
         <source>Taming the zombies...</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang thuần hoá đàn thây ma...</translation>
     </message>
     <message>
         <source>Gluing the decals...</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang dán mấy nhãn dán...</translation>
     </message>
     <message>
         <source>Saying hello to the server...</source>
-        <translation type="unfinished"></translation>
+        <translation>Nói lời chào với máy chủ...</translation>
     </message>
     <message>
         <source>Almost there...</source>
-        <translation type="unfinished"></translation>
+        <translation>Sắp xong rồi...</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::LogExport</name>
     <message>
         <source>There are no logs to export yet.</source>
-        <translation type="unfinished"></translation>
+        <translation>Không tìm thấy log để xuất ra.</translation>
     </message>
     <message>
         <source>Export Stud&apos;s logs</source>
-        <translation type="unfinished"></translation>
+        <translation>Xuất log của Stud</translation>
     </message>
     <message>
         <source>Archives (*.tar.gz);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tệp nén (*.tar.gz);;Tất cả tệp (*)</translation>
     </message>
     <message>
         <source>Could not export the logs: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể xuất log: %1</translation>
     </message>
     <message>
         <source>Export the latest log</source>
-        <translation type="unfinished"></translation>
+        <translation>Xuất log mới nhất</translation>
     </message>
     <message>
         <source>Log files (*.log);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tệp log (*.log);;Tất cả tệp (*)</translation>
     </message>
     <message>
         <source>Could not write %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể ghi %1.</translation>
     </message>
     <message>
         <source>The latest log saved to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Log cuối cùng lưu ở %1</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::Main</name>
     <message>
         <source>GameMode can&apos;t speed up the CPU</source>
-        <translation type="unfinished"></translation>
+        <translation>Chế độ trò chơi không thể tăng tốc CPU</translation>
     </message>
     <message>
         <source>You&apos;re not in the gamemode group, so the CPU stays in power-saving mode and Roblox runs slower. Run &quot;sudo usermod -aG gamemode $USER&quot;, then log out and back in.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bạn đang không ở nhóm chế độ trò chơi, vậy nên CPU giữ ở chế độ tiết kiệm pin và Roblox chạy chậm hơn. Chạy &quot;sudo usermod - aG gamemode $USER&quot;, rồi đăng xuất và vào lại.</translation>
     </message>
     <message>
         <source>Roblox needs the graphics card at %1, and this account cannot open it. Without it, Roblox only shows an empty window. On a Chromebook, restart Linux: right-click the Terminal app and choose Shut down Linux.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox cần card đồ hoạ ở %1, và tài khoản này hiện không thể mở nó. Thiếu đi nó, Roblox chỉ hiện một cửa sổ trống. Ở trên Chromebook, khởi động lại Linux: chuột phải vào Terminal app và chọn Tắt nguồn Linux.</translation>
     </message>
     <message>
         <source>Roblox needs the graphics card at %1, and this account cannot open it. Without it, Roblox only shows an empty window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox cần card đồ hoạ ở %1, và tài khoản này hiện không thể mở nó. Thiếu đi nó, Roblox chỉ hiện một cửa sổ trống.</translation>
     </message>
     <message>
         <source>Roblox can&apos;t start because this account has no access to the graphics card (%1).
