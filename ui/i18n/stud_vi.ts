@@ -136,7 +136,7 @@
     </message>
     <message>
         <source>Yum!</source>
-        <translation>Năm!</translation>
+        <translation>Nhăm!</translation>
     </message>
     <message>
         <source>/e dance2</source>
@@ -145,7 +145,7 @@
     </message>
     <message>
         <source>You have been kicked from this experience!</source>
-        <translation type="unfinished"></translation>
+        <translation>Bạn đã bị đá ra khỏi trải nghiệm này!</translation>
     </message>
     <message>
         <source>Click here for free Tix!</source>
@@ -435,7 +435,7 @@
     </message>
     <message>
         <source>Button %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Nút %1</translation>
     </message>
     <message>
         <source>Left stick right</source>
@@ -479,23 +479,23 @@
     </message>
     <message>
         <source>Controller %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Máy điều khiển %1</translation>
     </message>
     <message>
         <source>Keymapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Gán phím</translation>
     </message>
     <message>
         <source>Keyboard, mouse or controller</source>
-        <translation type="unfinished"></translation>
+        <translation>Bàn phím, chuột và tay cầm</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>Huỷ bỏ</translation>
     </message>
     <message>
         <source>That key can&apos;t be mapped.</source>
-        <translation type="unfinished"></translation>
+        <translation>Phím này không thế được gán.</translation>
     </message>
     <message>
         <source>Keypad %1</source>
@@ -503,11 +503,11 @@
     </message>
     <message>
         <source>Left click</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuột trái</translation>
     </message>
     <message>
         <source>Right click</source>
-        <translation type="unfinished"></translation>
+        <translation>Chuột phải</translation>
     </message>
     <message>
         <source>Middle click</source>
@@ -527,7 +527,7 @@
     </message>
     <message>
         <source>Map a key or button</source>
-        <translation>Đặt một phím hoặc nút</translation>
+        <translation>Gán một phím hoặc nút</translation>
     </message>
     <message>
         <source>Press the key or button to change.</source>
@@ -535,7 +535,7 @@
     </message>
     <message>
         <source>Press the key or button %1 should act as.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhấn phím hoặc nút %1 nên thực hiện theo</translation>
     </message>
 </context>
 <context>
@@ -558,7 +558,7 @@
     </message>
     <message>
         <source>Measuring studs...</source>
-        <translation type="unfinished"></translation>
+        <translation>Đo đạc các khối stud...</translation>
     </message>
     <message>
         <source>Harvesting Tix...</source>
@@ -652,7 +652,7 @@
     </message>
     <message>
         <source>You&apos;re not in the gamemode group, so the CPU stays in power-saving mode and Roblox runs slower. Run &quot;sudo usermod -aG gamemode $USER&quot;, then log out and back in.</source>
-        <translation>Bạn đang không ở nhóm chế độ trò chơi, vậy nên CPU giữ ở chế độ tiết kiệm pin và Roblox chạy chậm hơn. Chạy &quot;sudo usermod - aG gamemode $USER&quot;, rồi đăng xuất và vào lại.</translation>
+        <translation>Bạn đang không ở nhóm chế độ trò chơi, vậy nên CPU giữ ở chế độ tiết kiệm pin và khiến Roblox chạy chậm hơn. Chạy &quot;sudo usermod - aG gamemode $USER&quot;, rồi đăng xuất và vào lại.</translation>
     </message>
     <message>
         <source>Roblox needs the graphics card at %1, and this account cannot open it. Without it, Roblox only shows an empty window. On a Chromebook, restart Linux: right-click the Terminal app and choose Shut down Linux.</source>
@@ -706,7 +706,7 @@ Then sign out, sign back in, and open Stud again.</source>
     </message>
     <message>
         <source>Stud&apos;s Flatpak is missing permissions Roblox needs: %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud bản Flatpak đang thiếu những quyền mà Roblox cần: %1</translation>
     </message>
     <message>
         <source>Run this in a terminal, then start Stud again:
@@ -716,17 +716,19 @@ Then sign out, sign back in, and open Stud again.</source>
     </message>
     <message>
         <source>Copy command</source>
-        <translation type="unfinished"></translation>
+        <translation>Sao chép lệnh</translation>
     </message>
     <message>
         <source>Stud is already running.
 
 Close the existing window before starting it again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud đang chạy.
+
+Đóng cửa sổ đang tồn tại trước bắt đầu lại.</translation>
     </message>
     <message>
         <source>Reopen in a new session</source>
-        <translation type="unfinished"></translation>
+        <translation>Mở lại dưới một session khác</translation>
     </message>
     <message>
         <source>The running Stud did not close. Close it from its tray icon, then start Stud again.</source>
@@ -734,19 +736,19 @@ Close the existing window before starting it again.</source>
     </message>
     <message>
         <source>Vulkan didn&apos;t start</source>
-        <translation type="unfinished"></translation>
+        <translation>Vulkan chưa khởi động</translation>
     </message>
     <message>
         <source>Roblox runs on OpenGL this time, so textures can look blurry. Restarting the computer may fix it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox hiện tại đang chạy trên OpenGL, vậy nên các chi tiết có thể nhìn mờ. Khởi động lại máy tính có thể sửa được nó.</translation>
     </message>
     <message>
         <source>Rosemary, which runs Roblox&apos;s macOS client, was not found. Install Stud again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Rosemary, thứ mà chạy ứng dụng macOS của Roblox, đang không tìm thấy. Hãy cài đặt lại Stud.</translation>
     </message>
     <message>
         <source>NVIDIA&apos;s Vulkan driver is missing</source>
-        <translation type="unfinished"></translation>
+        <translation>Driver Vulkan của NVIDIA đang thiếu</translation>
     </message>
     <message>
         <source>Roblox runs on another GPU until NVIDIA&apos;s Vulkan driver is installed.</source>
@@ -774,25 +776,27 @@ Close the existing window before starting it again.</source>
     </message>
     <message>
         <source>Oops, Stud has crashed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ôi không, Stud đã sập!</translation>
     </message>
     <message>
         <source>%1 stopped unexpectedly.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 đã dừng lại không như mong muốn.</translation>
     </message>
     <message>
         <source>%1 stopped unexpectedly.
 
 The log for this session has been written and can be exported.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 đã dừng lại không như mong muốn.
+
+Log của phiên này đã được ghi lại và có thể được xuất ra.</translation>
     </message>
     <message>
         <source>Export logs</source>
-        <translation type="unfinished"></translation>
+        <translation>Xuất log</translation>
     </message>
     <message>
         <source>Export Stud log</source>
-        <translation type="unfinished"></translation>
+        <translation>Xuất log của Stud</translation>
     </message>
     <message>
         <source>Log files (*.log);;All files (*)</source>
@@ -811,46 +815,46 @@ The log for this session has been written and can be exported.</source>
     <name>stud::ui::ParallaxEditor</name>
     <message>
         <source>Left</source>
-        <translation type="unfinished"></translation>
+        <translation>Trái</translation>
     </message>
     <message>
         <source>Right</source>
-        <translation type="unfinished"></translation>
+        <translation>Phải</translation>
     </message>
     <message>
         <source> px/s</source>
-        <translation type="unfinished"></translation>
+        <translation> px/s</translation>
     </message>
     <message>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>Loại bỏ</translation>
     </message>
     <message>
         <source>Add a layer</source>
-        <translation type="unfinished"></translation>
+        <translation>Thêm một lớp</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::SettingsPages</name>
     <message>
         <source>All settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Tất cả cài đặt</translation>
     </message>
     <message>
         <source>Previous tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>Tab trước</translation>
     </message>
     <message>
         <source>Next tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>Tab sau</translation>
     </message>
     <message>
         <source>Version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Phiên bản %1</translation>
     </message>
     <message>
         <source>Search</source>
-        <translation type="unfinished"></translation>
+        <translation>Tìm kiếm</translation>
     </message>
 </context>
 <context>
@@ -861,43 +865,43 @@ The log for this session has been written and can be exported.</source>
     </message>
     <message>
         <source>Stud Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Cài đặt Stud</translation>
     </message>
     <message>
         <source>Help</source>
-        <translation type="unfinished"></translation>
+        <translation>Trợ giúp</translation>
     </message>
     <message>
         <source>General</source>
-        <translation type="unfinished"></translation>
+        <translation>Chung</translation>
     </message>
     <message>
         <source>Language, tray and notifications</source>
-        <translation type="unfinished"></translation>
+        <translation>Ngôn ngữ, thanh dưới và thông báo</translation>
     </message>
     <message>
         <source>Language</source>
-        <translation type="unfinished"></translation>
+        <translation>Ngôn ngữ</translation>
     </message>
     <message>
         <source>System language</source>
-        <translation type="unfinished"></translation>
+        <translation>Ngôn ngữ hệ thống</translation>
     </message>
     <message>
         <source>Show in system tray</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiện thị ở thanh dưới hệ thống</translation>
     </message>
     <message>
         <source>Open Roblox Player directly, without the welcome page</source>
-        <translation type="unfinished"></translation>
+        <translation>Mở thẳng vào Roblox Player, mà không qua màn hình chào mừng</translation>
     </message>
     <message>
         <source>GameMode</source>
-        <translation type="unfinished"></translation>
+        <translation>Chế độ trò chơi</translation>
     </message>
     <message>
         <source>Game controllers</source>
-        <translation type="unfinished"></translation>
+        <translation>Tay cầm trò chơi</translation>
     </message>
     <message>
         <source>Delete logs and caches older than</source>
@@ -905,15 +909,15 @@ The log for this session has been written and can be exported.</source>
     </message>
     <message>
         <source>Never</source>
-        <translation type="unfinished"></translation>
+        <translation>Không bao giờ</translation>
     </message>
     <message>
         <source> days</source>
-        <translation type="unfinished"></translation>
+        <translation> ngày</translation>
     </message>
     <message>
         <source>Close Roblox when leaving a game</source>
-        <translation type="unfinished"></translation>
+        <translation>Đóng Roblox khi rời khỏi trò chơi</translation>
     </message>
     <message>
         <source>Notify the server region on join</source>
