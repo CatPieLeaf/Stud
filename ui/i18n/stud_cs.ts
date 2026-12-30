@@ -5,22 +5,22 @@
     <name>TitleBar</name>
     <message>
         <source>Minimise</source>
-        <translation type="unfinished"></translation>
+        <translation>Minimalizovat</translation>
     </message>
     <message>
         <source>Maximise</source>
-        <translation type="unfinished"></translation>
+        <translation>Maximalizovat</translation>
     </message>
     <message>
         <source>Close</source>
-        <translation type="unfinished"></translation>
+        <translation>Zavřít</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::Carousel</name>
     <message>
         <source>Screenshots</source>
-        <translation type="unfinished"></translation>
+        <translation>Snímky Obrazovky</translation>
     </message>
 </context>
 <context>
@@ -31,27 +31,27 @@
     </message>
     <message>
         <source>Loading the release notes...</source>
-        <translation type="unfinished"></translation>
+        <translation>Načítám poznámky o vydání...</translation>
     </message>
     <message>
         <source>There are no release notes for Stud %1 on GitHub.</source>
-        <translation type="unfinished"></translation>
+        <translation>Nejsou žádné poznámky pro stud %1na GitHubu.</translation>
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, from Gentoo&apos;s GURU repository. It compiles for an hour or more. Install it, then restart Stud:</source>
-        <translation type="unfinished"></translation>
+        <translation>Příhlášení Robloxu a webové stránky potřebují WPE Webkit z Gentoo GURU repozitáře. Kompiluje se hodinu nebo více. Nainstaluj , pak restartuj Stud:</translation>
     </message>
     <message>
         <source>Also known as &quot;Roblox opener&quot;!</source>
-        <translation type="unfinished"></translation>
+        <translation>Také známý jako &quot;Otvírák Robloxu&quot;!</translation>
     </message>
     <message>
         <source>Not a virus, I swear!</source>
-        <translation type="unfinished"></translation>
+        <translation>Není to virus , Přísahám!</translation>
     </message>
     <message>
         <source>Press Alt+F4 for free Robux! (Just kidding!)</source>
-        <translation type="unfinished"></translation>
+        <translation>Zmáčkni Alt+F4 pro Robuxy zadara! (Dělám si srandu!)</translation>
     </message>
     <message>
         <source>Oof!</source>
@@ -63,80 +63,80 @@
     </message>
     <message>
         <source>It works on my machine!</source>
-        <translation type="unfinished"></translation>
+        <translation>Funguje na mojí mašině!</translation>
     </message>
     <message>
         <source>## ##### ## ## #######!</source>
         <extracomment>A censored swear; keep the hashes.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>## ## ##### ##### #####!</translation>
     </message>
     <message>
         <source>This message has been rephrased.</source>
-        <translation type="unfinished"></translation>
+        <translation>Tahle zpráva byla refrázována.</translation>
     </message>
     <message>
         <source>Hello World!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ahoj světe!</translation>
     </message>
     <message>
         <source>Built stud by stud!</source>
-        <translation type="unfinished"></translation>
+        <translation>Postaveno stud po studu!</translation>
     </message>
     <message>
         <source>Now with 50% more studs!</source>
-        <translation type="unfinished"></translation>
+        <translation>Teď z 50 procenty více studů!</translation>
     </message>
     <message>
         <source>Error 404: Roblox not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Error 404: Roblox Nenalezen.</translation>
     </message>
     <message>
         <source>Wayland compatible!</source>
-        <translation type="unfinished"></translation>
+        <translation>Kompatibilní s Waylandem!</translation>
     </message>
     <message>
         <source>Linux is better than Windows ;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Linux je lepší než Windows :3</translation>
     </message>
     <message>
         <source>&quot;I use Arch btw!&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;Používám Arch btw!&quot;</translation>
     </message>
     <message>
         <source>Did you know Xenia?</source>
-        <translation type="unfinished"></translation>
+        <translation>Znal jsi Xenia?</translation>
     </message>
     <message>
         <source>No telemetry included!</source>
-        <translation type="unfinished"></translation>
+        <translation>Bez přídané telemetrie!</translation>
     </message>
     <message>
         <source>Tux approved!</source>
-        <translation type="unfinished"></translation>
+        <translation>Schváleno Tuxem!</translation>
     </message>
     <message>
         <source>I&apos;m root, I know what I&apos;m doing!</source>
-        <translation type="unfinished"></translation>
+        <translation>Jsem root , vím co dělám!</translation>
     </message>
     <message>
         <source>No Penguins were Harmed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Žádní tučnáci nebyli zraněni!</translation>
     </message>
     <message>
         <source>IT&apos;S FREE!</source>
-        <translation type="unfinished"></translation>
+        <translation>JE ZDARMA!</translation>
     </message>
     <message>
         <source>Mmm, cheeseburger!</source>
-        <translation type="unfinished"></translation>
+        <translation>Hmm , čízburger!</translation>
     </message>
     <message>
         <source>Do not step on the red bricks!</source>
-        <translation type="unfinished"></translation>
+        <translation>Nestoupni na červené cihly!</translation>
     </message>
     <message>
         <source>Yum!</source>
-        <translation type="unfinished"></translation>
+        <translation>Mňam!</translation>
     </message>
     <message>
         <source>/e dance2</source>
@@ -145,11 +145,11 @@
     </message>
     <message>
         <source>You have been kicked from this experience!</source>
-        <translation type="unfinished"></translation>
+        <translation>Byl jsi vyhozen z tohoto světa!</translation>
     </message>
     <message>
         <source>Click here for free Tix!</source>
-        <translation type="unfinished"></translation>
+        <translation>Klikni zde pro zdarma Tix!</translation>
     </message>
     <message>
         <source>Pizza!</source>
@@ -157,23 +157,23 @@
     </message>
     <message>
         <source>Can I have free Robux?</source>
-        <translation type="unfinished"></translation>
+        <translation>Můžu dostat Robuxy zadara?</translation>
     </message>
     <message>
         <source>1x1x1x1 is watching!</source>
-        <translation type="unfinished"></translation>
+        <translation>1x1x1x1 tě sleduje!</translation>
     </message>
     <message>
         <source>Nom nom nom!</source>
-        <translation type="unfinished"></translation>
+        <translation>Mňam mňam mňam!</translation>
     </message>
     <message>
         <source>It&apos;s raining tacos!</source>
-        <translation type="unfinished"></translation>
+        <translation>Prší Taca!</translation>
     </message>
     <message>
         <source>Do not play at 3 AM!</source>
-        <translation type="unfinished"></translation>
+        <translation>Nehraj ve 3 ráno!</translation>
     </message>
     <message>
         <source>:btools me</source>
@@ -186,27 +186,27 @@
     </message>
     <message>
         <source>What&apos;s new in %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Co je nového v %1</translation>
     </message>
     <message>
         <source>played this week</source>
-        <translation type="unfinished"></translation>
+        <translation>Hráno tento týden</translation>
     </message>
     <message>
         <source>Turn on game history in Settings to see play time here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Zapni Historii her v nastavení aby jsi viděl herní čas.</translation>
     </message>
     <message>
         <source>%1 game</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 Hra</translation>
     </message>
     <message>
         <source>%1 games</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 Hry</translation>
     </message>
     <message>
         <source>this month</source>
-        <translation type="unfinished"></translation>
+        <translation>tento měsíc</translation>
     </message>
     <message>
         <source>this month, mostly %1</source>
@@ -214,55 +214,55 @@
     </message>
     <message>
         <source>Screenshots you take in Roblox show here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Snímky obrazovky které pořídíš se zobrazují zde.</translation>
     </message>
     <message>
         <source>%1 out of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 z %2</translation>
     </message>
     <message>
         <source>Screenshots</source>
-        <translation type="unfinished"></translation>
+        <translation>Snímky obrazovky</translation>
     </message>
     <message>
         <source>Previous screenshot</source>
-        <translation type="unfinished"></translation>
+        <translation>Předchozí snímek obrazovky</translation>
     </message>
     <message>
         <source>Next screenshot</source>
-        <translation type="unfinished"></translation>
+        <translation>Další snímek obrazovky</translation>
     </message>
     <message>
         <source>Find and play games</source>
-        <translation type="unfinished"></translation>
+        <translation>Najdi a hraj hry</translation>
     </message>
     <message>
         <source>Last played: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Naposledy Hráno:%1</translation>
     </message>
     <message>
         <source>Build and publish games</source>
-        <translation type="unfinished"></translation>
+        <translation>Postav a publikuj hry</translation>
     </message>
     <message>
         <source>%1 played this week</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 Hráno tento týden</translation>
     </message>
     <message>
         <source>Themes, graphics, sounds and keymapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Motivy , Grafika , Zvuky a mapování kláves</translation>
     </message>
     <message>
         <source>Version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Verze %1</translation>
     </message>
     <message>
         <source>Stud %1 is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud %1 je nyní dostupný</translation>
     </message>
     <message>
         <source>Release notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Poznámky vydání</translation>
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which Fedora doesn&apos;t package. Add the Terra repository and install it, then restart Stud:</source>
