@@ -463,7 +463,9 @@ SettingsWindow::SettingsWindow(QWidget* parent) : QWidget(parent) {
     auto* graphics = add_tab(tr("Graphics"), ":/icons/graphics.png", tr("GPU, renderer, resolution and frame generation"), of_roblox);
     graphics->addWidget(new QLabel(tr("GPU")));
     gpuCombo_ = new QComboBox(this);
-    for (const auto& gpu : enumerate_gpus()) {
+    auto gpus = enumerate_gpus();
+    if (const auto software = software_gpu()) gpus.push_back(*software);
+    for (const auto& gpu : gpus) {
         gpuCombo_->addItem(QString::fromStdString(gpu.name), gpu.device_index);
         gpuCombo_->setItemData(gpuCombo_->count() - 1, gpu.vendor_id, Qt::UserRole + 1);
         gpuCombo_->setItemData(gpuCombo_->count() - 1, QString::fromStdString(gpu.uuid),

@@ -195,7 +195,11 @@ void report_cpu() {
 
 // Every GPU, not just the chosen one: hybrid laptops are common.
 void report_gpus(const stud::config::StudSettings& settings) {
-    const auto gpus = stud::ui::enumerate_gpus();
+    auto gpus = stud::ui::enumerate_gpus();
+    if (const auto software = stud::ui::software_gpu();
+        software && settings.gpu.device_index == software->device_index) {
+        gpus.push_back(*software);
+    }
     if (gpus.empty()) {
         line("gpu in use", "none (the kernel lists no GPU)");
     } else {

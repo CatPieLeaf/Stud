@@ -3,6 +3,7 @@
 #include "stud/settings.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -23,6 +24,15 @@ struct GpuInfo {
 
 // The kernel's GPUs, named from the PCI ID database; read once per process.
 std::vector<GpuInfo> enumerate_gpus();
+
+// llvmpipe, Mesa's Vulkan on the CPU, when its driver is installed. The kernel lists no card for
+// it, so it isn't in enumerate_gpus() and is never the default: only Settings' choice runs it.
+inline constexpr uint32_t kSoftwareGpuIndex = UINT32_MAX;
+std::optional<GpuInfo> software_gpu();
+
+// The manifest of a Vulkan driver ("nvidia", "lvp"), or empty. Searched where the Vulkan loader
+// searches, plus NixOS's driver directory, which its own loader adds.
+std::string vulkan_driver_file(const std::string& driver);
 
 // Whether any Vulkan driver is installed; without one Roblox runs on OpenGL.
 // Whether Vulkan runs on a real GPU; with a vendor, on one of that vendor's. A

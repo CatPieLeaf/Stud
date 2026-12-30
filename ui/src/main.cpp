@@ -257,27 +257,7 @@ bool loads_code(const QString& name) {
            kNames.contains(name);
 }
 
-// Searched where the Vulkan loader searches, plus NixOS's driver directory,
-// which its own loader adds.
-QString nvidia_vulkan_driver() {
-    const auto dirs = [](const char* name, const QString& fallback) {
-        const QString value = qEnvironmentVariable(name);
-        return (value.isEmpty() ? fallback : value)
-            .split(QLatin1Char(':'), Qt::SkipEmptyParts);
-    };
-    QStringList roots = dirs("XDG_CONFIG_DIRS", QStringLiteral("/etc/xdg"));
-    roots << QStringLiteral("/etc");
-    roots << dirs("XDG_DATA_HOME", QDir::homePath() + QStringLiteral("/.local/share"));
-    roots << dirs("XDG_DATA_DIRS", QStringLiteral("/usr/local/share:/usr/share"));
-    roots << QStringLiteral("/run/opengl-driver/share");
-    for (const QString& root : roots) {
-        for (const char* name : {"nvidia_icd.x86_64.json", "nvidia_icd.json"}) {
-            const QString path = root + QStringLiteral("/vulkan/icd.d/") + QLatin1String(name);
-            if (QFileInfo(path).isFile()) return path;
-        }
-    }
-    return {};
-}
+QString nvidia_vulkan_driver() { return QString::fromStdString(stud::ui::vulkan_driver_file("nvidia")); }
 
 // A card on NVIDIA's own kernel driver; under nouveau, Mesa's NVK is its Vulkan driver.
 bool on_nvidia_driver(const stud::ui::GpuInfo& gpu) {
@@ -291,6 +271,7 @@ bool has_nvidia_driver_card() {
 
 // The GPU Roblox is sent to; none when there is only one to run on.
 std::optional<stud::ui::GpuInfo> selected_gpu(const stud::config::StudSettings& settings) {
+    if (settings.gpu.device_index == stud::ui::kSoftwareGpuIndex) return stud::ui::software_gpu();
     const auto gpus = stud::ui::enumerate_gpus();
     if (gpus.size() < 2) return std::nullopt;
     const auto chosen = std::ranges::find(gpus, settings.gpu.device_index, &stud::ui::GpuInfo::device_index);
@@ -304,7 +285,9 @@ std::optional<stud::ui::GpuInfo> selected_gpu(const stud::config::StudSettings& 
 void apply_gpu_selection(QProcessEnvironment& env, const stud::config::StudSettings& settings) {
     const auto chosen = selected_gpu(settings);
     if (!chosen) return;
-    if (on_nvidia_driver(*chosen)) {
+    if (chosen->device_index == stud::ui::kSoftwareGpuIndex) {
+        env.insert(QStringLiteral("VK_DRIVER_FILES"), QString::fromStdString(stud::ui::vulkan_driver_file("lvp")));
+    } else if (on_nvidia_driver(*chosen)) {
         if (!chosen->discrete) return;
         env.insert(QStringLiteral("__NV_PRIME_RENDER_OFFLOAD"), QStringLiteral("1"));
         env.insert(QStringLiteral("__GLX_VENDOR_LIBRARY_NAME"), QStringLiteral("nvidia"));
@@ -1172,7 +1155,10 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
     const auto gpu_for_roblox = selected_gpu(settings);
     const bool nvidia_only = gpu_for_roblox && on_nvidia_driver(*gpu_for_roblox) && gpu_for_roblox->discrete &&
                              !nvidia_vulkan_driver().isEmpty();
-    if (!stud::ui::vulkan_available(nvidia_only ? stud::ui::kVendorNvidia : 0)) {
+    if (gpu_for_roblox && gpu_for_roblox->device_index == stud::ui::kSoftwareGpuIndex) {
+        // Only its Vulkan draws Roblox.
+        settings.renderer = "vulkan";
+    } else if (!stud::ui::vulkan_available(nvidia_only ? stud::ui::kVendorNvidia : 0)) {
         if (const KernelGpu gpu = kernel_gpu(); !gpu.usable) {
             open_settings_for_launch_failure(gpu.blocked.isEmpty() ? no_gpu_reason() : no_gpu_access_reason(gpu));
             return false;

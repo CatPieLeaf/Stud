@@ -78,6 +78,15 @@ int main() {
     check(chosen_gpu_index(old_vulkan) == stud::ui::default_gpu_index(),
           "a choice from the old Vulkan list goes to the default GPU");
 
+    GpuSelection llvmpipe;
+    llvmpipe.device_name = "llvmpipe (CPU)";
+    llvmpipe.device_uuid = "llvmpipe";
+    llvmpipe.device_index = stud::ui::kSoftwareGpuIndex;
+    check(chosen_gpu_index(llvmpipe) ==
+              (stud::ui::software_gpu() ? stud::ui::kSoftwareGpuIndex : stud::ui::default_gpu_index()),
+          "llvmpipe stays chosen while its driver is installed");
+    check(stud::ui::default_gpu_index() != stud::ui::kSoftwareGpuIndex, "llvmpipe is never the default");
+
     std::printf("all gpu-enum checks passed\n");
     return 0;
 }

@@ -29,10 +29,10 @@ std::string read_word(const std::string& path) {
     return value;
 }
 
-// $XDG_DATA_DIRS, or the specification's default when it is unset or empty.
-std::vector<std::string> data_dirs() {
-    const char* value = std::getenv("XDG_DATA_DIRS");
-    const std::string list = value != nullptr && *value != '\0' ? value : "/usr/local/share:/usr/share";
+// The directories a variable lists, or `fallback`'s when it is unset or empty.
+std::vector<std::string> dirs_in(const char* name, const std::string& fallback) {
+    const char* value = std::getenv(name);
+    const std::string list = value != nullptr && *value != '\0' ? value : fallback;
     std::vector<std::string> dirs;
     for (size_t at = 0; at <= list.size();) {
         const size_t end = std::min(list.find(':', at), list.size());
@@ -41,6 +41,8 @@ std::vector<std::string> data_dirs() {
     }
     return dirs;
 }
+
+std::vector<std::string> data_dirs() { return dirs_in("XDG_DATA_DIRS", "/usr/local/share:/usr/share"); }
 
 // The model from the PCI ID database, its [marketing name] when it has one; empty
 // without a database. Flatpak sees the host's under /run/host.
@@ -126,6 +128,34 @@ std::vector<GpuInfo> read_gpus() {
 std::vector<GpuInfo> enumerate_gpus() {
     static const std::vector<GpuInfo> gpus = read_gpus();
     return gpus;
+}
+
+std::string vulkan_driver_file(const std::string& driver) {
+    const char* home = std::getenv("HOME");
+    std::vector<std::string> roots = dirs_in("XDG_CONFIG_DIRS", "/etc/xdg");
+    roots.push_back("/etc");
+    for (const auto& dir : dirs_in("XDG_DATA_HOME", std::string(home != nullptr ? home : "") + "/.local/share")) {
+        roots.push_back(dir);
+    }
+    for (const auto& dir : data_dirs()) roots.push_back(dir);
+    roots.push_back("/run/opengl-driver/share");
+    for (const auto& root : roots) {
+        for (const char* suffix : {"_icd.x86_64.json", "_icd.json"}) {
+            const std::string path = root + "/vulkan/icd.d/" + driver + suffix;
+            std::error_code error;
+            if (std::filesystem::is_regular_file(path, error)) return path;
+        }
+    }
+    return {};
+}
+
+std::optional<GpuInfo> software_gpu() {
+    if (vulkan_driver_file("lvp").empty()) return std::nullopt;
+    GpuInfo gpu;
+    gpu.device_index = kSoftwareGpuIndex;
+    gpu.name = "llvmpipe (CPU)";
+    gpu.uuid = "llvmpipe";
+    return gpu;
 }
 
 #if __has_include(<vulkan/vulkan.h>)
@@ -258,6 +288,9 @@ uint32_t default_gpu_index() {
 
 uint32_t chosen_gpu_index(const stud::config::GpuSelection& selection) {
     if (selection.device_name.empty()) return default_gpu_index();
+    if (const auto software = software_gpu(); software && selection.device_uuid == software->uuid) {
+        return software->device_index;
+    }
     if (!selection.device_uuid.empty()) {
         for (const auto& gpu : enumerate_gpus()) {
             if (gpu.uuid == selection.device_uuid) return gpu.device_index;
