@@ -230,6 +230,13 @@ void keep_mangohud_out_of_this_process() {
     ::setenv("VK_LOADER_LAYERS_DISABLE", disabled.toLocal8Bit().constData(), 1);
 }
 
+// Stud picks the driver for the GPU chosen in Settings; a driver filter inherited from
+// whatever started it could hide that GPU's Vulkan.
+void ignore_inherited_driver_filters() {
+    ::unsetenv("VK_LOADER_DRIVERS_SELECT");
+    ::unsetenv("VK_LOADER_DRIVERS_DISABLE");
+}
+
 // Variables that inject code into a process. Stud never lets them reach Roblox.
 bool loads_code(const QString& name) {
     static const QStringList kNames = {
@@ -1672,6 +1679,7 @@ void show_crash_dialog(const QString& which_process) {
 int main(int argc, char** argv) {
     // The launcher may close the output it gave us; a write to it must not end Stud.
     std::signal(SIGPIPE, SIG_IGN);
+    ignore_inherited_driver_filters();
     keep_mangohud_out_of_this_process();
 
     QApplication app(argc, argv);
