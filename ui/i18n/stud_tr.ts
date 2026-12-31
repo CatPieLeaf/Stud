@@ -47,15 +47,15 @@
     </message>
     <message>
         <source>Not a virus, I swear!</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir virüs değil, yemin ederim!</translation>
     </message>
     <message>
         <source>Press Alt+F4 for free Robux! (Just kidding!)</source>
-        <translation type="unfinished"></translation>
+        <translation>Bedava Robux için Alt+F4&apos;e bas! (Şaka!)</translation>
     </message>
     <message>
         <source>Oof!</source>
-        <translation type="unfinished"></translation>
+        <translation>Oof!</translation>
     </message>
     <message>
         <source>Powered by Studs. Obviously ;)</source>
@@ -63,24 +63,24 @@
     </message>
     <message>
         <source>It works on my machine!</source>
-        <translation type="unfinished"></translation>
+        <translation>Benim makinemde çalışıyor!</translation>
     </message>
     <message>
         <source>## ##### ## ## #######!</source>
         <extracomment>A censored swear; keep the hashes.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>## ##### ## ## #######!</translation>
     </message>
     <message>
         <source>This message has been rephrased.</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu mesaj yeniden düzenlendi.</translation>
     </message>
     <message>
         <source>Hello World!</source>
-        <translation type="unfinished"></translation>
+        <translation>Merhaba Dünya!</translation>
     </message>
     <message>
         <source>Built stud by stud!</source>
-        <translation type="unfinished"></translation>
+        <translation>Parça parça inşa edildi!</translation>
     </message>
     <message>
         <source>Now with 50% more studs!</source>
@@ -88,19 +88,19 @@
     </message>
     <message>
         <source>Error 404: Roblox not found.</source>
-        <translation type="unfinished"></translation>
+        <translation>Hata 404: Roblox bulunamadı.</translation>
     </message>
     <message>
         <source>Wayland compatible!</source>
-        <translation type="unfinished"></translation>
+        <translation>Wayland uyumlu!</translation>
     </message>
     <message>
         <source>Linux is better than Windows ;)</source>
-        <translation type="unfinished"></translation>
+        <translation>Linux, Windows&apos;tan daha iyi ;)</translation>
     </message>
     <message>
         <source>&quot;I use Arch btw!&quot;</source>
-        <translation type="unfinished"></translation>
+        <translation>&quot;Arch kullanıyorum btw!&quot;</translation>
     </message>
     <message>
         <source>Did you know Xenia?</source>
@@ -108,19 +108,19 @@
     </message>
     <message>
         <source>No telemetry included!</source>
-        <translation type="unfinished"></translation>
+        <translation>Telemetri içermez!</translation>
     </message>
     <message>
         <source>Tux approved!</source>
-        <translation type="unfinished"></translation>
+        <translation>Tux onaylı!</translation>
     </message>
     <message>
         <source>I&apos;m root, I know what I&apos;m doing!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ben rootum, ne yaptığımı biliyiorum!</translation>
     </message>
     <message>
         <source>No Penguins were Harmed!</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiçbir penguene zarar verilmedi!</translation>
     </message>
     <message>
         <source>IT&apos;S FREE!</source>
@@ -128,11 +128,11 @@
     </message>
     <message>
         <source>Mmm, cheeseburger!</source>
-        <translation type="unfinished"></translation>
+        <translation>Mmm, çizburger!</translation>
     </message>
     <message>
         <source>Do not step on the red bricks!</source>
-        <translation type="unfinished"></translation>
+        <translation>Kırmızı bloklara basma!</translation>
     </message>
     <message>
         <source>Yum!</source>
@@ -141,44 +141,44 @@
     <message>
         <source>/e dance2</source>
         <extracomment>A Roblox chat emote; leave it as it is.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>/e dance2</translation>
     </message>
     <message>
         <source>You have been kicked from this experience!</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu deneyimden atıldınız!</translation>
     </message>
     <message>
         <source>Click here for free Tix!</source>
-        <translation type="unfinished"></translation>
+        <translation>Bedava Tix için buraya dokun!</translation>
     </message>
     <message>
         <source>Pizza!</source>
-        <translation type="unfinished"></translation>
+        <translation>Pizza!</translation>
     </message>
     <message>
         <source>Can I have free Robux?</source>
-        <translation type="unfinished"></translation>
+        <translation>Bedava Robux alabilir miyim?</translation>
     </message>
     <message>
         <source>1x1x1x1 is watching!</source>
-        <translation type="unfinished"></translation>
+        <translation>1x1x1x1 izliyor!</translation>
     </message>
     <message>
         <source>Nom nom nom!</source>
-        <translation type="unfinished"></translation>
+        <translation>Ham ham ham!</translation>
     </message>
     <message>
         <source>It&apos;s raining tacos!</source>
-        <translation type="unfinished"></translation>
+        <translation>Gökyüzünden tako yağıyor!</translation>
     </message>
     <message>
         <source>Do not play at 3 AM!</source>
-        <translation type="unfinished"></translation>
+        <translation>Gece 3&apos;te oynamayın!</translation>
     </message>
     <message>
         <source>:btools me</source>
         <extracomment>A Roblox chat command; leave it as it is.</extracomment>
-        <translation type="unfinished"></translation>
+        <translation>:btools me</translation>
     </message>
     <message>
         <source>By %1</source>
@@ -186,7 +186,7 @@
     </message>
     <message>
         <source>What&apos;s new in %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1&apos;da neler yeni</translation>
     </message>
     <message>
         <source>played this week</source>
@@ -194,336 +194,336 @@
     </message>
     <message>
         <source>Turn on game history in Settings to see play time here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Oynama süresini görmek için Ayarlar&apos;da oyun geçmişini etkinleştirin.</translation>
     </message>
     <message>
         <source>%1 game</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 oyun</translation>
     </message>
     <message>
         <source>%1 games</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 oyunlar</translation>
     </message>
     <message>
         <source>this month</source>
-        <translation type="unfinished"></translation>
+        <translation>bu ay</translation>
     </message>
     <message>
         <source>this month, mostly %1</source>
-        <translation type="unfinished"></translation>
+        <translation>bu ay, daha çok %1</translation>
     </message>
     <message>
         <source>Screenshots you take in Roblox show here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox&apos;ta çektiğiniz ekran görüntüleri burada gösterilir.</translation>
     </message>
     <message>
         <source>%1 out of %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2 üzerinden %1</translation>
     </message>
     <message>
         <source>Screenshots</source>
-        <translation type="unfinished"></translation>
+        <translation>Ekran görüntüleri</translation>
     </message>
     <message>
         <source>Previous screenshot</source>
-        <translation type="unfinished"></translation>
+        <translation>Önceki ekran görüntüsü</translation>
     </message>
     <message>
         <source>Next screenshot</source>
-        <translation type="unfinished"></translation>
+        <translation>Sonraki ekran görüntüsü</translation>
     </message>
     <message>
         <source>Find and play games</source>
-        <translation type="unfinished"></translation>
+        <translation>Oyun bul ve oyna</translation>
     </message>
     <message>
         <source>Last played: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Son oynanan: %1</translation>
     </message>
     <message>
         <source>Build and publish games</source>
-        <translation type="unfinished"></translation>
+        <translation>Oyunlar inşa et ve yayımla</translation>
     </message>
     <message>
         <source>%1 played this week</source>
-        <translation type="unfinished"></translation>
+        <translation>Bu hafta %1 oynandı</translation>
     </message>
     <message>
         <source>Themes, graphics, sounds and keymapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Temalar, grafikler, sesler ve tuş atamaları</translation>
     </message>
     <message>
         <source>Version %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Versiyon %1</translation>
     </message>
     <message>
         <source>Stud %1 is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud %1 kullanılabilir</translation>
     </message>
     <message>
         <source>Release notes</source>
-        <translation type="unfinished"></translation>
+        <translation>Sürüm notları</translation>
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which Fedora doesn&apos;t package. Add the Terra repository and install it, then restart Stud:</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox&apos;un giriş ve web sayfaları için Fedora&apos;da bulunmayan WPE WebKit gerekli. Terra deposunu ekleyip kurun, sonra Stud&apos;ı yeniden başlatın:</translation>
     </message>
     <message>
         <source>Roblox&apos;s sign-in and web pages need WPE WebKit, which nixpkgs doesn&apos;t have yet. Install stud-wpe in place of stud, then start Stud again:</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox&apos;un giriş ve web sayfaları için nixpkgs&apos;te henüz olmayan WPE WebKit gerekli. Stud yerine stud-wpe kurun, sonra Stud&apos;ı tekrar başlatın:</translation>
     </message>
     <message>
         <source>Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Ayarlar</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::CommandWarning</name>
     <message>
         <source>Copy command</source>
-        <translation type="unfinished"></translation>
+        <translation>Komutu kopyala</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::GameActivity</name>
     <message>
         <source>Server region</source>
-        <translation type="unfinished"></translation>
+        <translation>Sunucu bölgesi</translation>
     </message>
     <message>
         <source>Developing a place</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir oyun geliştiriyor</translation>
     </message>
     <message>
         <source>In Roblox Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox Studio&apos;da</translation>
     </message>
     <message>
         <source>Idling</source>
-        <translation type="unfinished"></translation>
+        <translation>Boşta</translation>
     </message>
     <message>
         <source>Developing %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 geliştiriyor</translation>
     </message>
     <message>
         <source>Editing a script</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir script düzenliyor</translation>
     </message>
     <message>
         <source>Roblox Studio</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox Studio</translation>
     </message>
     <message>
         <source>In the Roblox app</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox uygulamasında</translation>
     </message>
     <message>
         <source>In a game</source>
-        <translation type="unfinished"></translation>
+        <translation>Bir younda</translation>
     </message>
     <message>
         <source>by %1</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 tarafından</translation>
     </message>
     <message>
         <source>Join server</source>
-        <translation type="unfinished"></translation>
+        <translation>Sunucuya katıl</translation>
     </message>
     <message>
         <source>See game page</source>
-        <translation type="unfinished"></translation>
+        <translation>Oyun sayfasını gör</translation>
     </message>
 </context>
 <context>
     <name>stud::ui::KeyMapEditor</name>
     <message>
         <source>Cross</source>
-        <translation type="unfinished"></translation>
+        <translation>Çarpı</translation>
     </message>
     <message>
         <source>Circle</source>
-        <translation type="unfinished"></translation>
+        <translation>Daire</translation>
     </message>
     <message>
         <source>Square</source>
-        <translation type="unfinished"></translation>
+        <translation>Kare</translation>
     </message>
     <message>
         <source>Triangle</source>
-        <translation type="unfinished"></translation>
+        <translation>Üçgen</translation>
     </message>
     <message>
         <source>Bottom button</source>
-        <translation type="unfinished"></translation>
+        <translation>Alt tuş</translation>
     </message>
     <message>
         <source>Right button</source>
-        <translation type="unfinished"></translation>
+        <translation>Sağ tuş</translation>
     </message>
     <message>
         <source>Left button</source>
-        <translation type="unfinished"></translation>
+        <translation>Sol tuş</translation>
     </message>
     <message>
         <source>Top button</source>
-        <translation type="unfinished"></translation>
+        <translation>Üst tuş</translation>
     </message>
     <message>
         <source>Back</source>
-        <translation type="unfinished"></translation>
+        <translation>Geri</translation>
     </message>
     <message>
         <source>Guide</source>
-        <translation type="unfinished"></translation>
+        <translation>Rehber</translation>
     </message>
     <message>
         <source>Start</source>
-        <translation type="unfinished"></translation>
+        <translation>Başlat</translation>
     </message>
     <message>
         <source>Left stick press</source>
-        <translation type="unfinished"></translation>
+        <translation>Sol analog basma</translation>
     </message>
     <message>
         <source>Right stick press</source>
-        <translation type="unfinished"></translation>
+        <translation>Sağ analog basma</translation>
     </message>
     <message>
         <source>Left bumper</source>
-        <translation type="unfinished"></translation>
+        <translation>Sol tampon (LB)</translation>
     </message>
     <message>
         <source>Right bumper</source>
-        <translation type="unfinished"></translation>
+        <translation>Sağ tampon (RB)</translation>
     </message>
     <message>
         <source>D-pad up</source>
-        <translation type="unfinished"></translation>
+        <translation>D-pad yukarı</translation>
     </message>
     <message>
         <source>D-pad down</source>
-        <translation type="unfinished"></translation>
+        <translation>D-pad aşağı</translation>
     </message>
     <message>
         <source>D-pad left</source>
-        <translation type="unfinished"></translation>
+        <translation>D-pad sol</translation>
     </message>
     <message>
         <source>D-pad right</source>
-        <translation type="unfinished"></translation>
+        <translation>D-pad sağ</translation>
     </message>
     <message>
         <source>Right paddle 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Sağ arka tuş 1</translation>
     </message>
     <message>
         <source>Left paddle 1</source>
-        <translation type="unfinished"></translation>
+        <translation>Sol arka tuş 1</translation>
     </message>
     <message>
         <source>Right paddle 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Sağ arka tuş 2</translation>
     </message>
     <message>
         <source>Left paddle 2</source>
-        <translation type="unfinished"></translation>
+        <translation>Sol arka tuş 2</translation>
     </message>
     <message>
         <source>Touchpad press</source>
-        <translation type="unfinished"></translation>
+        <translation>Dokunmatik yüzey basma</translation>
     </message>
     <message>
         <source>Button %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Düğme %1</translation>
     </message>
     <message>
         <source>Left stick right</source>
-        <translation type="unfinished"></translation>
+        <translation>Sol analog sağ</translation>
     </message>
     <message>
         <source>Left stick left</source>
-        <translation type="unfinished"></translation>
+        <translation>Sol analog sol</translation>
     </message>
     <message>
         <source>Left stick down</source>
-        <translation type="unfinished"></translation>
+        <translation>Sol analog aşağı</translation>
     </message>
     <message>
         <source>Left stick up</source>
-        <translation type="unfinished"></translation>
+        <translation>Sol analog yukarı</translation>
     </message>
     <message>
         <source>Right stick right</source>
-        <translation type="unfinished"></translation>
+        <translation>Sağ analog sağa</translation>
     </message>
     <message>
         <source>Right stick left</source>
-        <translation type="unfinished"></translation>
+        <translation>Sağ analog sola</translation>
     </message>
     <message>
         <source>Right stick down</source>
-        <translation type="unfinished"></translation>
+        <translation>Sağ analog aşağı</translation>
     </message>
     <message>
         <source>Right stick up</source>
-        <translation type="unfinished"></translation>
+        <translation>Sağ analog yukarı</translation>
     </message>
     <message>
         <source>Left trigger</source>
-        <translation type="unfinished"></translation>
+        <translation>Sol tetik</translation>
     </message>
     <message>
         <source>Right trigger</source>
-        <translation type="unfinished"></translation>
+        <translation>Sağ tetik</translation>
     </message>
     <message>
         <source>Controller %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Kontrolcü %1</translation>
     </message>
     <message>
         <source>Keymapping</source>
-        <translation type="unfinished"></translation>
+        <translation>Tuş atama</translation>
     </message>
     <message>
         <source>Keyboard, mouse or controller</source>
-        <translation type="unfinished"></translation>
+        <translation>Klavye, fare veya kontrolcü</translation>
     </message>
     <message>
         <source>Cancel</source>
-        <translation type="unfinished"></translation>
+        <translation>İptal</translation>
     </message>
     <message>
         <source>That key can&apos;t be mapped.</source>
-        <translation type="unfinished"></translation>
+        <translation>O tuş atanamaz.</translation>
     </message>
     <message>
         <source>Keypad %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Sayısal tuş %1</translation>
     </message>
     <message>
         <source>Left click</source>
-        <translation type="unfinished"></translation>
+        <translation>Sol tık</translation>
     </message>
     <message>
         <source>Right click</source>
-        <translation type="unfinished"></translation>
+        <translation>Sağ tık</translation>
     </message>
     <message>
         <source>Middle click</source>
-        <translation type="unfinished"></translation>
+        <translation>Orta tık</translation>
     </message>
     <message>
         <source>Mouse button %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Fare düğmesi %1</translation>
     </message>
     <message>
         <source>%1 acts as %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%2, %1 olarak davranır</translation>
     </message>
     <message>
         <source>Remove</source>
-        <translation type="unfinished"></translation>
+        <translation>Kaldır</translation>
     </message>
     <message>
         <source>Map a key or button</source>
