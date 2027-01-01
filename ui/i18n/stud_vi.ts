@@ -112,7 +112,7 @@
     </message>
     <message>
         <source>Tux approved!</source>
-        <translation>Tux chấp thuận!</translation>
+        <translation>Tux đã chấp thuận!</translation>
     </message>
     <message>
         <source>I&apos;m root, I know what I&apos;m doing!</source>
@@ -120,7 +120,7 @@
     </message>
     <message>
         <source>No Penguins were Harmed!</source>
-        <translation>Không một con chim cánh cụt nào bị Tổn hại!</translation>
+        <translation>Không một con chim cánh cụt nào bị Thương!</translation>
     </message>
     <message>
         <source>IT&apos;S FREE!</source>
@@ -281,7 +281,7 @@
     <name>stud::ui::CommandWarning</name>
     <message>
         <source>Copy command</source>
-        <translation>Sao chép câu lệnh</translation>
+        <translation>Sao chép lệnh</translation>
     </message>
 </context>
 <context>
@@ -542,7 +542,7 @@
     <name>stud::ui::LoadingScreen</name>
     <message>
         <source>Cancel</source>
-        <translation>Huỷ</translation>
+        <translation>Huỷ bỏ</translation>
     </message>
     <message>
         <source>Preparing Roblox...</source>
@@ -670,7 +670,13 @@ To give it access, run this in the Terminal app:
     sudo usermod -aG %2 $USER
 
 Then right-click the Terminal app, choose Shut down Linux, and open Stud again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox không thể khởi chạy bởi vì tài khoản này không có quyền đối với card đồ hoạ (%1).
+
+Để thêm quyền cho nó, chạy nó trong ứng dụng Terminal:
+
+    sudo usermod -aG %2 $USER
+
+Rồi chuột phải vào ứng dụng Terminal, chọn Tắt nguồn Linux, và mở lại Stud.</translation>
     </message>
     <message>
         <source>Roblox can&apos;t start because Linux on this Chromebook has no access to the graphics card.
@@ -680,7 +686,13 @@ To turn it on, open this address in Chrome and enable the option:
     chrome://flags/#crostini-gpu-support
 
 Then restart the Chromebook and open Stud again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox không thể khởi chạy bởi vì Linux trong Chromebook không có quyền vào card đồ hoạ
+
+Để bật nó, mở địa chỉ trên Chrome và bật tuỳ chọn này:
+
+    chrome://flags/#crostini-gpu-support
+
+Rồi khởi động lại Chromebook và mở lại Stud.</translation>
     </message>
     <message>
         <source>Roblox can&apos;t start because this account has no access to the graphics card (%1).
@@ -690,11 +702,17 @@ To give it access, run this in a terminal:
     sudo usermod -aG %2 $USER
 
 Then sign out, sign back in, and open Stud again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox không thể khởi chạy bởi vì tài khoản này không có quyền đối với card đồ hoạ (%1).
+
+Để thêm quyền cho nó, chạy nó trong ứng dụng Terminal:
+
+    sudo usermod -aG %2 $USER
+
+Rồi đăng xuất, đăng nhập vào, và mở lại Stud.</translation>
     </message>
     <message>
         <source>Roblox needs a graphics card, and this Linux system has none it can use: Vulkan finds no device, and there is nothing in /dev/dri. Without one, Roblox only shows an empty window.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox cần một card đồ hoạ, và hệ thống Linux này không có nó để có thể sử dụng: Vulkan không thấy thiết bị, và không thấy gì trong /dev/dri. Không có nó, Roblox chỉ hiện một cửa sổ trống.</translation>
     </message>
     <message>
         <source>The launch wrapper %1 isn&apos;t installed.</source>
@@ -712,7 +730,9 @@ Then sign out, sign back in, and open Stud again.</source>
         <source>Run this in a terminal, then start Stud again:
 
 </source>
-        <translation type="unfinished"></translation>
+        <translation>Chạy nó trong một terminal, rồi khởi động lại Stud:
+
+</translation>
     </message>
     <message>
         <source>Copy command</source>
@@ -732,7 +752,7 @@ Close the existing window before starting it again.</source>
     </message>
     <message>
         <source>The running Stud did not close. Close it from its tray icon, then start Stud again.</source>
-        <translation type="unfinished"></translation>
+        <translation>Một Stud khác chưa được đóng. Đóng nó từ biểu tượng tray của nó, rồi khởi động lại Stud.</translation>
     </message>
     <message>
         <source>Vulkan didn&apos;t start</source>
@@ -752,19 +772,19 @@ Close the existing window before starting it again.</source>
     </message>
     <message>
         <source>Roblox runs on another GPU until NVIDIA&apos;s Vulkan driver is installed.</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox chạy trên một GPU khác cho đến khi driver Vulkan của NVIDIA được cài đặt.</translation>
     </message>
     <message>
         <source>The Roblox client in %1 has no executable.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ứng dụng Roblox ở %1 không thể thực thi.</translation>
     </message>
     <message>
         <source>MAKO FG isn&apos;t downloaded. Download it in Graphics, or turn frame generation off.</source>
-        <translation type="unfinished"></translation>
+        <translation>MAKO FG chưa được tải xuống. Tải xuống nó tại phần Đồ hoạ, hoặc tắt tạo khung hình ảo.</translation>
     </message>
     <message>
         <source>This Stud came without OpenFG. Pick MAKO FG in Graphics, or turn frame generation off.</source>
-        <translation type="unfinished"></translation>
+        <translation>Stud được cung cấp mà không có OpenFG. Chọn MAKO FG ở phần Đồ hoạ, hoặc tắt tạo khung hình ảo.</translation>
     </message>
     <message>
         <source>Stud 1.x&apos;s Android files are gone (%1 freed). Settings and FFlags were kept. Log in to Roblox again in the new client.</source>
@@ -772,7 +792,7 @@ Close the existing window before starting it again.</source>
     </message>
     <message>
         <source>Roblox didn&apos;t start: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox chưa được khởi động: %1</translation>
     </message>
     <message>
         <source>Oops, Stud has crashed!</source>
@@ -800,15 +820,15 @@ Log của phiên này đã được ghi lại và có thể được xuất ra.<
     </message>
     <message>
         <source>Log files (*.log);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>Tệp log (*.log);;Tất cả tệp (*)</translation>
     </message>
     <message>
         <source>Could not write %1.</source>
-        <translation type="unfinished"></translation>
+        <translation>Không thể ghi %1.</translation>
     </message>
     <message>
         <source>Welcome to Stud 2.0</source>
-        <translation type="unfinished"></translation>
+        <translation>Chào mừng đến với Stud 2.0</translation>
     </message>
 </context>
 <context>
@@ -861,7 +881,7 @@ Log của phiên này đã được ghi lại và có thể được xuất ra.<
     <name>stud::ui::SettingsWindow</name>
     <message>
         <source>%1 need a permission the Flatpak doesn&apos;t have. Run this in a terminal, then restart Stud:</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 cần một quyền mà Flatpak không có. Chạy nó trên terminal, rồi khởi động Stud:</translation>
     </message>
     <message>
         <source>Stud Settings</source>
@@ -905,7 +925,7 @@ Log của phiên này đã được ghi lại và có thể được xuất ra.<
     </message>
     <message>
         <source>Delete logs and caches older than</source>
-        <translation type="unfinished"></translation>
+        <translation>Xoá log và cache cũ hơn nó</translation>
     </message>
     <message>
         <source>Never</source>
@@ -921,55 +941,55 @@ Log của phiên này đã được ghi lại và có thể được xuất ra.<
     </message>
     <message>
         <source>Notify the server region on join</source>
-        <translation type="unfinished"></translation>
+        <translation>Thông báo khu vực máy chủ khi tham gia</translation>
     </message>
     <message>
         <source>Names the country of the game server each time you join one.</source>
-        <translation type="unfinished"></translation>
+        <translation>Liệt kê quốc gia của máy chủ trò chơi mỗi lúc bạn tham gia.</translation>
     </message>
     <message>
         <source>MacOS title bar</source>
-        <translation type="unfinished"></translation>
+        <translation>Thanh tiêu đề MacOS</translation>
     </message>
     <message>
         <source>MacOS title bar only</source>
-        <translation type="unfinished"></translation>
+        <translation>Chỉ thanh tiêu đề MacOS</translation>
     </message>
     <message>
         <source>MacOS title bar and menu bar</source>
-        <translation type="unfinished"></translation>
+        <translation>Thanh tiêu đề MacOS và thanh menu</translation>
     </message>
     <message>
         <source>Notifications</source>
-        <translation type="unfinished"></translation>
+        <translation>Thông báo</translation>
     </message>
     <message>
         <source>In Roblox when it is fullscreen</source>
-        <translation type="unfinished"></translation>
+        <translation>Ở Roblox khi nó toàn màn hình</translation>
     </message>
     <message>
         <source>Always in Roblox</source>
-        <translation type="unfinished"></translation>
+        <translation>Luôn luôn ở Roblox</translation>
     </message>
     <message>
         <source>System notifications</source>
-        <translation type="unfinished"></translation>
+        <translation>Thông báo hệ thống</translation>
     </message>
     <message>
         <source>Display server</source>
-        <translation type="unfinished"></translation>
+        <translation>Máy chủ màn hình</translation>
     </message>
     <message>
         <source>Wayland</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Wayland</translation>
     </message>
     <message>
         <source>X11 (XWayland)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">X11 (XWayland)</translation>
     </message>
     <message>
         <source>Launch Roblox through</source>
-        <translation type="unfinished"></translation>
+        <translation>Chạy Roblox trực tiếp</translation>
     </message>
     <message>
         <source>gamescope -f --</source>
@@ -985,15 +1005,15 @@ Log của phiên này đã được ghi lại và có thể được xuất ra.<
     </message>
     <message>
         <source>Use jsDelivr mirror instead of GitHub</source>
-        <translation type="unfinished"></translation>
+        <translation>Sử dụng máy chủ mirror jsDelivr hay vì GitHub</translation>
     </message>
     <message>
         <source>Update checks use jsDelivr&apos;s mirror of GitHub first.</source>
-        <translation type="unfinished"></translation>
+        <translation>Kiểm tra cập nhật sử dụng máy chủ gương của jsDelivr trước GitHub.</translation>
     </message>
     <message>
         <source>Graphics</source>
-        <translation type="unfinished"></translation>
+        <translation>Đồ hoạ</translation>
     </message>
     <message>
         <source>GPU, renderer, resolution and frame generation</source>
@@ -1001,31 +1021,31 @@ Log của phiên này đã được ghi lại và có thể được xuất ra.<
     </message>
     <message>
         <source>GPU</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">GPU</translation>
     </message>
     <message>
         <source>No GPUs found</source>
-        <translation type="unfinished"></translation>
+        <translation>Không tìm thấy GPU</translation>
     </message>
     <message>
         <source>Renderer</source>
-        <translation type="unfinished"></translation>
+        <translation>Trình kết xuất</translation>
     </message>
     <message>
         <source>Vulkan</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Vulkan</translation>
     </message>
     <message>
         <source>OpenGL</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">OpenGL</translation>
     </message>
     <message>
         <source>Presentation</source>
-        <translation type="unfinished"></translation>
+        <translation>Trình chiếu</translation>
     </message>
     <message>
         <source>VSync</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">VSync</translation>
     </message>
     <message>
         <source>Adaptive VSync</source>
@@ -1033,19 +1053,19 @@ Log của phiên này đã được ghi lại và có thể được xuất ra.<
     </message>
     <message>
         <source>No VSync, no tearing</source>
-        <translation type="unfinished"></translation>
+        <translation>Không VSync, không xé hình</translation>
     </message>
     <message>
         <source>No VSync</source>
-        <translation type="unfinished"></translation>
+        <translation>Không VSync</translation>
     </message>
     <message>
         <source>Render resolution</source>
-        <translation type="unfinished"></translation>
+        <translation>Độ phân giải kết xuất</translation>
     </message>
     <message>
         <source>%</source>
-        <translation type="unfinished"></translation>
+        <translation>%</translation>
     </message>
     <message>
         <source>The share of the window&apos;s size the game is drawn at, and the filter that scales it up.</source>
@@ -1061,11 +1081,11 @@ Log của phiên này đã được ghi lại và có thể được xuất ra.<
     </message>
     <message>
         <source>Show statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiện số liệu</translation>
     </message>
     <message>
         <source>Real and generated frames per second, over Roblox.</source>
-        <translation type="unfinished"></translation>
+        <translation>Khung hình ảo và thật mỗi giây, qua Roblox.</translation>
     </message>
     <message>
         <source>MangoHud overlay</source>
@@ -1077,59 +1097,59 @@ Log của phiên này đã được ghi lại và có thể được xuất ra.<
     </message>
     <message>
         <source>Discord RPC</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Discord RPC</translation>
     </message>
     <message>
         <source>What Discord shows while you play</source>
-        <translation type="unfinished"></translation>
+        <translation>Những gì Discord hiện trong lúc bạn chơi</translation>
     </message>
     <message>
         <source>Discord Rich Presence</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiện diện đa dạng của Discord</translation>
     </message>
     <message>
         <source>Show a Join server button</source>
-        <translation type="unfinished"></translation>
+        <translation>Hiện một nút Tham gia máy chủ</translation>
     </message>
     <message>
         <source>Roblox</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">Roblox</translation>
     </message>
     <message>
         <source>Looks, colours, animations and sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>Phần nhìn, màu sắc, hoạt ảnh và âm thanh</translation>
     </message>
     <message>
         <source>Colours</source>
-        <translation type="unfinished"></translation>
+        <translation>Màu sắc</translation>
     </message>
     <message>
         <source>Elements</source>
-        <translation type="unfinished"></translation>
+        <translation>Thành phần</translation>
     </message>
     <message>
         <source>Windows</source>
-        <translation type="unfinished"></translation>
+        <translation>Cửa sổ</translation>
     </message>
     <message>
         <source>Screens</source>
-        <translation type="unfinished"></translation>
+        <translation>Màn hình</translation>
     </message>
     <message>
         <source>Logo</source>
-        <translation type="unfinished"></translation>
+        <translation>Biểu trưng</translation>
     </message>
     <message>
         <source>Sounds</source>
-        <translation type="unfinished"></translation>
+        <translation>Âm thanh</translation>
     </message>
     <message>
         <source>Keymapping, notifications and in-game settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Gán phím, thông báo và cài đặt trong trò chơi</translation>
     </message>
     <message>
         <source>History</source>
-        <translation type="unfinished"></translation>
+        <translation>Lịch sử</translation>
     </message>
     <message>
         <source>The games and servers you played</source>
@@ -1141,15 +1161,15 @@ Log của phiên này đã được ghi lại và có thể được xuất ra.<
     </message>
     <message>
         <source>Presets</source>
-        <translation type="unfinished"></translation>
+        <translation>Tuỳ chỉnh</translation>
     </message>
     <message>
         <source>FFlag editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Trình chỉnh sửa FFlag</translation>
     </message>
     <message>
         <source>Presets and the FFlag editor</source>
-        <translation type="unfinished"></translation>
+        <translation>Tuỳ chỉnh và trình sửa FFlag</translation>
     </message>
     <message>
         <source>Studio</source>
@@ -1161,7 +1181,7 @@ Log của phiên này đã được ghi lại và có thể được xuất ra.<
     </message>
     <message>
         <source>Debug</source>
-        <translation type="unfinished"></translation>
+        <translation>Gỡ lỗi</translation>
     </message>
     <message>
         <source>Logs, storage and the settings file</source>
@@ -1293,7 +1313,7 @@ Log của phiên này đã được ghi lại và có thể được xuất ra.<
     </message>
     <message>
         <source>&lt;b&gt;FastFlags&lt;/b&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished">&lt;b&gt;FastFlags&lt;/b&gt;</translation>
     </message>
     <message>
         <source>Save Studio&apos;s flags</source>
@@ -1541,7 +1561,7 @@ Log của phiên này đã được ghi lại và có thể được xuất ra.<
     </message>
     <message>
         <source>Studio&apos;s FastFlags, separate from the Player&apos;s.</source>
-        <translation type="unfinished"></translation>
+        <translation>FastFlags của Studio, tách biệt với Player.</translation>
     </message>
     <message>
         <source>Folders</source>
@@ -1585,7 +1605,7 @@ Log của phiên này đã được ghi lại và có thể được xuất ra.<
     </message>
     <message>
         <source>Settings, FastFlags and logs will not be erased.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cài đặt, FastFlag và log sẽ không bị xoá.</translation>
     </message>
     <message>
         <source>Stud&apos;s cache</source>
@@ -1684,7 +1704,9 @@ Log của phiên này đã được ghi lại và có thể được xuất ra.<
         <source>Remove the Roblox client and Studio, the macOS environment, the Roblox login and the game history?
 
 The next launch downloads and sets up everything again, and you sign in to Roblox again. Settings, FastFlags and logs are kept.</source>
-        <translation type="unfinished"></translation>
+        <translation>Loại bỏ trình chạy Roblox và Studio, môi trường macOS, đăng nhập Roblox và lịch sử trò chơi?
+
+Lần chạy tiếp theo sẽ tải và thiết lập lại mọi thứ, và bạn phải đăng nhập lại Roblox. Cài đặt, FastFlag và log vẫn được giữ lại.</translation>
     </message>
     <message>
         <source>Keeps each game you play, with the time played.</source>
@@ -1836,23 +1858,23 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Restart</source>
-        <translation type="unfinished"></translation>
+        <translation>Khởi động</translation>
     </message>
     <message>
         <source>Settings saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cài đặt đã lưu.</translation>
     </message>
     <message>
         <source>Restarting Stud...</source>
-        <translation type="unfinished"></translation>
+        <translation>Khởi động lại Stud...</translation>
     </message>
     <message>
         <source>Nothing was saved. The FFlags are not valid JSON: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có gì được lưu. FFlags không phải một chuỗi JSON hợp lệ: %1</translation>
     </message>
     <message>
         <source>Nothing was saved. Fix or delete the settings file first: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Không có gì được lưu. Sửa hoặc xoá tệp cài đặt này trước: %1</translation>
     </message>
     <message>
         <source>Failed to save settings: %1</source>
@@ -1868,19 +1890,19 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Not installed</source>
-        <translation type="unfinished"></translation>
+        <translation>Chưa cài đặt</translation>
     </message>
     <message>
         <source>Language saved. Refresh Stud to apply it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Ngôn ngữ đã lưu. Tải lại Stud để áp dụng nó.</translation>
     </message>
     <message>
         <source>Settings saved. Roblox settings apply the next time it starts.</source>
-        <translation type="unfinished"></translation>
+        <translation>đã lưu cài đặt. cài đặt của roblox sẽ được áp dụng vào lần mở game sau.</translation>
     </message>
     <message>
         <source>Frame generation always uses VSync.</source>
-        <translation type="unfinished"></translation>
+        <translation>trình tạo khung hình sẽ luôn luôn dùng VSync</translation>
     </message>
     <message>
         <source>OpenGL upscales with SGSR1 ED.</source>
@@ -1896,51 +1918,51 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Version %1, installed</source>
-        <translation type="unfinished"></translation>
+        <translation>phiên bản %1, đang tải</translation>
     </message>
     <message>
         <source>Download</source>
-        <translation type="unfinished"></translation>
+        <translation>Tải xuống</translation>
     </message>
     <message>
         <source>Could not look for a newer one: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>không thể tìm thấy một cái mới hơn: %1</translation>
     </message>
     <message>
         <source>no release found</source>
-        <translation type="unfinished"></translation>
+        <translation>không tìm thấy bản phát hành</translation>
     </message>
     <message>
         <source>Version %1, up to date</source>
-        <translation type="unfinished"></translation>
+        <translation>Phiên bản %1, đã cập nhật</translation>
     </message>
     <message>
         <source>%1, version %2 available</source>
-        <translation type="unfinished"></translation>
+        <translation>%1, version %2 có sẵn</translation>
     </message>
     <message>
         <source>Version %1, %2 available</source>
-        <translation type="unfinished"></translation>
+        <translation>phiên bản %1, %2 có sẵn</translation>
     </message>
     <message>
         <source>Downloading %1...</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang tải xuống %1...</translation>
     </message>
     <message>
         <source>Images (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>Ảnh (%1)</translation>
     </message>
     <message>
         <source>Where Roblox saves screenshots: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Roblox lưu ảnh chụp màn hình ở: %1</translation>
     </message>
     <message>
         <source>Legacy</source>
-        <translation type="unfinished"></translation>
+        <translation>Bản cũ</translation>
     </message>
     <message>
         <source>Qt UI</source>
-        <translation type="unfinished"></translation>
+        <translation>Giao diễn Qt</translation>
     </message>
     <message>
         <source>Roblox is open. Close it and start it again too?</source>
@@ -1978,7 +2000,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Downloading...</source>
-        <translation type="unfinished"></translation>
+        <translation>Đang tải...</translation>
     </message>
     <message>
         <source>New custom theme</source>
@@ -1986,11 +2008,11 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>From a link</source>
-        <translation type="unfinished"></translation>
+        <translation>Từ một đường link</translation>
     </message>
     <message>
         <source>From a file</source>
-        <translation type="unfinished"></translation>
+        <translation>từ một tệp</translation>
     </message>
     <message>
         <source>Export theme</source>
@@ -2002,7 +2024,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Who made it (optional):</source>
-        <translation type="unfinished"></translation>
+        <translation>Ai là người làm ra nó (tuỳ chọn)</translation>
     </message>
     <message>
         <source>The saved look was exported to %1.</source>
@@ -2014,7 +2036,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Checking...</source>
-        <translation type="unfinished"></translation>
+        <translation>đang kiểm tra...</translation>
     </message>
     <message>
         <source>Every theme is up to date.</source>
@@ -2030,7 +2052,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Keep up to date</source>
-        <translation type="unfinished"></translation>
+        <translation>Luôn cập nhật</translation>
     </message>
     <message>
         <source>Chosen</source>
@@ -2054,7 +2076,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Pressed</source>
-        <translation type="unfinished"></translation>
+        <translation>Tuỳ chỉnh</translation>
     </message>
     <message>
         <source>Buttons</source>
@@ -2062,23 +2084,23 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Selection</source>
-        <translation type="unfinished"></translation>
+        <translation>lựa chọn</translation>
     </message>
     <message>
         <source>Main</source>
-        <translation type="unfinished"></translation>
+        <translation>Chính</translation>
     </message>
     <message>
         <source>Secondary</source>
-        <translation type="unfinished"></translation>
+        <translation>Thứ hai</translation>
     </message>
     <message>
         <source>Muted</source>
-        <translation type="unfinished"></translation>
+        <translation>Nhín</translation>
     </message>
     <message>
         <source>Text</source>
-        <translation type="unfinished"></translation>
+        <translation>Chữ cái</translation>
     </message>
     <message>
         <source>Lines</source>
@@ -2682,7 +2704,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     </message>
     <message>
         <source>Preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Xem trước</translation>
     </message>
     <message>
         <source>Position</source>
@@ -2934,7 +2956,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     <name>stud::ui::ThemePreview</name>
     <message>
         <source>Preview</source>
-        <translation type="unfinished"></translation>
+        <translation>Xem trước</translation>
     </message>
     <message>
         <source>Built stud by stud!</source>
@@ -2993,7 +3015,7 @@ The next launch downloads and sets up everything again, and you sign in to Roblo
     <name>stud::ui::Tray</name>
     <message>
         <source>Stud settings</source>
-        <translation type="unfinished"></translation>
+        <translation>Cài đặt Stud</translation>
     </message>
     <message>
         <source>Copy server link</source>
