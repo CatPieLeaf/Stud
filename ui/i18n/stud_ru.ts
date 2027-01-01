@@ -20,7 +20,7 @@
     <name>stud::ui::Carousel</name>
     <message>
         <source>Screenshots</source>
-        <translation type="unfinished"></translation>
+        <translation>Снимки экрана</translation>
     </message>
 </context>
 <context>
@@ -190,15 +190,15 @@
     </message>
     <message>
         <source>What&apos;s new in %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Что нового в %1</translation>
     </message>
     <message>
         <source>played this week</source>
-        <translation type="unfinished"></translation>
+        <translation>играл(а) на этой неделе</translation>
     </message>
     <message>
         <source>Turn on game history in Settings to see play time here.</source>
-        <translation type="unfinished"></translation>
+        <translation>Включите игровую историю в настройках чтобы увидеть свое игровое время.</translation>
     </message>
     <message>
         <source>%1 game</source>
