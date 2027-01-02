@@ -1,6 +1,7 @@
 #include "roblox_settings.h"
 
 #include "mac_client.h"
+#include "stud/stud_paths.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -67,55 +68,47 @@ namespace {
 // What FramerateCap holds for Roblox's default, and for none that any computer reaches.
 const QString kDefault = QStringLiteral("-1"), kLifted = QStringLiteral("9999");
 
-QString replace_cap(const QString& xml, const QString& from, const QString& to) {
-    const QString name = QStringLiteral("FramerateCap");
-    const auto cap = read(xml, name);
-    return cap && cap->second == from ? write(xml, name, to) : xml;
+// The cap Stud itself wrote last, empty when the player's own is in place; null before Stud kept one.
+QString note_path() { return QString::fromStdString(stud::paths::state_dir()) + QStringLiteral("/frame-cap"); }
+
+QString noted_cap() {
+    QFile file(note_path());
+    if (!file.open(QIODevice::ReadOnly)) return {};
+    return QLatin1String("") + QString::fromUtf8(file.readAll()).trimmed();
+}
+
+bool save(const QString& path, const QString& text) {
+    QSaveFile out(path);
+    return out.open(QIODevice::WriteOnly) && out.write(text.toUtf8()) >= 0 && out.commit();
 }
 
 }  // namespace
 
-QString without_lifted_cap(const QString& xml) {
-    return replace_cap(xml, kLifted, kDefault);
+bool cap_is_studs(const QString& stored, const QString& noted) {
+    // Versions of Stud that kept no note wrote 9999.
+    return stored == kDefault || stored == (noted.isNull() ? kLifted : noted);
 }
 
-QString with_lifted_cap(const QString& xml) { return replace_cap(xml, kDefault, kLifted); }
-
-void lift_default_cap() {
-    QFile in(player_file());
-    if (!in.open(QIODevice::ReadOnly)) return;
+void fill_default_cap(int rate) {
+    const QString path = player_file(), name = QStringLiteral("FramerateCap");
+    QFile in(path);
+    if (rate <= 0 || path.isEmpty() || !in.open(QIODevice::ReadOnly)) return;
     const QString xml = QString::fromUtf8(in.readAll());
     in.close();
-    const QString lifted = with_lifted_cap(xml);
-    if (lifted == xml) return;
-    QSaveFile out(in.fileName());
-    if (out.open(QIODevice::WriteOnly) && out.write(lifted.toUtf8()) >= 0) out.commit();
+    const auto cap = read(xml, name);
+    if (!cap) return;
+    if (!cap_is_studs(cap->second, noted_cap())) return keep_chosen_cap();
+    const QString wanted = QString::number(rate);
+    if (cap->second == wanted || save(path, write(xml, name, wanted))) save(note_path(), wanted);
 }
 
-void drop_lifted_cap() {
-    const QDir users(client::prefix_dir() + QStringLiteral("/root/Users"));
-    for (const QString& user : users.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
-        const QDir roblox(users.filePath(user) + QStringLiteral("/Library/Roblox"));
-        for (const QString& name :
-             roblox.entryList({QStringLiteral("GlobalBasicSettings_*.xml")}, QDir::Files)) {
-            QFile in(roblox.filePath(name));
-            if (!in.open(QIODevice::ReadOnly)) continue;
-            const QString xml = QString::fromUtf8(in.readAll());
-            in.close();
-            const QString restored = without_lifted_cap(xml);
-            if (restored == xml) continue;
-            QSaveFile out(roblox.filePath(name));
-            if (out.open(QIODevice::WriteOnly) && out.write(restored.toUtf8()) >= 0) out.commit();
-        }
-    }
+void keep_chosen_cap() { save(note_path(), QString()); }
+
+int cap_shown(const QString& stored) {
+    return cap_is_studs(stored, noted_cap()) ? 0 : std::max(0, stored.toInt());
 }
 
-int cap_shown(const QString& stored) { return stored == kLifted ? 0 : std::max(0, stored.toInt()); }
-
-// 9999 itself would be taken for the default, lifted.
-QString cap_stored(int shown) {
-    return shown <= 0 ? kDefault : QString::number(shown) == kLifted ? QStringLiteral("10000") : QString::number(shown);
-}
+QString cap_stored(int shown) { return shown <= 0 ? kDefault : QString::number(shown); }
 
 bool cap_above_screens(const QString& xml, const QList<int>& screen_rates) {
     const auto cap = read(xml, QStringLiteral("FramerateCap"));

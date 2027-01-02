@@ -35,15 +35,6 @@ int main() {
     expect(rs::write(xml, QStringLiteral("Missing"), QStringLiteral("1")) == xml,
            "an absent element is not added");
 
-    // The 9999 an earlier Stud wrote goes; a cap chosen in Roblox's menu, a screen's rate or not, stays.
-    const auto restored = [](const char* cap) {
-        const QString file = QStringLiteral("<int name=\"FramerateCap\">%1</int>").arg(QLatin1String(cap));
-        return rs::read(rs::without_lifted_cap(file), QStringLiteral("FramerateCap"))->second;
-    };
-    expect(restored("9999") == "-1", "a cap Stud lifted goes back to Roblox's default");
-    expect(restored("144") == "144" && restored("240") == "240", "a chosen cap is left alone");
-    expect(rs::without_lifted_cap(xml) == xml, "a file without the cap is left alone");
-
     const auto above = [](const char* cap) {
         const QString file = QStringLiteral("<int name=\"FramerateCap\">%1</int>").arg(QLatin1String(cap));
         return rs::cap_above_screens(file, {60, 144});
@@ -55,6 +46,7 @@ int main() {
     // Of two users' files the current one's is used, though the other's is newer.
     QTemporaryDir data;
     qputenv("XDG_DATA_HOME", data.path().toUtf8());
+    qputenv("XDG_STATE_HOME", data.path().toUtf8());
     const auto file_of = [&](const QString& user) {
         const QString dir = data.path() + "/stud/prefix/root/Users/" + user + "/Library/Roblox";
         QDir().mkpath(dir);
@@ -80,22 +72,27 @@ int main() {
            "the other file is made the newer");
     expect(rs::player_file() == own, "the current user's file is used");
 
-    // A mode without VSync lifts Roblox's default only, and the default is back with VSync.
-    rs::lift_default_cap();
-    expect(cap_in(own) == "120", "a chosen cap is never lifted");
+    // Stud's number takes the default's place and follows the screen; one the player chose never changes.
+    const auto started = [&](int rate) {
+        rs::fill_default_cap(rate);
+        return cap_in(own);
+    };
+    put(own, "9999");
+    expect(started(144) == "144", "the 9999 an earlier Stud left is its own");
     put(own, "-1");
-    rs::lift_default_cap();
-    expect(cap_in(own) == "9999" && cap_in(other) == "60", "Roblox's default is lifted, in the file it reads");
-    rs::drop_lifted_cap();
-    expect(cap_in(own) == "-1", "the default is back");
-
-    for (const int cap : {0, 60, 240, 300, 99999}) {
-        expect(rs::cap_shown(rs::cap_stored(cap)) == cap, "a cap set in Stud is shown as it was set");
-    }
-    expect(rs::cap_stored(0) == "-1" && rs::cap_shown("9999") == 0, "the default, lifted or not, is shown as such");
-    put(own, rs::cap_stored(9999).toLatin1().constData());
-    rs::drop_lifted_cap();
-    expect(cap_in(own) == "10000", "a cap of 9999 set in Stud is not taken for a lifted default");
+    expect(started(0) == "-1", "an unknown rate writes nothing");
+    expect(started(144) == "144" && cap_in(other) == "60", "the default becomes the screen's rate");
+    expect(rs::cap_shown("144") == 0, "Stud's own number is shown as the default");
+    expect(started(9999) == "9999" && started(60) == "60", "Stud's own number follows VSync and the screen");
+    put(own, "240");
+    expect(started(144) == "240" && started(9999) == "240", "a cap chosen in Roblox stays");
+    put(own, "9999");
+    expect(started(144) == "9999" && rs::cap_shown("9999") == 9999, "9999 too");
+    put(own, "-1");
+    started(144);
+    rs::keep_chosen_cap();
+    expect(started(9999) == "144" && rs::cap_shown("144") == 144, "so does one chosen in Stud, Stud's number or not");
+    expect(rs::cap_stored(0) == "-1" && rs::cap_stored(9999) == "9999", "a cap is stored as it was typed");
 
     return finish("roblox_settings_test");
 }

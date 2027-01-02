@@ -434,6 +434,21 @@ void forget_old_main_thread_core_result(const QString& result, const QStringList
     }
 }
 
+// The screen Roblox's window was last on, else the primary one.
+static const QScreen* player_screen() {
+    QFile file(stud::ui::window_state_path(false));
+    if (file.open(QIODevice::ReadOnly)) {
+        file.readLine();
+        // The second line is where that screen's corner is among the others.
+        const QList<QByteArray> corner = file.readLine().trimmed().split(' ');
+        for (const QScreen* screen : QGuiApplication::screens()) {
+            const QPoint at = screen->geometry().topLeft();
+            if (corner == QList<QByteArray>{QByteArray::number(at.x()), QByteArray::number(at.y())}) return screen;
+        }
+    }
+    return QGuiApplication::primaryScreen();
+}
+
 // `for_wrapper`, when given, gets the same environment less the GPU choice and overlay, which are
 // the game's: a launch wrapper such as gamescope picks its own GPU and isn't the overlay's target.
 QProcessEnvironment client_environment(const stud::config::StudSettings& settings,
@@ -602,7 +617,7 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
         // display's refresh rate, which MAKO only finds by itself inside Gamescope. Just under it, by
         // NVIDIA Reflex's formula: filling it exactly keeps the present queue full, and Roblox then
         // waits behind it. Smooth cadence would hold Roblox at an even share of the target instead.
-        const QScreen* screen = QGuiApplication::primaryScreen();
+        const QScreen* screen = player_screen();
         const QString target =
             QString::number(stud::ui::framegen::target_fps(screen != nullptr ? screen->refreshRate() : 60.0));
         if (mako) {
@@ -1265,9 +1280,12 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
     clean_old_files(settings.cleaner_days);
     stud::ui::customization::restore(*build);
     stud::ui::login::restore(product);
-    stud::ui::roblox_settings::drop_lifted_cap();
-    if (product == stud::ui::client::Product::Player && !stud::config::waits_for_refresh(settings)) {
-        stud::ui::roblox_settings::lift_default_cap();
+    if (product == stud::ui::client::Product::Player) {
+        // Frame generation always uses VSync.
+        const bool vsync = stud::config::waits_for_refresh(settings) ||
+                           (settings.frame_generation != "off" && settings.renderer != "opengl");
+        const QScreen* screen = player_screen();
+        stud::ui::roblox_settings::fill_default_cap(!vsync ? 9999 : screen != nullptr ? qRound(screen->refreshRate()) : 0);
     }
     if (!stud::ui::client::write_app_settings(*build, client_flags(settings, product), &error)) {
         std::fprintf(stderr, "stud: %s\n", qPrintable(error));

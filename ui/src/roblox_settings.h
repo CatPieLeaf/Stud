@@ -19,20 +19,16 @@ std::optional<std::pair<QString, QString>> read(const QString& xml, const QStrin
 // Only replaces an existing element's text.
 QString write(const QString& xml, const QString& name, const QString& text);
 
-// `xml` with its FramerateCap back at Roblox's default where it is 9999, which earlier
-// versions of Stud wrote to lift it: Roblox's menu has no such entry and shows none.
-QString without_lifted_cap(const QString& xml);
+// Whether a stored FramerateCap is Roblox's default or the number Stud put in its place.
+bool cap_is_studs(const QString& stored, const QString& noted);
 
-// Apply it to every settings file.
-void drop_lifted_cap();
+// Roblox's default cap is 60 fps: start it with `rate` instead. A cap the player chose stays.
+void fill_default_cap(int rate);
 
-// `xml` with Roblox's default cap, which stops at 240, lifted. One chosen in its menu stays.
-QString with_lifted_cap(const QString& xml);
+// The cap in the file is now the player's, whatever number it is.
+void keep_chosen_cap();
 
-// Apply it to the Player's file, which Roblox reads as it starts.
-void lift_default_cap();
-
-// A FramerateCap as Settings shows it, 0 for Roblox's default, lifted or not; and back.
+// A FramerateCap as Settings shows it, 0 for the default; and back.
 int cap_shown(const QString& stored);
 QString cap_stored(int shown);
 

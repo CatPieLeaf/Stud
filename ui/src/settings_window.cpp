@@ -1199,7 +1199,14 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
         }
         QSaveFile out(path);
         const bool saved = out.open(QIODevice::WriteOnly) && out.write(xml.toUtf8()) >= 0 && out.commit();
-        if (saved) load();
+        if (saved) {
+            for (const Control& c : *controls) {
+                if (QLatin1String(c.name) == QLatin1String("FramerateCap") && c.get() != c.shown) {
+                    roblox_settings::keep_chosen_cap();
+                }
+            }
+            load();
+        }
         status->setText(saved ? tr("Saved. Roblox uses them the next time it starts.")
                               : tr("%1 could not be written.").arg(path));
     });
