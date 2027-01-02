@@ -83,15 +83,21 @@ int main() {
     expect(started(0) == "-1", "an unknown rate writes nothing");
     expect(started(144) == "144" && cap_in(other) == "60", "the default becomes the screen's rate");
     expect(rs::cap_shown("144") == 0, "Stud's own number is shown as the default");
-    expect(started(9999) == "9999" && started(60) == "60", "Stud's own number follows VSync and the screen");
+    expect(started(60) == "60", "Stud's own number follows the screen");
     put(own, "240");
-    expect(started(144) == "240" && started(9999) == "240", "a cap chosen in Roblox stays");
+    expect(started(144) == "240", "a cap chosen in Roblox stays with VSync");
     put(own, "9999");
     expect(started(144) == "9999" && rs::cap_shown("9999") == 9999, "9999 too");
     put(own, "-1");
     started(144);
     rs::keep_chosen_cap();
-    expect(started(9999) == "144" && rs::cap_shown("144") == 144, "so does one chosen in Stud, Stud's number or not");
+    expect(started(60) == "144" && rs::cap_shown("144") == 144, "so does one chosen in Stud, Stud's number or not");
+    rs::lift_cap();
+    expect(cap_in(own) == "9999" && cap_in(other) == "60", "without VSync any cap is lifted");
+    put(own, "240");
+    rs::lift_cap();
+    expect(cap_in(own) == "9999", "at every start");
+    expect(started(144) == "144", "with VSync again the screen's rate is back");
     expect(rs::cap_stored(0) == "-1" && rs::cap_stored(9999) == "9999", "a cap is stored as it was typed");
 
     return finish("roblox_settings_test");

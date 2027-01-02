@@ -1284,8 +1284,11 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
         // Frame generation always uses VSync.
         const bool vsync = stud::config::waits_for_refresh(settings) ||
                            (settings.frame_generation != "off" && settings.renderer != "opengl");
-        const QScreen* screen = player_screen();
-        stud::ui::roblox_settings::fill_default_cap(!vsync ? 9999 : screen != nullptr ? qRound(screen->refreshRate()) : 0);
+        if (!vsync) {
+            stud::ui::roblox_settings::lift_cap();
+        } else if (const QScreen* screen = player_screen()) {
+            stud::ui::roblox_settings::fill_default_cap(qRound(screen->refreshRate()));
+        }
     }
     if (!stud::ui::client::write_app_settings(*build, client_flags(settings, product), &error)) {
         std::fprintf(stderr, "stud: %s\n", qPrintable(error));

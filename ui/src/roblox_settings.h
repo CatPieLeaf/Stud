@@ -25,6 +25,9 @@ bool cap_is_studs(const QString& stored, const QString& noted);
 // Roblox's default cap is 60 fps: start it with `rate` instead. A cap the player chose stays.
 void fill_default_cap(int rate);
 
+// No limit, whatever cap is there: for the modes without VSync.
+void lift_cap();
+
 // The cap in the file is now the player's, whatever number it is.
 void keep_chosen_cap();
 

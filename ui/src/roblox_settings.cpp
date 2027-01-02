@@ -89,7 +89,9 @@ bool cap_is_studs(const QString& stored, const QString& noted) {
     return stored == kDefault || stored == (noted.isNull() ? kLifted : noted);
 }
 
-void fill_default_cap(int rate) {
+namespace {
+
+void start_with_cap(int rate, bool over_chosen) {
     const QString path = player_file(), name = QStringLiteral("FramerateCap");
     QFile in(path);
     if (rate <= 0 || path.isEmpty() || !in.open(QIODevice::ReadOnly)) return;
@@ -97,10 +99,16 @@ void fill_default_cap(int rate) {
     in.close();
     const auto cap = read(xml, name);
     if (!cap) return;
-    if (!cap_is_studs(cap->second, noted_cap())) return keep_chosen_cap();
+    if (!over_chosen && !cap_is_studs(cap->second, noted_cap())) return keep_chosen_cap();
     const QString wanted = QString::number(rate);
     if (cap->second == wanted || save(path, write(xml, name, wanted))) save(note_path(), wanted);
 }
+
+}  // namespace
+
+void fill_default_cap(int rate) { start_with_cap(rate, false); }
+
+void lift_cap() { start_with_cap(kLifted.toInt(), true); }
 
 void keep_chosen_cap() { save(note_path(), QString()); }
 
