@@ -34,6 +34,15 @@ bool waits_for_refresh(const StudSettings& settings) {
     return settings.presentation == "vsync" || settings.presentation == "adaptive";
 }
 
+bool generates_frames(const StudSettings& settings) {
+    return settings.frame_generation != "off" && settings.renderer != "opengl";
+}
+
+bool turns_on_vsync(const StudSettings& before, const StudSettings& after) {
+    return (generates_frames(after) && !generates_frames(before)) ||
+           (waits_for_refresh(after) && !waits_for_refresh(before) && !generates_frames(before));
+}
+
 StudSettings load_settings(const std::string& path) {
     StudSettings result;
 

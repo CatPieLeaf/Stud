@@ -31,6 +31,9 @@ void lift_cap();
 // The cap in the file is now the player's, whatever number it is.
 void keep_chosen_cap();
 
+// The cap in the file is Stud's to replace at the next start, whoever chose it.
+void forget_chosen_cap();
+
 // A FramerateCap as Settings shows it, 0 for the default; and back.
 int cap_shown(const QString& stored);
 QString cap_stored(int shown);

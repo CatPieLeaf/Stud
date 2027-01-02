@@ -31,6 +31,12 @@ struct GpuSelection {
 struct StudSettings;
 bool waits_for_refresh(const StudSettings& settings);
 
+// Whether frames are generated, which OpenGL has no way to; that always uses VSync.
+bool generates_frames(const StudSettings& settings);
+
+// Whether going from `before` to `after` turns on VSync, by itself or through frame generation.
+bool turns_on_vsync(const StudSettings& before, const StudSettings& after);
+
 inline bool in_flatpak() {
     std::error_code error;
     return std::filesystem::exists("/.flatpak-info", error);

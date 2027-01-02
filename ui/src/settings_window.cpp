@@ -1168,7 +1168,17 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
     tab->addStretch();
 
     // Keys missing from the file stay disabled: only what Roblox wrote is changed.
-    const auto load = [controls, status, save] {
+    // Without VSync there is no limit, whatever the cap says.
+    const auto lock_cap = [controls](const stud::config::StudSettings& settings) {
+        for (const Control& c : *controls) {
+            if (QLatin1String(c.name) != QLatin1String("FramerateCap")) continue;
+            const bool limited = stud::config::waits_for_refresh(settings) || stud::config::generates_frames(settings);
+            c.widget->setEnabled(limited && !c.shown.isEmpty());
+            c.widget->setToolTip(limited ? QString() : tr("No limit while VSync is off."));
+        }
+    };
+    connect(SettingsEvents::instance(), &SettingsEvents::saved, this, lock_cap);
+    const auto load = [controls, status, save, lock_cap] {
         const QString path = roblox_settings::player_file();
         QFile in(path);
         const bool found = !path.isEmpty() && in.open(QIODevice::ReadOnly);
@@ -1177,7 +1187,11 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
             const auto value = roblox_settings::read(xml, QString::fromLatin1(c.name));
             c.widget->setEnabled(value.has_value());
             if (value) c.set(value->second);
-            c.shown = c.get();
+            c.shown = value ? c.get() : QString();
+        }
+        try {
+            lock_cap(stud::config::load_settings(stud::config::default_config_path()));
+        } catch (const stud::config::SettingsError&) {
         }
         save->setEnabled(found);
         status->setText(found ? QString() : tr("Roblox has not saved its settings yet: start it once."));
@@ -1201,7 +1215,7 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
         const bool saved = out.open(QIODevice::WriteOnly) && out.write(xml.toUtf8()) >= 0 && out.commit();
         if (saved) {
             for (const Control& c : *controls) {
-                if (QLatin1String(c.name) == QLatin1String("FramerateCap") && c.get() != c.shown) {
+                if (QLatin1String(c.name) == QLatin1String("FramerateCap") && c.widget->isEnabled() && c.get() != c.shown) {
                     roblox_settings::keep_chosen_cap();
                 }
             }
@@ -2113,7 +2127,7 @@ bool SettingsWindow::onSaveClicked() {
                 .arg(QString::fromUtf8(e.what()).toHtmlEscaped()));
         return false;
     }
-    const std::string language_before = settings.language;
+    const stud::config::StudSettings before = settings;
     // The "No GPUs found" placeholder carries no data and is never saved as a GPU.
     if (gpuCombo_->currentData().isValid()) {
         settings.gpu.device_index = static_cast<uint32_t>(gpuCombo_->currentData().toUInt());
@@ -2254,11 +2268,12 @@ bool SettingsWindow::onSaveClicked() {
     flagsEdit_->setPlainText(QString::fromUtf8(flags_text));
     try {
         stud::config::save_settings(stud::config::default_config_path(), settings);
+        if (stud::config::turns_on_vsync(before, settings)) roblox_settings::forget_chosen_cap();
         refreshSharedThemes();
         show_look(settings);
         screenshots::prepare(client::prefix_home(), screenshots::folder(settings.screenshots_folder));
         announceSaved();
-        if (settings.language != language_before) {
+        if (settings.language != before.language) {
             statusLabel_->setText(tr("Language saved. Refresh Stud to apply it."));
         } else {
             statusLabel_->setText(stud_session_is_running()

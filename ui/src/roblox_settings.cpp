@@ -112,6 +112,14 @@ void lift_cap() { start_with_cap(kLifted.toInt(), true); }
 
 void keep_chosen_cap() { save(note_path(), QString()); }
 
+void forget_chosen_cap() {
+    QFile in(player_file());
+    if (!in.open(QIODevice::ReadOnly)) return;
+    if (const auto cap = read(QString::fromUtf8(in.readAll()), QStringLiteral("FramerateCap"))) {
+        save(note_path(), cap->second);
+    }
+}
+
 int cap_shown(const QString& stored) {
     return cap_is_studs(stored, noted_cap()) ? 0 : std::max(0, stored.toInt());
 }

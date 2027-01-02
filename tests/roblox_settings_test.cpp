@@ -2,6 +2,7 @@
 
 #include "roblox_settings.h"
 #include "check.h"
+#include "stud/settings.h"
 
 #include <QDir>
 #include <QFile>
@@ -98,6 +99,28 @@ int main() {
     rs::lift_cap();
     expect(cap_in(own) == "9999", "at every start");
     expect(started(144) == "144", "with VSync again the screen's rate is back");
+    put(own, "60");
+    expect(started(144) == "60", "a cap stays when nothing about VSync changed");
+    rs::forget_chosen_cap();
+    expect(started(144) == "144", "turning VSync on replaces it with the screen's rate");
+    put(own, "60");
+    expect(started(144) == "60", "one chosen after that stays");
+
+    const auto mode = [](const char* presentation, const char* generation, const char* renderer = "vulkan") {
+        stud::config::StudSettings settings;
+        settings.presentation = presentation;
+        settings.frame_generation = generation;
+        settings.renderer = renderer;
+        return settings;
+    };
+    using stud::config::turns_on_vsync;
+    expect(turns_on_vsync(mode("immediate", "off"), mode("vsync", "off")), "VSync is turned on");
+    expect(turns_on_vsync(mode("immediate", "off"), mode("immediate", "mako")), "frame generation turns it on");
+    expect(turns_on_vsync(mode("vsync", "off"), mode("vsync", "mako")), "over VSync too");
+    expect(!turns_on_vsync(mode("vsync", "off"), mode("adaptive", "off")), "one kind for the other is no change");
+    expect(!turns_on_vsync(mode("vsync", "mako"), mode("vsync", "off")), "nor is frame generation off");
+    expect(!turns_on_vsync(mode("vsync", "off", "opengl"), mode("vsync", "mako", "opengl")), "OpenGL generates none");
+
     expect(rs::cap_stored(0) == "-1" && rs::cap_stored(9999) == "9999", "a cap is stored as it was typed");
 
     return finish("roblox_settings_test");
