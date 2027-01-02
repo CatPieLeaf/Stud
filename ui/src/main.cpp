@@ -1281,6 +1281,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
     stud::ui::customization::restore(*build);
     stud::ui::login::restore(product);
     if (product == stud::ui::client::Product::Player) {
+        stud::ui::roblox_settings::make_player_file(stud::ui::client::executable(*build));
         // Frame generation always uses VSync.
         const bool vsync = stud::config::waits_for_refresh(settings) || stud::config::generates_frames(settings);
         if (!vsync) {

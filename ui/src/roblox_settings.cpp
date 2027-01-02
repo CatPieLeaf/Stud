@@ -106,6 +106,29 @@ void start_with_cap(int rate, bool over_chosen) {
 
 }  // namespace
 
+void make_player_file(const QString& executable) {
+    const QString home = client::prefix_home();
+    if (home.isEmpty() || !newest_file({home}).isEmpty()) return;
+    QFile client(executable);
+    if (!client.open(QIODevice::ReadOnly)) return;
+    const uchar* const mapped = client.map(0, client.size());
+    if (mapped == nullptr) return;
+    const auto text = QByteArray::fromRawData(reinterpret_cast<const char*>(mapped), client.size());
+    static const QRegularExpression whole(QStringLiteral(R"(\AGlobalBasicSettings_\d+\.xml\z)"));
+    const QByteArray start = QByteArrayLiteral("GlobalBasicSettings_");
+    for (qsizetype at = text.indexOf(start); at >= 0; at = text.indexOf(start, at + 1)) {
+        const QString name = QString::fromLatin1(text.constData() + at, qstrnlen(text.constData() + at, text.size() - at));
+        if (!whole.match(name).hasMatch()) continue;
+        const QString folder = home + QStringLiteral("/Library/Roblox");
+        QDir().mkpath(folder);
+        save(folder + QLatin1Char('/') + name,
+             QStringLiteral("<roblox version=\"4\">\n\t<Item class=\"UserGameSettings\" referent=\"RBX0\">\n\t\t<Properties>\n"
+                            "\t\t\t<int name=\"FramerateCap\">%1</int>\n\t\t</Properties>\n\t</Item>\n</roblox>\n")
+                 .arg(kDefault));
+        return;
+    }
+}
+
 void fill_default_cap(int rate) { start_with_cap(rate, false); }
 
 void lift_cap() { start_with_cap(kLifted.toInt(), true); }

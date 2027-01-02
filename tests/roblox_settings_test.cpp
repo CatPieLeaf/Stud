@@ -64,6 +64,22 @@ int main() {
         return rs::read(QString::fromUtf8(file.readAll()), QStringLiteral("FramerateCap"))->second;
     };
     const QString other = file_of("anon"), own = file_of(QString::fromLocal8Bit(::getpwuid(::geteuid())->pw_name));
+    const auto client = [&](const QByteArray& text) {
+        QFile file(data.path() + "/client");
+        expect(file.open(QIODevice::WriteOnly) && file.write(text) == text.size(), "the client is made");
+        file.close();
+        rs::make_player_file(file.fileName());
+    };
+    client(QByteArray("GlobalBasicSettingsE\0GlobalBasicSettings_\0", 43));
+    expect(rs::player_file().isEmpty(), "a client that names no file gets none");
+    client(QByteArray("GlobalBasicSettings_x\0GlobalBasicSettings_13.xml\0end", 52));
+    expect(rs::player_file() == own && cap_in(own) == "-1", "a first start has a file with the cap");
+    rs::fill_default_cap(144);
+    client(QByteArray("GlobalBasicSettings_14.xml\0", 27));
+    expect(rs::player_file() == own && cap_in(own) == "144", "one that exists is left alone");
+    QFile::remove(own);
+    QFile::remove(data.path() + "/stud/frame-cap");
+
     put(other, "60");
     expect(rs::player_file() == other, "a lone file is used, whoever's it is");
     put(own, "120");

@@ -22,6 +22,10 @@ QString write(const QString& xml, const QString& name, const QString& text);
 // Whether a stored FramerateCap is Roblox's default or the number Stud put in its place.
 bool cap_is_studs(const QString& stored, const QString& noted);
 
+// Before Roblox's first start: its settings file, named as the client at `executable`
+// names it, with nothing but the frame rate cap. One that exists is left alone.
+void make_player_file(const QString& executable);
+
 // Roblox's default cap is 60 fps: start it with `rate` instead. A cap the player chose stays.
 void fill_default_cap(int rate);
 
