@@ -19,14 +19,12 @@ QRegularExpression element(const QString& name) {
                                   .arg(QRegularExpression::escape(name)));
 }
 
-}  // namespace
-
-QString player_file() {
-    const QDir users(client::prefix_dir() + QStringLiteral("/root/Users"));
+// The Player's settings file changed last in `homes`.
+QString newest_file(const QStringList& homes) {
     QString newest;
     QDateTime newest_time;
-    for (const QString& user : users.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
-        const QDir roblox(users.filePath(user) + QStringLiteral("/Library/Roblox"));
+    for (const QString& home : homes) {
+        const QDir roblox(home + QStringLiteral("/Library/Roblox"));
         for (const QFileInfo& f :
              roblox.entryInfoList({QStringLiteral("GlobalBasicSettings_*.xml")}, QDir::Files)) {
             if (f.fileName().endsWith(QLatin1String("_Studio.xml"))) continue;
@@ -37,6 +35,17 @@ QString player_file() {
         }
     }
     return newest;
+}
+
+}  // namespace
+
+QString player_file() {
+    const QDir users(client::prefix_dir() + QStringLiteral("/root/Users"));
+    QStringList homes;
+    for (const QString& user : users.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) homes << users.filePath(user);
+    // A folder another name left behind may hold a newer file, which Roblox doesn't read.
+    if (const QString own = newest_file({client::prefix_home()}); !own.isEmpty()) return own;
+    return newest_file(homes);
 }
 
 std::optional<std::pair<QString, QString>> read(const QString& xml, const QString& name) {

@@ -336,8 +336,12 @@ QString prefix_dir() { return QString::fromStdString(stud::paths::data_dir()) + 
 
 QString prefix_home() {
     const QDir users(prefix_dir() + QStringLiteral("/root/Users"));
-    const QString self = qEnvironmentVariable("USER");
-    if (!self.isEmpty() && users.exists(self)) return users.filePath(self);
+    // Rosemary names the user as the system does, and only then as $USER does.
+    const passwd* entry = ::getpwuid(::geteuid());
+    for (const QString& self : {entry != nullptr ? QString::fromLocal8Bit(entry->pw_name) : QString(),
+                                qEnvironmentVariable("USER")}) {
+        if (!self.isEmpty() && users.exists(self)) return users.filePath(self);
+    }
     for (const QString& name : users.entryList(QDir::Dirs | QDir::NoDotAndDotDot)) {
         if (name != QLatin1String("Shared")) return users.filePath(name);
     }
