@@ -1098,6 +1098,7 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
         QWidget* widget;
         std::function<void(const QString&)> set;
         std::function<QString()> get;
+        QString shown = {};  // as the file had it
     };
     auto controls = std::make_shared<std::vector<Control>>();
     for (const Row& row : rows) {
@@ -1176,13 +1177,14 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
             const auto value = roblox_settings::read(xml, QString::fromLatin1(c.name));
             c.widget->setEnabled(value.has_value());
             if (value) c.set(value->second);
+            c.shown = c.get();
         }
         save->setEnabled(found);
         status->setText(found ? QString() : tr("Roblox has not saved its settings yet: start it once."));
     };
     load();
     connect(reload, &QPushButton::clicked, this, load);
-    connect(save, &QPushButton::clicked, this, [controls, status] {
+    connect(save, &QPushButton::clicked, this, [controls, status, load] {
         const QString path = roblox_settings::player_file();
         QFile in(path);
         if (path.isEmpty() || !in.open(QIODevice::ReadOnly)) {
@@ -1191,11 +1193,13 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
         }
         QString xml = QString::fromUtf8(in.readAll());
         in.close();
+        // Only what was changed here: Roblox's menu may have changed the rest since.
         for (const Control& c : *controls) {
-            if (c.widget->isEnabled()) xml = roblox_settings::write(xml, QString::fromLatin1(c.name), c.get());
+            if (c.widget->isEnabled() && c.get() != c.shown) xml = roblox_settings::write(xml, QString::fromLatin1(c.name), c.get());
         }
         QSaveFile out(path);
         const bool saved = out.open(QIODevice::WriteOnly) && out.write(xml.toUtf8()) >= 0 && out.commit();
+        if (saved) load();
         status->setText(saved ? tr("Saved. Roblox uses them the next time it starts.")
                               : tr("%1 could not be written.").arg(path));
     });
