@@ -258,11 +258,11 @@ double hover_of(const QStyleOption* option, const QWidget* widget) {
     return option->state & QStyle::State_MouseOver ? 1.0 : 0.0;
 }
 
-// How far a switch is towards on (0 to 1), animated when it is toggled.
+// How far a switch is towards on (0 to 1), animated when it is toggled. Only a running fade is
+// asked: one set while its signals are blocked never says it was toggled.
 double on_of(const QStyleOption* option, const QWidget* widget) {
-    if (widget != nullptr) {
-        const QVariant v = widget->property("gridOn");
-        if (v.isValid()) return v.toDouble();
+    if (widget != nullptr && widget->findChild<QTimer*>(QStringLiteral("gridOn"), Qt::FindDirectChildrenOnly) != nullptr) {
+        return widget->property("gridOn").toDouble();
     }
     return option->state & QStyle::State_On ? 1.0 : 0.0;
 }
@@ -1626,6 +1626,7 @@ void fade(QWidget* widget, const char* property, double to, int ms) {
         widget->update();
         if (t < 1) return;
         frames->stop();
+        frames->setObjectName(QString());
         frames->deleteLater();
     });
     frames->start();
