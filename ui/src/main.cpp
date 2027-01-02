@@ -1266,6 +1266,9 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
     stud::ui::customization::restore(*build);
     stud::ui::login::restore(product);
     stud::ui::roblox_settings::drop_lifted_cap();
+    if (product == stud::ui::client::Product::Player && !stud::config::waits_for_refresh(settings)) {
+        stud::ui::roblox_settings::lift_default_cap();
+    }
     if (!stud::ui::client::write_app_settings(*build, client_flags(settings, product), &error)) {
         std::fprintf(stderr, "stud: %s\n", qPrintable(error));
     }

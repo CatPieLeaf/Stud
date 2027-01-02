@@ -3,7 +3,14 @@
 #include "roblox_settings.h"
 #include "check.h"
 
+#include <QDir>
+#include <QFile>
+#include <QTemporaryDir>
+
 #include <cstdio>
+
+#include <pwd.h>
+#include <unistd.h>
 
 namespace rs = stud::ui::roblox_settings;
 
@@ -44,6 +51,43 @@ int main() {
     expect(above("250"), "a cap above every screen's rate counts under VSync");
     expect(!above("144") && !above("60") && !above("-1"), "a cap a screen keeps to does not");
     expect(!rs::cap_above_screens(xml, {60}), "a file without the cap has none");
+
+    // Of two users' files the current one's is used, though the other's is newer.
+    QTemporaryDir data;
+    qputenv("XDG_DATA_HOME", data.path().toUtf8());
+    const auto file_of = [&](const QString& user) {
+        const QString dir = data.path() + "/stud/prefix/root/Users/" + user + "/Library/Roblox";
+        QDir().mkpath(dir);
+        return dir + "/GlobalBasicSettings_13.xml";
+    };
+    const auto put = [](const QString& path, const char* cap) {
+        QFile file(path);
+        expect(file.open(QIODevice::WriteOnly), "the file is made");
+        file.write(QStringLiteral("<int name=\"FramerateCap\">%1</int>").arg(QLatin1String(cap)).toUtf8());
+    };
+    const auto cap_in = [](const QString& path) {
+        QFile file(path);
+        expect(file.open(QIODevice::ReadOnly), "the file is read");
+        return rs::read(QString::fromUtf8(file.readAll()), QStringLiteral("FramerateCap"))->second;
+    };
+    const QString other = file_of("anon"), own = file_of(QString::fromLocal8Bit(::getpwuid(::geteuid())->pw_name));
+    put(other, "60");
+    expect(rs::player_file() == other, "a lone file is used, whoever's it is");
+    put(own, "120");
+    QFile newer(other);
+    expect(newer.open(QIODevice::ReadWrite) &&
+               newer.setFileTime(QDateTime::currentDateTime().addDays(1), QFileDevice::FileModificationTime),
+           "the other file is made the newer");
+    expect(rs::player_file() == own, "the current user's file is used");
+
+    // A mode without VSync lifts Roblox's default only, and the default is back with VSync.
+    rs::lift_default_cap();
+    expect(cap_in(own) == "120", "a chosen cap is never lifted");
+    put(own, "-1");
+    rs::lift_default_cap();
+    expect(cap_in(own) == "9999" && cap_in(other) == "60", "Roblox's default is lifted, in the file it reads");
+    rs::drop_lifted_cap();
+    expect(cap_in(own) == "-1", "the default is back");
 
     return finish("roblox_settings_test");
 }

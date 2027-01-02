@@ -62,10 +62,34 @@ QString write(const QString& xml, const QString& name, const QString& text) {
     return out;
 }
 
-QString without_lifted_cap(const QString& xml) {
+namespace {
+
+// What FramerateCap holds for Roblox's default, and for none that any computer reaches.
+const QString kDefault = QStringLiteral("-1"), kLifted = QStringLiteral("9999");
+
+QString replace_cap(const QString& xml, const QString& from, const QString& to) {
     const QString name = QStringLiteral("FramerateCap");
     const auto cap = read(xml, name);
-    return cap && cap->second == QLatin1String("9999") ? write(xml, name, QStringLiteral("-1")) : xml;
+    return cap && cap->second == from ? write(xml, name, to) : xml;
+}
+
+}  // namespace
+
+QString without_lifted_cap(const QString& xml) {
+    return replace_cap(xml, kLifted, kDefault);
+}
+
+QString with_lifted_cap(const QString& xml) { return replace_cap(xml, kDefault, kLifted); }
+
+void lift_default_cap() {
+    QFile in(player_file());
+    if (!in.open(QIODevice::ReadOnly)) return;
+    const QString xml = QString::fromUtf8(in.readAll());
+    in.close();
+    const QString lifted = with_lifted_cap(xml);
+    if (lifted == xml) return;
+    QSaveFile out(in.fileName());
+    if (out.open(QIODevice::WriteOnly) && out.write(lifted.toUtf8()) >= 0) out.commit();
 }
 
 void drop_lifted_cap() {

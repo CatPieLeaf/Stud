@@ -23,8 +23,14 @@ QString write(const QString& xml, const QString& name, const QString& text);
 // versions of Stud wrote to lift it: Roblox's menu has no such entry and shows none.
 QString without_lifted_cap(const QString& xml);
 
-// Apply it to every settings file. The cap is otherwise Roblox's menu's alone.
+// Apply it to every settings file.
 void drop_lifted_cap();
+
+// `xml` with Roblox's default cap, which stops at 240, lifted. One chosen in its menu stays.
+QString with_lifted_cap(const QString& xml);
+
+// Apply it to the Player's file, which Roblox reads as it starts.
+void lift_default_cap();
 
 // Whether the user chose, in Roblox, a cap above every screen's rate.
 bool cap_above_screens(const QString& xml, const QList<int>& screen_rates);
