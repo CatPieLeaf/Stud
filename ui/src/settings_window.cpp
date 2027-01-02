@@ -1055,7 +1055,7 @@ void SettingsWindow::buildFlagsTab(QVBoxLayout* presets_tab, QVBoxLayout* tab) {
 // Roblox's in-game settings, edited in its file in the prefix. Graphics quality
 // is deliberately left to Roblox.
 void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
-    enum class Kind { Toggle, Fraction, Number };
+    enum class Kind { Toggle, FrameRate, Fraction, Number };
     struct Row {
         const char* name;
         const char* label;
@@ -1071,6 +1071,7 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
         {"GamepadCameraSensitivity", "Gamepad camera sensitivity", Kind::Number, "input-gaming", QStyle::SP_ComputerIcon},
         {"HapticStrength", "Controller vibration", Kind::Fraction, "input-gaming", QStyle::SP_ComputerIcon},
         {"CameraYInverted", "Invert the camera", Kind::Toggle, "camera-photo", QStyle::SP_DesktopIcon},
+        {"FramerateCap", "Maximum frame rate", Kind::FrameRate, "speedometer", QStyle::SP_ComputerIcon},
         {"Fullscreen", "Fullscreen", Kind::Toggle, "view-fullscreen", QStyle::SP_TitleBarMaxButton},
         {"PerformanceStatsVisible", "Performance stats", Kind::Toggle, "utilities-system-monitor", QStyle::SP_FileDialogDetailedView},
         {"ReducedMotion", "Reduce motion", Kind::Toggle, "preferences-desktop-accessibility", QStyle::SP_DesktopIcon},
@@ -1125,6 +1126,17 @@ void SettingsWindow::buildRobloxTab(QVBoxLayout* tab) {
             line_row->addWidget(slider);
             line_row->addWidget(value);
             tab->addLayout(line_row);
+        } else if (row.kind == Kind::FrameRate) {
+            // The value Roblox's own menu sets, and any other, which that menu can't.
+            auto* spin = new QSpinBox(this);
+            spin->setRange(0, std::numeric_limits<int>::max());
+            spin->setSpecialValueText(tr("Default"));
+            spin->setSuffix(tr(" FPS"));
+            c.widget = spin;
+            c.set = [spin](const QString& v) { spin->setValue(roblox_settings::cap_shown(v)); };
+            c.get = [spin] { return roblox_settings::cap_stored(spin->value()); };
+            tab->addWidget(new QLabel(QString::fromLatin1(row.label), this));
+            tab->addWidget(spin);
         } else {
             auto* spin = new QDoubleSpinBox(this);
             spin->setRange(0, std::numeric_limits<float>::max());

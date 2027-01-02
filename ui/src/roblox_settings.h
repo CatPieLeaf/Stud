@@ -32,6 +32,10 @@ QString with_lifted_cap(const QString& xml);
 // Apply it to the Player's file, which Roblox reads as it starts.
 void lift_default_cap();
 
+// A FramerateCap as Settings shows it, 0 for Roblox's default, lifted or not; and back.
+int cap_shown(const QString& stored);
+QString cap_stored(int shown);
+
 // Whether the user chose, in Roblox, a cap above every screen's rate.
 bool cap_above_screens(const QString& xml, const QList<int>& screen_rates);
 

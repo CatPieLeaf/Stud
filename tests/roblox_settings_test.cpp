@@ -89,5 +89,13 @@ int main() {
     rs::drop_lifted_cap();
     expect(cap_in(own) == "-1", "the default is back");
 
+    for (const int cap : {0, 60, 240, 300, 99999}) {
+        expect(rs::cap_shown(rs::cap_stored(cap)) == cap, "a cap set in Stud is shown as it was set");
+    }
+    expect(rs::cap_stored(0) == "-1" && rs::cap_shown("9999") == 0, "the default, lifted or not, is shown as such");
+    put(own, rs::cap_stored(9999).toLatin1().constData());
+    rs::drop_lifted_cap();
+    expect(cap_in(own) == "10000", "a cap of 9999 set in Stud is not taken for a lifted default");
+
     return finish("roblox_settings_test");
 }

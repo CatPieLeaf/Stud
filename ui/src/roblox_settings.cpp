@@ -110,6 +110,13 @@ void drop_lifted_cap() {
     }
 }
 
+int cap_shown(const QString& stored) { return stored == kLifted ? 0 : std::max(0, stored.toInt()); }
+
+// 9999 itself would be taken for the default, lifted.
+QString cap_stored(int shown) {
+    return shown <= 0 ? kDefault : QString::number(shown) == kLifted ? QStringLiteral("10000") : QString::number(shown);
+}
+
 bool cap_above_screens(const QString& xml, const QList<int>& screen_rates) {
     const auto cap = read(xml, QStringLiteral("FramerateCap"));
     if (!cap || screen_rates.isEmpty()) return false;
