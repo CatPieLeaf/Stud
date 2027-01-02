@@ -3,6 +3,7 @@
 #include <fcntl.h>
 #include <poll.h>
 #include <pthread.h>
+#include <semaphore.h>
 #include <unistd.h>
 
 #include <cerrno>
@@ -25,6 +26,16 @@ namespace detail {
 inline int& passthrough_fd_storage() {
     static int fd = -1;
     return fd;
+}
+
+// Posted once everything written is in the log.
+inline sem_t& drained() {
+    static sem_t sem = [] {
+        sem_t made{};
+        ::sem_init(&made, 0, 0);
+        return made;
+    }();
+    return sem;
 }
 
 struct TeeState {
@@ -102,6 +113,7 @@ inline void* tee_thread(void* arg) {
     if (!pending.empty()) write_line(*state, pending);
     ::close(state->read_fd);
     delete state;
+    ::sem_post(&drained());
     return nullptr;
 }
 
@@ -123,6 +135,7 @@ inline bool start_session_log(const std::string& path, LineFilter filter = nullp
     const int passthrough = ::fcntl(STDOUT_FILENO, F_DUPFD_CLOEXEC, 0);
     detail::passthrough_fd_storage() = passthrough;
 
+    detail::drained();
     auto* state = new detail::TeeState{filter, pipe_fds[0], log_fd, passthrough};
     pthread_t thread{};
     if (::pthread_create(&thread, nullptr, detail::tee_thread, state) != 0) {
@@ -144,6 +157,21 @@ inline bool start_session_log(const std::string& path, LineFilter filter = nullp
     ::setvbuf(stdout, nullptr, _IOLBF, 0);
     ::setvbuf(stderr, nullptr, _IONBF, 0);
     return true;
+}
+
+// Puts the output back where it went before and waits for the log's last lines, a second at most:
+// a child that inherited the output can hold it open.
+inline void finish_session_log() {
+    const int passthrough = detail::passthrough_fd_storage();
+    if (passthrough < 0) return;
+    std::fflush(stdout);
+    ::dup2(passthrough, STDOUT_FILENO);
+    ::dup2(passthrough, STDERR_FILENO);
+    timespec until{};
+    ::clock_gettime(CLOCK_REALTIME, &until);
+    until.tv_sec += 1;
+    while (::sem_timedwait(&detail::drained(), &until) != 0 && errno == EINTR) {
+    }
 }
 
 // The original stdout, or -1 without a tee. Give it to children as stdout and stderr.

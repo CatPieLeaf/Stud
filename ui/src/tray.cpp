@@ -13,7 +13,7 @@
 #include "stud/stud_paths.h"
 
 // Defined in main.cpp.
-namespace stud::ui { void kill_stud_session(); }
+namespace stud::ui { void kill_stud_session(); void end_stud(); }
 #include "update_check.h"
 
 #include <QApplication>
@@ -260,7 +260,7 @@ void Tray::quitStud() {
     // Kills the whole session at once, so a frozen Roblox ends without a task manager.
     if (icon_ != nullptr) icon_->hide();
     kill_stud_session();
-    QApplication::quit();
+    end_stud();
 }
 
 }  // namespace stud::ui

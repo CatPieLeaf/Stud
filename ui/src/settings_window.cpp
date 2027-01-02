@@ -117,6 +117,7 @@
 namespace stud::ui {
 void terminate_stud_session();
 void kill_stud_session();
+void end_stud();
 bool stud_session_is_running();
 void relaunch_stud();
 void refresh_stud();
@@ -2017,7 +2018,7 @@ void SettingsWindow::listenForOpenRequests(bool studio) {
                         deliver_link(QString::fromUtf8(line.mid(5)));
                     } else if (line == "exit") {
                         kill_stud_session();
-                        QApplication::quit();
+                        end_stud();
                     } else {
                         showSingleton();
                     }

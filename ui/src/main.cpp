@@ -94,6 +94,11 @@ namespace stud::ui {
 void terminate_stud_session();
 void show_crash_dialog(const QString& which_process);
 void show_gpu_fault_dialog();
+
+// Not quit(), which closes every window first and gives up when one refuses.
+void end_stud() {
+    QMetaObject::invokeMethod(qApp, [] { QCoreApplication::exit(0); }, Qt::QueuedConnection);
+}
 }  // namespace stud::ui
 
 namespace {
@@ -897,6 +902,8 @@ std::string open_session_path() {
            (g_product == stud::ui::client::Product::Studio ? "/open-session-studio" : "/open-session");
 }
 
+bool g_session_open = false;
+
 void note_open_session(const QString& log) {
     std::string boot;
     std::ifstream("/proc/sys/kernel/random/boot_id") >> boot;
@@ -906,7 +913,17 @@ void note_open_session(const QString& log) {
                     last_boot == boot ? "Stud was killed or crashed" : "the computer has restarted since");
     }
     std::ofstream(open_session_path()) << log.toStdString() << '\n' << boot << '\n';
-    std::atexit([] { ::unlink(open_session_path().c_str()); });
+    g_session_open = true;
+}
+
+// Runs Stud until it quits, then ends the process at once. Returning from main would first wait for
+// whatever Qt still does in the background, which can keep a Stud with nothing left to do alive.
+[[noreturn]] void run_to_the_end() {
+    const int code = QApplication::exec();
+    if (g_session_open) ::unlink(open_session_path().c_str());
+    stud::logging::finish_session_log();
+    std::fflush(nullptr);
+    ::_exit(code);
 }
 
 // Programs the kernel has killed for want of memory since it started.
@@ -1142,7 +1159,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
         // The running Stud delivers it: another Flatpak sandbox can't reach its Roblox.
         if (deep_link && (stud::ui::SettingsWindow::handOffToRunningInstance(*deep_link, !player) ||
                           hand_link_to_client(product, *deep_link, settings))) {
-            QMetaObject::invokeMethod(qApp, &QApplication::quit, Qt::QueuedConnection);
+            stud::ui::end_stud();
             return false;
         }
         QMessageBox box(QMessageBox::Information, QStringLiteral("Stud"),
@@ -1194,7 +1211,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
     stud::ui::show_loading_lines([]() {
         stud::ui::client::cancel();
         stud::ui::terminate_stud_session();
-        QMetaObject::invokeMethod(qApp, &QApplication::quit, Qt::QueuedConnection);
+        stud::ui::end_stud();
     });
     const auto progress = [](const QString& text, int percent) {
         if (stud::ui::loading_cancelled()) return;
@@ -1399,7 +1416,7 @@ bool launch_game(stud::ui::client::Product product, const std::optional<QString>
         if (crashed) {
             stud::ui::show_crash_dialog(QStringLiteral("Roblox"));
         } else if (!g_relaunch_pending) {
-            QMetaObject::invokeMethod(qApp, &QApplication::quit, Qt::QueuedConnection);
+            stud::ui::end_stud();
         }
     });
     g_client_app_started.store(false, std::memory_order_relaxed);
@@ -1637,7 +1654,7 @@ void relaunch_stud() {
             std::fprintf(stderr, "stud: could not start Stud again (%s)\n", qPrintable(program));
         }
     });
-    QApplication::quit();
+    end_stud();
 }
 
 void show_crash_dialog(const QString& which_process) {
@@ -1684,7 +1701,7 @@ void show_crash_dialog(const QString& which_process) {
                 }
             }
         }
-        QMetaObject::invokeMethod(qApp, &QApplication::quit, Qt::QueuedConnection);
+        stud::ui::end_stud();
     });
     box->exec();
 }
@@ -1796,7 +1813,7 @@ int main(int argc, char** argv) {
         if (stud::ui::SettingsWindow::handOffToRunningInstance()) return 0;
         stud::ui::SettingsWindow::listenForOpenRequests();
         stud::ui::SettingsWindow::showSingleton();
-        return app.exec();
+        run_to_the_end();
     }
 
     // Only the link's key names and sizes are logged: it holds a join ticket.
@@ -1844,7 +1861,7 @@ int main(int argc, char** argv) {
         stud::ui::sounds::stop_music();
         const QWidgetList windows = QApplication::topLevelWidgets();
         if (std::any_of(windows.begin(), windows.end(), [](const QWidget* w) { return w->isVisible(); })) {
-            return app.exec();
+            run_to_the_end();
         }
         return 0;
     }
@@ -1861,9 +1878,9 @@ int main(int argc, char** argv) {
         const QWidgetList windows = QApplication::topLevelWidgets();
         if (std::none_of(windows.begin(), windows.end(),
                          [](const QWidget* w) { return w->isVisible(); })) {
-            QMetaObject::invokeMethod(qApp, &QApplication::quit, Qt::QueuedConnection);
+            stud::ui::end_stud();
         }
-        return app.exec();
+        run_to_the_end();
     }
 
     // This process stays as the client's parent so it can report a crash.
@@ -1876,5 +1893,5 @@ int main(int argc, char** argv) {
                          show_tray(saved.system_tray);
                      });
     app.setQuitOnLastWindowClosed(false);
-    return app.exec();
+    run_to_the_end();
 }
