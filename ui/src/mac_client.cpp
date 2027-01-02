@@ -14,6 +14,7 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QLocale>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -22,15 +23,18 @@
 #include <QProcessEnvironment>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QStorageInfo>
 #include <QTimer>
 
 #include <cerrno>
 #include <cstring>
+#include <limits>
 #include <vector>
 
 #include <miniz.h>
 #include <miniz_zip.h>
 
+#include <pwd.h>
 #include <sys/stat.h>
 #include <unistd.h>
 
@@ -119,8 +123,22 @@ std::pair<QString, QString> served_build(Product product, const QString& channel
     return {};
 }
 
+// The bytes free in `dir`; no limit where that can't be told.
+qint64 room_in(const QString& dir) {
+    const QStorageInfo disk(dir);
+    return disk.isValid() ? disk.bytesAvailable() : std::numeric_limits<qint64>::max();
+}
+
+// `needed` bytes did not fit where there were `free`.
+QString no_room(const QString& product, qint64 needed, qint64 free) {
+    return QCoreApplication::translate("stud::ui::client",
+                                       "There is not enough storage for %1. It needs %2, and %3 is free.")
+        .arg(product, QLocale().formattedDataSize(needed), QLocale().formattedDataSize(free));
+}
+
+// Sets `shortfall` to the download's size when the disk can't hold it.
 bool download(const QString& url, const QString& path, const Progress& progress,
-              const QString& what) {
+              const QString& what, qint64* shortfall) {
     if (g_cancelled) return false;
     QNetworkAccessManager net;
     QSaveFile file(path);
@@ -136,6 +154,11 @@ bool download(const QString& url, const QString& path, const Progress& progress,
     });
     QObject::connect(reply, &QNetworkReply::downloadProgress, reply,
                      [&](qint64 received, qint64 total) {
+                         if (total - received > room_in(QFileInfo(path).path())) {
+                             *shortfall = total;
+                             reply->abort();
+                             return;
+                         }
                          if (!progress) return;
                          progress(what, total > 0 ? static_cast<int>(received * 100 / total) : -1);
                      });
@@ -145,7 +168,9 @@ bool download(const QString& url, const QString& path, const Progress& progress,
     reply->deleteLater();
     if (g_cancelled || reply->error() != QNetworkReply::NoError || write_failed) {
         std::fprintf(stderr, "stud: download of %s failed: %s\n", qPrintable(url),
-                     qPrintable(write_failed ? file.errorString() : reply->errorString()));
+                     qPrintable(*shortfall > 0 ? QStringLiteral("the disk has no room for its %1 bytes").arg(*shortfall)
+                                : write_failed ? file.errorString()
+                                               : reply->errorString()));
         file.cancelWriting();
         return false;
     }
@@ -158,6 +183,19 @@ QString write_failure(int code) {
     if (code == ENOSPC || code == EDQUOT)
         return QCoreApplication::translate("stud::ui::client", "there is not enough free space on the disk");
     return qt_error_string(code);
+}
+
+// What the files in a zip take once unpacked.
+qint64 zip_contents_size(const QString& zip_path) {
+    mz_zip_archive zip{};
+    if (!mz_zip_reader_init_file(&zip, QFile::encodeName(zip_path).constData(), 0)) return 0;
+    qint64 size = 0;
+    mz_zip_archive_file_stat stat;
+    for (mz_uint i = 0; i < mz_zip_reader_get_num_files(&zip); ++i) {
+        if (mz_zip_reader_file_stat(&zip, i, &stat)) size += qint64(stat.m_uncomp_size);
+    }
+    mz_zip_reader_end(&zip);
+    return size;
 }
 
 }  // namespace
@@ -390,17 +428,19 @@ std::optional<Build> ensure_current(Product product, const Progress& progress, Q
     const QString what = have
                              ? QCoreApplication::translate("stud::ui::client", "Updating %1 to %2").arg(name, version)
                              : QCoreApplication::translate("stud::ui::client", "Downloading %1 %2").arg(name, version);
+    const qint64 free = room_in(clients_dir(product));
+    qint64 shortfall = 0;
     bool fetched = false;
     for (const char* host : kSetupHosts) {
         const QString url =
             QStringLiteral("%1/%4mac/%2-%3")
                 .arg(QString::fromLatin1(host), upload, QString::fromLatin1(info(product).zip),
                      channel.isEmpty() ? QString() : QStringLiteral("channel/common/"));
-        if (download(url, zip_path, progress, what)) {
+        if (download(url, zip_path, progress, what, &shortfall)) {
             fetched = true;
             break;
         }
-        if (g_cancelled) break;
+        if (g_cancelled || shortfall > 0) break;
     }
     if (!fetched) {
         QFile::remove(zip_path);
@@ -409,7 +449,9 @@ std::optional<Build> ensure_current(Product product, const Progress& progress, Q
             return std::nullopt;
         }
         if (have && integrity != Integrity::Changed) return have;
-        *error = QCoreApplication::translate("stud::ui::client", "Could not download %1.").arg(name);
+        *error = shortfall > 0
+                     ? no_room(name, shortfall, free)
+                     : QCoreApplication::translate("stud::ui::client", "Could not download %1.").arg(name);
         return std::nullopt;
     }
 
@@ -417,6 +459,8 @@ std::optional<Build> ensure_current(Product product, const Progress& progress, Q
     if (progress) progress(unpacking, 0);
     const QString staging = clients_dir(product) + "/" + upload + ".partial";
     QDir(staging).removeRecursively();
+    const qint64 unpacked_size = zip_contents_size(zip_path);
+    const qint64 left = room_in(clients_dir(product));
     QString extract_error;
     const bool unpacked = extract_zip(zip_path, staging, &extract_error, [&](int percent) {
         if (progress) progress(unpacking, percent);
@@ -450,6 +494,10 @@ std::optional<Build> ensure_current(Product product, const Progress& progress, Q
             return std::nullopt;
         }
         if (have && integrity != Integrity::Changed) return have;
+        if (extract_error == write_failure(ENOSPC) && left < unpacked_size) {
+            *error = no_room(name, unpacked_size, left);
+            return std::nullopt;
+        }
         *error = QCoreApplication::translate("stud::ui::client", "Could not unpack %1: %2")
                      .arg(name)
                      .arg(extract_error.isEmpty()
