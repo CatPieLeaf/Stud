@@ -473,6 +473,9 @@ QProcessEnvironment client_environment(const stud::config::StudSettings& setting
                QStringLiteral(STUD_APP_ID) + (studio ? QStringLiteral(".studio") : QStringLiteral(".player")));
     // Plasma's mixer drops stream names containing "audio", so it shows just Stud.
     env.insert(QStringLiteral("SDL_APP_NAME"), QStringLiteral("Stud"));
+    // Steam draws up a gamepad for its own controller, which SDL hides unless Steam started the
+    // program. Rosemary uses it when there is no other.
+    env.insert(QStringLiteral("SDL_GAMECONTROLLER_ALLOW_STEAM_VIRTUAL_GAMEPAD"), QStringLiteral("1"));
     // An Intel Mac, not Rosetta: Rosemary reports Rosetta for Roblox's installer,
     // and Stud downloads the client itself.
     env.insert(QStringLiteral("ROSEMARY_PROC_TRANSLATED"), QStringLiteral("0"));
