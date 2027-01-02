@@ -15,6 +15,7 @@
 #include "launch_uri.h"
 #include "loading_screen.h"
 #include "log_archive.h"
+#include "log_export.h"
 #include "log_scrub.h"
 #include "mac_client.h"
 #include "customization.h"
@@ -1686,16 +1687,9 @@ void show_crash_dialog(const QString& which_process) {
 
     QObject::connect(box, &QMessageBox::finished, qApp, [box, export_button, log]() {
         if (export_button != nullptr && box->clickedButton() == export_button) {
-            QFileDialog dialog(nullptr, QCoreApplication::translate("stud::ui::Main", "Export Stud log"));
-            dialog.setAcceptMode(QFileDialog::AcceptSave);
-            dialog.setFileMode(QFileDialog::AnyFile);
-            dialog.setNameFilter(QCoreApplication::translate("stud::ui::Main", "Log files (*.log);;All files (*)"));
-            dialog.setDirectory(QStandardPaths::writableLocation(QStandardPaths::DownloadLocation));
-            dialog.selectFile(QFileInfo(log).fileName());
-            const QString target =
-                dialog.exec() == QDialog::Accepted && !dialog.selectedFiles().isEmpty()
-                    ? dialog.selectedFiles().first()
-                    : QString();
+            const QString target = stud::ui::ask_export_target(
+                nullptr, QCoreApplication::translate("stud::ui::Main", "Export Stud log"), QFileInfo(log).fileName(),
+                QCoreApplication::translate("stud::ui::Main", "Log files (*.log);;All files (*)"));
             if (!target.isEmpty()) {
                 if (!stud::ui::copy_scrubbed_log(log, target)) {
                     QMessageBox::warning(

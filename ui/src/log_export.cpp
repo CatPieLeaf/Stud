@@ -2,9 +2,11 @@
 
 #include "log_archive.h"
 #include "mac_client.h"
+#include "screenshots.h"
 #include "stud/stud_paths.h"
 
 #include <QCoreApplication>
+#include <QDBusConnection>
 #include <QDateTime>
 #include <QDir>
 #include <QFile>
@@ -12,6 +14,7 @@
 #include <QFileInfo>
 #include <QMessageBox>
 #include <QStandardPaths>
+#include <QStorageInfo>
 
 namespace stud::ui {
 
@@ -29,8 +32,10 @@ QStringList session_logs() {
     return files;
 }
 
-QString in_downloads(const QString& name) {
-    return QDir(QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)).filePath(name);
+// Whether what is saved in `dir` is gone when Stud closes: a Flatpak's own view of the folders it
+// has no access to, which only a dialog without the desktop's portal offers.
+bool lost_with_sandbox(const QString& dir) {
+    return QFileInfo::exists(QStringLiteral("/.flatpak-info")) && QStorageInfo(dir).fileSystemType() == "tmpfs";
 }
 
 bool nothing_to_export(QWidget* parent, const QStringList& files) {
@@ -41,6 +46,20 @@ bool nothing_to_export(QWidget* parent, const QStringList& files) {
 }
 
 }  // namespace
+
+QString ask_export_target(QWidget* parent, const QString& title, const QString& name, const QString& filter) {
+    const QString shared = screenshots::folder({});
+    const bool portal = !QFileInfo::exists(QStringLiteral("/.flatpak-info")) || QDBusConnection::sessionBus().isConnected();
+    QString folder = portal ? QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) : shared;
+    for (;;) {
+        const QString target = QFileDialog::getSaveFileName(parent, title, QDir(folder).filePath(name), filter);
+        if (target.isEmpty() || !lost_with_sandbox(QFileInfo(target).path())) return target;
+        QMessageBox::warning(parent, QStringLiteral("Stud"),
+                             QCoreApplication::translate("stud::ui::LogExport", "The Flatpak can't save there. Save it in %1.")
+                                 .arg(shared));
+        folder = shared;
+    }
+}
 
 QString export_all_logs(QWidget* parent) {
     // Every session: a problem often shows in the run before the one noticed.
@@ -61,8 +80,8 @@ QString export_all_logs(QWidget* parent) {
 
     const QString name = QStringLiteral("stud-logs-%1.tar.gz")
                              .arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss")));
-    QString target = QFileDialog::getSaveFileName(
-        parent, QCoreApplication::translate("stud::ui::LogExport", "Export Stud's logs"), in_downloads(name),
+    QString target = ask_export_target(
+        parent, QCoreApplication::translate("stud::ui::LogExport", "Export Stud's logs"), name,
         QCoreApplication::translate("stud::ui::LogExport", "Archives (*.tar.gz);;All files (*)"));
     if (target.isEmpty()) return {};
     // A bare name typed in the dialog means the archive, not a file with no type.
@@ -85,9 +104,9 @@ QString export_latest_log(QWidget* parent) {
     const QStringList files = session_logs();
     if (nothing_to_export(parent, files)) return {};
     const QString latest = files.first();
-    QString target = QFileDialog::getSaveFileName(
+    QString target = ask_export_target(
         parent, QCoreApplication::translate("stud::ui::LogExport", "Export the latest log"),
-        in_downloads(QFileInfo(latest).fileName()),
+        QFileInfo(latest).fileName(),
         QCoreApplication::translate("stud::ui::LogExport", "Log files (*.log);;All files (*)"));
     if (target.isEmpty()) return {};
     if (!target.endsWith(QStringLiteral(".log"))) target += QStringLiteral(".log");
